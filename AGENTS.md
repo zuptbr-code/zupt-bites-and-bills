@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- All photo paths live in `src/lib/photos.ts`; screens import from it, never from `src/assets` directly. Why: stores will replace the example photos later.
+- Colors and the font are tokens in `src/styles.css` (brand, tints, primary, secondary); screens use token classes only. Why: later screens must share one theme.
+- The logo is `src/components/ZuptLogo.tsx`, kept byte-faithful to the owner's SVG. Why: the owner forbids redrawing it.
