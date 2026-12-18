@@ -33,3 +33,6 @@ use the editor.
 - All photo paths live in `src/lib/photos.ts`; screens import from it, never from `src/assets` directly. Why: stores will replace the example photos later.
 - Colors and the font are tokens in `src/styles.css` (brand, tints, primary, secondary); screens use token classes only. Why: later screens must share one theme.
 - The logo is `src/components/ZuptLogo.tsx`, kept byte-faithful to the owner's SVG. Why: the owner forbids redrawing it.
+- Example stores, menus and the example order live only in `src/lib/sample-data.ts`, marked as example. Why: real data replaces them in one place.
+- Cart and money rules are pure functions in `src/lib/cart.ts`, in integer cents, tested in `src/test/cart.test.ts`; screens never compute money themselves. Why: the owner checks the totals to the cent.
+- App-wide cart state and the shared notices come from `src/components/AppProvider.tsx` (`useApp`). Why: every screen shares one cart.

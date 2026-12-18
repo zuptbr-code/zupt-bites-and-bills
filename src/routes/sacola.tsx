@@ -1,0 +1,249 @@
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { ArrowLeft, MapPin, Minus, Plus, QrCode, ShoppingBag } from "lucide-react";
+
+import { useApp } from "@/components/AppProvider";
+import { formatBRL, formatFee } from "@/lib/cart";
+import { exampleOrder, getStore } from "@/lib/sample-data";
+
+export const Route = createFileRoute("/sacola")({
+  head: () => ({
+    meta: [
+      { title: "Sua sacola | Zupt" },
+      { name: "description", content: "Confira os itens, a entrega e o total do seu pedido no Zupt." },
+      { property: "og:title", content: "Sua sacola | Zupt" },
+      { property: "og:description", content: "Confira os itens, a entrega e o total do seu pedido no Zupt." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: BagPage,
+});
+
+const stepButton = "flex size-11 items-center justify-center rounded-full bg-tint-mint text-brand";
+const backButton = "flex size-11 shrink-0 items-center justify-center rounded-full bg-tint-mint text-brand";
+
+function BagPage() {
+  const { ready, cart, lines, totals, setQty, placeOrder, comingSoon } = useApp();
+  const navigate = useNavigate();
+  const store = cart.storeSlug ? getStore(cart.storeSlug) : undefined;
+
+  if (!ready) {
+    return <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card" />;
+  }
+
+  if (!store || totals.count === 0) {
+    return (
+      <div className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col bg-card px-5 pt-5">
+        <header className="flex items-center gap-3">
+          <Link to="/" aria-label="Voltar" className={backButton}>
+            <ArrowLeft className="size-5" strokeWidth={2.25} />
+          </Link>
+          <h1 className="text-2xl font-bold">Sua sacola</h1>
+        </header>
+        <div className="flex flex-1 flex-col items-center justify-center pb-24 text-center">
+          <span className="flex size-20 items-center justify-center rounded-full bg-tint-mint text-brand">
+            <ShoppingBag size={34} strokeWidth={1.5} />
+          </span>
+          <h2 className="mt-5 text-[22px] font-bold">Sua sacola está vazia</h2>
+          <p className="mt-1.5 text-base text-muted-foreground">
+            Escolha uma loja e monte o seu pedido.
+          </p>
+          <Link
+            to="/"
+            className="mt-6 flex h-12 items-center rounded-full bg-primary px-6 text-base font-bold text-primary-foreground"
+          >
+            Voltar para o início
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const belowMinimum = totals.missingForMinimumCents > 0;
+  const shares = [
+    { name: "Loja", cents: totals.storeCents, color: "bg-brand" },
+    { name: "Entregador", cents: totals.courierCents, color: "bg-sun-deep" },
+    { name: "Zupt", cents: totals.zuptCents, color: "bg-primary" },
+  ];
+
+  return (
+    <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-32">
+      <header className="flex items-center gap-3 px-5 pt-5">
+        <Link to="/loja/$slug" params={{ slug: store.slug }} aria-label="Voltar" className={backButton}>
+          <ArrowLeft className="size-5" strokeWidth={2.25} />
+        </Link>
+        <div className="min-w-0 leading-tight">
+          <h1 className="text-2xl font-bold">Sua sacola</h1>
+          <p className="truncate text-[15px] text-muted-foreground">{store.name}</p>
+        </div>
+      </header>
+
+      <main className="px-5">
+        <ul className="mt-2 divide-y divide-border border-b border-border">
+          {lines.map(({ item, qty, totalCents }) => (
+            <li
+              key={item.id}
+              className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-3"
+            >
+              <img
+                src={item.photo}
+                alt={item.alt}
+                width={62}
+                height={62}
+                className="size-[62px] rounded-[14px] object-cover"
+              />
+              <div className="min-w-0">
+                <h2 className="truncate text-[17px] font-bold">{item.name}</h2>
+                <p className="text-[15px] text-muted-foreground">{formatBRL(totalCents)}</p>
+              </div>
+              <div className="flex items-center">
+                <button
+                  type="button"
+                  aria-label={`Tirar um ${item.name}`}
+                  onClick={() => setQty(item.id, qty - 1)}
+                  className={stepButton}
+                >
+                  <Minus className="size-5" strokeWidth={2.25} />
+                </button>
+                <span
+                  aria-label={`${qty} ${item.name}`}
+                  className="w-9 text-center text-[17px] font-bold"
+                >
+                  {qty}
+                </span>
+                <button
+                  type="button"
+                  aria-label={`Adicionar um ${item.name}`}
+                  onClick={() => setQty(item.id, qty + 1)}
+                  className={stepButton}
+                >
+                  <Plus className="size-5" strokeWidth={2.25} />
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        <Link
+          to="/loja/$slug"
+          params={{ slug: store.slug }}
+          className="flex h-12 items-center gap-2.5 text-[15px] font-bold text-secondary-foreground"
+        >
+          <Plus className="size-[18px]" strokeWidth={2.5} />
+          Adicionar mais itens
+        </Link>
+
+        <section className="mt-3 rounded-3xl bg-tint-pink p-[18px]">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-[19px] font-bold">Conta rachada</h2>
+            <button
+              type="button"
+              onClick={comingSoon}
+              className="h-11 rounded-full bg-card px-4 text-[15px] font-bold text-secondary-foreground"
+            >
+              Convidar
+            </button>
+          </div>
+          <p className="mt-2 max-w-[280px] text-[15px] leading-snug">
+            Cada um paga o que pediu. A entrega é dividida por igual.
+          </p>
+        </section>
+
+        <div className="mt-5 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
+          <span className="flex size-11 items-center justify-center rounded-[12px] bg-tint-mint text-brand">
+            <MapPin className="size-5" strokeWidth={2} />
+          </span>
+          <div className="min-w-0 leading-snug">
+            <p className="truncate text-base font-semibold">Rua das Flores, 120</p>
+            <p className="truncate text-[15px] text-muted-foreground">
+              Chega em {store.minutes} a {store.minutes + 10} min
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={comingSoon}
+            className="h-11 px-1 text-[15px] font-semibold text-secondary-foreground"
+          >
+            Trocar
+          </button>
+        </div>
+        <div className="mt-4 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
+          <span className="flex size-11 items-center justify-center rounded-[12px] bg-tint-mint text-brand">
+            <QrCode className="size-5" strokeWidth={2} />
+          </span>
+          <div className="min-w-0 leading-snug">
+            <p className="truncate text-base font-semibold">Pix na entrega</p>
+            <p className="truncate text-[15px] text-muted-foreground">Você paga quando chegar</p>
+          </div>
+          <button
+            type="button"
+            onClick={comingSoon}
+            className="h-11 px-1 text-[15px] font-semibold text-secondary-foreground"
+          >
+            Trocar
+          </button>
+        </div>
+
+        <dl className="mt-4 space-y-1.5 border-t border-border pt-4">
+          <div className="flex justify-between text-base text-muted-foreground">
+            <dt>Itens</dt>
+            <dd>{formatBRL(totals.itemsCents)}</dd>
+          </div>
+          <div className="flex justify-between text-base text-muted-foreground">
+            <dt>Entrega</dt>
+            <dd>{formatFee(totals.deliveryCents)}</dd>
+          </div>
+          <div className="flex justify-between pt-1 text-[21px] font-bold">
+            <dt>Total</dt>
+            <dd>{formatBRL(totals.totalCents)}</dd>
+          </div>
+        </dl>
+
+        <section className="mt-5 rounded-3xl bg-background p-[18px]">
+          <h2 className="text-[17px] font-bold">Para onde vai o seu dinheiro</h2>
+          <div aria-hidden className="mt-3.5 flex h-[18px] gap-0.5">
+            {shares
+              .filter((share) => share.cents > 0)
+              .map((share) => (
+                <span
+                  key={share.name}
+                  className={`min-w-[18px] rounded-full ${share.color}`}
+                  style={{ flexGrow: share.cents, flexBasis: 0 }}
+                />
+              ))}
+          </div>
+          <dl className="mt-3.5 space-y-1.5">
+            {shares.map((share) => (
+              <div key={share.name} className="flex items-center gap-2.5 text-base">
+                <span aria-hidden className={`size-3.5 rounded-[5px] ${share.color}`} />
+                <dt className="flex-1">{share.name}</dt>
+                <dd className="font-bold">{formatBRL(share.cents)}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      </main>
+
+      <div className="fixed bottom-0 left-1/2 z-20 w-full max-w-[480px] -translate-x-1/2 border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        {belowMinimum && (
+          <p role="status" className="mb-2 text-center text-sm text-muted-foreground">
+            Faltam {formatBRL(totals.missingForMinimumCents)} para o pedido mínimo de{" "}
+            {formatBRL(totals.minOrderCents)}.
+          </p>
+        )}
+        <button
+          type="button"
+          disabled={belowMinimum}
+          onClick={() => {
+            placeOrder();
+            void navigate({ to: "/pedido/$numero", params: { numero: exampleOrder.number } });
+          }}
+          className="flex h-[58px] w-full items-center justify-between rounded-full bg-primary px-6 text-[17px] font-bold text-primary-foreground disabled:bg-muted disabled:text-muted-foreground"
+        >
+          <span>Fazer pedido</span>
+          <span>{formatBRL(totals.totalCents)}</span>
+        </button>
+      </div>
+    </div>
+  );
+}

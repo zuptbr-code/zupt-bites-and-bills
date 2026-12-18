@@ -1,0 +1,233 @@
+import { Link, createFileRoute, notFound } from "@tanstack/react-router";
+import { ArrowLeft, Bike, Clock, Heart, Plus, Search, ShoppingBag, Star } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+
+import { useApp } from "@/components/AppProvider";
+import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
+import { formatBRL, formatFee } from "@/lib/cart";
+import { getStore, itemsOfStore, type MenuItem } from "@/lib/sample-data";
+
+export const Route = createFileRoute("/loja/$slug")({
+  loader: ({ params }) => {
+    const store = getStore(params.slug);
+    if (!store) throw notFound();
+    return { store };
+  },
+  head: ({ loaderData }) => {
+    if (!loaderData) return { meta: [{ title: "Loja | Zupt" }, { name: "robots", content: "noindex" }] };
+    const { store } = loaderData;
+    const title = `${store.name} | Zupt`;
+    const text = `Peça em ${store.name} pelo Zupt: ${store.kind.toLowerCase()}, entrega em ${store.minutes} min.`;
+    return {
+      meta: [
+        { title },
+        { name: "description", content: text },
+        { property: "og:title", content: title },
+        { property: "og:description", content: text },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+    };
+  },
+  component: StorePage,
+  notFoundComponent: () => (
+    <ScreenNotFound title="Loja não encontrada" text="Esta loja não está no Zupt." />
+  ),
+  errorComponent: ScreenError,
+});
+
+const roundButton = "flex size-11 items-center justify-center rounded-full bg-card text-brand";
+
+function StorePage() {
+  const { store } = Route.useLoaderData();
+  const { cart, totals, add, comingSoon } = useApp();
+  const items = itemsOfStore(store.slug);
+  const tabs = ["Mais pedidos", ...store.sections];
+  const tabCount = tabs.length;
+
+  const [favorite, setFavorite] = useState(false);
+  const [active, setActive] = useState(0);
+  const chosen = useRef<number | null>(null);
+
+  // Marks the tab of the section that is at the top of the screen.
+  useEffect(() => {
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      if (window.scrollY < lastY - 2) chosen.current = null;
+      lastY = window.scrollY;
+      let current = 0;
+      for (let index = 0; index < tabCount; index++) {
+        const section = document.getElementById(`secao-${index}`);
+        if (section && section.getBoundingClientRect().top <= 96) current = index;
+      }
+      // The last sections cannot reach the top; keep the tab the person tapped.
+      if (chosen.current !== null && chosen.current > current) current = chosen.current;
+      setActive(current);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [tabCount]);
+
+  const openTab = (index: number) => {
+    chosen.current = index;
+    setActive(index);
+    document.getElementById(`secao-${index}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const renderItem = (item: MenuItem) => {
+    const qty = cart.items[item.id] ?? 0;
+    return (
+      <li key={item.id} className="flex items-center justify-between gap-4 py-5">
+        <div className="min-w-0">
+          <h3 className="text-lg font-bold">{item.name}</h3>
+          <p className="mt-1 text-[15px] leading-snug text-muted-foreground">{item.description}</p>
+          <p className="mt-2 text-[17px] font-bold">{formatBRL(item.priceCents)}</p>
+        </div>
+        <div className="relative shrink-0">
+          <img
+            src={item.photo}
+            alt={item.alt}
+            width={112}
+            height={112}
+            loading="lazy"
+            className="size-28 rounded-3xl object-cover"
+          />
+          <button
+            type="button"
+            aria-label={
+              qty > 0
+                ? `Adicionar mais um ${item.name}, ${qty} na sacola`
+                : `Adicionar ${item.name}`
+            }
+            onClick={() => add([{ itemId: item.id, qty: 1 }])}
+            className={`absolute -right-1 -bottom-1 flex size-11 items-center justify-center rounded-full text-base font-bold ring-[3px] ring-card ${qty > 0 ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}
+          >
+            {qty > 0 ? qty : <Plus className="size-5" strokeWidth={2.5} />}
+          </button>
+        </div>
+      </li>
+    );
+  };
+
+  return (
+    <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-28">
+      <div className="relative">
+        <img
+          src={store.cover}
+          alt={store.alt}
+          fetchPriority="high"
+          className="h-60 w-full object-cover"
+        />
+        <div className="absolute inset-x-5 top-5 flex justify-between">
+          <Link to="/" aria-label="Voltar" className={roundButton}>
+            <ArrowLeft className="size-5" strokeWidth={2.25} />
+          </Link>
+          <div className="flex gap-3">
+            <button type="button" aria-label="Buscar na loja" onClick={comingSoon} className={roundButton}>
+              <Search className="size-5" strokeWidth={2.25} />
+            </button>
+            <button
+              type="button"
+              aria-label="Favoritar loja"
+              aria-pressed={favorite}
+              onClick={() => setFavorite((value) => !value)}
+              className={roundButton}
+            >
+              <Heart
+                className={`size-5 ${favorite ? "fill-primary text-primary" : ""}`}
+                strokeWidth={2.25}
+              />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <main className="relative -mt-5 rounded-t-[28px] bg-card px-5 pt-6">
+        <div className="flex items-start justify-between gap-3">
+          <h1 className="min-w-0 text-[28px] leading-tight font-bold">{store.name}</h1>
+          <span className="flex h-8 shrink-0 items-center rounded-full bg-tint-mint px-3.5 text-sm font-semibold text-brand">
+            Aberta
+          </span>
+        </div>
+        <p className="mt-1.5 flex items-center gap-1.5 text-[15px] text-muted-foreground">
+          <Star className="size-4 fill-rating text-rating" />
+          <span className="font-bold text-foreground">{store.rating}</span>
+          {store.reviews} avaliações
+        </p>
+
+        <dl className="mt-4 grid grid-cols-3 gap-2 border-y border-border py-4">
+          <div>
+            <dd className="flex items-center gap-1.5 text-[17px] font-bold">
+              <Clock className="size-[18px] text-brand" strokeWidth={2} />
+              {store.minutes} min
+            </dd>
+            <dt className="text-sm text-muted-foreground">Entrega</dt>
+          </div>
+          <div>
+            <dd className="flex items-center gap-1.5 text-[17px] font-bold">
+              <Bike className="size-[18px] text-brand" strokeWidth={2} />
+              {formatFee(store.deliveryCents)}
+            </dd>
+            <dt className="text-sm text-muted-foreground">Taxa</dt>
+          </div>
+          <div>
+            <dd className="flex items-center gap-1.5 text-[17px] font-bold">
+              <ShoppingBag className="size-[18px] text-brand" strokeWidth={2} />
+              {store.minOrderCents > 0 ? formatBRL(store.minOrderCents) : "Livre"}
+            </dd>
+            <dt className="text-sm text-muted-foreground">Mínimo</dt>
+          </div>
+        </dl>
+
+        <nav
+          aria-label="Categorias do cardápio"
+          className="sticky top-0 z-10 -mx-5 flex gap-6 overflow-x-auto border-b border-border bg-card px-5"
+        >
+          {tabs.map((tab, index) => (
+            <button
+              key={tab}
+              type="button"
+              aria-current={active === index ? "true" : undefined}
+              onClick={() => openTab(index)}
+              className={`h-[52px] shrink-0 border-b-[3px] px-0.5 text-[17px] whitespace-nowrap ${active === index ? "border-primary font-bold text-foreground" : "border-transparent font-medium text-muted-foreground"}`}
+            >
+              {tab}
+            </button>
+          ))}
+        </nav>
+
+        <section id="secao-0" aria-label="Mais pedidos" className="scroll-mt-[52px]">
+          <ul className="divide-y divide-border">{items.map(renderItem)}</ul>
+        </section>
+
+        {store.sections.map((section, index) => (
+          <section
+            key={section}
+            id={`secao-${index + 1}`}
+            className="scroll-mt-[52px] border-t border-border pt-6"
+          >
+            <h2 className="text-xl font-bold">{section}</h2>
+            <ul className="divide-y divide-border">
+              {items.filter((item) => item.section === section).map(renderItem)}
+            </ul>
+          </section>
+        ))}
+      </main>
+
+      {totals.count > 0 && (
+        <div className="fixed bottom-0 left-1/2 z-20 w-full max-w-[480px] -translate-x-1/2 border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <Link
+            to="/sacola"
+            className="flex h-[58px] items-center gap-3 rounded-full bg-primary pr-6 pl-2.5 text-[17px] font-bold text-primary-foreground"
+          >
+            <span className="flex size-10 items-center justify-center rounded-full bg-secondary-foreground">
+              {totals.count}
+            </span>
+            <span className="flex-1">Ver sacola</span>
+            <span>{formatBRL(totals.itemsCents)}</span>
+          </Link>
+        </div>
+      )}
+    </div>
+  );
+}
