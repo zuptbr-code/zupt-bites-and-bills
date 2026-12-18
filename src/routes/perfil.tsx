@@ -1,0 +1,142 @@
+import { Link, createFileRoute } from "@tanstack/react-router";
+import {
+  Bell,
+  ChevronRight,
+  CircleHelp,
+  LogOut,
+  MapPin,
+  Pencil,
+  Store,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
+import type { ReactNode } from "react";
+
+import { useApp } from "@/components/AppProvider";
+import { BottomNav } from "@/components/BottomNav";
+import { paymentLabel } from "@/lib/cart";
+import { pageHead } from "@/lib/head";
+import { customer } from "@/lib/sample-data";
+
+export const Route = createFileRoute("/perfil")({
+  head: () =>
+    pageHead("Perfil | Zupt", "Seus endereços, formas de pagamento, avisos e ajuda no Zupt.", true),
+  component: ProfilePage,
+});
+
+const rowClass = "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3.5 py-[11px]";
+
+function RowBody({ icon: Icon, title, text }: { icon: LucideIcon; title: string; text?: string }) {
+  return (
+    <>
+      <span className="flex size-11 items-center justify-center rounded-[14px] bg-tint-mint text-brand">
+        <Icon className="size-[22px]" strokeWidth={1.75} />
+      </span>
+      <span className="min-w-0 leading-snug">
+        <span className="block truncate text-[17px] font-semibold">{title}</span>
+        {text && <span className="block truncate text-[15px] text-muted-foreground">{text}</span>}
+      </span>
+      <ChevronRight className="size-5 text-muted-foreground" strokeWidth={2.25} />
+    </>
+  );
+}
+
+function Row({ children }: { children: ReactNode }) {
+  return <li>{children}</li>;
+}
+
+function ProfilePage() {
+  const { addresses, payment, unread, comingSoon } = useApp();
+  const labels = addresses.map((address) => address.label);
+  const addressText =
+    labels.length === 0
+      ? "Nenhum endereço"
+      : labels.length <= 2
+        ? labels.join(" e ")
+        : `${labels.length} endereços`;
+  const noticeText =
+    unread.length === 0 ? "Nenhum novo" : unread.length === 1 ? "1 novo" : `${unread.length} novos`;
+
+  return (
+    <div className="mx-auto min-h-screen w-full max-w-[480px] bg-background pb-28">
+      <header className="relative overflow-hidden bg-brand px-5 py-[26px] text-brand-foreground">
+        <div
+          aria-hidden
+          className="absolute top-[-120px] right-[-90px] h-[300px] w-[150px] rotate-45 bg-brand-soft"
+        />
+        <div className="relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4">
+          <span
+            aria-hidden
+            className="flex size-[72px] items-center justify-center rounded-full bg-primary text-[30px] font-bold text-primary-foreground"
+          >
+            {customer.name.charAt(0)}
+          </span>
+          <div className="min-w-0 leading-tight">
+            <h1 className="truncate text-[26px] font-bold">{customer.name}</h1>
+            <p className="mt-1 truncate text-base text-brand-foreground/85">{customer.phone}</p>
+          </div>
+          <button
+            type="button"
+            aria-label="Editar perfil"
+            onClick={comingSoon}
+            className="flex size-[46px] items-center justify-center rounded-full bg-brand-mid"
+          >
+            <Pencil className="size-5" strokeWidth={2} />
+          </button>
+        </div>
+      </header>
+
+      <main className="px-5">
+        <ul className="mt-2.5 divide-y divide-border">
+          <Row>
+            <Link to="/enderecos" search={{ de: "perfil" }} className={rowClass}>
+              <RowBody icon={MapPin} title="Meus endereços" text={addressText} />
+            </Link>
+          </Row>
+          <Row>
+            <Link to="/pagamento" search={{ de: "perfil" }} className={rowClass}>
+              <RowBody icon={Wallet} title="Formas de pagamento" text={paymentLabel[payment.method]} />
+            </Link>
+          </Row>
+          <Row>
+            <Link to="/avisos" search={{ de: "perfil" }} className={rowClass}>
+              <RowBody icon={Bell} title="Avisos" text={noticeText} />
+            </Link>
+          </Row>
+          <Row>
+            <Link to="/ajuda" className={rowClass}>
+              <RowBody icon={CircleHelp} title="Ajuda" />
+            </Link>
+          </Row>
+        </ul>
+
+        <button
+          type="button"
+          onClick={comingSoon}
+          className="mt-4 grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3.5 rounded-3xl bg-tint-pink p-[18px] text-left"
+        >
+          <span className="flex size-12 items-center justify-center rounded-full bg-card text-secondary-foreground">
+            <Store className="size-[22px]" strokeWidth={1.75} />
+          </span>
+          <span className="min-w-0 leading-snug">
+            <span className="block truncate text-[17px] font-bold">Quero vender no Zupt</span>
+            <span className="block truncate text-[15px] text-secondary-foreground">
+              Cadastre uma loja ou várias
+            </span>
+          </span>
+          <ChevronRight className="size-5 text-secondary-foreground" strokeWidth={2.25} />
+        </button>
+
+        <Link
+          to="/entrar"
+          className="mt-5 flex h-12 w-fit items-center gap-3 text-base font-semibold text-muted-foreground"
+        >
+          <LogOut className="size-5" strokeWidth={2} />
+          Sair da conta
+        </Link>
+      </main>
+
+      <BottomNav active="perfil" />
+    </div>
+  );
+}

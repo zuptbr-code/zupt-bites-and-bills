@@ -1,0 +1,117 @@
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+
+import { useApp } from "@/components/AppProvider";
+import { BottomNav } from "@/components/BottomNav";
+import { ZMark } from "@/components/ZMark";
+import { formatBRL, orderTotals } from "@/lib/cart";
+import { pageHead } from "@/lib/head";
+import { exampleOrder, getItem, getStore, pastOrders, type OrderRecord } from "@/lib/sample-data";
+
+export const Route = createFileRoute("/pedidos")({
+  head: () =>
+    pageHead("Pedidos | Zupt", "Acompanhe o pedido de agora e repita os pedidos anteriores.", true),
+  component: OrdersPage,
+});
+
+function summaryOf(order: OrderRecord) {
+  if (order.summary) return order.summary;
+  return order.lines
+    .map((line) => `${line.qty} ${getItem(line.itemId)?.name ?? "item"}`)
+    .join(", ");
+}
+
+function OrdersPage() {
+  const { placedOrder, add } = useApp();
+  const navigate = useNavigate();
+  const current = placedOrder ?? exampleOrder;
+  const currentStore = getStore(current.storeSlug);
+
+  return (
+    <div className="mx-auto min-h-screen w-full max-w-[480px] bg-background px-5 pb-28">
+      <h1 className="pt-6 text-[28px] font-bold">Pedidos</h1>
+
+      <section
+        aria-label="Pedido em andamento"
+        className="mt-4 rounded-[28px] bg-brand p-5 text-brand-foreground"
+      >
+        <div className="flex items-center gap-5 pt-1 pb-5">
+          <ZMark
+            className="h-11 w-[52px] shrink-0"
+            topClassName="stroke-brand-pink"
+            bottomClassName="stroke-brand-mid"
+          />
+          <div className="min-w-0 leading-tight">
+            <h2 className="text-[22px] font-bold">Chega às {exampleOrder.arrival}</h2>
+            <p className="mt-1 text-[15px] text-brand-foreground/85">Saiu para entrega</p>
+          </div>
+        </div>
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-brand-mid pt-4">
+          <div className="min-w-0 leading-snug">
+            <p className="truncate text-base font-bold">{currentStore?.name}</p>
+            <p className="truncate text-sm text-brand-foreground/85">
+              {current.itemCount} {current.itemCount === 1 ? "item" : "itens"},{" "}
+              {formatBRL(current.totalCents)}
+            </p>
+          </div>
+          <Link
+            to="/pedido/$numero"
+            params={{ numero: exampleOrder.number }}
+            className="flex h-[46px] items-center rounded-full bg-card px-[18px] text-[15px] font-bold text-secondary-foreground"
+          >
+            Acompanhar
+          </Link>
+        </div>
+      </section>
+
+      <section className="mt-9">
+        <h2 className="text-xl font-bold">Anteriores</h2>
+        <ul className="mt-1 divide-y divide-border">
+          {pastOrders.map((order) => {
+            const store = getStore(order.storeSlug);
+            return (
+              <li key={order.number} className="py-4">
+                <Link
+                  to="/pedido/$numero/resumo"
+                  params={{ numero: order.number }}
+                  className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-3.5"
+                >
+                  <img
+                    src={store?.photo}
+                    alt={store?.alt ?? ""}
+                    width={64}
+                    height={64}
+                    loading="lazy"
+                    className="size-16 rounded-[16px] object-cover"
+                  />
+                  <span className="min-w-0 leading-snug">
+                    <span className="block truncate text-[17px] font-bold">{store?.name}</span>
+                    <span className="block truncate text-[15px] text-muted-foreground">
+                      {order.date}, entregue
+                    </span>
+                    <span className="mt-0.5 block truncate text-[15px]">{summaryOf(order)}</span>
+                  </span>
+                  <ZMark className="mt-1 h-4 w-[19px]" />
+                </Link>
+                <div className="mt-1 flex items-center justify-between pl-[78px]">
+                  <p className="text-base font-bold">
+                    {formatBRL(orderTotals(order.lines).totalCents)}
+                  </p>
+                  <button
+                    type="button"
+                    aria-label={`Repetir o pedido de ${order.date}`}
+                    onClick={() => add(order.lines, () => void navigate({ to: "/sacola" }))}
+                    className="h-11 rounded-full bg-secondary px-[18px] text-[15px] font-bold text-secondary-foreground"
+                  >
+                    Repetir
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <BottomNav active="pedidos" />
+    </div>
+  );
+}

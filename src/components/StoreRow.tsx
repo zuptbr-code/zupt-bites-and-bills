@@ -1,0 +1,45 @@
+import { Link } from "@tanstack/react-router";
+import { Bike, Clock, Star } from "lucide-react";
+
+import { formatFee } from "@/lib/cart";
+import type { Store } from "@/lib/sample-data";
+
+export function StoreRow({ store, onOpen }: { store: Store; onOpen?: () => void }) {
+  return (
+    <Link
+      to="/loja/$slug"
+      params={{ slug: store.slug }}
+      {...(onOpen ? { onClick: onOpen } : {})}
+      className="flex items-center gap-4 py-3.5"
+    >
+      <img
+        src={store.photo}
+        alt={store.alt}
+        width={90}
+        height={90}
+        loading="lazy"
+        className="size-[90px] shrink-0 rounded-[20px] object-cover"
+      />
+      <div className="min-w-0">
+        <h3 className="truncate text-lg font-bold">{store.name}</h3>
+        <p className="text-[15px] text-muted-foreground">{store.kind}</p>
+        <div className="mt-1.5 flex items-center gap-3.5 text-sm text-muted-foreground">
+          <span className="flex items-center gap-1 font-bold text-foreground">
+            <Star className="size-4 fill-rating text-rating" />
+            {store.rating}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Clock className="size-4" strokeWidth={2} />
+            {store.minutes} min
+          </span>
+          <span
+            className={`flex items-center gap-1.5 ${store.deliveryCents === 0 ? "font-bold text-success" : ""}`}
+          >
+            <Bike className="size-4" strokeWidth={2} />
+            {formatFee(store.deliveryCents)}
+          </span>
+        </div>
+      </div>
+    </Link>
+  );
+}

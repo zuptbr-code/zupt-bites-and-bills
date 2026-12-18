@@ -87,3 +87,34 @@ export function cartTotals(cart: Cart) {
     missingForMinimumCents: count > 0 ? Math.max(0, minOrderCents - itemsCents) : 0,
   };
 }
+
+/** Price of one cart line. */
+export function itemTotalCents(itemId: string, qty: number) {
+  return (getItem(itemId)?.priceCents ?? 0) * qty;
+}
+
+/** Totals of a finished order, from its lines. */
+export function orderTotals(lines: CartEntry[]) {
+  return cartTotals(replaceCart(lines.map(({ itemId, qty }) => ({ itemId, qty }))));
+}
+
+export type PaymentMethod = "pix" | "cartao" | "dinheiro";
+/** Payment always happens at delivery. `cashCents` is the note the customer will hand over. */
+export type Payment = { method: PaymentMethod; cashCents: number | null };
+
+export const paymentLabel: Record<PaymentMethod, string> = {
+  pix: "Pix na entrega",
+  cartao: "Cartão na entrega",
+  dinheiro: "Dinheiro na entrega",
+};
+
+/** Change the courier must bring; null when the cash does not cover the total. */
+export function changeCents(totalCents: number, cashCents: number) {
+  return cashCents >= totalCents ? cashCents - totalCents : null;
+}
+
+/** Reads typed digits as cents: "10000" is R$ 100,00. */
+export function centsFromDigits(text: string) {
+  const digits = text.replace(/\D/g, "").slice(0, 7);
+  return digits ? Number.parseInt(digits, 10) : 0;
+}

@@ -1,37 +1,18 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import {
-  Bell,
-  Bike,
-  ChevronDown,
-  Clock,
-  House,
-  MapPin,
-  PawPrint,
-  Pill,
-  ReceiptText,
-  Search,
-  ShoppingBasket,
-  SlidersHorizontal,
-  Star,
-  User,
-  Utensils,
-  type LucideIcon,
-} from "lucide-react";
-import { useRef, useState } from "react";
+import { Bell, ChevronDown, MapPin, Search, SlidersHorizontal } from "lucide-react";
+import { useState } from "react";
 import { z } from "zod";
 
 import { useApp } from "@/components/AppProvider";
+import { BottomNav } from "@/components/BottomNav";
+import { categories } from "@/components/categories";
+import { StoreRow } from "@/components/StoreRow";
 import { ZuptLogo } from "@/components/ZuptLogo";
-import { formatBRL, formatFee } from "@/lib/cart";
+import { addressLine } from "@/lib/addresses";
+import { formatBRL } from "@/lib/cart";
 import { photos } from "@/lib/photos";
-import {
-  exampleOrder,
-  getStore,
-  lastOrder,
-  menuItems,
-  stores,
-  type CategoryId,
-} from "@/lib/sample-data";
+import { getStore, lastOrder, menuItems, stores, type CategoryId } from "@/lib/sample-data";
+import { plain } from "@/lib/search";
 
 const description =
   "Peça comida, mercado, farmácia e itens para pet perto de você, e rache a conta com os amigos no Pix.";
@@ -54,30 +35,12 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const categories: { id: CategoryId; name: string; icon: LucideIcon; tint: string }[] = [
-  { id: "comida", name: "Comida", icon: Utensils, tint: "bg-tint-pink" },
-  { id: "mercado", name: "Mercado", icon: ShoppingBasket, tint: "bg-tint-mint" },
-  { id: "farmacia", name: "Farmácia", icon: Pill, tint: "bg-tint-cream" },
-  { id: "pet", name: "Pet", icon: PawPrint, tint: "bg-tint-pink" },
-];
-
-// Compares text without caring about accents or capital letters.
-function plain(text: string) {
-  return text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
-}
-
-const tabClass = "flex flex-col items-center gap-1 text-xs font-medium text-muted-foreground";
-
 function Index() {
   const { q, categoria } = Route.useSearch();
   const navigate = Route.useNavigate();
   const goTo = useNavigate();
-  const { add, comingSoon } = useApp();
+  const { add, comingSoon, address, unread } = useApp();
   const [text, setText] = useState(q ?? "");
-  const searchField = useRef<HTMLInputElement>(null);
 
   const category = categories.find((item) => item.id === categoria);
   const term = plain(text.trim());
@@ -127,33 +90,35 @@ function Index() {
         <div className="relative">
           <div className="flex items-center justify-between">
             <ZuptLogo className="-ml-1 h-[46px] w-auto" />
-            <button
-              type="button"
-              aria-label="Notificações"
-              onClick={comingSoon}
+            <Link
+              to="/avisos"
+              aria-label={unread.length > 0 ? `Avisos, ${unread.length} não lido` : "Avisos"}
               className="relative flex size-11 items-center justify-center rounded-full bg-brand-mid"
             >
               <Bell className="size-5" strokeWidth={2} />
-              <span className="absolute top-2.5 right-3 size-2 rounded-full bg-brand-pink" />
-            </button>
+              {unread.length > 0 && (
+                <span className="absolute top-2.5 right-3 size-2 rounded-full bg-brand-pink" />
+              )}
+            </Link>
           </div>
 
-          <button
-            type="button"
-            onClick={comingSoon}
-            className="mt-3 flex h-11 items-center gap-2 text-base font-medium"
+          <Link
+            to="/enderecos"
+            aria-label={`Endereço de entrega: ${address ? addressLine(address) : "nenhum"}. Trocar`}
+            className="mt-3 flex h-11 w-fit max-w-full items-center gap-2 text-base font-medium"
           >
-            <MapPin className="size-5 text-brand-pink" strokeWidth={2} />
-            Rua das Flores, 120
-            <ChevronDown className="ml-1 size-4" strokeWidth={2.25} />
-          </button>
+            <MapPin className="size-5 shrink-0 text-brand-pink" strokeWidth={2} />
+            <span className="min-w-0 truncate">
+              {address ? addressLine(address) : "Adicionar endereço"}
+            </span>
+            <ChevronDown className="ml-1 size-4 shrink-0" strokeWidth={2.25} />
+          </Link>
 
           <h1 className="mt-2 text-[29px] leading-tight font-bold">O que vai ser hoje?</h1>
 
           <div className="mt-4 flex h-[54px] items-center gap-3 rounded-full bg-card pr-[5px] pl-5 text-foreground">
             <Search className="size-5 shrink-0" strokeWidth={2} />
             <input
-              ref={searchField}
               type="text"
               inputMode="search"
               enterKeyHint="search"
@@ -163,14 +128,13 @@ function Index() {
               onChange={(event) => changeText(event.target.value)}
               className="h-full min-w-0 flex-1 bg-transparent text-base outline-hidden placeholder:text-muted-foreground"
             />
-            <button
-              type="button"
+            <Link
+              to="/buscar"
               aria-label="Filtros"
-              onClick={comingSoon}
               className="flex size-11 shrink-0 items-center justify-center rounded-full bg-tint-mint text-brand"
             >
               <SlidersHorizontal className="size-5" strokeWidth={2} />
-            </button>
+            </Link>
           </div>
         </div>
       </header>
@@ -269,13 +233,13 @@ function Index() {
                 Limpar
               </Link>
             ) : (
-              <button
-                type="button"
-                onClick={comingSoon}
+              <Link
+                to="/buscar"
+                search={{ todas: "sim" }}
                 className="text-[15px] font-semibold text-secondary-foreground"
               >
                 Ver todas
-              </button>
+              </Link>
             )}
           </div>
 
@@ -283,40 +247,7 @@ function Index() {
             <ul className="mt-2 divide-y divide-border">
               {foundStores.map((store) => (
                 <li key={store.slug}>
-                  <Link
-                    to="/loja/$slug"
-                    params={{ slug: store.slug }}
-                    className="flex items-center gap-4 py-3.5"
-                  >
-                    <img
-                      src={store.photo}
-                      alt={store.alt}
-                      width={90}
-                      height={90}
-                      loading="lazy"
-                      className="size-[90px] shrink-0 rounded-[20px] object-cover"
-                    />
-                    <div className="min-w-0">
-                      <h3 className="truncate text-lg font-bold">{store.name}</h3>
-                      <p className="text-[15px] text-muted-foreground">{store.kind}</p>
-                      <div className="mt-1.5 flex items-center gap-3.5 text-sm text-muted-foreground">
-                        <span className="flex items-center gap-1 font-bold text-foreground">
-                          <Star className="size-4 fill-rating text-rating" />
-                          {store.rating}
-                        </span>
-                        <span className="flex items-center gap-1.5">
-                          <Clock className="size-4" strokeWidth={2} />
-                          {store.minutes} min
-                        </span>
-                        <span
-                          className={`flex items-center gap-1.5 ${store.deliveryCents === 0 ? "font-bold text-success" : ""}`}
-                        >
-                          <Bike className="size-4" strokeWidth={2} />
-                          {formatFee(store.deliveryCents)}
-                        </span>
-                      </div>
-                    </div>
-                  </Link>
+                  <StoreRow store={store} />
                 </li>
               ))}
             </ul>
@@ -337,8 +268,8 @@ function Index() {
                 {foundItems.map((item) => (
                   <li key={item.id}>
                     <Link
-                      to="/loja/$slug"
-                      params={{ slug: item.storeSlug }}
+                      to="/loja/$slug/$itemId"
+                      params={{ slug: item.storeSlug, itemId: item.id }}
                       className="flex items-center gap-4 py-3"
                     >
                       <img
@@ -369,47 +300,7 @@ function Index() {
         )}
       </main>
 
-      <nav
-        aria-label="Menu principal"
-        className="fixed bottom-0 left-1/2 grid w-full max-w-[480px] -translate-x-1/2 grid-cols-4 border-t border-border bg-card px-2 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]"
-      >
-        <Link
-          to="/"
-          aria-current="page"
-          onClick={() => setText("")}
-          className="flex flex-col items-center gap-1 text-xs font-bold text-foreground"
-        >
-          <span className="flex h-[30px] w-14 items-center justify-center rounded-full bg-tint-mint text-brand">
-            <House className="size-[22px]" strokeWidth={2} />
-          </span>
-          Início
-        </Link>
-        <button
-          type="button"
-          onClick={() => {
-            window.scrollTo({ top: 0 });
-            searchField.current?.focus();
-          }}
-          className={tabClass}
-        >
-          <span className="flex h-[30px] w-14 items-center justify-center">
-            <Search className="size-[22px]" strokeWidth={2} />
-          </span>
-          Buscar
-        </button>
-        <Link to="/pedido/$numero" params={{ numero: exampleOrder.number }} className={tabClass}>
-          <span className="flex h-[30px] w-14 items-center justify-center">
-            <ReceiptText className="size-[22px]" strokeWidth={2} />
-          </span>
-          Pedidos
-        </Link>
-        <button type="button" onClick={comingSoon} className={tabClass}>
-          <span className="flex h-[30px] w-14 items-center justify-center">
-            <User className="size-[22px]" strokeWidth={2} />
-          </span>
-          Perfil
-        </button>
-      </nav>
+      <BottomNav active="inicio" onHome={() => setText("")} />
     </div>
   );
 }

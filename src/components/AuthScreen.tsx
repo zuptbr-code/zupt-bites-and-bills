@@ -1,0 +1,44 @@
+import type { ReactNode } from "react";
+
+import { ZuptLogo } from "@/components/ZuptLogo";
+
+export const authMainButton =
+  "flex h-[58px] w-full items-center justify-center rounded-full bg-primary text-[17px] font-bold text-primary-foreground";
+export const authLink = "font-bold text-secondary-foreground";
+
+/** The green top with the logo and the white sheet used by the sign-in screens. */
+export function AuthScreen({
+  title,
+  subtitle,
+  children,
+  footer,
+}: {
+  title: string;
+  subtitle: string;
+  children: ReactNode;
+  footer: ReactNode;
+}) {
+  return (
+    <div className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col bg-brand">
+      <header className="relative overflow-hidden px-6 pt-7 pb-[86px] text-brand-foreground">
+        <div
+          aria-hidden
+          className="absolute -top-10 right-[-60px] h-[80px] w-[270px] rounded-[40px] bg-brand-soft"
+        />
+        <div
+          aria-hidden
+          className="absolute right-[-150px] bottom-[-170px] h-[320px] w-[320px] rotate-45 rounded-[48px] bg-brand-soft"
+        />
+        <div className="relative">
+          <ZuptLogo className="-ml-1 h-[62px] w-auto" />
+          <h1 className="mt-7 text-[28px] leading-tight font-bold">{title}</h1>
+          <p className="mt-1.5 text-base text-brand-foreground/85">{subtitle}</p>
+        </div>
+      </header>
+      <main className="relative -mt-7 flex flex-1 flex-col rounded-t-[28px] bg-card px-6 pt-7 pb-8">
+        {children}
+        <p className="mt-auto pt-10 text-center text-base text-muted-foreground">{footer}</p>
+      </main>
+    </div>
+  );
+}

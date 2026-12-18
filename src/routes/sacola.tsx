@@ -1,8 +1,18 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, MapPin, Minus, Plus, QrCode, ShoppingBag } from "lucide-react";
+import {
+  ArrowLeft,
+  Banknote,
+  CreditCard,
+  MapPin,
+  Minus,
+  Plus,
+  QrCode,
+  ShoppingBag,
+} from "lucide-react";
 
 import { useApp } from "@/components/AppProvider";
-import { formatBRL, formatFee } from "@/lib/cart";
+import { addressLine } from "@/lib/addresses";
+import { changeCents, formatBRL, formatFee, paymentLabel } from "@/lib/cart";
 import { exampleOrder, getStore } from "@/lib/sample-data";
 
 export const Route = createFileRoute("/sacola")({
@@ -23,7 +33,8 @@ const stepButton = "flex size-11 items-center justify-center rounded-full bg-tin
 const backButton = "flex size-11 shrink-0 items-center justify-center rounded-full bg-tint-mint text-brand";
 
 function BagPage() {
-  const { ready, cart, lines, totals, setQty, placeOrder, comingSoon } = useApp();
+  const { ready, cart, lines, totals, notes, address, payment, setQty, placeOrder, comingSoon, notify } =
+    useApp();
   const navigate = useNavigate();
   const store = cart.storeSlug ? getStore(cart.storeSlug) : undefined;
 
@@ -60,6 +71,15 @@ function BagPage() {
   }
 
   const belowMinimum = totals.missingForMinimumCents > 0;
+  const PaymentIcon = { pix: QrCode, cartao: CreditCard, dinheiro: Banknote }[payment.method];
+  const paymentHints = {
+    pix: "Você paga quando chegar",
+    cartao: "Débito ou crédito, na maquininha",
+    dinheiro:
+      payment.cashCents !== null && (changeCents(totals.totalCents, payment.cashCents) ?? 0) > 0
+        ? `Troco para ${formatBRL(payment.cashCents)}`
+        : "Sem troco",
+  };
   const shares = [
     { name: "Loja", cents: totals.storeCents, color: "bg-brand" },
     { name: "Entregador", cents: totals.courierCents, color: "bg-sun-deep" },
@@ -95,6 +115,11 @@ function BagPage() {
               <div className="min-w-0">
                 <h2 className="truncate text-[17px] font-bold">{item.name}</h2>
                 <p className="text-[15px] text-muted-foreground">{formatBRL(totalCents)}</p>
+                {notes[item.id] && (
+                  <p className="line-clamp-2 text-sm break-words text-muted-foreground">
+                    Obs.: {notes[item.id]}
+                  </p>
+                )}
               </div>
               <div className="flex items-center">
                 <button
@@ -154,34 +179,40 @@ function BagPage() {
             <MapPin className="size-5" strokeWidth={2} />
           </span>
           <div className="min-w-0 leading-snug">
-            <p className="truncate text-base font-semibold">Rua das Flores, 120</p>
+            <p className="truncate text-base font-semibold">
+              {address ? addressLine(address) : "Escolha o endereço"}
+            </p>
             <p className="truncate text-[15px] text-muted-foreground">
               Chega em {store.minutes} a {store.minutes + 10} min
             </p>
           </div>
-          <button
-            type="button"
-            onClick={comingSoon}
-            className="h-11 px-1 text-[15px] font-semibold text-secondary-foreground"
+          <Link
+            to="/enderecos"
+            search={{ de: "sacola" }}
+            aria-label="Trocar o endereço"
+            className="flex h-11 items-center px-1 text-[15px] font-semibold text-secondary-foreground"
           >
             Trocar
-          </button>
+          </Link>
         </div>
         <div className="mt-4 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
           <span className="flex size-11 items-center justify-center rounded-[12px] bg-tint-mint text-brand">
-            <QrCode className="size-5" strokeWidth={2} />
+            <PaymentIcon className="size-5" strokeWidth={2} />
           </span>
           <div className="min-w-0 leading-snug">
-            <p className="truncate text-base font-semibold">Pix na entrega</p>
-            <p className="truncate text-[15px] text-muted-foreground">Você paga quando chegar</p>
+            <p className="truncate text-base font-semibold">{paymentLabel[payment.method]}</p>
+            <p className="truncate text-[15px] text-muted-foreground">
+              {paymentHints[payment.method]}
+            </p>
           </div>
-          <button
-            type="button"
-            onClick={comingSoon}
-            className="h-11 px-1 text-[15px] font-semibold text-secondary-foreground"
+          <Link
+            to="/pagamento"
+            search={{ de: "sacola" }}
+            aria-label="Trocar a forma de pagamento"
+            className="flex h-11 items-center px-1 text-[15px] font-semibold text-secondary-foreground"
           >
             Trocar
-          </button>
+          </Link>
         </div>
 
         <dl className="mt-4 space-y-1.5 border-t border-border pt-4">
@@ -231,12 +262,22 @@ function BagPage() {
             {formatBRL(totals.minOrderCents)}.
           </p>
         )}
+        {!belowMinimum && !address && (
+          <p role="status" className="mb-2 text-center text-sm text-muted-foreground">
+            Escolha o endereço de entrega para fazer o pedido.
+          </p>
+        )}
         <button
           type="button"
-          disabled={belowMinimum}
+          disabled={belowMinimum || !address}
           onClick={() => {
-            placeOrder();
-            void navigate({ to: "/pedido/$numero", params: { numero: exampleOrder.number } });
+            if (!placeOrder()) return;
+            notify("Pedido enviado", `${store.name} recebeu o seu pedido. Acompanhe cada etapa até a sua casa.`);
+            void navigate({
+              to: "/pedido/$numero",
+              params: { numero: exampleOrder.number },
+              search: { etapa: "aceito" },
+            });
           }}
           className="flex h-[58px] w-full items-center justify-between rounded-full bg-primary px-6 text-[17px] font-bold text-primary-foreground disabled:bg-muted disabled:text-muted-foreground"
         >

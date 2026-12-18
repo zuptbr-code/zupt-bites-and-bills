@@ -77,21 +77,29 @@ function StorePage() {
   const renderItem = (item: MenuItem) => {
     const qty = cart.items[item.id] ?? 0;
     return (
-      <li key={item.id} className="flex items-center justify-between gap-4 py-5">
-        <div className="min-w-0">
-          <h3 className="text-lg font-bold">{item.name}</h3>
-          <p className="mt-1 text-[15px] leading-snug text-muted-foreground">{item.description}</p>
-          <p className="mt-2 text-[17px] font-bold">{formatBRL(item.priceCents)}</p>
-        </div>
-        <div className="relative shrink-0">
+      <li key={item.id} className="relative py-5">
+        <Link
+          to="/loja/$slug/$itemId"
+          params={{ slug: store.slug, itemId: item.id }}
+          className="flex items-center justify-between gap-4"
+        >
+          <span className="block min-w-0">
+            <span className="block text-lg font-bold">{item.name}</span>
+            <span className="mt-1 block text-[15px] leading-snug text-muted-foreground">
+              {item.description}
+            </span>
+            <span className="mt-2 block text-[17px] font-bold">{formatBRL(item.priceCents)}</span>
+          </span>
           <img
             src={item.photo}
             alt={item.alt}
             width={112}
             height={112}
             loading="lazy"
-            className="size-28 rounded-3xl object-cover"
+            className="size-28 shrink-0 rounded-3xl object-cover"
           />
+        </Link>
+        <div className="absolute right-0 bottom-5">
           <button
             type="button"
             aria-label={

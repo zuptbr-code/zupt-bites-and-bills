@@ -1,0 +1,286 @@
+import { Link, createFileRoute } from "@tanstack/react-router";
+import { History, Plus, Search, X } from "lucide-react";
+import { useState } from "react";
+import { z } from "zod";
+
+import { useApp } from "@/components/AppProvider";
+import { BagLink } from "@/components/BagLink";
+import { BottomNav } from "@/components/BottomNav";
+import { categories } from "@/components/categories";
+import { StoreRow } from "@/components/StoreRow";
+import { formatBRL } from "@/lib/cart";
+import { pageHead } from "@/lib/head";
+import { getStore } from "@/lib/sample-data";
+import { searchCatalog, storeFilters } from "@/lib/search";
+
+export const Route = createFileRoute("/buscar")({
+  validateSearch: z.object({
+    q: z.string().optional(),
+    filtros: z.string().optional(),
+    categoria: z.string().optional(),
+    todas: z.string().optional(),
+  }),
+  head: () =>
+    pageHead("Buscar | Zupt", "Busque lojas e itens perto de você e filtre por tempo, entrega e nota."),
+  component: SearchPage,
+});
+
+function SearchPage() {
+  const { q, filtros, categoria, todas } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const { cart, totals, add, recentSearches, rememberSearch } = useApp();
+  const [text, setText] = useState(q ?? "");
+
+  const filters = (filtros ?? "")
+    .split(",")
+    .filter((id) => storeFilters.some((filter) => filter.id === id));
+  const category = categories.find((item) => item.id === categoria);
+  const typed = text.trim().length > 0;
+  const browsing = typed || filters.length > 0 || category !== undefined || todas === "sim";
+  const found = searchCatalog({
+    term: text,
+    filters,
+    ...(category ? { category: category.id } : {}),
+  });
+  const nothing = found.stores.length === 0 && found.items.length === 0;
+
+  const changeText = (value: string) => {
+    setText(value);
+    void navigate({
+      to: ".",
+      search: (prev) => ({ ...prev, q: value.trim() ? value : undefined }),
+      replace: true,
+    });
+  };
+
+  const toggleFilter = (id: string) => {
+    const next = filters.includes(id) ? filters.filter((item) => item !== id) : [...filters, id];
+    void navigate({
+      to: ".",
+      search: (prev) => ({ ...prev, filtros: next.length > 0 ? next.join(",") : undefined }),
+      replace: true,
+    });
+  };
+
+  const clearAll = () => {
+    setText("");
+    void navigate({ to: ".", search: {}, replace: true });
+  };
+
+  const remember = () => rememberSearch(text);
+
+  return (
+    <div
+      className={`mx-auto min-h-screen w-full max-w-[480px] bg-background ${totals.count > 0 ? "pb-44" : "pb-24"}`}
+    >
+      <header className="bg-brand px-5 pt-5 pb-[22px] text-brand-foreground">
+        <h1 className="text-2xl font-bold">Buscar</h1>
+        <form
+          role="search"
+          onSubmit={(event) => {
+            event.preventDefault();
+            remember();
+          }}
+          className="mt-3.5 flex h-[54px] items-center gap-3 rounded-full bg-card pr-[5px] pl-5 text-foreground"
+        >
+          <Search className="size-5 shrink-0" strokeWidth={2} />
+          <input
+            type="text"
+            inputMode="search"
+            enterKeyHint="search"
+            aria-label="Buscar prato ou loja"
+            placeholder="Buscar prato ou loja"
+            value={text}
+            onChange={(event) => changeText(event.target.value)}
+            className="h-full min-w-0 flex-1 bg-transparent text-base font-semibold outline-hidden placeholder:font-normal placeholder:text-muted-foreground"
+          />
+          {typed && (
+            <button
+              type="button"
+              aria-label="Apagar o texto"
+              onClick={() => changeText("")}
+              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-tint-mint text-brand"
+            >
+              <X className="size-5" strokeWidth={2.25} />
+            </button>
+          )}
+        </form>
+      </header>
+
+      <div
+        role="group"
+        aria-label="Filtros"
+        className="flex gap-2 overflow-x-auto px-5 pt-4 pb-1 [scrollbar-width:none]"
+      >
+        {storeFilters.map((filter) => {
+          const on = filters.includes(filter.id);
+          return (
+            <button
+              key={filter.id}
+              type="button"
+              aria-pressed={on}
+              onClick={() => toggleFilter(filter.id)}
+              className={`h-11 shrink-0 rounded-full border px-4 text-[15px] font-semibold whitespace-nowrap ${on ? "border-brand bg-brand text-brand-foreground" : "border-border bg-card"}`}
+            >
+              {filter.name}
+            </button>
+          );
+        })}
+      </div>
+
+      <main className="px-5">
+        {!browsing && (
+          <>
+            {recentSearches.length > 0 && (
+              <section className="mt-5">
+                <h2 className="text-[22px] font-bold">Buscas recentes</h2>
+                <ul className="mt-1 divide-y divide-border">
+                  {recentSearches.map((term) => (
+                    <li key={term}>
+                      <button
+                        type="button"
+                        onClick={() => changeText(term)}
+                        className="flex h-[52px] w-full items-center gap-3 text-left text-base"
+                      >
+                        <History className="size-5 shrink-0 text-muted-foreground" strokeWidth={2} />
+                        <span className="min-w-0 truncate">{term}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            <section className="mt-7">
+              <h2 className="text-[22px] font-bold">Categorias</h2>
+              <div className="mt-4 grid grid-cols-4 gap-2">
+                {categories.map(({ id, name, icon: Icon, tint }) => (
+                  <Link
+                    key={id}
+                    to="/buscar"
+                    search={{ categoria: id }}
+                    replace
+                    className="flex flex-col items-center gap-2"
+                  >
+                    <span
+                      className={`flex size-[74px] items-center justify-center rounded-[22px] text-brand ${tint}`}
+                    >
+                      <Icon size={31} strokeWidth={1.5} />
+                    </span>
+                    <span className="text-[15px] font-medium">{name}</span>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          </>
+        )}
+
+        {browsing && nothing && (
+          <section className="mt-12 flex flex-col items-center text-center">
+            <span className="flex size-20 items-center justify-center rounded-full bg-tint-mint text-brand">
+              <Search size={34} strokeWidth={1.5} />
+            </span>
+            <h2 className="mt-5 text-[22px] font-bold">Nada por aqui</h2>
+            <p role="status" className="mt-1.5 text-base text-muted-foreground">
+              {typed
+                ? `Não achamos lojas nem itens para "${text.trim()}".`
+                : category
+                  ? `Ainda não há lojas de ${category.name} com esses filtros.`
+                  : "Nenhuma loja combina com esses filtros."}
+            </p>
+            <button
+              type="button"
+              onClick={clearAll}
+              className="mt-6 h-12 rounded-full bg-primary px-6 text-base font-bold text-primary-foreground"
+            >
+              Limpar busca
+            </button>
+          </section>
+        )}
+
+        {browsing && found.stores.length > 0 && (
+          <section className="mt-4">
+            <div className="flex items-baseline justify-between">
+              <h2 className="text-[22px] font-bold">{category ? category.name : "Lojas"}</h2>
+              {(category || todas === "sim") && (
+                <button
+                  type="button"
+                  onClick={clearAll}
+                  className="text-[15px] font-semibold text-secondary-foreground"
+                >
+                  Limpar
+                </button>
+              )}
+            </div>
+            <ul className="mt-1 divide-y divide-border">
+              {found.stores.map((store) => (
+                <li key={store.slug}>
+                  <StoreRow store={store} onOpen={remember} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {browsing && found.items.length > 0 && (
+          <section className="mt-3">
+            <h2 className="text-[22px] font-bold">Itens</h2>
+            <ul className="mt-1 divide-y divide-border">
+              {found.items.map((item) => {
+                const qty = cart.items[item.id] ?? 0;
+                return (
+                  <li key={item.id} className="flex items-center gap-3.5 py-3.5">
+                    <Link
+                      to="/loja/$slug/$itemId"
+                      params={{ slug: item.storeSlug, itemId: item.id }}
+                      onClick={remember}
+                      className="flex min-w-0 flex-1 items-center gap-3.5"
+                    >
+                      <img
+                        src={item.photo}
+                        alt={item.alt}
+                        width={76}
+                        height={76}
+                        loading="lazy"
+                        className="size-[76px] shrink-0 rounded-[18px] object-cover"
+                      />
+                      <span className="min-w-0 leading-snug">
+                        <span className="block truncate text-[17px] font-bold">{item.name}</span>
+                        <span className="block truncate text-[15px] text-muted-foreground">
+                          {getStore(item.storeSlug)?.name}
+                        </span>
+                        <span className="mt-0.5 block text-base font-bold">
+                          {formatBRL(item.priceCents)}
+                        </span>
+                      </span>
+                    </Link>
+                    <button
+                      type="button"
+                      aria-label={
+                        qty > 0
+                          ? `Adicionar mais um ${item.name}, ${qty} na sacola`
+                          : `Adicionar ${item.name}`
+                      }
+                      onClick={() => add([{ itemId: item.id, qty: 1 }])}
+                      className={`flex size-11 shrink-0 items-center justify-center rounded-full text-base font-bold ${qty > 0 ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}
+                    >
+                      {qty > 0 ? qty : <Plus className="size-5" strokeWidth={2.5} />}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+      </main>
+
+      <BottomNav active="buscar">
+        {totals.count > 0 && (
+          <div className="bg-background px-5 pt-2 pb-3">
+            <BagLink />
+          </div>
+        )}
+      </BottomNav>
+    </div>
+  );
+}

@@ -9,8 +9,12 @@ import hamburguer from "@/assets/hamburguer.jpg.asset.json";
 import hamburguerBatata from "@/assets/hamburguer-batata.jpg.asset.json";
 import hamburguerDuplo from "@/assets/hamburguer-duplo.jpg.asset.json";
 import lasanha from "@/assets/lasanha.jpg.asset.json";
+import leite from "@/assets/leite.jpg.asset.json";
 import massa from "@/assets/massa.jpg.asset.json";
+import nhoque from "@/assets/nhoque.jpg.asset.json";
 import paoCaseiro from "@/assets/pao-caseiro.jpg.asset.json";
+import queijoMinas from "@/assets/queijo-minas.jpg.asset.json";
+import tiramisu from "@/assets/tiramisu.jpg.asset.json";
 
 export const photos = {
   hamburguerBatata: hamburguerBatata.url,
@@ -24,4 +28,8 @@ export const photos = {
   cesta: cesta.url,
   paoCaseiro: paoCaseiro.url,
   amigos: amigos.url,
+  nhoque: nhoque.url,
+  tiramisu: tiramisu.url,
+  queijoMinas: queijoMinas.url,
+  leite: leite.url,
 } as const;

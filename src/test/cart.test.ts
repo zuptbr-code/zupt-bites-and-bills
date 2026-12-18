@@ -3,13 +3,18 @@ import { describe, expect, it } from "vitest";
 import {
   addToCart,
   cartTotals,
+  centsFromDigits,
+  changeCents,
   countItems,
   emptyCart,
   formatBRL,
+  itemTotalCents,
+  orderTotals,
   replaceCart,
   setQuantity,
 } from "@/lib/cart";
-import { lastOrder } from "@/lib/sample-data";
+import { searchCatalog } from "@/lib/search";
+import { lastOrder, pastOrders } from "@/lib/sample-data";
 
 const ownerCheck = replaceCart([
   { itemId: "brasa-classico", qty: 2 },
@@ -62,10 +67,10 @@ describe("cart rules", () => {
   });
 
   it("refuses an item from another store until the cart is replaced", () => {
-    const result = addToCart(ownerCheck, [{ itemId: "lasanha-bolonhesa", qty: 1 }]);
+    const result = addToCart(ownerCheck, [{ itemId: "lasanha-da-casa", qty: 1 }]);
     expect(result).toEqual({ ok: false, storeSlug: "cantina-da-nona" });
-    const switched = replaceCart([{ itemId: "lasanha-bolonhesa", qty: 1 }]);
-    expect(switched).toEqual({ storeSlug: "cantina-da-nona", items: { "lasanha-bolonhesa": 1 } });
+    const switched = replaceCart([{ itemId: "lasanha-da-casa", qty: 1 }]);
+    expect(switched).toEqual({ storeSlug: "cantina-da-nona", items: { "lasanha-da-casa": 1 } });
   });
 
   it("repeats the last order as 1 Brasa Clássico and 1 Batata rústica", () => {
@@ -74,5 +79,39 @@ describe("cart rules", () => {
       ok: true,
       cart: { storeSlug: "brasa-do-bairro", items: { "brasa-classico": 1, "batata-rustica": 1 } },
     });
+  });
+});
+
+describe("payment and order rules", () => {
+  it("works out the change for cash: R$ 100,00 on R$ 91,70 leaves R$ 8,30", () => {
+    const total = cartTotals(ownerCheck).totalCents;
+    expect(formatBRL(changeCents(total, centsFromDigits("R$ 100,00")) ?? -1)).toBe("R$ 8,30");
+    expect(changeCents(total, 9170)).toBe(0);
+    expect(changeCents(total, 5000)).toBeNull();
+  });
+
+  it("prices the add button by quantity: 2 Brasa Clássico are R$ 57,80", () => {
+    expect(formatBRL(itemTotalCents("brasa-classico", 2))).toBe("R$ 57,80");
+  });
+
+  it("matches the totals of the earlier orders", () => {
+    const totals = pastOrders.map((order) => formatBRL(orderTotals(order.lines).totalCents));
+    expect(totals).toEqual(["R$ 49,80", "R$ 39,00", "R$ 83,40"]);
+  });
+});
+
+describe("search rules", () => {
+  it("splits the result into stores and items", () => {
+    const found = searchCatalog({ term: "brasa", filters: [] });
+    expect(found.stores.map((store) => store.name)).toEqual(["Brasa do Bairro"]);
+    expect(found.items.map((item) => item.name)).toEqual(["Brasa Clássico", "Brasa Duplo"]);
+  });
+
+  it("filters by time and free delivery", () => {
+    const quick = searchCatalog({ term: "", filters: ["ate30"] });
+    expect(quick.stores.map((store) => store.slug)).toEqual(["brasa-do-bairro"]);
+    const free = searchCatalog({ term: "", filters: ["gratis"] });
+    expect(free.stores.map((store) => store.slug)).toEqual(["cantina-da-nona"]);
+    expect(searchCatalog({ term: "", filters: ["ate30", "gratis"] }).stores).toEqual([]);
   });
 });

@@ -60,7 +60,7 @@ export const stores: Store[] = [
     photo: photos.massa,
     cover: photos.massa,
     alt: "Prato de massa com molho de tomate e manjericão",
-    sections: ["Massas"],
+    sections: ["Massas", "Sobremesas"],
   },
   {
     slug: "mercado-sol",
@@ -75,7 +75,7 @@ export const stores: Store[] = [
     photo: photos.cesta,
     cover: photos.cesta,
     alt: "Cesta com pão, frutas e verduras",
-    sections: ["Hortifruti", "Padaria"],
+    sections: ["Hortifruti", "Padaria", "Laticínios"],
   },
 ];
 
@@ -131,14 +131,34 @@ export const menuItems: MenuItem[] = [
     alt: "Espaguete com molho de tomate e manjericão",
   },
   {
-    id: "lasanha-bolonhesa",
+    id: "lasanha-da-casa",
     storeSlug: "cantina-da-nona",
     section: "Massas",
-    name: "Lasanha à bolonhesa",
+    name: "Lasanha da casa",
     description: "Massa fresca, molho de carne e queijo gratinado",
-    priceCents: 4290,
+    priceCents: 3900,
     photo: photos.lasanha,
-    alt: "Fatia de lasanha à bolonhesa",
+    alt: "Fatia de lasanha com molho de carne",
+  },
+  {
+    id: "nhoque-ao-pesto",
+    storeSlug: "cantina-da-nona",
+    section: "Massas",
+    name: "Nhoque ao pesto",
+    description: "Nhoque de batata, pesto de manjericão e parmesão",
+    priceCents: 3690,
+    photo: photos.nhoque,
+    alt: "Nhoque com pesto de manjericão",
+  },
+  {
+    id: "tiramisu",
+    storeSlug: "cantina-da-nona",
+    section: "Sobremesas",
+    name: "Tiramisù",
+    description: "Creme de mascarpone, café e cacau",
+    priceCents: 1890,
+    photo: photos.tiramisu,
+    alt: "Fatia de tiramisù com cacau",
   },
   {
     id: "cesta-da-semana",
@@ -159,6 +179,26 @@ export const menuItems: MenuItem[] = [
     priceCents: 1490,
     photo: photos.paoCaseiro,
     alt: "Pão caseiro fatiado",
+  },
+  {
+    id: "queijo-minas",
+    storeSlug: "mercado-sol",
+    section: "Laticínios",
+    name: "Queijo minas frescal",
+    description: "Peça de 500 g",
+    priceCents: 2990,
+    photo: photos.queijoMinas,
+    alt: "Queijo minas frescal numa tábua",
+  },
+  {
+    id: "leite-integral",
+    storeSlug: "mercado-sol",
+    section: "Laticínios",
+    name: "Leite integral",
+    description: "Garrafa de 1 litro",
+    priceCents: 660,
+    photo: photos.leite,
+    alt: "Garrafa e copo de leite",
   },
 ];
 
@@ -184,7 +224,183 @@ export const exampleOrder = {
   deliveryCode: "4821",
   arrival: "19:42",
   times: ["19:10", "19:14", "19:33", "19:42"],
+  lines: [
+    { itemId: "brasa-classico", qty: 2 },
+    { itemId: "batata-rustica", qty: 1 },
+    { itemId: "guarana-lata", qty: 2 },
+  ] as OrderLine[],
+  refusalReason: "A loja está sem um dos itens do pedido.",
 };
+
+export type OrderLine = { itemId: string; qty: number; note?: string };
+
+export type OrderRecord = {
+  number: string;
+  storeSlug: string;
+  date: string;
+  delivered: boolean;
+  /** Replaces the list of item names on the orders screen. */
+  summary?: string;
+  lines: OrderLine[];
+};
+
+// EXEMPLO: the "Anteriores" list on the orders screen.
+export const pastOrders: OrderRecord[] = [
+  {
+    number: "1031",
+    storeSlug: "brasa-do-bairro",
+    date: "12 de dezembro",
+    delivered: true,
+    lines: [
+      { itemId: "brasa-classico", qty: 1 },
+      { itemId: "batata-rustica", qty: 1 },
+    ],
+  },
+  {
+    number: "1024",
+    storeSlug: "cantina-da-nona",
+    date: "8 de dezembro",
+    delivered: true,
+    lines: [{ itemId: "lasanha-da-casa", qty: 1 }],
+  },
+  {
+    number: "1017",
+    storeSlug: "mercado-sol",
+    date: "2 de dezembro",
+    delivered: true,
+    summary: "6 itens de mercado",
+    lines: [
+      { itemId: "pao-caseiro", qty: 2 },
+      { itemId: "queijo-minas", qty: 1 },
+      { itemId: "leite-integral", qty: 3 },
+    ],
+  },
+];
+
+export function findOrder(number: string): OrderRecord | undefined {
+  if (number === exampleOrder.number) {
+    return {
+      number,
+      storeSlug: exampleOrder.storeSlug,
+      date: "Hoje",
+      delivered: false,
+      lines: exampleOrder.lines,
+    };
+  }
+  return pastOrders.find((order) => order.number === number);
+}
+
+// EXEMPLO: the customer shown on the profile screen.
+export const customer = { name: "Marina", phone: "(35) 90000-0000" };
+
+export type Address = {
+  id: string;
+  label: string;
+  street: string;
+  number: string;
+  complement: string;
+  district: string;
+  city: string;
+  reference: string;
+};
+
+// EXEMPLO: the addresses the customer starts with.
+export const sampleAddresses: Address[] = [
+  {
+    id: "casa",
+    label: "Casa",
+    street: "Rua das Flores",
+    number: "120",
+    complement: "",
+    district: "Centro",
+    city: "Pouso Alegre",
+    reference: "perto da praça",
+  },
+  {
+    id: "trabalho",
+    label: "Trabalho",
+    street: "Avenida Brasil",
+    number: "900",
+    complement: "sala 12",
+    district: "Jardim Novo",
+    city: "Pouso Alegre",
+    reference: "",
+  },
+];
+
+export type Notice = {
+  id: string;
+  group: "Hoje" | "Antes";
+  title: string;
+  text: string;
+  when: string;
+  icon: "z" | "star";
+  opens: "pedido" | "avaliar" | "resumo";
+  orderNumber: string;
+  unread: boolean;
+};
+
+// EXEMPLO: the notices behind the bell.
+export const sampleNotices: Notice[] = [
+  {
+    id: "saiu",
+    group: "Hoje",
+    title: "Rafael saiu com o seu pedido",
+    text: "Chega às 19:42. O código de entrega está no pedido.",
+    when: "19:33",
+    icon: "z",
+    opens: "pedido",
+    orderNumber: "1042",
+    unread: true,
+  },
+  {
+    id: "preparando",
+    group: "Hoje",
+    title: "A Brasa do Bairro está preparando",
+    text: "Pedido 1042",
+    when: "19:14",
+    icon: "z",
+    opens: "pedido",
+    orderNumber: "1042",
+    unread: false,
+  },
+  {
+    id: "aceito",
+    group: "Hoje",
+    title: "Pedido aceito",
+    text: "A loja aceitou o pedido 1042",
+    when: "19:10",
+    icon: "z",
+    opens: "pedido",
+    orderNumber: "1042",
+    unread: false,
+  },
+  {
+    id: "avaliar",
+    group: "Antes",
+    title: "Como foi a Brasa do Bairro?",
+    text: "Dê uma nota para o pedido de 12 de dezembro",
+    when: "12 dez",
+    icon: "star",
+    opens: "avaliar",
+    orderNumber: "1031",
+    unread: false,
+  },
+  {
+    id: "entregue",
+    group: "Antes",
+    title: "Pedido entregue",
+    text: "Cantina da Nona, R$ 39,00",
+    when: "8 dez",
+    icon: "z",
+    opens: "resumo",
+    orderNumber: "1024",
+    unread: false,
+  },
+];
+
+// EXEMPLO: what the search screen shows before anything is typed.
+export const sampleSearches = ["Hambúrguer", "Lasanha", "Pão caseiro"];
 
 export function getStore(slug: string) {
   return stores.find((store) => store.slug === slug);

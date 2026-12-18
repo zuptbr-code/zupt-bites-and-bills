@@ -45,6 +45,8 @@
   --color-tint-cream: var(--tint-cream);
   --color-rating: var(--rating);
   --color-success: var(--success);
+  --color-google-border: var(--google-border);
+  --color-google-text: var(--google-text);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -123,6 +125,9 @@
   --tint-cream: oklch(0.9579 0.0495 88.08);
   --rating: oklch(0.7585 0.1595 67.63);
   --success: oklch(0.5154 0.1102 156.8);
+  /* Google sign-in button, set by Google's brand rules */
+  --google-border: oklch(0.5616 0.0036 165.1);
+  --google-text: oklch(0.2393 0 0);
   --chart-1: var(--primary);
   --chart-2: var(--brand);
   --chart-3: var(--rating);

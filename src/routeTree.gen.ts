@@ -10,18 +10,88 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AjudaRouteImport } from './routes/ajuda'
+import { Route as AvisosRouteImport } from './routes/avisos'
+import { Route as BuscarRouteImport } from './routes/buscar'
+import { Route as CriarContaRouteImport } from './routes/criar-conta'
+import { Route as EntrarRouteImport } from './routes/entrar'
+import { Route as EsqueciSenhaRouteImport } from './routes/esqueci-senha'
+import { Route as PagamentoRouteImport } from './routes/pagamento'
+import { Route as PedidosRouteImport } from './routes/pedidos'
+import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as SacolaRouteImport } from './routes/sacola'
+import { Route as EnderecosIndexRouteImport } from './routes/enderecos.index'
+import { Route as EnderecosIdRouteImport } from './routes/enderecos.$id'
 import { Route as LojaSlugRouteImport } from './routes/loja.$slug'
 import { Route as PedidoNumeroRouteImport } from './routes/pedido.$numero'
+import { Route as LojaSlugItemIdRouteImport } from './routes/loja.$slug_.$itemId'
+import { Route as PedidoNumeroAvaliarRouteImport } from './routes/pedido.$numero_.avaliar'
+import { Route as PedidoNumeroProblemaRouteImport } from './routes/pedido.$numero_.problema'
+import { Route as PedidoNumeroResumoRouteImport } from './routes/pedido.$numero_.resumo'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AjudaRoute = AjudaRouteImport.update({
+  id: '/ajuda',
+  path: '/ajuda',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AvisosRoute = AvisosRouteImport.update({
+  id: '/avisos',
+  path: '/avisos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BuscarRoute = BuscarRouteImport.update({
+  id: '/buscar',
+  path: '/buscar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CriarContaRoute = CriarContaRouteImport.update({
+  id: '/criar-conta',
+  path: '/criar-conta',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EntrarRoute = EntrarRouteImport.update({
+  id: '/entrar',
+  path: '/entrar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EsqueciSenhaRoute = EsqueciSenhaRouteImport.update({
+  id: '/esqueci-senha',
+  path: '/esqueci-senha',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PagamentoRoute = PagamentoRouteImport.update({
+  id: '/pagamento',
+  path: '/pagamento',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PedidosRoute = PedidosRouteImport.update({
+  id: '/pedidos',
+  path: '/pedidos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PerfilRoute = PerfilRouteImport.update({
+  id: '/perfil',
+  path: '/perfil',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SacolaRoute = SacolaRouteImport.update({
   id: '/sacola',
   path: '/sacola',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnderecosIndexRoute = EnderecosIndexRouteImport.update({
+  id: '/enderecos/',
+  path: '/enderecos/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnderecosIdRoute = EnderecosIdRouteImport.update({
+  id: '/enderecos/$id',
+  path: '/enderecos/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LojaSlugRoute = LojaSlugRouteImport.update({
@@ -34,39 +104,177 @@ const PedidoNumeroRoute = PedidoNumeroRouteImport.update({
   path: '/pedido/$numero',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LojaSlugItemIdRoute = LojaSlugItemIdRouteImport.update({
+  id: '/loja/$slug_/$itemId',
+  path: '/loja/$slug/$itemId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PedidoNumeroAvaliarRoute = PedidoNumeroAvaliarRouteImport.update({
+  id: '/pedido/$numero_/avaliar',
+  path: '/pedido/$numero/avaliar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PedidoNumeroProblemaRoute = PedidoNumeroProblemaRouteImport.update({
+  id: '/pedido/$numero_/problema',
+  path: '/pedido/$numero/problema',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PedidoNumeroResumoRoute = PedidoNumeroResumoRouteImport.update({
+  id: '/pedido/$numero_/resumo',
+  path: '/pedido/$numero/resumo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/ajuda': typeof AjudaRoute
+  '/avisos': typeof AvisosRoute
+  '/buscar': typeof BuscarRoute
+  '/criar-conta': typeof CriarContaRoute
+  '/entrar': typeof EntrarRoute
+  '/esqueci-senha': typeof EsqueciSenhaRoute
+  '/pagamento': typeof PagamentoRoute
+  '/pedidos': typeof PedidosRoute
+  '/perfil': typeof PerfilRoute
   '/sacola': typeof SacolaRoute
+  '/enderecos/$id': typeof EnderecosIdRoute
   '/loja/$slug': typeof LojaSlugRoute
   '/pedido/$numero': typeof PedidoNumeroRoute
+  '/enderecos/': typeof EnderecosIndexRoute
+  '/loja/$slug/$itemId': typeof LojaSlugItemIdRoute
+  '/pedido/$numero/avaliar': typeof PedidoNumeroAvaliarRoute
+  '/pedido/$numero/problema': typeof PedidoNumeroProblemaRoute
+  '/pedido/$numero/resumo': typeof PedidoNumeroResumoRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/ajuda': typeof AjudaRoute
+  '/avisos': typeof AvisosRoute
+  '/buscar': typeof BuscarRoute
+  '/criar-conta': typeof CriarContaRoute
+  '/entrar': typeof EntrarRoute
+  '/esqueci-senha': typeof EsqueciSenhaRoute
+  '/pagamento': typeof PagamentoRoute
+  '/pedidos': typeof PedidosRoute
+  '/perfil': typeof PerfilRoute
   '/sacola': typeof SacolaRoute
+  '/enderecos/$id': typeof EnderecosIdRoute
   '/loja/$slug': typeof LojaSlugRoute
   '/pedido/$numero': typeof PedidoNumeroRoute
+  '/enderecos': typeof EnderecosIndexRoute
+  '/loja/$slug/$itemId': typeof LojaSlugItemIdRoute
+  '/pedido/$numero/avaliar': typeof PedidoNumeroAvaliarRoute
+  '/pedido/$numero/problema': typeof PedidoNumeroProblemaRoute
+  '/pedido/$numero/resumo': typeof PedidoNumeroResumoRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/ajuda': typeof AjudaRoute
+  '/avisos': typeof AvisosRoute
+  '/buscar': typeof BuscarRoute
+  '/criar-conta': typeof CriarContaRoute
+  '/entrar': typeof EntrarRoute
+  '/esqueci-senha': typeof EsqueciSenhaRoute
+  '/pagamento': typeof PagamentoRoute
+  '/pedidos': typeof PedidosRoute
+  '/perfil': typeof PerfilRoute
   '/sacola': typeof SacolaRoute
+  '/enderecos/$id': typeof EnderecosIdRoute
   '/loja/$slug': typeof LojaSlugRoute
   '/pedido/$numero': typeof PedidoNumeroRoute
+  '/enderecos/': typeof EnderecosIndexRoute
+  '/loja/$slug_/$itemId': typeof LojaSlugItemIdRoute
+  '/pedido/$numero_/avaliar': typeof PedidoNumeroAvaliarRoute
+  '/pedido/$numero_/problema': typeof PedidoNumeroProblemaRoute
+  '/pedido/$numero_/resumo': typeof PedidoNumeroResumoRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/sacola' | '/loja/$slug' | '/pedido/$numero'
+  fullPaths:
+    | '/'
+    | '/ajuda'
+    | '/avisos'
+    | '/buscar'
+    | '/criar-conta'
+    | '/entrar'
+    | '/esqueci-senha'
+    | '/pagamento'
+    | '/pedidos'
+    | '/perfil'
+    | '/sacola'
+    | '/enderecos/$id'
+    | '/loja/$slug'
+    | '/pedido/$numero'
+    | '/enderecos/'
+    | '/loja/$slug/$itemId'
+    | '/pedido/$numero/avaliar'
+    | '/pedido/$numero/problema'
+    | '/pedido/$numero/resumo'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/sacola' | '/loja/$slug' | '/pedido/$numero'
-  id: '__root__' | '/' | '/sacola' | '/loja/$slug' | '/pedido/$numero'
+  to:
+    | '/'
+    | '/ajuda'
+    | '/avisos'
+    | '/buscar'
+    | '/criar-conta'
+    | '/entrar'
+    | '/esqueci-senha'
+    | '/pagamento'
+    | '/pedidos'
+    | '/perfil'
+    | '/sacola'
+    | '/enderecos/$id'
+    | '/loja/$slug'
+    | '/pedido/$numero'
+    | '/enderecos'
+    | '/loja/$slug/$itemId'
+    | '/pedido/$numero/avaliar'
+    | '/pedido/$numero/problema'
+    | '/pedido/$numero/resumo'
+  id:
+    | '__root__'
+    | '/'
+    | '/ajuda'
+    | '/avisos'
+    | '/buscar'
+    | '/criar-conta'
+    | '/entrar'
+    | '/esqueci-senha'
+    | '/pagamento'
+    | '/pedidos'
+    | '/perfil'
+    | '/sacola'
+    | '/enderecos/$id'
+    | '/loja/$slug'
+    | '/pedido/$numero'
+    | '/enderecos/'
+    | '/loja/$slug_/$itemId'
+    | '/pedido/$numero_/avaliar'
+    | '/pedido/$numero_/problema'
+    | '/pedido/$numero_/resumo'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AjudaRoute: typeof AjudaRoute
+  AvisosRoute: typeof AvisosRoute
+  BuscarRoute: typeof BuscarRoute
+  CriarContaRoute: typeof CriarContaRoute
+  EntrarRoute: typeof EntrarRoute
+  EsqueciSenhaRoute: typeof EsqueciSenhaRoute
+  PagamentoRoute: typeof PagamentoRoute
+  PedidosRoute: typeof PedidosRoute
+  PerfilRoute: typeof PerfilRoute
   SacolaRoute: typeof SacolaRoute
+  EnderecosIdRoute: typeof EnderecosIdRoute
   LojaSlugRoute: typeof LojaSlugRoute
   PedidoNumeroRoute: typeof PedidoNumeroRoute
+  EnderecosIndexRoute: typeof EnderecosIndexRoute
+  LojaSlugItemIdRoute: typeof LojaSlugItemIdRoute
+  PedidoNumeroAvaliarRoute: typeof PedidoNumeroAvaliarRoute
+  PedidoNumeroProblemaRoute: typeof PedidoNumeroProblemaRoute
+  PedidoNumeroResumoRoute: typeof PedidoNumeroResumoRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -78,11 +286,88 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ajuda': {
+      id: '/ajuda'
+      path: '/ajuda'
+      fullPath: '/ajuda'
+      preLoaderRoute: typeof AjudaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/avisos': {
+      id: '/avisos'
+      path: '/avisos'
+      fullPath: '/avisos'
+      preLoaderRoute: typeof AvisosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/buscar': {
+      id: '/buscar'
+      path: '/buscar'
+      fullPath: '/buscar'
+      preLoaderRoute: typeof BuscarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/criar-conta': {
+      id: '/criar-conta'
+      path: '/criar-conta'
+      fullPath: '/criar-conta'
+      preLoaderRoute: typeof CriarContaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/entrar': {
+      id: '/entrar'
+      path: '/entrar'
+      fullPath: '/entrar'
+      preLoaderRoute: typeof EntrarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/esqueci-senha': {
+      id: '/esqueci-senha'
+      path: '/esqueci-senha'
+      fullPath: '/esqueci-senha'
+      preLoaderRoute: typeof EsqueciSenhaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pagamento': {
+      id: '/pagamento'
+      path: '/pagamento'
+      fullPath: '/pagamento'
+      preLoaderRoute: typeof PagamentoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pedidos': {
+      id: '/pedidos'
+      path: '/pedidos'
+      fullPath: '/pedidos'
+      preLoaderRoute: typeof PedidosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/perfil': {
+      id: '/perfil'
+      path: '/perfil'
+      fullPath: '/perfil'
+      preLoaderRoute: typeof PerfilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sacola': {
       id: '/sacola'
       path: '/sacola'
       fullPath: '/sacola'
       preLoaderRoute: typeof SacolaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/enderecos/': {
+      id: '/enderecos/'
+      path: '/enderecos'
+      fullPath: '/enderecos/'
+      preLoaderRoute: typeof EnderecosIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/enderecos/$id': {
+      id: '/enderecos/$id'
+      path: '/enderecos/$id'
+      fullPath: '/enderecos/$id'
+      preLoaderRoute: typeof EnderecosIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/loja/$slug': {
@@ -99,14 +384,57 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PedidoNumeroRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/loja/$slug_/$itemId': {
+      id: '/loja/$slug_/$itemId'
+      path: '/loja/$slug/$itemId'
+      fullPath: '/loja/$slug/$itemId'
+      preLoaderRoute: typeof LojaSlugItemIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pedido/$numero_/avaliar': {
+      id: '/pedido/$numero_/avaliar'
+      path: '/pedido/$numero/avaliar'
+      fullPath: '/pedido/$numero/avaliar'
+      preLoaderRoute: typeof PedidoNumeroAvaliarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pedido/$numero_/problema': {
+      id: '/pedido/$numero_/problema'
+      path: '/pedido/$numero/problema'
+      fullPath: '/pedido/$numero/problema'
+      preLoaderRoute: typeof PedidoNumeroProblemaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pedido/$numero_/resumo': {
+      id: '/pedido/$numero_/resumo'
+      path: '/pedido/$numero/resumo'
+      fullPath: '/pedido/$numero/resumo'
+      preLoaderRoute: typeof PedidoNumeroResumoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AjudaRoute: AjudaRoute,
+  AvisosRoute: AvisosRoute,
+  BuscarRoute: BuscarRoute,
+  CriarContaRoute: CriarContaRoute,
+  EntrarRoute: EntrarRoute,
+  EsqueciSenhaRoute: EsqueciSenhaRoute,
+  PagamentoRoute: PagamentoRoute,
+  PedidosRoute: PedidosRoute,
+  PerfilRoute: PerfilRoute,
   SacolaRoute: SacolaRoute,
+  EnderecosIdRoute: EnderecosIdRoute,
   LojaSlugRoute: LojaSlugRoute,
   PedidoNumeroRoute: PedidoNumeroRoute,
+  EnderecosIndexRoute: EnderecosIndexRoute,
+  LojaSlugItemIdRoute: LojaSlugItemIdRoute,
+  PedidoNumeroAvaliarRoute: PedidoNumeroAvaliarRoute,
+  PedidoNumeroProblemaRoute: PedidoNumeroProblemaRoute,
+  PedidoNumeroResumoRoute: PedidoNumeroResumoRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

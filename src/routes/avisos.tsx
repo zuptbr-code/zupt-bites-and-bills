@@ -1,0 +1,119 @@
+import { Link, createFileRoute } from "@tanstack/react-router";
+import { Star } from "lucide-react";
+import type { ReactNode } from "react";
+import { z } from "zod";
+
+import { useApp } from "@/components/AppProvider";
+import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
+import { ZMark } from "@/components/ZMark";
+import { returnPath } from "@/lib/addresses";
+import { pageHead } from "@/lib/head";
+import { sampleNotices, type Notice } from "@/lib/sample-data";
+
+export const Route = createFileRoute("/avisos")({
+  validateSearch: z.object({ de: z.string().optional() }),
+  head: () => pageHead("Avisos | Zupt", "Os avisos dos seus pedidos no Zupt.", true),
+  component: NoticesPage,
+});
+
+const rowClass = "grid grid-cols-[auto_minmax(0,1fr)_auto] gap-3.5 px-5 py-4";
+
+function NoticeLink({
+  notice,
+  className,
+  onOpen,
+  children,
+}: {
+  notice: Notice;
+  className: string;
+  onOpen: () => void;
+  children: ReactNode;
+}) {
+  const params = { numero: notice.orderNumber };
+  if (notice.opens === "avaliar") {
+    return (
+      <Link to="/pedido/$numero/avaliar" params={params} onClick={onOpen} className={className}>
+        {children}
+      </Link>
+    );
+  }
+  if (notice.opens === "resumo") {
+    return (
+      <Link to="/pedido/$numero/resumo" params={params} onClick={onOpen} className={className}>
+        {children}
+      </Link>
+    );
+  }
+  return (
+    <Link to="/pedido/$numero" params={params} onClick={onOpen} className={className}>
+      {children}
+    </Link>
+  );
+}
+
+function NoticesPage() {
+  const { de } = Route.useSearch();
+  const { unread, markRead } = useApp();
+  const groups = (["Hoje", "Antes"] as const).map((name) => ({
+    name,
+    notices: sampleNotices.filter((notice) => notice.group === name),
+  }));
+
+  return (
+    <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-10">
+      <ScreenHeader title="Avisos">
+        <Link to={returnPath(de)} aria-label="Voltar" className={backButtonClass}>
+          <BackIcon />
+        </Link>
+      </ScreenHeader>
+
+      <main>
+        {groups.map((group) => (
+          <section key={group.name} aria-label={group.name}>
+            <h2 className="border-b border-border bg-background px-5 py-3.5 text-[15px] font-bold text-muted-foreground">
+              {group.name}
+            </h2>
+            <ul>
+              {group.notices.map((notice) => {
+                const isNew = unread.includes(notice.id);
+                return (
+                  <li key={notice.id} className="border-b border-border">
+                    <NoticeLink
+                      notice={notice}
+                      onOpen={() => markRead(notice.id)}
+                      className={`${rowClass} ${isNew ? "bg-tint-pink/50" : ""}`}
+                    >
+                      <span
+                        className={`flex size-[52px] items-center justify-center rounded-[16px] ${isNew ? "bg-card" : "bg-background"}`}
+                      >
+                        {notice.icon === "star" ? (
+                          <Star className="size-6 text-brand" strokeWidth={1.75} />
+                        ) : (
+                          <ZMark className="h-5 w-6" bottomClassName="stroke-muted" />
+                        )}
+                      </span>
+                      <span className="min-w-0 leading-snug">
+                        <span className="block text-[17px] font-bold">{notice.title}</span>
+                        <span className="mt-0.5 block text-[15px] text-muted-foreground">
+                          {notice.text}
+                        </span>
+                      </span>
+                      <span className="flex flex-col items-end gap-2.5 text-sm text-muted-foreground">
+                        {notice.when}
+                        {isNew && (
+                          <span className="size-2.5 rounded-full bg-primary">
+                            <span className="sr-only">Não lido</span>
+                          </span>
+                        )}
+                      </span>
+                    </NoticeLink>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+      </main>
+    </div>
+  );
+}
