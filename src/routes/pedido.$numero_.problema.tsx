@@ -1,23 +1,19 @@
-import { Link, createFileRoute, notFound } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { Camera, Check, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
+import { useApp } from "@/components/AppProvider";
 import { boxClass } from "@/components/Field";
 import { BackIcon, ChoiceDot, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
+import { useOrder } from "@/components/useOrder";
 import { pageHead } from "@/lib/head";
-import { exampleOrder, findOrder } from "@/lib/sample-data";
+import { isActive } from "@/lib/orders";
 
 export const Route = createFileRoute("/pedido/$numero_/problema")({
-  loader: ({ params }) => {
-    if (!findOrder(params.numero)) throw notFound();
-    return { numero: params.numero };
-  },
+  loader: ({ params }) => ({ numero: params.numero }),
   head: () => pageHead("Tive um problema | Zupt", "Conte o que aconteceu com o seu pedido.", true),
   component: ProblemPage,
-  notFoundComponent: () => (
-    <ScreenNotFound title="Pedido não encontrado" text="Não achamos um pedido com esse número." />
-  ),
   errorComponent: ScreenError,
 });
 
@@ -29,21 +25,36 @@ function ProblemPage() {
   const [text, setText] = useState("");
   const [photo, setPhoto] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
-  const inProgress = numero === exampleOrder.number;
+  const sentRef = useRef(false);
+  const { ready, reportProblem } = useApp();
+  const order = useOrder(numero);
+  const inProgress = order ? isActive(order) : false;
 
-  // The photo stays only on this screen; its preview is released when it changes.
+  // A photo that was not sent is released when it changes; a sent one stays with the order.
   useEffect(() => {
     return () => {
-      if (photo) URL.revokeObjectURL(photo);
+      if (photo && !sentRef.current) URL.revokeObjectURL(photo);
     };
   }, [photo]);
+
+  if (!ready) return null;
+  if (!order) {
+    return (
+      <ScreenNotFound title="Pedido não encontrado" text="Não achamos um pedido com esse número." />
+    );
+  }
 
   const back = inProgress ? (
     <Link to="/pedido/$numero" params={{ numero }} aria-label="Voltar" className={backButtonClass}>
       <BackIcon />
     </Link>
   ) : (
-    <Link to="/pedido/$numero/resumo" params={{ numero }} aria-label="Voltar" className={backButtonClass}>
+    <Link
+      to="/pedido/$numero/resumo"
+      params={{ numero }}
+      aria-label="Voltar"
+      className={backButtonClass}
+    >
       <BackIcon />
     </Link>
   );
@@ -153,7 +164,12 @@ function ProblemPage() {
         <button
           type="button"
           disabled={reason === null || (reason === "Outro" && text.trim().length === 0)}
-          onClick={() => setSent(true)}
+          onClick={() => {
+            if (!reason) return;
+            sentRef.current = true;
+            reportProblem(numero, { reason, text: text.trim(), photo });
+            setSent(true);
+          }}
           className="h-[58px] w-full rounded-full bg-primary text-[17px] font-bold text-primary-foreground disabled:bg-muted disabled:text-muted-foreground"
         >
           Enviar

@@ -1,12 +1,8 @@
 import { useApp } from "@/components/AppProvider";
-import { exampleOrder, findOrder, type OrderRecord } from "@/lib/sample-data";
+import type { Order } from "@/lib/orders";
 
-/** An order by number. The order in progress carries what was just sent from the bag. */
-export function useOrder(number: string): OrderRecord | undefined {
-  const { placedOrder } = useApp();
-  const order = findOrder(number);
-  if (order && number === exampleOrder.number && placedOrder) {
-    return { ...order, storeSlug: placedOrder.storeSlug, lines: placedOrder.lines };
-  }
-  return order;
+/** An order by number, from every order in the app (the examples included). */
+export function useOrder(number: string): Order | undefined {
+  const { orders } = useApp();
+  return orders.find((order) => order.number === number);
 }

@@ -1,19 +1,32 @@
-import { Link, createFileRoute, notFound } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowLeft, ChevronRight, MessageCircle, Phone, Sandwich, Star } from "lucide-react";
-import { z } from "zod";
+import { useState } from "react";
 
-import { useApp } from "@/components/AppProvider";
+import {
+  appDialogClass,
+  appMainButtonClass,
+  appQuietButtonClass,
+  useApp,
+} from "@/components/AppProvider";
 import { OrderTrack, type OrderStep } from "@/components/OrderTrack";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
+import { useOrder } from "@/components/useOrder";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { formatBRL } from "@/lib/cart";
-import { exampleOrder, getStore } from "@/lib/sample-data";
+import { storeMoves, type Order, type OrderStatus } from "@/lib/orders";
+import { getStore, sampleCouriers, sampleRefusalReason } from "@/lib/sample-data";
 
 export const Route = createFileRoute("/pedido/$numero")({
-  validateSearch: z.object({ etapa: z.string().optional() }),
-  loader: ({ params }) => {
-    if (params.numero !== exampleOrder.number) throw notFound();
-    return { numero: params.numero };
-  },
+  loader: ({ params }) => ({ numero: params.numero }),
   head: ({ loaderData }) => {
     const title = loaderData ? `Pedido ${loaderData.numero} | Zupt` : "Pedido | Zupt";
     const text = "Acompanhe o seu pedido do Zupt, da loja até a sua casa.";
@@ -30,57 +43,60 @@ export const Route = createFileRoute("/pedido/$numero")({
     };
   },
   component: OrderPage,
-  notFoundComponent: () => (
-    <ScreenNotFound title="Pedido não encontrado" text="Não achamos um pedido com esse número." />
-  ),
   errorComponent: ScreenError,
 });
 
-// Every situation the order can be in. The "Só para teste" frame opens each one.
-const situations = ["aceito", "preparando", "saiu", "chegou", "recusado", "entregue"] as const;
-type Situation = (typeof situations)[number];
-
-const situationNames: Record<Situation, string> = {
-  aceito: "Aceito",
-  preparando: "Preparando",
-  saiu: "Saiu",
-  chegou: "Sua casa",
-  recusado: "Recusado",
-  entregue: "Entregue",
-};
-
-// Where the Z is painted up to in each situation.
-const trackSteps: Record<Situation, OrderStep> = {
+// Where the Z is painted up to in each step.
+const trackSteps: Record<OrderStatus, OrderStep> = {
+  aguardando: "aguardando",
   aceito: "aceito",
   preparando: "preparando",
   saiu: "saiu",
   chegou: "entregue",
-  recusado: "aceito",
   entregue: "entregue",
+  recusado: "aceito",
+  cancelado: "aguardando",
 };
 
-function TestFrame({ numero, current }: { numero: string; current: Situation }) {
+// The store's buttons, used by the test frame until the store panel exists (Etapa 2).
+const storeActionNames: Partial<Record<OrderStatus, string>> = {
+  aceito: "Aceitar",
+  recusado: "Recusar",
+  preparando: "Começar a preparar",
+  saiu: "Saiu para entrega",
+  chegou: "Entregador chegou",
+  entregue: "Confirmar entrega",
+};
+
+function TestFrame({ order }: { order: Order }) {
+  const { moveOrder } = useApp();
+  const next = storeMoves(order.status);
+  if (next.length === 0) return null;
+  const act = (to: OrderStatus) => {
+    const courier = sampleCouriers[order.storeSlug]?.[0];
+    moveOrder(order.number, to, {
+      ...(courier ? { courier } : {}),
+      reason: sampleRefusalReason,
+      code: order.deliveryCode,
+    });
+  };
   return (
     <section
-      aria-label="Teste das situações do pedido"
+      aria-label="Teste das etapas do pedido"
       className="mt-8 rounded-3xl border border-dashed border-border p-4"
     >
       <h2 className="text-[15px] font-bold">Só para teste</h2>
-      <p className="text-sm text-muted-foreground">Toque para ver cada situação do pedido.</p>
+      <p className="text-sm text-muted-foreground">Faça o papel da loja e avance o pedido.</p>
       <div className="mt-3 grid grid-cols-2 gap-2">
-        {situations.map((name) => (
-          <Link
-            key={name}
-            to="/pedido/$numero"
-            params={{ numero }}
-            search={{ etapa: name }}
-            replace
-            resetScroll={false}
-            aria-current={current === name ? "true" : undefined}
-            className={`flex h-11 items-center justify-center rounded-full text-[15px] font-bold ${current === name ? "bg-brand text-brand-foreground" : "bg-tint-mint text-brand"}`}
+        {next.map((to) => (
+          <button
+            key={to}
+            type="button"
+            onClick={() => act(to)}
+            className="flex h-11 items-center justify-center rounded-full bg-tint-mint text-[15px] font-bold text-brand"
           >
-            {situationNames[name]}
-          </Link>
+            {storeActionNames[to]}
+          </button>
         ))}
       </div>
     </section>
@@ -91,43 +107,57 @@ const roundButton = "flex size-12 items-center justify-center rounded-full bg-ti
 
 function OrderPage() {
   const { numero } = Route.useLoaderData();
-  const { etapa } = Route.useSearch();
-  const { placedOrder, comingSoon, ratings } = useApp();
+  const { ready, comingSoon, cancelOrder } = useApp();
+  const order = useOrder(numero);
+  const [askCancel, setAskCancel] = useState(false);
 
-  const situation: Situation = situations.find((name) => name === etapa) ?? "saiu";
+  if (!ready) return null;
+  if (!order) {
+    return (
+      <ScreenNotFound title="Pedido não encontrado" text="Não achamos um pedido com esse número." />
+    );
+  }
+
+  const situation = order.status;
   const step = trackSteps[situation];
-  const rating = ratings[numero];
-  const order = placedOrder ?? {
-    storeSlug: exampleOrder.storeSlug,
-    itemCount: exampleOrder.itemCount,
-    totalCents: exampleOrder.totalCents,
-  };
+  const rating = order.rating;
   const store = getStore(order.storeSlug);
   const storeName = store?.name ?? "A loja";
-  const { courier, arrival } = exampleOrder;
+  const courier = order.courier?.name;
+  const arrival = order.arrival ?? "";
 
-  const headlines: Partial<Record<Situation, string>> = {
-    chegou: `${courier} chegou`,
+  const headlines: Partial<Record<OrderStatus, string>> = {
+    aguardando: "Aguardando a loja",
+    chegou: `${courier ?? "O entregador"} chegou`,
     recusado: "Pedido recusado",
+    cancelado: "Pedido cancelado",
     entregue: "Pedido entregue",
   };
   const headline = headlines[situation] ?? `Chega às ${arrival}`;
-  const messages: Record<Situation, string> = {
+  const messages: Record<OrderStatus, string> = {
+    aguardando: `${storeName} vai confirmar o seu pedido.`,
     aceito: `${storeName} aceitou o seu pedido.`,
     preparando: `${storeName} está preparando o seu pedido.`,
-    saiu: `${courier} saiu da loja com o seu pedido.`,
+    saiu: `${courier ?? "O entregador"} saiu da loja com o seu pedido.`,
     chegou: "Diga o código de entrega para receber o pedido.",
     recusado: `${storeName} não pôde aceitar o seu pedido.`,
-    entregue: `Chegou às ${arrival}. Bom apetite!`,
+    cancelado: "Você cancelou este pedido.",
+    entregue: `Chegou às ${order.times.entregue ?? arrival}. Bom apetite!`,
   };
+  const times = [
+    order.times.aceito ?? "",
+    order.times.preparando ?? "",
+    order.times.saiu ?? "",
+    order.times.entregue ?? arrival,
+  ];
 
-  if (situation === "recusado") {
+  if (situation === "recusado" || situation === "cancelado") {
     return (
       <div className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col bg-brand">
         <header className="px-5 pt-5 pb-7 text-brand-foreground">
           <div className="flex items-center gap-3">
             <Link
-              to="/"
+              to="/pedidos"
               aria-label="Voltar"
               className="flex size-11 items-center justify-center rounded-full bg-brand-mid"
             >
@@ -141,10 +171,12 @@ function OrderPage() {
           </p>
         </header>
         <main className="flex-1 rounded-t-[32px] bg-card px-5 pt-5 pb-8">
-          <section className="rounded-3xl bg-tint-pink px-[18px] py-5">
-            <h2 className="text-[17px] font-bold">Motivo</h2>
-            <p className="mt-0.5 text-base leading-snug">{exampleOrder.refusalReason}</p>
-          </section>
+          {situation === "recusado" && (
+            <section className="rounded-3xl bg-tint-pink px-[18px] py-5">
+              <h2 className="text-[17px] font-bold">Motivo</h2>
+              <p className="mt-0.5 text-base leading-snug">{order.refusalReason}</p>
+            </section>
+          )}
           <p className="mt-4 text-[15px] text-muted-foreground">
             Nada foi cobrado: no Zupt você só paga na entrega.
           </p>
@@ -155,7 +187,12 @@ function OrderPage() {
           >
             Escolher outra loja
           </Link>
-          <TestFrame numero={numero} current={situation} />
+          <Link
+            to="/"
+            className="mt-3 flex h-[52px] w-full items-center justify-center rounded-full border-2 border-border bg-card text-[17px] font-semibold"
+          >
+            Voltar ao início
+          </Link>
         </main>
       </div>
     );
@@ -166,7 +203,7 @@ function OrderPage() {
       <header className="px-5 pt-5 text-brand-foreground">
         <div className="flex items-center gap-3">
           <Link
-            to="/"
+            to="/pedidos"
             aria-label="Voltar"
             className="flex size-11 items-center justify-center rounded-full bg-brand-mid"
           >
@@ -181,43 +218,45 @@ function OrderPage() {
       </header>
 
       <div className="mt-4 pb-3">
-        <OrderTrack step={step} times={exampleOrder.times} />
+        <OrderTrack step={step} times={times} />
       </div>
 
       <main className="flex-1 rounded-t-[32px] bg-card px-5 pt-5 pb-8">
-        <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
-          <span
-            aria-hidden
-            className="flex size-[54px] items-center justify-center rounded-full bg-sun text-xl font-bold"
-          >
-            {courier.charAt(0)}
-          </span>
-          <div className="min-w-0 leading-snug">
-            <h2 className="truncate text-lg font-bold">{courier}</h2>
-            <p className="truncate text-[15px] text-muted-foreground">Entregador da loja</p>
-          </div>
-          <div className="flex gap-3">
-            <button
-              type="button"
-              aria-label={`Mandar mensagem para ${courier}`}
-              onClick={comingSoon}
-              className={roundButton}
+        {courier && (
+          <div className="mb-5 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
+            <span
+              aria-hidden
+              className="flex size-[54px] items-center justify-center rounded-full bg-sun text-xl font-bold"
             >
-              <MessageCircle className="size-[22px]" strokeWidth={2} />
-            </button>
-            <button
-              type="button"
-              aria-label={`Ligar para ${courier}`}
-              onClick={comingSoon}
-              className={roundButton}
-            >
-              <Phone className="size-[22px]" strokeWidth={2} />
-            </button>
+              {courier.charAt(0)}
+            </span>
+            <div className="min-w-0 leading-snug">
+              <h2 className="truncate text-lg font-bold">{courier}</h2>
+              <p className="truncate text-[15px] text-muted-foreground">Entregador da loja</p>
+            </div>
+            <div className="flex gap-3">
+              <button
+                type="button"
+                aria-label={`Mandar mensagem para ${courier}`}
+                onClick={comingSoon}
+                className={roundButton}
+              >
+                <MessageCircle className="size-[22px]" strokeWidth={2} />
+              </button>
+              <button
+                type="button"
+                aria-label={`Ligar para ${courier}`}
+                onClick={comingSoon}
+                className={roundButton}
+              >
+                <Phone className="size-[22px]" strokeWidth={2} />
+              </button>
+            </div>
           </div>
-        </div>
+        )}
 
         {situation === "entregue" ? (
-          <section className="mt-5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-3xl bg-tint-pink px-[18px] py-5">
+          <section className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-3xl bg-tint-pink px-[18px] py-5">
             <div>
               <h2 className="text-[17px] font-bold">
                 {rating ? "Obrigado pela avaliação" : "Como foi o pedido?"}
@@ -239,15 +278,15 @@ function OrderPage() {
             )}
           </section>
         ) : (
-          <section className="mt-5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-3xl bg-tint-pink px-[18px] py-5">
+          <section className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-3xl bg-tint-pink px-[18px] py-5">
             <div>
               <h2 className="text-[17px] font-bold">Código de entrega</h2>
               <p className="mt-0.5 text-[15px] leading-snug">
-                Diga ao {courier} só quando ele chegar.
+                Diga ao {courier ?? "entregador"} só quando ele chegar.
               </p>
             </div>
             <p className="text-[34px] font-extrabold tracking-[0.08em] text-secondary-foreground">
-              {exampleOrder.deliveryCode}
+              {order.deliveryCode}
             </p>
           </section>
         )}
@@ -271,6 +310,16 @@ function OrderPage() {
           <ChevronRight className="size-5 text-muted-foreground" strokeWidth={2.25} />
         </Link>
 
+        {situation === "aguardando" && (
+          <button
+            type="button"
+            onClick={() => setAskCancel(true)}
+            className="mt-5 flex h-[52px] w-full items-center justify-center rounded-full border-2 border-border bg-card text-[17px] font-semibold text-destructive"
+          >
+            Cancelar pedido
+          </button>
+        )}
+
         <Link
           to="/pedido/$numero/problema"
           params={{ numero }}
@@ -279,8 +328,25 @@ function OrderPage() {
           Tive um problema
         </Link>
 
-        <TestFrame numero={numero} current={situation} />
+        <TestFrame order={order} />
       </main>
+
+      <AlertDialog open={askCancel} onOpenChange={setAskCancel}>
+        <AlertDialogContent className={appDialogClass}>
+          <AlertDialogHeader className="space-y-2 text-left">
+            <AlertDialogTitle className="text-[22px] font-bold">Cancelar pedido?</AlertDialogTitle>
+            <AlertDialogDescription className="text-base text-muted-foreground">
+              {storeName} ainda não aceitou o pedido {numero}. Nada será cobrado.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
+            <AlertDialogAction className={appMainButtonClass} onClick={() => cancelOrder(numero)}>
+              Cancelar pedido
+            </AlertDialogAction>
+            <AlertDialogCancel className={appQuietButtonClass}>Manter o pedido</AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

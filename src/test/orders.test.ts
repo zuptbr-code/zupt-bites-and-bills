@@ -1,0 +1,183 @@
+import { describe, expect, it } from "vitest";
+
+import { replaceCart } from "@/lib/cart";
+import {
+  addMinutes,
+  canMove,
+  isActive,
+  lastDelivered,
+  moveOrder,
+  newDeliveryCode,
+  newOrder,
+  nextOrderNumber,
+  noticesFor,
+  orderStatuses,
+  orderTitle,
+  storeMoves,
+  type Order,
+} from "@/lib/orders";
+import { sampleOrders } from "@/lib/sample-data";
+
+const at = (time: string) => new Date(`2026-12-18T${time}:00`);
+const rafael = { name: "Rafael", phone: "(35) 99812-3401" };
+
+function placed(): Order {
+  const order = newOrder({
+    number: "1043",
+    cart: replaceCart([
+      { itemId: "brasa-classico", qty: 2 },
+      { itemId: "guarana-lata", qty: 1 },
+    ]),
+    notes: { "brasa-classico": "sem cebola" },
+    address: "Rua das Flores, 120",
+    payment: { method: "dinheiro", cashCents: 10000 },
+    now: at("20:05"),
+    code: "0457",
+  });
+  if (!order) throw new Error("the order should be created");
+  return order;
+}
+
+describe("order steps (fonte da verdade, seção 8)", () => {
+  it("allows only the moves of the table", () => {
+    const allowed = orderStatuses.flatMap((from) =>
+      orderStatuses.flatMap((to) =>
+        (["loja", "cliente"] as const)
+          .filter((by) => canMove(from, to, by))
+          .map((by) => `${from}>${to}:${by}`),
+      ),
+    );
+    expect(allowed).toEqual([
+      "aguardando>aceito:loja",
+      "aguardando>recusado:loja",
+      "aguardando>cancelado:cliente",
+      "aceito>preparando:loja",
+      "preparando>saiu:loja",
+      "saiu>chegou:loja",
+      "chegou>entregue:loja",
+    ]);
+  });
+
+  it("lets the store accept or refuse a waiting order, and nothing after delivery", () => {
+    expect(storeMoves("aguardando")).toEqual(["aceito", "recusado"]);
+    expect(storeMoves("entregue")).toEqual([]);
+    expect(storeMoves("cancelado")).toEqual([]);
+  });
+
+  it("creates the order waiting for the store, with prices, notes and totals frozen", () => {
+    const order = placed();
+    expect(order.status).toBe("aguardando");
+    expect(order.times).toEqual({ aguardando: "20:05" });
+    expect(order.lines).toEqual([
+      { itemId: "brasa-classico", qty: 2, note: "sem cebola", unitCents: 2890 },
+      { itemId: "guarana-lata", qty: 1, unitCents: 650 },
+    ]);
+    expect([order.itemCount, order.itemsCents, order.deliveryCents, order.totalCents]).toEqual([
+      3, 6430, 490, 6920,
+    ]);
+    expect(order.date).toBe("18 de dezembro");
+    expect(isActive(order)).toBe(true);
+  });
+
+  it("walks the whole way to delivered, with the arrival time set on acceptance", () => {
+    let order: Order | null = placed();
+    order = moveOrder(order, "aceito", "loja", at("20:07"), { minutes: 25 });
+    expect(order?.arrival).toBe("20:32");
+    order = order && moveOrder(order, "preparando", "loja", at("20:10"));
+    order = order && moveOrder(order, "saiu", "loja", at("20:25"), { courier: rafael });
+    expect(order?.courier).toEqual(rafael);
+    order = order && moveOrder(order, "chegou", "loja", at("20:31"));
+    order = order && moveOrder(order, "entregue", "loja", at("20:33"), { code: "0457" });
+    expect(order?.status).toBe("entregue");
+    expect(order?.times).toEqual({
+      aguardando: "20:05",
+      aceito: "20:07",
+      preparando: "20:10",
+      saiu: "20:25",
+      chegou: "20:31",
+      entregue: "20:33",
+    });
+    expect(order && isActive(order)).toBe(false);
+  });
+
+  it("refuses moves that skip a step or miss what they need", () => {
+    const order = placed();
+    expect(moveOrder(order, "preparando", "loja", at("20:06"))).toBeNull();
+    expect(moveOrder(order, "aceito", "cliente", at("20:06"))).toBeNull();
+    expect(moveOrder(order, "recusado", "loja", at("20:06"), { reason: " " })).toBeNull();
+    const ready = { ...order, status: "preparando" as const };
+    expect(moveOrder(ready, "saiu", "loja", at("20:06"))).toBeNull();
+    const arrived = { ...order, status: "chegou" as const };
+    expect(moveOrder(arrived, "entregue", "loja", at("20:06"), { code: "1234" })).toBeNull();
+  });
+
+  it("lets the customer cancel only while the store has not accepted", () => {
+    const order = placed();
+    expect(moveOrder(order, "cancelado", "cliente", at("20:06"))?.status).toBe("cancelado");
+    const accepted = moveOrder(order, "aceito", "loja", at("20:06"), { minutes: 25 });
+    expect(accepted && moveOrder(accepted, "cancelado", "cliente", at("20:07"))).toBeNull();
+  });
+
+  it("keeps the refusal reason", () => {
+    const refused = moveOrder(placed(), "recusado", "loja", at("20:06"), {
+      reason: "Loja cheia agora",
+    });
+    expect(refused?.refusalReason).toBe("Loja cheia agora");
+  });
+});
+
+describe("order numbers, codes and times", () => {
+  it("numbers the first new order 1043 and then counts up", () => {
+    expect(nextOrderNumber(sampleOrders)).toBe("1043");
+    expect(nextOrderNumber([...sampleOrders, placed()])).toBe("1044");
+    expect(nextOrderNumber([])).toBe("1043");
+  });
+
+  it("makes delivery codes of 4 digits", () => {
+    expect(newDeliveryCode(() => 0)).toBe("0000");
+    expect(newDeliveryCode(() => 0.4821)).toBe("4821");
+    expect(newDeliveryCode(() => 0.99999)).toBe("9999");
+  });
+
+  it("adds minutes to a clock time, past midnight too", () => {
+    expect(addMinutes("19:10", 25)).toBe("19:35");
+    expect(addMinutes("23:50", 25)).toBe("00:15");
+  });
+});
+
+describe("notices and the last order", () => {
+  it("tells the customer each step", () => {
+    let order: Order | null = moveOrder(placed(), "aceito", "loja", at("20:07"), { minutes: 25 });
+    expect(order && noticesFor(order, "Brasa do Bairro").map((n) => n.title)).toEqual([
+      "Pedido aceito",
+    ]);
+    order = order && moveOrder(order, "preparando", "loja", at("20:10"));
+    order = order && moveOrder(order, "saiu", "loja", at("20:25"), { courier: rafael });
+    expect(order && noticesFor(order, "Brasa do Bairro")[0]?.text).toBe(
+      "Chega às 20:32. O código de entrega está no pedido.",
+    );
+    order = order && moveOrder(order, "chegou", "loja", at("20:31"));
+    order = order && moveOrder(order, "entregue", "loja", at("20:33"), { code: "0457" });
+    const last = order ? noticesFor(order, "Brasa do Bairro") : [];
+    expect(last.map((n) => [n.title, n.opens])).toEqual([
+      ["Como foi a Brasa do Bairro?", "avaliar"],
+      ["Pedido entregue", "resumo"],
+    ]);
+    expect(last[1]?.text).toBe("Brasa do Bairro, R$ 69,20");
+  });
+
+  it("shows the newest delivered order as the last one", () => {
+    expect(lastDelivered(sampleOrders)?.number).toBe("1031");
+    expect(orderTitle(sampleOrders[1] as Order)).toBe("Clássico e batata");
+    expect(orderTitle({ lines: [{ itemId: "lasanha-da-casa", qty: 1 }] })).toBe("Lasanha da casa");
+    expect(
+      orderTitle({
+        lines: [
+          { itemId: "pao-caseiro", qty: 2 },
+          { itemId: "queijo-minas", qty: 1 },
+          { itemId: "leite-integral", qty: 3 },
+        ],
+      }),
+    ).toBe("Pão caseiro e mais 2 itens");
+  });
+});

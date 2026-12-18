@@ -14,7 +14,10 @@ import {
   setQuantity,
 } from "@/lib/cart";
 import { searchCatalog } from "@/lib/search";
-import { lastOrder, pastOrders } from "@/lib/sample-data";
+import { sampleOrders } from "@/lib/sample-data";
+
+const delivered = sampleOrders.filter((order) => order.status === "entregue");
+const lastDeliveredExample = delivered[0];
 
 const ownerCheck = replaceCart([
   { itemId: "brasa-classico", qty: 2 },
@@ -74,7 +77,7 @@ describe("cart rules", () => {
   });
 
   it("repeats the last order as 1 Brasa Clássico and 1 Batata rústica", () => {
-    const result = addToCart(emptyCart, lastOrder.items);
+    const result = addToCart(emptyCart, lastDeliveredExample?.lines ?? []);
     expect(result).toEqual({
       ok: true,
       cart: { storeSlug: "brasa-do-bairro", items: { "brasa-classico": 1, "batata-rustica": 1 } },
@@ -95,8 +98,18 @@ describe("payment and order rules", () => {
   });
 
   it("matches the totals of the earlier orders", () => {
-    const totals = pastOrders.map((order) => formatBRL(orderTotals(order.lines).totalCents));
+    const totals = delivered.map((order) => formatBRL(orderTotals(order.lines).totalCents));
     expect(totals).toEqual(["R$ 49,80", "R$ 39,00", "R$ 83,40"]);
+    // The totals saved in every example order match the money rules.
+    for (const order of sampleOrders) {
+      const rules = orderTotals(order.lines);
+      expect([order.itemCount, order.itemsCents, order.deliveryCents, order.totalCents]).toEqual([
+        rules.count,
+        rules.itemsCents,
+        rules.deliveryCents,
+        rules.totalCents,
+      ]);
+    }
   });
 });
 

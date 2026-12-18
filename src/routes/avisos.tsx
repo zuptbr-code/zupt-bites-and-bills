@@ -8,7 +8,7 @@ import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHead
 import { ZMark } from "@/components/ZMark";
 import { returnPath } from "@/lib/addresses";
 import { pageHead } from "@/lib/head";
-import { sampleNotices, type Notice } from "@/lib/sample-data";
+import type { Notice } from "@/lib/sample-data";
 
 export const Route = createFileRoute("/avisos")({
   validateSearch: z.object({ de: z.string().optional() }),
@@ -53,11 +53,13 @@ function NoticeLink({
 
 function NoticesPage() {
   const { de } = Route.useSearch();
-  const { unread, markRead } = useApp();
-  const groups = (["Hoje", "Antes"] as const).map((name) => ({
-    name,
-    notices: sampleNotices.filter((notice) => notice.group === name),
-  }));
+  const { notices, unread, markRead } = useApp();
+  const groups = (["Hoje", "Antes"] as const)
+    .map((name) => ({
+      name,
+      notices: notices.filter((notice) => notice.group === name),
+    }))
+    .filter((group) => group.notices.length > 0);
 
   return (
     <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-10">

@@ -1,4 +1,4 @@
-import { Link, createFileRoute, notFound } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { Star } from "lucide-react";
 import { useState } from "react";
 
@@ -8,18 +8,12 @@ import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHead
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { useOrder } from "@/components/useOrder";
 import { pageHead } from "@/lib/head";
-import { findOrder, getStore } from "@/lib/sample-data";
+import { getStore } from "@/lib/sample-data";
 
 export const Route = createFileRoute("/pedido/$numero_/avaliar")({
-  loader: ({ params }) => {
-    if (!findOrder(params.numero)) throw notFound();
-    return { numero: params.numero };
-  },
+  loader: ({ params }) => ({ numero: params.numero }),
   head: () => pageHead("Avaliar pedido | Zupt", "Dê uma nota de 1 a 5 para o seu pedido.", true),
   component: RateOrderPage,
-  notFoundComponent: () => (
-    <ScreenNotFound title="Pedido não encontrado" text="Não achamos um pedido com esse número." />
-  ),
   errorComponent: ScreenError,
 });
 
@@ -27,13 +21,20 @@ const starNames = ["Muito ruim", "Ruim", "Regular", "Bom", "Excelente"];
 
 function RateOrderPage() {
   const { numero } = Route.useLoaderData();
-  const { ratings, rate } = useApp();
+  const { ready, rate } = useApp();
   const order = useOrder(numero);
   const [stars, setStars] = useState(0);
   const [comment, setComment] = useState("");
-  const saved = ratings[numero];
+  const saved = order?.rating ?? null;
   const store = order ? getStore(order.storeSlug) : undefined;
   const shown = saved?.stars ?? stars;
+
+  if (!ready) return null;
+  if (!order) {
+    return (
+      <ScreenNotFound title="Pedido não encontrado" text="Não achamos um pedido com esse número." />
+    );
+  }
 
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col bg-card pb-10">
@@ -64,7 +65,7 @@ function RateOrderPage() {
               role="radio"
               aria-checked={shown === value}
               aria-label={`${value} de 5, ${starNames[value - 1] ?? ""}`}
-              disabled={saved !== undefined}
+              disabled={saved !== null}
               onClick={() => setStars(value)}
               className="flex size-[58px] items-center justify-center rounded-full"
             >

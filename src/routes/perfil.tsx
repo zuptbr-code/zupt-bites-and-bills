@@ -6,14 +6,30 @@ import {
   LogOut,
   MapPin,
   Pencil,
+  RotateCcw,
   Store,
   Wallet,
   type LucideIcon,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
-import { useApp } from "@/components/AppProvider";
+import {
+  appDialogClass,
+  appMainButtonClass,
+  appQuietButtonClass,
+  useApp,
+} from "@/components/AppProvider";
 import { BottomNav } from "@/components/BottomNav";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { paymentLabel } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
 import { customer } from "@/lib/sample-data";
@@ -46,7 +62,8 @@ function Row({ children }: { children: ReactNode }) {
 }
 
 function ProfilePage() {
-  const { addresses, payment, unread, comingSoon } = useApp();
+  const { addresses, payment, unread, comingSoon, resetDemo } = useApp();
+  const [askReset, setAskReset] = useState(false);
   const labels = addresses.map((address) => address.label);
   const addressText =
     labels.length === 0
@@ -95,7 +112,11 @@ function ProfilePage() {
           </Row>
           <Row>
             <Link to="/pagamento" search={{ de: "perfil" }} className={rowClass}>
-              <RowBody icon={Wallet} title="Formas de pagamento" text={paymentLabel[payment.method]} />
+              <RowBody
+                icon={Wallet}
+                title="Formas de pagamento"
+                text={paymentLabel[payment.method]}
+              />
             </Link>
           </Row>
           <Row>
@@ -134,7 +155,33 @@ function ProfilePage() {
           <LogOut className="size-5" strokeWidth={2} />
           Sair da conta
         </Link>
+
+        <button
+          type="button"
+          onClick={() => setAskReset(true)}
+          className="flex h-12 w-fit items-center gap-3 text-base font-semibold text-muted-foreground"
+        >
+          <RotateCcw className="size-5" strokeWidth={2} />
+          Recomeçar com os dados de exemplo
+        </button>
       </main>
+
+      <AlertDialog open={askReset} onOpenChange={setAskReset}>
+        <AlertDialogContent className={appDialogClass}>
+          <AlertDialogHeader className="space-y-2 text-left">
+            <AlertDialogTitle className="text-[22px] font-bold">Recomeçar?</AlertDialogTitle>
+            <AlertDialogDescription className="text-base text-muted-foreground">
+              Sacola, pedidos, avisos e endereços voltam a ser os de exemplo.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
+            <AlertDialogAction className={appMainButtonClass} onClick={resetDemo}>
+              Recomeçar
+            </AlertDialogAction>
+            <AlertDialogCancel className={appQuietButtonClass}>Voltar</AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <BottomNav active="perfil" />
     </div>

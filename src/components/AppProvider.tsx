@@ -11,6 +11,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { addressLine } from "@/lib/addresses";
 import {
   addToCart,
   cartLines,
@@ -22,41 +23,60 @@ import {
   type CartEntry,
   type CartLine,
   type Payment,
+  type PaymentMethod,
 } from "@/lib/cart";
+import {
+  moveOrder as moveOrderRule,
+  newDeliveryCode,
+  newOrder,
+  nextOrderNumber,
+  noticesFor,
+  orderStatuses,
+  type Courier,
+  type Order,
+  type OrderStatus,
+  type Problem,
+  type Rating,
+} from "@/lib/orders";
 import {
   getItem,
   getStore,
   sampleAddresses,
   sampleNotices,
+  sampleOrders,
   sampleSearches,
   type Address,
-  type OrderLine,
+  type Notice,
 } from "@/lib/sample-data";
 
-type PlacedOrder = {
-  storeSlug: string;
-  itemCount: number;
-  totalCents: number;
-  lines: OrderLine[];
-};
-export type Rating = { stars: number; comment: string };
+export type { Rating } from "@/lib/orders";
 
 type AppValue = {
   ready: boolean;
   cart: Cart;
   lines: CartLine[];
   totals: ReturnType<typeof cartTotals>;
-  placedOrder: PlacedOrder | null;
   add: (entries: CartEntry[], onDone?: () => void) => void;
   setQty: (itemId: string, qty: number) => void;
   /** What the customer asked for each item, shown under it in the bag. */
   notes: Record<string, string>;
   setNote: (itemId: string, note: string) => void;
-  /** True when the order went through. */
-  placeOrder: () => boolean;
+  /** Every order, the examples included. */
+  orders: Order[];
+  /** Sends the bag as a new order; returns its number, or null when it cannot go yet. */
+  placeOrder: () => string | null;
+  /** The customer cancels an order that is still waiting for the store. */
+  cancelOrder: (orderNumber: string) => boolean;
+  /** The store moves an order one step (seção 8). */
+  moveOrder: (
+    orderNumber: string,
+    to: OrderStatus,
+    extra?: { courier?: Courier; reason?: string; code?: string },
+  ) => boolean;
+  rate: (orderNumber: string, rating: Rating) => void;
+  reportProblem: (orderNumber: string, problem: Problem) => void;
   comingSoon: () => void;
   notify: (title: string, text: string) => void;
-  // Kept only while the app is open: there is no database yet.
   addresses: Address[];
   address: Address | undefined;
   chooseAddress: (id: string) => void;
@@ -64,83 +84,144 @@ type AppValue = {
   removeAddress: (id: string) => void;
   payment: Payment;
   setPayment: (payment: Payment) => void;
+  notices: Notice[];
   unread: string[];
   markRead: (id: string) => void;
-  ratings: Record<string, Rating>;
-  rate: (orderNumber: string, rating: Rating) => void;
   recentSearches: string[];
   rememberSearch: (term: string) => void;
+  /** Puts every example back, as when the app was first opened. */
+  resetDemo: () => void;
 };
 
 const AppContext = createContext<AppValue | null>(null);
 
-const CART_KEY = "zupt:sacola";
-const ORDER_KEY = "zupt:pedido";
-const NOTES_KEY = "zupt:observacoes";
+// Everything lives in this browser tab: there is no database (fonte da verdade, seção 8).
+const STATE_KEY = "zupt:estado";
+const STATE_VERSION = 1;
 export const NOTE_LENGTH = 140;
 
-function readCart(): Cart {
+type Saved = {
+  cart: Cart;
+  notes: Record<string, string>;
+  orders: Order[];
+  notices: Notice[];
+  unread: string[];
+  addresses: Address[];
+  addressId: string | null;
+  payment: Payment;
+  recentSearches: string[];
+};
+
+function initialState(): Saved {
+  return {
+    cart: emptyCart,
+    notes: {},
+    orders: sampleOrders,
+    notices: sampleNotices,
+    unread: sampleNotices.filter((item) => item.unread).map((item) => item.id),
+    addresses: sampleAddresses,
+    addressId: sampleAddresses[0]?.id ?? null,
+    payment: { method: "pix", cashCents: null },
+    recentSearches: sampleSearches,
+  };
+}
+
+const paymentMethods: PaymentMethod[] = ["pix", "cartao", "dinheiro"];
+
+type Loose<K extends string> = Partial<Record<K, unknown>>;
+
+function loose<K extends string>(value: unknown): Loose<K> | null {
+  return typeof value === "object" && value !== null ? (value as Loose<K>) : null;
+}
+
+function strings(value: unknown, fallback: string[]) {
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === "string")
+    : fallback;
+}
+
+/** Reads what this tab saved; anything damaged falls back to the examples. */
+function readState(): Saved {
+  const start = initialState();
   try {
-    const raw: unknown = JSON.parse(sessionStorage.getItem(CART_KEY) ?? "null");
-    if (!raw || typeof raw !== "object") return emptyCart;
+    const raw = loose<keyof Saved | "v">(JSON.parse(sessionStorage.getItem(STATE_KEY) ?? "null"));
+    if (!raw || raw.v !== STATE_VERSION) return start;
+
     const entries: CartEntry[] = [];
-    const items = (raw as { items?: unknown }).items;
-    if (!items || typeof items !== "object") return emptyCart;
-    for (const [itemId, qty] of Object.entries(items)) {
+    const items = loose<string>(loose<"items">(raw.cart)?.items);
+    for (const [itemId, qty] of Object.entries(items ?? {})) {
       if (typeof qty === "number" && Number.isInteger(qty) && qty > 0 && getItem(itemId)) {
         entries.push({ itemId, qty });
       }
     }
-    return replaceCart(entries);
-  } catch {
-    return emptyCart;
-  }
-}
 
-function readOrder(): PlacedOrder | null {
-  try {
-    const raw: unknown = JSON.parse(sessionStorage.getItem(ORDER_KEY) ?? "null");
-    if (!raw || typeof raw !== "object") return null;
-    const { storeSlug, itemCount, totalCents, lines } = raw as Record<string, unknown>;
-    if (
-      typeof storeSlug !== "string" ||
-      !getStore(storeSlug) ||
-      typeof itemCount !== "number" ||
-      typeof totalCents !== "number" ||
-      !Array.isArray(lines)
-    ) {
-      return null;
-    }
-    const safeLines: OrderLine[] = [];
-    for (const line of lines as unknown[]) {
-      if (!line || typeof line !== "object") continue;
-      const { itemId, qty, note } = line as Record<string, unknown>;
-      if (typeof itemId !== "string" || !getItem(itemId) || typeof qty !== "number") continue;
-      safeLines.push(
-        typeof note === "string" && note
-          ? { itemId, qty, note: note.slice(0, NOTE_LENGTH) }
-          : { itemId, qty },
-      );
-    }
-    return { storeSlug, itemCount, totalCents, lines: safeLines };
-  } catch {
-    return null;
-  }
-}
-
-function readNotes(): Record<string, string> {
-  try {
-    const raw: unknown = JSON.parse(sessionStorage.getItem(NOTES_KEY) ?? "null");
-    if (!raw || typeof raw !== "object") return {};
     const notes: Record<string, string> = {};
-    for (const [itemId, note] of Object.entries(raw)) {
+    for (const [itemId, note] of Object.entries(loose<string>(raw.notes) ?? {})) {
       if (typeof note === "string" && note && getItem(itemId)) {
         notes[itemId] = note.slice(0, NOTE_LENGTH);
       }
     }
-    return notes;
+
+    const orders = Array.isArray(raw.orders)
+      ? raw.orders.filter((value): value is Order => {
+          const order = loose<"number" | "storeSlug" | "status" | "lines">(value);
+          return (
+            order !== null &&
+            typeof order.number === "string" &&
+            typeof order.storeSlug === "string" &&
+            getStore(order.storeSlug) !== undefined &&
+            orderStatuses.includes(order.status as OrderStatus) &&
+            Array.isArray(order.lines)
+          );
+        })
+      : start.orders;
+
+    const notices = Array.isArray(raw.notices)
+      ? raw.notices.filter((value): value is Notice => {
+          const notice = loose<"id" | "orderNumber">(value);
+          return (
+            notice !== null &&
+            typeof notice.id === "string" &&
+            typeof notice.orderNumber === "string"
+          );
+        })
+      : start.notices;
+
+    const addresses = Array.isArray(raw.addresses)
+      ? raw.addresses.filter((value): value is Address => {
+          const address = loose<"id" | "street">(value);
+          return (
+            address !== null && typeof address.id === "string" && typeof address.street === "string"
+          );
+        })
+      : start.addresses;
+
+    const savedPayment = loose<"method" | "cashCents">(raw.payment);
+    const payment: Payment =
+      savedPayment && paymentMethods.includes(savedPayment.method as PaymentMethod)
+        ? {
+            method: savedPayment.method as PaymentMethod,
+            cashCents: typeof savedPayment.cashCents === "number" ? savedPayment.cashCents : null,
+          }
+        : start.payment;
+
+    const addressId = typeof raw.addressId === "string" ? raw.addressId : null;
+
+    return {
+      cart: replaceCart(entries),
+      notes,
+      orders,
+      notices,
+      unread: strings(raw.unread, start.unread),
+      addresses,
+      addressId: addresses.some((address) => address.id === addressId)
+        ? addressId
+        : (addresses[0]?.id ?? null),
+      payment,
+      recentSearches: strings(raw.recentSearches, start.recentSearches),
+    };
   } catch {
-    return {};
+    return start;
   }
 }
 
@@ -159,63 +240,62 @@ export const appQuietButtonClass = quietButtonClass;
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
-  const [cart, setCart] = useState<Cart>(emptyCart);
-  const [placedOrder, setPlacedOrder] = useState<PlacedOrder | null>(null);
-  const [notes, setNotes] = useState<Record<string, string>>({});
+  const [state, setState] = useState<Saved>(initialState);
   const [notice, setNotice] = useState(comingSoonNotice);
   const [noticeOpen, setNoticeOpen] = useState(false);
-  const [addresses, setAddresses] = useState<Address[]>(sampleAddresses);
-  const [addressId, setAddressId] = useState<string | null>(sampleAddresses[0]?.id ?? null);
-  const [payment, setPayment] = useState<Payment>({ method: "pix", cashCents: null });
-  const [unread, setUnread] = useState<string[]>(() =>
-    sampleNotices.filter((item) => item.unread).map((item) => item.id),
-  );
-  const [ratings, setRatings] = useState<Record<string, Rating>>({});
-  const [recentSearches, setRecentSearches] = useState<string[]>(sampleSearches);
   const [pending, setPending] = useState<{ entries: CartEntry[]; onDone?: () => void } | null>(
     null,
   );
+  const { cart, notes, orders, notices, unread, addresses, addressId, payment, recentSearches } =
+    state;
 
-  // The cart only lives for this visit; it is read after the first render so the
-  // server and the browser draw the same page.
+  // Read after the first render so the server and the browser draw the same page.
   useEffect(() => {
-    setCart(readCart());
-    setNotes(readNotes());
-    setPlacedOrder(readOrder());
+    setState(readState());
     setReady(true);
   }, []);
 
   useEffect(() => {
     if (!ready) return;
     try {
-      sessionStorage.setItem(CART_KEY, JSON.stringify(cart));
-      sessionStorage.setItem(NOTES_KEY, JSON.stringify(notes));
-      if (placedOrder) sessionStorage.setItem(ORDER_KEY, JSON.stringify(placedOrder));
+      // The problem photo only lasts while the page is open.
+      const saved = {
+        ...state,
+        v: STATE_VERSION,
+        orders: state.orders.map((order) =>
+          order.problem ? { ...order, problem: { ...order.problem, photo: null } } : order,
+        ),
+      };
+      sessionStorage.setItem(STATE_KEY, JSON.stringify(saved));
     } catch {
-      // Storage can be blocked; the cart then lasts until the page is reloaded.
+      // Storage can be blocked; everything then lasts until the page is reloaded.
     }
-  }, [ready, cart, notes, placedOrder]);
+  }, [ready, state]);
+
+  const setCart = useCallback((update: (current: Cart) => Cart) => {
+    setState((current) => ({ ...current, cart: update(current.cart) }));
+  }, []);
 
   const add = useCallback(
     (entries: CartEntry[], onDone?: () => void) => {
       const result = addToCart(cart, entries);
       if (result.ok) {
-        setCart(result.cart);
+        setCart(() => result.cart);
         onDone?.();
       } else {
         setPending(onDone ? { entries, onDone } : { entries });
       }
     },
-    [cart],
+    [cart, setCart],
   );
 
   const setNote = useCallback((itemId: string, note: string) => {
-    setNotes((current) => {
-      const next = { ...current };
+    setState((current) => {
+      const next = { ...current.notes };
       const text = note.trim().slice(0, NOTE_LENGTH);
       if (text) next[itemId] = text;
       else delete next[itemId];
-      return next;
+      return { ...current, notes: next };
     });
   }, []);
 
@@ -224,35 +304,99 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setCart((current) => setQuantity(current, itemId, qty));
       if (qty <= 0) setNote(itemId, "");
     },
-    [setNote],
+    [setCart, setNote],
   );
 
   const address = addresses.find((item) => item.id === addressId);
-  const hasAddress = address !== undefined;
 
   const placeOrder = useCallback(() => {
     const totals = cartTotals(cart);
-    if (
-      !cart.storeSlug ||
-      totals.count === 0 ||
-      totals.missingForMinimumCents > 0 ||
-      !hasAddress
-    ) {
-      return false;
+    if (!cart.storeSlug || totals.count === 0 || totals.missingForMinimumCents > 0 || !address) {
+      return null;
     }
-    setPlacedOrder({
-      storeSlug: cart.storeSlug,
-      itemCount: totals.count,
-      totalCents: totals.totalCents,
-      lines: cartLines(cart).map(({ item, qty }) => {
-        const note = notes[item.id];
-        return note ? { itemId: item.id, qty, note } : { itemId: item.id, qty };
-      }),
+    const order = newOrder({
+      number: nextOrderNumber(orders),
+      cart,
+      notes,
+      address: addressLine(address),
+      payment,
+      now: new Date(),
+      code: newDeliveryCode(),
     });
-    setCart(emptyCart);
-    setNotes({});
-    return true;
-  }, [cart, notes, hasAddress]);
+    if (!order) return null;
+    setState((current) => ({
+      ...current,
+      orders: [order, ...current.orders],
+      cart: emptyCart,
+      notes: {},
+    }));
+    return order.number;
+  }, [cart, notes, address, payment, orders]);
+
+  const updateOrder = useCallback(
+    (orderNumber: string, change: (order: Order) => Order | null) => {
+      const order = orders.find((item) => item.number === orderNumber);
+      const changed = order ? change(order) : null;
+      if (!changed) return null;
+      setState((current) => ({
+        ...current,
+        orders: current.orders.map((item) => (item.number === orderNumber ? changed : item)),
+      }));
+      return changed;
+    },
+    [orders],
+  );
+
+  const cancelOrder = useCallback(
+    (orderNumber: string) =>
+      updateOrder(orderNumber, (order) =>
+        moveOrderRule(order, "cancelado", "cliente", new Date()),
+      ) !== null,
+    [updateOrder],
+  );
+
+  const moveOrder = useCallback(
+    (
+      orderNumber: string,
+      to: OrderStatus,
+      extra: { courier?: Courier; reason?: string; code?: string } = {},
+    ) => {
+      const moved = updateOrder(orderNumber, (order) =>
+        moveOrderRule(order, to, "loja", new Date(), {
+          ...extra,
+          minutes: getStore(order.storeSlug)?.minutes ?? 0,
+        }),
+      );
+      if (!moved) return false;
+      const created = noticesFor(moved, getStore(moved.storeSlug)?.name ?? "A loja");
+      if (created.length > 0) {
+        setState((current) => ({
+          ...current,
+          notices: [
+            ...created,
+            ...current.notices.filter((item) => !created.some((n) => n.id === item.id)),
+          ],
+          unread: [...created.map((item) => item.id), ...current.unread],
+        }));
+      }
+      return true;
+    },
+    [updateOrder],
+  );
+
+  const rate = useCallback(
+    (orderNumber: string, rating: Rating) => {
+      updateOrder(orderNumber, (order) => ({ ...order, rating }));
+    },
+    [updateOrder],
+  );
+
+  const reportProblem = useCallback(
+    (orderNumber: string, problem: Problem) => {
+      updateOrder(orderNumber, (order) => ({ ...order, problem }));
+    },
+    [updateOrder],
+  );
 
   const notify = useCallback((title: string, text: string) => {
     setNotice({ title, text });
@@ -263,36 +407,52 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [notify],
   );
 
-  const chooseAddress = useCallback((id: string) => setAddressId(id), []);
+  const chooseAddress = useCallback(
+    (id: string) => setState((current) => ({ ...current, addressId: id })),
+    [],
+  );
   const saveAddress = useCallback((saved: Address) => {
-    setAddresses((current) =>
-      current.some((item) => item.id === saved.id)
-        ? current.map((item) => (item.id === saved.id ? saved : item))
-        : [...current, saved],
-    );
-    setAddressId((current) => current ?? saved.id);
+    setState((current) => ({
+      ...current,
+      addresses: current.addresses.some((item) => item.id === saved.id)
+        ? current.addresses.map((item) => (item.id === saved.id ? saved : item))
+        : [...current.addresses, saved],
+      addressId: current.addressId ?? saved.id,
+    }));
   }, []);
-  const removeAddress = useCallback(
-    (id: string) => {
-      const left = addresses.filter((item) => item.id !== id);
-      setAddresses(left);
-      if (addressId === id) setAddressId(left[0]?.id ?? null);
-    },
-    [addresses, addressId],
+  const removeAddress = useCallback((id: string) => {
+    setState((current) => {
+      const left = current.addresses.filter((item) => item.id !== id);
+      return {
+        ...current,
+        addresses: left,
+        addressId: current.addressId === id ? (left[0]?.id ?? null) : current.addressId,
+      };
+    });
+  }, []);
+  const setPayment = useCallback(
+    (next: Payment) => setState((current) => ({ ...current, payment: next })),
+    [],
   );
 
   const markRead = useCallback((id: string) => {
-    setUnread((current) => current.filter((item) => item !== id));
-  }, []);
-  const rate = useCallback((orderNumber: string, rating: Rating) => {
-    setRatings((current) => ({ ...current, [orderNumber]: rating }));
+    setState((current) => ({ ...current, unread: current.unread.filter((item) => item !== id) }));
   }, []);
   const rememberSearch = useCallback((term: string) => {
     const text = term.trim();
     if (!text) return;
-    setRecentSearches((current) =>
-      [text, ...current.filter((item) => item.toLowerCase() !== text.toLowerCase())].slice(0, 5),
-    );
+    setState((current) => ({
+      ...current,
+      recentSearches: [
+        text,
+        ...current.recentSearches.filter((item) => item.toLowerCase() !== text.toLowerCase()),
+      ].slice(0, 5),
+    }));
+  }, []);
+
+  const resetDemo = useCallback(() => {
+    setPending(null);
+    setState(initialState());
   }, []);
 
   const value = useMemo<AppValue>(
@@ -301,12 +461,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
       cart,
       lines: cartLines(cart),
       totals: cartTotals(cart),
-      placedOrder,
       add,
       setQty,
       notes,
       setNote,
+      orders,
       placeOrder,
+      cancelOrder,
+      moveOrder,
+      rate,
+      reportProblem,
       comingSoon,
       notify,
       addresses,
@@ -316,22 +480,26 @@ export function AppProvider({ children }: { children: ReactNode }) {
       removeAddress,
       payment,
       setPayment,
+      notices,
       unread,
       markRead,
-      ratings,
-      rate,
       recentSearches,
       rememberSearch,
+      resetDemo,
     }),
     [
       ready,
       cart,
-      placedOrder,
       add,
       setQty,
       notes,
       setNote,
+      orders,
       placeOrder,
+      cancelOrder,
+      moveOrder,
+      rate,
+      reportProblem,
       comingSoon,
       notify,
       addresses,
@@ -340,12 +508,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       saveAddress,
       removeAddress,
       payment,
+      setPayment,
+      notices,
       unread,
       markRead,
-      ratings,
-      rate,
       recentSearches,
       rememberSearch,
+      resetDemo,
     ],
   );
 
@@ -390,8 +559,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
               className={mainButtonClass}
               onClick={() => {
                 if (!pending) return;
-                setCart(replaceCart(pending.entries));
-                setNotes({});
+                setState((current) => ({
+                  ...current,
+                  cart: replaceCart(pending.entries),
+                  notes: {},
+                }));
                 pending.onDone?.();
               }}
             >

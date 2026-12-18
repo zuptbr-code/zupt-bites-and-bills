@@ -11,7 +11,8 @@ import { ZuptLogo } from "@/components/ZuptLogo";
 import { addressLine } from "@/lib/addresses";
 import { formatBRL } from "@/lib/cart";
 import { photos } from "@/lib/photos";
-import { getStore, lastOrder, menuItems, stores, type CategoryId } from "@/lib/sample-data";
+import { lastDelivered, orderTitle } from "@/lib/orders";
+import { getItem, getStore, menuItems, stores, type CategoryId } from "@/lib/sample-data";
 import { plain } from "@/lib/search";
 
 const description =
@@ -39,7 +40,11 @@ function Index() {
   const { q, categoria } = Route.useSearch();
   const navigate = Route.useNavigate();
   const goTo = useNavigate();
-  const { add, comingSoon, address, unread } = useApp();
+  const { add, comingSoon, address, unread, orders } = useApp();
+  const lastOrder = lastDelivered(orders);
+  const lastPhoto = lastOrder
+    ? (lastOrder.cardPhoto ?? getItem(lastOrder.lines[0]?.itemId ?? "")?.photo)
+    : undefined;
   const [text, setText] = useState(q ?? "");
 
   const category = categories.find((item) => item.id === categoria);
@@ -166,32 +171,34 @@ function Index() {
 
         {!searching && !category && (
           <>
-            <section
-              aria-label="Seu último pedido"
-              className="mt-5 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-[22px] bg-card p-3"
-            >
-              <div className="size-[62px] overflow-hidden rounded-[18px]">
-                <img
-                  src={lastOrder.photo}
-                  alt={lastOrder.alt}
-                  width={62}
-                  height={62}
-                  className="size-full scale-[1.45] object-cover"
-                />
-              </div>
-              <div className="min-w-0 leading-snug">
-                <h2 className="truncate text-base font-bold">{lastOrder.title}</h2>
-                <p className="truncate text-sm text-muted-foreground">Seu último pedido</p>
-                <p className="text-sm font-bold">{formatBRL(lastOrder.priceCents)}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => add(lastOrder.items, () => void goTo({ to: "/sacola" }))}
-                className="h-11 rounded-full bg-secondary px-5 text-[15px] font-bold text-secondary-foreground"
+            {lastOrder && (
+              <section
+                aria-label="Seu último pedido"
+                className="mt-5 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-[22px] bg-card p-3"
               >
-                Repetir
-              </button>
-            </section>
+                <div className="size-[62px] overflow-hidden rounded-[18px]">
+                  <img
+                    src={lastPhoto}
+                    alt={orderTitle(lastOrder)}
+                    width={62}
+                    height={62}
+                    className="size-full scale-[1.45] object-cover"
+                  />
+                </div>
+                <div className="min-w-0 leading-snug">
+                  <h2 className="truncate text-base font-bold">{orderTitle(lastOrder)}</h2>
+                  <p className="truncate text-sm text-muted-foreground">Seu último pedido</p>
+                  <p className="text-sm font-bold">{formatBRL(lastOrder.itemsCents)}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => add(lastOrder.lines, () => void goTo({ to: "/sacola" }))}
+                  className="h-11 rounded-full bg-secondary px-5 text-[15px] font-bold text-secondary-foreground"
+                >
+                  Repetir
+                </button>
+              </section>
+            )}
 
             <section className="mt-4 grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] overflow-hidden rounded-3xl bg-primary text-primary-foreground">
               <div className="p-5">

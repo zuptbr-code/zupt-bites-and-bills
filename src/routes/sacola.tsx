@@ -13,15 +13,21 @@ import {
 import { useApp } from "@/components/AppProvider";
 import { addressLine } from "@/lib/addresses";
 import { changeCents, formatBRL, formatFee, paymentLabel } from "@/lib/cart";
-import { exampleOrder, getStore } from "@/lib/sample-data";
+import { getStore } from "@/lib/sample-data";
 
 export const Route = createFileRoute("/sacola")({
   head: () => ({
     meta: [
       { title: "Sua sacola | Zupt" },
-      { name: "description", content: "Confira os itens, a entrega e o total do seu pedido no Zupt." },
+      {
+        name: "description",
+        content: "Confira os itens, a entrega e o total do seu pedido no Zupt.",
+      },
       { property: "og:title", content: "Sua sacola | Zupt" },
-      { property: "og:description", content: "Confira os itens, a entrega e o total do seu pedido no Zupt." },
+      {
+        property: "og:description",
+        content: "Confira os itens, a entrega e o total do seu pedido no Zupt.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -30,11 +36,23 @@ export const Route = createFileRoute("/sacola")({
 });
 
 const stepButton = "flex size-11 items-center justify-center rounded-full bg-tint-mint text-brand";
-const backButton = "flex size-11 shrink-0 items-center justify-center rounded-full bg-tint-mint text-brand";
+const backButton =
+  "flex size-11 shrink-0 items-center justify-center rounded-full bg-tint-mint text-brand";
 
 function BagPage() {
-  const { ready, cart, lines, totals, notes, address, payment, setQty, placeOrder, comingSoon, notify } =
-    useApp();
+  const {
+    ready,
+    cart,
+    lines,
+    totals,
+    notes,
+    address,
+    payment,
+    setQty,
+    placeOrder,
+    comingSoon,
+    notify,
+  } = useApp();
   const navigate = useNavigate();
   const store = cart.storeSlug ? getStore(cart.storeSlug) : undefined;
 
@@ -89,7 +107,12 @@ function BagPage() {
   return (
     <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-32">
       <header className="flex items-center gap-3 px-5 pt-5">
-        <Link to="/loja/$slug" params={{ slug: store.slug }} aria-label="Voltar" className={backButton}>
+        <Link
+          to="/loja/$slug"
+          params={{ slug: store.slug }}
+          aria-label="Voltar"
+          className={backButton}
+        >
           <ArrowLeft className="size-5" strokeWidth={2.25} />
         </Link>
         <div className="min-w-0 leading-tight">
@@ -271,12 +294,15 @@ function BagPage() {
           type="button"
           disabled={belowMinimum || !address}
           onClick={() => {
-            if (!placeOrder()) return;
-            notify("Pedido enviado", `${store.name} recebeu o seu pedido. Acompanhe cada etapa até a sua casa.`);
+            const numero = placeOrder();
+            if (!numero) return;
+            notify(
+              "Pedido enviado",
+              `${store.name} recebeu o seu pedido. Acompanhe cada etapa até a sua casa.`,
+            );
             void navigate({
               to: "/pedido/$numero",
-              params: { numero: exampleOrder.number },
-              search: { etapa: "aceito" },
+              params: { numero },
             });
           }}
           className="flex h-[58px] w-full items-center justify-between rounded-full bg-primary px-6 text-[17px] font-bold text-primary-foreground disabled:bg-muted disabled:text-muted-foreground"

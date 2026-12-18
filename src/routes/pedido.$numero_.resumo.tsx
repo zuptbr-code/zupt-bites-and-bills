@@ -1,19 +1,17 @@
-import { Link, createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Star } from "lucide-react";
 
 import { useApp } from "@/components/AppProvider";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { useOrder } from "@/components/useOrder";
-import { formatBRL, formatFee, itemTotalCents, orderTotals } from "@/lib/cart";
+import { formatBRL, formatFee } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
-import { findOrder, getItem, getStore } from "@/lib/sample-data";
+import { isActive, statusName } from "@/lib/orders";
+import { getItem, getStore } from "@/lib/sample-data";
 
 export const Route = createFileRoute("/pedido/$numero_/resumo")({
-  loader: ({ params }) => {
-    if (!findOrder(params.numero)) throw notFound();
-    return { numero: params.numero };
-  },
+  loader: ({ params }) => ({ numero: params.numero }),
   head: ({ loaderData }) =>
     pageHead(
       loaderData ? `Resumo do pedido ${loaderData.numero} | Zupt` : "Resumo do pedido | Zupt",
@@ -21,9 +19,6 @@ export const Route = createFileRoute("/pedido/$numero_/resumo")({
       true,
     ),
   component: OrderSummaryPage,
-  notFoundComponent: () => (
-    <ScreenNotFound title="Pedido não encontrado" text="Não achamos um pedido com esse número." />
-  ),
   errorComponent: ScreenError,
 });
 
@@ -34,14 +29,20 @@ const quietButton =
 
 function OrderSummaryPage() {
   const { numero } = Route.useLoaderData();
-  const { add, ratings } = useApp();
+  const { ready, add } = useApp();
   const navigate = useNavigate();
   const order = useOrder(numero);
-  if (!order) return null;
+  if (!ready) return null;
+  if (!order) {
+    return (
+      <ScreenNotFound title="Pedido não encontrado" text="Não achamos um pedido com esse número." />
+    );
+  }
 
   const store = getStore(order.storeSlug);
-  const totals = orderTotals(order.lines);
-  const rating = ratings[numero];
+  const rating = order.rating;
+  const active = isActive(order);
+  const delivered = order.status === "entregue";
   const params = { numero };
 
   return (
@@ -54,7 +55,9 @@ function OrderSummaryPage() {
 
       <main className="px-5">
         <p className="mt-1 flex h-9 w-fit items-center rounded-full bg-tint-mint px-3.5 text-sm font-semibold text-brand">
-          {order.delivered ? `${order.date}, entregue` : `${order.date}, em andamento`}
+          {active
+            ? `${order.date}, em andamento`
+            : `${order.date}, ${statusName[order.status].toLowerCase()}`}
         </p>
 
         <ul className="mt-3 divide-y divide-border border-b border-border">
@@ -62,7 +65,10 @@ function OrderSummaryPage() {
             const item = getItem(line.itemId);
             if (!item) return null;
             return (
-              <li key={line.itemId} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-3">
+              <li
+                key={line.itemId}
+                className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-3"
+              >
                 <img
                   src={item.photo}
                   alt={item.alt}
@@ -81,7 +87,9 @@ function OrderSummaryPage() {
                     </p>
                   )}
                 </div>
-                <p className="text-base font-bold">{formatBRL(itemTotalCents(item.id, line.qty))}</p>
+                <p className="text-base font-bold">
+                  {formatBRL((line.unitCents ?? item.priceCents) * line.qty)}
+                </p>
               </li>
             );
           })}
@@ -90,15 +98,15 @@ function OrderSummaryPage() {
         <dl className="mt-4 space-y-1.5">
           <div className="flex justify-between text-base text-muted-foreground">
             <dt>Itens</dt>
-            <dd>{formatBRL(totals.itemsCents)}</dd>
+            <dd>{formatBRL(order.itemsCents)}</dd>
           </div>
           <div className="flex justify-between text-base text-muted-foreground">
             <dt>Entrega</dt>
-            <dd>{formatFee(totals.deliveryCents)}</dd>
+            <dd>{formatFee(order.deliveryCents)}</dd>
           </div>
           <div className="flex justify-between pt-1 text-[21px] font-bold">
             <dt>Total</dt>
-            <dd>{formatBRL(totals.totalCents)}</dd>
+            <dd>{formatBRL(order.totalCents)}</dd>
           </div>
         </dl>
 
@@ -117,7 +125,7 @@ function OrderSummaryPage() {
         )}
 
         <div className="mt-6 space-y-3">
-          {order.delivered ? (
+          {!active ? (
             <button
               type="button"
               onClick={() => add(order.lines, () => void navigate({ to: "/sacola" }))}
@@ -134,7 +142,7 @@ function OrderSummaryPage() {
               Acompanhar pedido
             </Link>
           )}
-          {order.delivered && !rating && (
+          {delivered && !rating && (
             <Link to="/pedido/$numero/avaliar" params={params} className={softButton}>
               Avaliar pedido
             </Link>

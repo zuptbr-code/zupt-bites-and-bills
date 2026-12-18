@@ -8,7 +8,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | Etapa | Nome                     | Situação                                           |
 | ----- | ------------------------ | -------------------------------------------------- |
 | 0     | Fonte da verdade         | feita em 18/12/2026 (aguarda publicação na `main`) |
-| 1     | Pedido de verdade        | a fazer                                            |
+| 1     | Pedido de verdade        | feita em 18/12/2026 (aguarda publicação na `main`) |
 | 2     | Painel da loja: pedidos  | a fazer                                            |
 | 3     | Conta e perfil           | a fazer                                            |
 | 4     | Rache a conta            | a fazer                                            |
@@ -50,21 +50,21 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 
 ## Etapa 1 — Pedido de verdade
 
-- [ ] 1.1 Regras do pedido em `src/lib/orders.ts`, com testes: etapas, mudanças permitidas, número, código de entrega, "Chega às", textos dos avisos
-- [ ] 1.2 Pedidos de exemplo no `sample-data.ts`: 1042 em "Saiu para entrega"; 1031, 1024 e 1017 entregues
-- [ ] 1.3 Todo o estado guardado na aba (`sessionStorage`) e "Recomeçar com os dados de exemplo" no Perfil (com confirmação)
-- [ ] 1.4 Fazer pedido cria o pedido (número novo, "Aguardando a loja", tudo congelado) e abre o acompanhamento
-- [ ] 1.5 Acompanhar abre qualquer pedido e mostra a etapa real:
+- [x] 1.1 Regras do pedido em `src/lib/orders.ts`, com testes: etapas, mudanças permitidas, número, código de entrega, "Chega às", textos dos avisos
+- [x] 1.2 Pedidos de exemplo no `sample-data.ts`: 1042 em "Saiu para entrega"; 1031, 1024 e 1017 entregues
+- [x] 1.3 Todo o estado guardado na aba (`sessionStorage`) e "Recomeçar com os dados de exemplo" no Perfil (com confirmação)
+- [x] 1.4 Fazer pedido cria o pedido (número novo, "Aguardando a loja", tudo congelado) e abre o acompanhamento
+- [x] 1.5 Acompanhar abre qualquer pedido e mostra a etapa real:
   - "Aguardando a loja", com Cancelar pedido;
   - "Cancelado";
   - "Recusado", com o motivo;
   - o código de entrega do próprio pedido.
-- [ ] 1.6 "Só para teste" move o pedido real para a próxima etapa permitida (temporário: sai na Etapa 2)
-- [ ] 1.7 Pedidos: "Em andamento" só com pedido ativo, com etapa e horário reais; "Anteriores" com Entregue, Recusado e Cancelado
-- [ ] 1.8 Avisos criados a cada mudança de etapa; sininho com não lidos; abrir um aviso marca como lido
-- [ ] 1.9 "Seu último pedido" mostra o último pedido entregue (sem nenhum entregue, o cartão não aparece)
-- [ ] 1.10 Resumo, Avaliar e Relatar problema funcionam para qualquer pedido; nota e relato ficam guardados no pedido
-- [ ] Testes e build passando; telas conferidas no tamanho de celular
+- [x] 1.6 "Só para teste" move o pedido real para a próxima etapa permitida (temporário: sai na Etapa 2)
+- [x] 1.7 Pedidos: "Em andamento" só com pedido ativo, com etapa e horário reais; "Anteriores" com Entregue, Recusado e Cancelado
+- [x] 1.8 Avisos criados a cada mudança de etapa; sininho com não lidos; abrir um aviso marca como lido
+- [x] 1.9 "Seu último pedido" mostra o último pedido entregue (sem nenhum entregue, o cartão não aparece)
+- [x] 1.10 Resumo, Avaliar e Relatar problema funcionam para qualquer pedido; nota e relato ficam guardados no pedido
+- [x] Testes e build passando; telas conferidas no tamanho de celular
 
 **Como testar no celular:**
 
@@ -197,3 +197,10 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 ## Anotações
 
 - 18/12/2026 — Etapa 0 preparada. A publicação na `main` aguarda o acesso de escrita: a conta do GitHub conectada ao Claude (ovanzeiro-beep) ainda não pode gravar no repositório da zuptbr-code.
+- 18/12/2026 — Etapa 1 feita na branch `etapa-1`:
+  - 26 testes automáticos passando (eram 14; entraram os testes das regras do pedido) e build passando;
+  - conferência no tamanho de celular com um roteiro automático: 23 de 23 itens funcionando (fazer pedido, todas as etapas, cancelar, recusar, avisos, avaliar, relatar problema, recarregar a página, recomeçar).
+- Achados da Etapa 1:
+  - a conferência pegou um erro (as estrelas da tela Avaliar ficavam desligadas), corrigido antes do commit;
+  - as fotos de exemplo só abrem dentro do Lovable, não no teste local;
+  - o lint (`bun run lint`) já falhava antes desta etapa, em arquivos que ela não toca; nos arquivos da etapa há zero erros.

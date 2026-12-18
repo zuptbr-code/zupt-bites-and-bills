@@ -1,5 +1,6 @@
 // EXEMPLO: every store, menu item and order in this file is sample data.
 // It stands in for the real data until the app has a database.
+import type { Courier, Order } from "./orders";
 import { photos } from "./photos";
 
 export type CategoryId = "comida" | "mercado" | "farmacia" | "pet";
@@ -202,93 +203,115 @@ export const menuItems: MenuItem[] = [
   },
 ];
 
-// EXEMPLO: the "Seu último pedido" card on the start screen.
-export const lastOrder = {
-  title: "Clássico e batata",
-  photo: photos.hamburguerBatata,
-  alt: "Hambúrguer artesanal com batata",
-  priceCents: 4490,
-  items: [
-    { itemId: "brasa-classico", qty: 1 },
-    { itemId: "batata-rustica", qty: 1 },
-  ],
+export type OrderLine = { itemId: string; qty: number; note?: string; unitCents?: number };
+
+// EXEMPLO: one courier per store, chosen when the order leaves the store.
+export const sampleCouriers: Record<string, Courier[]> = {
+  "brasa-do-bairro": [{ name: "Rafael", phone: "(35) 99812-3401" }],
+  "cantina-da-nona": [{ name: "Júlia", phone: "(35) 99734-2210" }],
+  "mercado-sol": [{ name: "Carlos", phone: "(35) 99655-7788" }],
 };
 
-// EXEMPLO: the order shown on the tracking screen.
-export const exampleOrder = {
-  number: "1042",
-  storeSlug: "brasa-do-bairro",
-  itemCount: 5,
-  totalCents: 9170,
-  courier: "Rafael",
-  deliveryCode: "4821",
-  arrival: "19:42",
-  times: ["19:10", "19:14", "19:33", "19:42"],
-  lines: [
-    { itemId: "brasa-classico", qty: 2 },
-    { itemId: "batata-rustica", qty: 1 },
-    { itemId: "guarana-lata", qty: 2 },
-  ] as OrderLine[],
-  refusalReason: "A loja está sem um dos itens do pedido.",
-};
-
-export type OrderLine = { itemId: string; qty: number; note?: string };
-
-export type OrderRecord = {
-  number: string;
-  storeSlug: string;
-  date: string;
-  delivered: boolean;
-  /** Replaces the list of item names on the orders screen. */
-  summary?: string;
-  lines: OrderLine[];
-};
-
-// EXEMPLO: the "Anteriores" list on the orders screen.
-export const pastOrders: OrderRecord[] = [
+// EXEMPLO: the orders the app starts with. 1042 is on its way; the others were delivered.
+export const sampleOrders: Order[] = [
+  {
+    number: "1042",
+    storeSlug: "brasa-do-bairro",
+    date: "Hoje",
+    status: "saiu",
+    times: { aguardando: "19:09", aceito: "19:10", preparando: "19:14", saiu: "19:33" },
+    arrival: "19:42",
+    lines: [
+      { itemId: "brasa-classico", qty: 2, unitCents: 2890 },
+      { itemId: "batata-rustica", qty: 1, unitCents: 1600 },
+      { itemId: "guarana-lata", qty: 2, unitCents: 650 },
+    ],
+    itemCount: 5,
+    itemsCents: 8680,
+    deliveryCents: 490,
+    totalCents: 9170,
+    address: "Rua das Flores, 120",
+    payment: { method: "pix", cashCents: null },
+    deliveryCode: "4821",
+    courier: { name: "Rafael", phone: "(35) 99812-3401" },
+    refusalReason: null,
+    rating: null,
+    problem: null,
+  },
   {
     number: "1031",
     storeSlug: "brasa-do-bairro",
     date: "12 de dezembro",
-    delivered: true,
+    status: "entregue",
+    times: {},
+    arrival: null,
     lines: [
-      { itemId: "brasa-classico", qty: 1 },
-      { itemId: "batata-rustica", qty: 1 },
+      { itemId: "brasa-classico", qty: 1, unitCents: 2890 },
+      { itemId: "batata-rustica", qty: 1, unitCents: 1600 },
     ],
+    itemCount: 2,
+    itemsCents: 4490,
+    deliveryCents: 490,
+    totalCents: 4980,
+    address: "Rua das Flores, 120",
+    payment: { method: "pix", cashCents: null },
+    deliveryCode: "3307",
+    courier: { name: "Rafael", phone: "(35) 99812-3401" },
+    refusalReason: null,
+    rating: null,
+    problem: null,
+    cardTitle: "Clássico e batata",
+    cardPhoto: photos.hamburguerBatata,
   },
   {
     number: "1024",
     storeSlug: "cantina-da-nona",
     date: "8 de dezembro",
-    delivered: true,
-    lines: [{ itemId: "lasanha-da-casa", qty: 1 }],
+    status: "entregue",
+    times: {},
+    arrival: null,
+    lines: [{ itemId: "lasanha-da-casa", qty: 1, unitCents: 3900 }],
+    itemCount: 1,
+    itemsCents: 3900,
+    deliveryCents: 0,
+    totalCents: 3900,
+    address: "Avenida Brasil, 900, sala 12",
+    payment: { method: "cartao", cashCents: null },
+    deliveryCode: "5512",
+    courier: { name: "Júlia", phone: "(35) 99734-2210" },
+    refusalReason: null,
+    rating: null,
+    problem: null,
   },
   {
     number: "1017",
     storeSlug: "mercado-sol",
     date: "2 de dezembro",
-    delivered: true,
-    summary: "6 itens de mercado",
+    status: "entregue",
+    times: {},
+    arrival: null,
     lines: [
-      { itemId: "pao-caseiro", qty: 2 },
-      { itemId: "queijo-minas", qty: 1 },
-      { itemId: "leite-integral", qty: 3 },
+      { itemId: "pao-caseiro", qty: 2, unitCents: 1490 },
+      { itemId: "queijo-minas", qty: 1, unitCents: 2990 },
+      { itemId: "leite-integral", qty: 3, unitCents: 660 },
     ],
+    itemCount: 6,
+    itemsCents: 7950,
+    deliveryCents: 390,
+    totalCents: 8340,
+    address: "Rua das Flores, 120",
+    payment: { method: "dinheiro", cashCents: 10000 },
+    deliveryCode: "9046",
+    courier: { name: "Carlos", phone: "(35) 99655-7788" },
+    refusalReason: null,
+    rating: null,
+    problem: null,
+    summary: "6 itens de mercado",
   },
 ];
 
-export function findOrder(number: string): OrderRecord | undefined {
-  if (number === exampleOrder.number) {
-    return {
-      number,
-      storeSlug: exampleOrder.storeSlug,
-      date: "Hoje",
-      delivered: false,
-      lines: exampleOrder.lines,
-    };
-  }
-  return pastOrders.find((order) => order.number === number);
-}
+/** What the test frame uses when the store refuses an order (until the store panel exists). */
+export const sampleRefusalReason = "A loja está sem um dos itens do pedido.";
 
 // EXEMPLO: the customer shown on the profile screen.
 export const customer = { name: "Marina", phone: "(35) 90000-0000" };
