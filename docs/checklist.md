@@ -1,0 +1,199 @@
+# Zupt — Checklist das etapas
+
+Segue a [fonte da verdade](fonte-da-verdade.md). Um item só é marcado `[x]` depois de conferido funcionando.
+Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotações.
+
+## Situação
+
+| Etapa | Nome                     | Situação                                           |
+| ----- | ------------------------ | -------------------------------------------------- |
+| 0     | Fonte da verdade         | feita em 18/12/2026 (aguarda publicação na `main`) |
+| 1     | Pedido de verdade        | a fazer                                            |
+| 2     | Painel da loja: pedidos  | a fazer                                            |
+| 3     | Conta e perfil           | a fazer                                            |
+| 4     | Rache a conta            | a fazer                                            |
+| 5     | Itens e dados da loja    | a fazer                                            |
+| 6     | Conversa, notas e vendas | a fazer                                            |
+| 7     | Revisão final            | a fazer                                            |
+
+---
+
+## Ponto de partida (análise de 18/12/2026)
+
+- 19 telas do cliente prontas no visual; 14 testes automáticos passando; build passando.
+- Botões que hoje só mostram "Em breve" (8):
+  - Convidar amigos (Início);
+  - Convidar (Sacola);
+  - Buscar na loja (Loja);
+  - Mensagem e Ligar (Acompanhar pedido);
+  - Editar perfil e Quero vender no Zupt (Perfil);
+  - Enviar link (Esqueci a senha).
+- O que não está coerente hoje:
+  - todo pedido vira o nº 1042 e só avança pelo quadro "Só para teste";
+  - o cartão "Em andamento" aparece sempre, com horário fixo;
+  - o pedido entregue não vai para "Anteriores";
+  - "Seu último pedido" é fixo;
+  - o favorito some ao sair da loja;
+  - Entrar, Criar conta e Google só abrem o Início, e "Sair da conta" não sai;
+  - o lado da loja não existe;
+  - endereços e avaliações somem ao recarregar a página.
+
+---
+
+## Etapa 0 — Fonte da verdade
+
+- [x] Análise de todas as telas, regras, cores e testes (18/12/2026)
+- [x] `docs/fonte-da-verdade.md` criado (18/12/2026)
+- [x] `docs/checklist.md` criado (18/12/2026)
+- [x] Regra no `AGENTS.md` e instruções no `CLAUDE.md` apontando para a fonte da verdade (18/12/2026)
+- [ ] Publicado na `main` do GitHub
+
+## Etapa 1 — Pedido de verdade
+
+- [ ] 1.1 Regras do pedido em `src/lib/orders.ts`, com testes: etapas, mudanças permitidas, número, código de entrega, "Chega às", textos dos avisos
+- [ ] 1.2 Pedidos de exemplo no `sample-data.ts`: 1042 em "Saiu para entrega"; 1031, 1024 e 1017 entregues
+- [ ] 1.3 Todo o estado guardado na aba (`sessionStorage`) e "Recomeçar com os dados de exemplo" no Perfil (com confirmação)
+- [ ] 1.4 Fazer pedido cria o pedido (número novo, "Aguardando a loja", tudo congelado) e abre o acompanhamento
+- [ ] 1.5 Acompanhar abre qualquer pedido e mostra a etapa real:
+  - "Aguardando a loja", com Cancelar pedido;
+  - "Cancelado";
+  - "Recusado", com o motivo;
+  - o código de entrega do próprio pedido.
+- [ ] 1.6 "Só para teste" move o pedido real para a próxima etapa permitida (temporário: sai na Etapa 2)
+- [ ] 1.7 Pedidos: "Em andamento" só com pedido ativo, com etapa e horário reais; "Anteriores" com Entregue, Recusado e Cancelado
+- [ ] 1.8 Avisos criados a cada mudança de etapa; sininho com não lidos; abrir um aviso marca como lido
+- [ ] 1.9 "Seu último pedido" mostra o último pedido entregue (sem nenhum entregue, o cartão não aparece)
+- [ ] 1.10 Resumo, Avaliar e Relatar problema funcionam para qualquer pedido; nota e relato ficam guardados no pedido
+- [ ] Testes e build passando; telas conferidas no tamanho de celular
+
+**Como testar no celular:**
+
+1. Escolha uma loja, ponha itens na sacola e toque em Fazer pedido: aparece o pedido 1043 em "Aguardando a loja".
+2. Use o "Só para teste" para avançar até "Entregue" e veja os avisos chegando no sininho.
+3. Avalie o pedido.
+4. Faça outro pedido e cancele.
+5. Recarregue a página: tudo continua lá.
+6. Toque em "Recomeçar com os dados de exemplo": tudo volta ao começo.
+
+## Etapa 2 — Painel da loja: pedidos
+
+- [ ] 2.1 Perfil → "Quero vender no Zupt" abre Suas lojas (as três lojas de exemplo, com quantos pedidos novos cada uma tem) e "Voltar às compras"
+- [ ] 2.2 Pedidos da loja com as abas Novos, Em preparo, Na rua e Concluídos (com contagem) e "Trocar de loja"
+- [ ] 2.3 Pedido (lado da loja): itens com observações, endereço, forma de pagamento, troco e valor a cobrar
+- [ ] 2.4 Ações: Aceitar; Recusar (com motivo); Começar a preparar; Saiu para entrega (escolhe o entregador); Entregador chegou; Confirmar entrega com o código (código errado mostra "O código não confere.")
+- [ ] 2.5 Cada ação aparece na hora no app do cliente (acompanhamento, Pedidos, avisos)
+- [ ] 2.6 Sai o quadro "Só para teste"; entra "Abrir este pedido no painel da loja" no acompanhamento
+- [ ] Testes e build passando; telas conferidas no tamanho de celular
+
+**Como testar no celular:**
+
+1. Faça um pedido.
+2. Toque em "Abrir este pedido no painel da loja" e aceite.
+3. Volte às compras e veja "Aceito".
+4. Siga até "Confirmar entrega", digitando o código que aparece para o cliente.
+5. Teste também Recusar e veja o motivo no app do cliente.
+
+## Etapa 3 — Conta e perfil
+
+- [ ] 3.1 Entrar (conferência de e-mail e senha), Entrar com Google, Criar conta (conferência de todos os campos) e Sair da conta
+- [ ] 3.2 Esqueci a senha mostra a mensagem de link enviado (simulado) e "Voltar para entrar"
+- [ ] 3.3 Fora da conta: Fazer pedido leva a Entrar e volta para a sacola; Pedidos, Perfil e Painel mostram "Entre na sua conta"
+- [ ] 3.4 Editar perfil (nome, celular, e-mail) com Salvar
+- [ ] 3.5 Coração da loja fica guardado; Lojas favoritas no Perfil (abrir loja, tirar dos favoritos, lista vazia com "Ver lojas")
+- [ ] 3.6 Buscar na loja filtra os itens da loja
+- [ ] Testes (conferência dos campos) e build passando; telas conferidas no tamanho de celular
+
+**Como testar no celular:**
+
+1. Saia da conta, monte uma sacola e toque em Fazer pedido: o app pede para entrar e depois volta para a sacola.
+2. Crie uma conta com seu nome: ele aparece no Perfil.
+3. Edite o perfil.
+4. Favorite duas lojas e veja-as em Lojas favoritas.
+5. Na loja, toque na lupa e procure um item.
+
+## Etapa 4 — Rache a conta
+
+- [ ] 4.1 Regras da conta rachada em `src/lib/cart.ts`, com testes:
+  - divisão por unidade;
+  - entrega dividida por igual entre quem tem item;
+  - centavos que sobram com você;
+  - você paga o resto na entrega.
+- [ ] 4.2 Tela Rachar a conta: adicionar e tirar amigos (até 5), Compartilhar convite, quem pediu o quê, quanto cada um paga, Ver Pix (Copiar código, Marcar como pago), Não rachar mais e Pronto
+- [ ] 4.3 Sacola: cartão "Conta rachada" com o valor de cada um e "Editar"; total mostra quanto você paga na entrega
+- [ ] 4.4 Forma de pagamento: troco calculado sobre o que se paga na entrega
+- [ ] 4.5 Pedido guarda a conta rachada; Resumo e Pedido (lado da loja) mostram a divisão e o valor a cobrar
+- [ ] 4.6 Início: "Convidar amigos" abre Rachar a conta; Ajuda ganha "Como funciona a conta rachada?"
+- [ ] Testes e build passando; telas conferidas no tamanho de celular
+
+**Como testar no celular:**
+
+1. Monte uma sacola com dois hambúrgueres e toque em Convidar.
+2. Adicione "João" e passe um hambúrguer para ele.
+3. Confira os valores e marque o Pix dele como pago.
+4. Faça o pedido e veja no painel da loja o valor a cobrar na entrega.
+
+## Etapa 5 — Itens e dados da loja
+
+- [ ] 5.1 Barra inferior do painel: Pedidos, Itens e Dados
+- [ ] 5.2 Itens da loja: lista por seção, interruptor Disponível, Novo item e lista vazia
+- [ ] 5.3 Item da loja: nome, descrição, preço, seção, foto de exemplo ou "Sem foto", Disponível, Salvar e Apagar (com confirmação)
+- [ ] 5.4 Dados da loja: Aberta/Fechada, dados de entrega, entregadores (adicionar e remover), Salvar, Trocar de loja e Voltar às compras
+- [ ] 5.5 Cadastrar loja em 3 passos; a loja nova começa fechada e sem itens
+- [ ] 5.6 No app do cliente:
+  - loja fechada mostra "Fechada" e não deixa pedir;
+  - item pausado mostra "Indisponível";
+  - itens novos aparecem;
+  - loja sem foto usa o desenho do Z;
+  - loja nova só aparece com pelo menos um item.
+- [ ] Testes e build passando; telas conferidas no tamanho de celular
+
+**Como testar no celular:**
+
+1. Pause um item no painel e veja "Indisponível" na loja.
+2. Feche a loja e tente pedir.
+3. Cadastre uma loja, adicione um item, abra a loja e encontre-a no Início.
+
+## Etapa 6 — Conversa, notas e vendas
+
+- [ ] 6.1 Conversa com a loja (cliente) e com o cliente (loja): mensagens prontas, texto livre e somente leitura depois do fim; aviso de mensagem nova para o cliente
+- [ ] 6.2 Ligar: janela com o celular do entregador (cliente) e do cliente (loja), com o botão "Ligar"
+- [ ] 6.3 Avaliação e problema relatado aparecem no Pedido (lado da loja); nota da loja atualizada (com teste)
+- [ ] 6.4 Vendas: resumo (entregues, itens, parte da loja, parte da Zupt 8%, taxas do entregador) e lista; aba Vendas na barra do painel
+- [ ] Testes e build passando; telas conferidas no tamanho de celular
+
+**Como testar no celular:**
+
+1. Durante um pedido, mande uma mensagem e responda pelo painel.
+2. Toque em Ligar.
+3. Avalie um pedido entregue e veja a nota no painel.
+4. Abra Vendas e confira os valores.
+
+## Etapa 7 — Revisão final
+
+- [ ] 7.1 Todos os fluxos da seção 6 da fonte da verdade percorridos do começo ao fim
+- [ ] 7.2 Todos os botões da seção 7 conferidos, um por um
+- [ ] 7.3 Nenhum "Em breve" no app (busca no código sem resultado)
+- [ ] 7.4 Palavras da seção 4 iguais em todas as telas; cores só pelos tokens
+- [ ] 7.5 Telas conferidas num celular pequeno (largura de 360 px)
+- [ ] 7.6 Testes e build passando
+
+---
+
+## Não pode quebrar (conferido em toda etapa)
+
+- [ ] Cores, fonte Gabarito e logo iguais
+- [ ] Barra inferior do cliente: Início, Buscar, Pedidos, Perfil
+- [ ] Sacola de uma loja só, com a pergunta "Trocar de loja?"
+- [ ] Totais certos ao centavo (testes de dinheiro passando)
+- [ ] Busca, filtros e categorias funcionando
+- [ ] Endereços: escolher, editar, novo e apagar
+- [ ] Forma de pagamento com troco
+- [ ] Largura máxima de 480 px e botões grandes
+
+## Pendências do dono
+
+- [ ] Liberar acesso de escrita ao repositório para a conta conectada ao Claude (para publicar a Etapa 0 e as próximas)
+
+## Anotações
+
+- 18/12/2026 — Etapa 0 preparada. A publicação na `main` aguarda o acesso de escrita: a conta do GitHub conectada ao Claude (ovanzeiro-beep) ainda não pode gravar no repositório da zuptbr-code.

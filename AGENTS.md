@@ -36,3 +36,4 @@ use the editor.
 - Example stores, menus and the example order live only in `src/lib/sample-data.ts`, marked as example. Why: real data replaces them in one place.
 - Cart and money rules are pure functions in `src/lib/cart.ts`, in integer cents, tested in `src/test/cart.test.ts`; screens never compute money themselves. Why: the owner checks the totals to the cent.
 - App-wide cart state and the shared notices come from `src/components/AppProvider.tsx` (`useApp`). Why: every screen shares one cart.
+- `docs/fonte-da-verdade.md` is the source of truth and `docs/checklist.md` tracks it: build only what the plan lists, one stage at a time, and tick the checklist. Why: the owner forbids anything outside the plan.
