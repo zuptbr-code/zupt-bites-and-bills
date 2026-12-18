@@ -5,16 +5,16 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 
 ## Situação
 
-| Etapa | Nome                     | Situação                                           |
-| ----- | ------------------------ | -------------------------------------------------- |
-| 0     | Fonte da verdade         | feita em 18/12/2026 (aguarda publicação na `main`) |
-| 1     | Pedido de verdade        | feita em 18/12/2026 (aguarda publicação na `main`) |
-| 2     | Painel da loja: pedidos  | a fazer                                            |
-| 3     | Conta e perfil           | a fazer                                            |
-| 4     | Rache a conta            | a fazer                                            |
-| 5     | Itens e dados da loja    | a fazer                                            |
-| 6     | Conversa, notas e vendas | a fazer                                            |
-| 7     | Revisão final            | a fazer                                            |
+| Etapa | Nome                     | Situação                        |
+| ----- | ------------------------ | ------------------------------- |
+| 0     | Fonte da verdade         | feita e publicada em 18/12/2026 |
+| 1     | Pedido de verdade        | feita e publicada em 18/12/2026 |
+| 2     | Painel da loja: pedidos  | a fazer                         |
+| 3     | Conta e perfil           | a fazer                         |
+| 4     | Rache a conta            | a fazer                         |
+| 5     | Itens e dados da loja    | a fazer                         |
+| 6     | Conversa, notas e vendas | a fazer                         |
+| 7     | Revisão final            | a fazer                         |
 
 ---
 
@@ -46,7 +46,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 - [x] `docs/fonte-da-verdade.md` criado (18/12/2026)
 - [x] `docs/checklist.md` criado (18/12/2026)
 - [x] Regra no `AGENTS.md` e instruções no `CLAUDE.md` apontando para a fonte da verdade (18/12/2026)
-- [ ] Publicado na `main` do GitHub
+- [x] Publicado na `main` do GitHub (18/12/2026)
 
 ## Etapa 1 — Pedido de verdade
 
@@ -192,7 +192,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 
 ## Pendências do dono
 
-- [ ] Liberar acesso de escrita ao repositório para a conta conectada ao Claude (para publicar a Etapa 0 e as próximas)
+- [x] Liberar acesso de escrita ao repositório para a conta conectada ao Claude (liberado em 18/12/2026)
 
 ## Anotações
 
@@ -204,3 +204,4 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
   - a conferência pegou um erro (as estrelas da tela Avaliar ficavam desligadas), corrigido antes do commit;
   - as fotos de exemplo só abrem dentro do Lovable, não no teste local;
   - o lint (`bun run lint`) já falhava antes desta etapa, em arquivos que ela não toca; nos arquivos da etapa há zero erros.
+- 18/12/2026 — Acesso de escrita liberado pelo dono; Etapas 0 e 1 publicadas na `main`.
