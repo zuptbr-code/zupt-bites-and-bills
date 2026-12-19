@@ -14,7 +14,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 4     | Rache a conta            | feita e publicada em 19/12/2026 |
 | 5     | Itens e dados da loja    | feita e publicada em 19/12/2026 |
 | 6     | Conversa, notas e vendas | feita e publicada em 19/12/2026 |
-| 7     | Revisão final            | a fazer                         |
+| 7     | Revisão final            | feita e publicada em 19/12/2026 |
 
 ---
 
@@ -170,25 +170,27 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 
 ## Etapa 7 — Revisão final
 
-- [ ] 7.1 Todos os fluxos da seção 6 da fonte da verdade percorridos do começo ao fim
-- [ ] 7.2 Todos os botões da seção 7 conferidos, um por um
-- [ ] 7.3 Nenhum "Em breve" no app (busca no código sem resultado)
-- [ ] 7.4 Palavras da seção 4 iguais em todas as telas; cores só pelos tokens
-- [ ] 7.5 Telas conferidas num celular pequeno (largura de 360 px)
-- [ ] 7.6 Testes e build passando
+- [x] 7.1 Todos os fluxos da seção 6 da fonte da verdade percorridos do começo ao fim
+- [x] 7.2 Todos os botões da seção 7 conferidos, um por um
+- [x] 7.3 Nenhum "Em breve" no app (busca no código sem resultado)
+- [x] 7.4 Palavras da seção 4 iguais em todas as telas; cores só pelos tokens
+- [x] 7.5 Telas conferidas num celular pequeno (largura de 360 px)
+- [x] 7.6 Testes e build passando
 
 ---
 
 ## Não pode quebrar (conferido em toda etapa)
 
-- [ ] Cores, fonte Gabarito e logo iguais
-- [ ] Barra inferior do cliente: Início, Buscar, Pedidos, Perfil
-- [ ] Sacola de uma loja só, com a pergunta "Trocar de loja?"
-- [ ] Totais certos ao centavo (testes de dinheiro passando)
-- [ ] Busca, filtros e categorias funcionando
-- [ ] Endereços: escolher, editar, novo e apagar
-- [ ] Forma de pagamento com troco
-- [ ] Largura máxima de 480 px e botões grandes
+Conferido por último na Etapa 7, em 19/12/2026.
+
+- [x] Cores, fonte Gabarito e logo iguais
+- [x] Barra inferior do cliente: Início, Buscar, Pedidos, Perfil
+- [x] Sacola de uma loja só, com a pergunta "Trocar de loja?"
+- [x] Totais certos ao centavo (testes de dinheiro passando)
+- [x] Busca, filtros e categorias funcionando
+- [x] Endereços: escolher, editar, novo e apagar
+- [x] Forma de pagamento com troco
+- [x] Largura máxima de 480 px e botões grandes
 
 ## Pendências do dono
 
@@ -250,3 +252,13 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
   - a nota da loja é a média das avaliações de exemplo com as notas enviadas no app, com uma casa depois da vírgula; o número de avaliações sobe a cada nota;
   - Vendas calcula os 8% da Zupt sobre o total dos itens e arredonda para o centavo mais próximo; a lista mostra cada pedido entregue com o valor dos itens e a taxa de entrega.
 - Para a Etapa 7: nos pedidos de exemplo já entregues, o Pedido (lado da loja) mostra "Entregue às —.", porque eles não têm horário guardado (vem de antes desta etapa).
+- 19/12/2026 — Etapa 7 (revisão final) feita na branch `etapa-7` e publicada na `main`:
+  - roteiro novo da revisão, todo num celular pequeno (360 px): 123 de 123 conferências, passando por todos os botões das telas 1 a 21 da seção 7, pelos fluxos F1 (comprar), F2 (a loja atende), F4 (avaliar e relatar), F5 (conta) e F8 (recomeçar), e por uma varredura das 34 telas (as 32 do plano, mais as de endereço novo e de busca com todas as lojas): todas abrem, nenhuma passa da largura e nenhuma mostra "Em breve";
+  - os fluxos F3 (conta rachada), F6 (cuidar da loja) e F7 (conversar e ligar), e os botões das telas 22 a 32, foram conferidos de novo pelos roteiros das Etapas 2 a 6, que continuam passando (28, 47, 39, 51 e 39); o roteiro da Etapa 1 não roda mais, porque usava o quadro "Só para teste", que o plano mandou tirar na Etapa 2;
+  - 77 testes automáticos passando (entrou um que abre as 32 telas do plano); build passando; lint sem erros nos arquivos da etapa;
+  - busca no código por "Em breve": nenhum resultado;
+  - cores: as telas usam só os tokens; as duas exceções são as cores oficiais do "G" do Google, no botão Entrar com Google, e a página de erro do servidor que veio com o Lovable (`src/lib/error-page.ts`), que não foi mexida;
+  - logo, ZMark, barra do cliente, cores e fonte Gabarito iguais aos do começo (sem mudança desde o primeiro commit).
+- Achados e correções da Etapa 7:
+  - em Pedidos (Anteriores), recusado e cancelado apareciam só como texto ("8 de dezembro, recusado"); agora aparecem com a etiqueta "Recusado" ou "Cancelado", como a tela 13 pede;
+  - nos pedidos de exemplo já entregues, o acompanhamento mostrava "Chegou às . Bom apetite!" e o painel mostrava "Entregue às —." e "Feito às 8 de dezembro", porque esses pedidos não guardam horário; agora aparece o dia: "Chegou em 12 de dezembro", "Entregue em 12 de dezembro" e "Feito em 8 de dezembro".

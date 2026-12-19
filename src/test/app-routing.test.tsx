@@ -49,4 +49,46 @@ describe("App routing", () => {
     );
     expect(id("/painel/brasa-do-bairro/vendas")).toBe("/painel/$slug_/vendas");
   });
+
+  it("opens every one of the 32 screens of the plan (seção 5)", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const screens = [
+      "/",
+      "/buscar",
+      "/loja/brasa-do-bairro",
+      "/loja/brasa-do-bairro/brasa-classico",
+      "/sacola",
+      "/pagamento",
+      "/enderecos",
+      "/enderecos/casa",
+      "/pedido/1042",
+      "/pedido/1042/resumo",
+      "/pedido/1042/avaliar",
+      "/pedido/1042/problema",
+      "/pedidos",
+      "/perfil",
+      "/avisos",
+      "/ajuda",
+      "/entrar",
+      "/criar-conta",
+      "/esqueci-senha",
+      "/perfil/editar",
+      "/favoritos",
+      "/rachar",
+      "/pedido/1042/conversa",
+      "/painel",
+      "/painel/nova",
+      "/painel/brasa-do-bairro",
+      "/painel/brasa-do-bairro/pedido/1042",
+      "/painel/brasa-do-bairro/pedido/1042/conversa",
+      "/painel/brasa-do-bairro/itens",
+      "/painel/brasa-do-bairro/itens/novo",
+      "/painel/brasa-do-bairro/dados",
+      "/painel/brasa-do-bairro/vendas",
+    ];
+    expect(screens).toHaveLength(32);
+    const ids = screens.map((path) => router.matchRoutes(path).at(-1)?.routeId);
+    expect(ids.filter((id) => !id || id === "__root__")).toEqual([]);
+    expect(new Set(ids).size).toBe(32);
+  });
 });

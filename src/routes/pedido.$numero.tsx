@@ -99,7 +99,10 @@ function OrderPage() {
     chegou: "Diga o código de entrega para receber o pedido.",
     recusado: `${storeName} não pôde aceitar o seu pedido.`,
     cancelado: "Você cancelou este pedido.",
-    entregue: `Chegou às ${order.times.entregue ?? arrival}. Bom apetite!`,
+    // The example orders only keep the day they arrived.
+    entregue: order.times.entregue
+      ? `Chegou às ${order.times.entregue}. Bom apetite!`
+      : `Chegou em ${order.date}. Bom apetite!`,
   };
   const times = [
     order.times.aceito ?? "",

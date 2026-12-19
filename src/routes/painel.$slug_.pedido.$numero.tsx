@@ -95,7 +95,10 @@ function StoreOrderPage() {
       ? changeCents(chargeAtDelivery(order), order.payment.cashCents)
       : null;
   const finalText: Partial<Record<OrderStatus, string>> = {
-    entregue: `Entregue às ${order.times.entregue ?? "—"}.`,
+    // The example orders only keep the day they were delivered.
+    entregue: order.times.entregue
+      ? `Entregue às ${order.times.entregue}.`
+      : `Entregue em ${order.date}.`,
     recusado: `Recusado: ${order.refusalReason ?? ""}`,
     cancelado: "Cancelado pelo cliente antes de a loja aceitar.",
   };
@@ -132,7 +135,7 @@ function StoreOrderPage() {
 
       <main className="px-5">
         <p className="mt-1 flex h-9 w-fit items-center rounded-full bg-tint-mint px-3.5 text-sm font-semibold text-brand">
-          Feito às {order.times.aguardando ?? order.date}
+          {order.times.aguardando ? `Feito às ${order.times.aguardando}` : `Feito em ${order.date}`}
         </p>
 
         {finalText[order.status] && (

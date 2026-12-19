@@ -119,9 +119,18 @@ function OrdersPage() {
                   />
                   <span className="min-w-0 leading-snug">
                     <span className="block truncate text-[17px] font-bold">{store?.name}</span>
-                    <span className="block truncate text-[15px] text-muted-foreground">
-                      {order.date}, {statusName[order.status].toLowerCase()}
-                    </span>
+                    {order.status === "recusado" || order.status === "cancelado" ? (
+                      <span className="flex min-w-0 items-center gap-2 text-[15px] text-muted-foreground">
+                        <span className="truncate">{order.date}</span>
+                        <span className="flex h-6 shrink-0 items-center rounded-full bg-tint-pink px-2.5 text-[13px] font-semibold text-secondary-foreground">
+                          {statusName[order.status]}
+                        </span>
+                      </span>
+                    ) : (
+                      <span className="block truncate text-[15px] text-muted-foreground">
+                        {order.date}, {statusName[order.status].toLowerCase()}
+                      </span>
+                    )}
                     <span className="mt-0.5 block truncate text-[15px]">{summaryOf(order)}</span>
                   </span>
                   <ZMark className="mt-1 h-4 w-[19px]" />
