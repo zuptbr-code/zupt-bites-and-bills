@@ -9,6 +9,7 @@ import {
   useApp,
 } from "@/components/AppProvider";
 import { CallDialog } from "@/components/Chat";
+import { CountBadge } from "@/components/CountBadge";
 import { OrderTrack, type OrderStep } from "@/components/OrderTrack";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { useOrder } from "@/components/useOrder";
@@ -23,6 +24,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { formatBRL } from "@/lib/cart";
+import { newMessagesText } from "@/lib/chat";
 import type { OrderStatus } from "@/lib/orders";
 import { getStore } from "@/lib/catalog";
 
@@ -63,8 +65,9 @@ const roundButton = "flex size-12 items-center justify-center rounded-full bg-ti
 
 function OrderPage() {
   const { numero } = Route.useLoaderData();
-  const { ready, cancelOrder } = useApp();
+  const { ready, cancelOrder, unseenMessages } = useApp();
   const order = useOrder(numero);
+  const unseen = unseenMessages(numero, "cliente");
   const [askCancel, setAskCancel] = useState(false);
   const [askCall, setAskCall] = useState(false);
 
@@ -209,10 +212,11 @@ function OrderPage() {
             <Link
               to="/pedido/$numero/conversa"
               params={{ numero }}
-              aria-label={`Mandar mensagem para ${storeName}`}
-              className={roundButton}
+              aria-label={`Mandar mensagem para ${storeName}${unseen > 0 ? ` (${newMessagesText(unseen)})` : ""}`}
+              className={`relative ${roundButton}`}
             >
               <MessageCircle className="size-[22px]" strokeWidth={2} />
+              <CountBadge count={unseen} />
             </Link>
             {order.courier && (
               <button

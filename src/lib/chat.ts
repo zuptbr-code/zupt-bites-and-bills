@@ -54,6 +54,44 @@ export function sendMessage(
   return { ...chats, [order.number]: [...messagesOf(chats, order.number), message] };
 }
 
+// --- Mensagens novas (Etapa 9) ---------------------------------------------------------
+
+/** How many messages of each conversation each side has already seen, by order number. */
+export type ChatSeen = Record<string, Partial<Record<ChatSide, number>>>;
+
+/** The messages from the other side that this side has not seen yet. */
+export function unseenCount(chats: Chats, seen: ChatSeen, orderNumber: string, side: ChatSide) {
+  const from = seen[orderNumber]?.[side] ?? 0;
+  return messagesOf(chats, orderNumber)
+    .slice(from)
+    .filter((message) => message.from !== side).length;
+}
+
+/** Opening the conversation: this side has now seen every message in it. */
+export function markSeen(
+  chats: Chats,
+  seen: ChatSeen,
+  orderNumber: string,
+  side: ChatSide,
+): ChatSeen {
+  const total = messagesOf(chats, orderNumber).length;
+  if ((seen[orderNumber]?.[side] ?? 0) === total) return seen;
+  return { ...seen, [orderNumber]: { ...seen[orderNumber], [side]: total } };
+}
+
+/** "1 mensagem nova" / "2 mensagens novas", for the button's spoken name. */
+export function newMessagesText(count: number) {
+  return count === 1 ? "1 mensagem nova" : `${count} mensagens novas`;
+}
+
+/** Whether the notice is a "Nova mensagem" notice of this order. */
+export function isMessageNotice(
+  notice: Pick<Notice, "opens" | "orderNumber">,
+  orderNumber: string,
+) {
+  return notice.opens === "conversa" && notice.orderNumber === orderNumber;
+}
+
 /** "Nova mensagem de [loja]": the customer's notice when the store writes. */
 export function messageNotice(
   orderNumber: string,

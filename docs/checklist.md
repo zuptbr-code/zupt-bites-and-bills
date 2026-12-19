@@ -16,7 +16,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 6     | Conversa, notas e vendas            | feita e publicada em 19/12/2026 |
 | 7     | Revisão final                       | feita e publicada em 19/12/2026 |
 | 8     | App instalável (PWA)                | feita e publicada em 19/12/2026 |
-| 9     | Ajustes do que já existe            | a fazer                         |
+| 9     | Ajustes do que já existe            | feita e publicada em 19/12/2026 |
 | 10    | Perfil da loja                      | a fazer                         |
 | 11    | A loja como site próprio            | a fazer                         |
 | 12    | Painel da Zupt: lojas               | a fazer                         |
@@ -207,13 +207,13 @@ Antes de cada uma, ler a linha da etapa e a tabela "O que consultar" na seção 
 
 ## Etapa 9 — Ajustes do que já existe
 
-- [ ] 9.1 Dados guardados no aparelho: fechar o app, a aba ou o navegador mantém tudo; só "Recomeçar com os dados de exemplo" volta ao começo
-- [ ] 9.2 Na primeira abertura, o que estava guardado na aba passa para o aparelho (ninguém perde o que já fez)
-- [ ] 9.3 Duas abas abertas mostram sempre os mesmos dados
-- [ ] 9.4 Mensagens novas: etiqueta "Nova mensagem" no cartão do pedido e número no botão Mensagens (painel); número no botão Mensagem do acompanhamento (cliente)
-- [ ] 9.5 Abrir a conversa marca as mensagens como vistas e, do lado do cliente, os avisos de mensagem daquele pedido como lidos
-- [ ] 9.6 Barra do painel: bolinha com o número de pedidos novos na aba Pedidos
-- [ ] Testes e build passando; telas conferidas no tamanho de celular
+- [x] 9.1 Dados guardados no aparelho: fechar o app, a aba ou o navegador mantém tudo; só "Recomeçar com os dados de exemplo" volta ao começo
+- [x] 9.2 Na primeira abertura, o que estava guardado na aba passa para o aparelho (ninguém perde o que já fez)
+- [x] 9.3 Duas abas abertas mostram sempre os mesmos dados
+- [x] 9.4 Mensagens novas: etiqueta "Nova mensagem" no cartão do pedido e número no botão Mensagens (painel); número no botão Mensagem do acompanhamento (cliente)
+- [x] 9.5 Abrir a conversa marca as mensagens como vistas e, do lado do cliente, os avisos de mensagem daquele pedido como lidos
+- [x] 9.6 Barra do painel: bolinha com o número de pedidos novos na aba Pedidos
+- [x] Testes e build passando; telas conferidas no tamanho de celular
 
 **Como testar no celular:**
 
@@ -332,13 +332,13 @@ Conferido por último na Etapa 7, em 19/12/2026.
 - [x] Forma de pagamento com troco
 - [x] Largura máxima de 480 px e botões grandes
 
-A partir da Etapa 9, também:
+A partir da Etapa 9, também (conferido por último na Etapa 9, em 19/12/2026):
 
-- [ ] Pedido do começo ao fim, dos dois lados (F1 e F2)
-- [ ] Conta rachada (F3)
-- [ ] Conversa e Ligar (F7)
-- [ ] Recomeçar com os dados de exemplo volta tudo ao começo (F8)
-- [ ] App instalável em tela inteira (Etapa 8)
+- [x] Pedido do começo ao fim, dos dois lados (F1 e F2)
+- [x] Conta rachada (F3)
+- [x] Conversa e Ligar (F7)
+- [x] Recomeçar com os dados de exemplo volta tudo ao começo (F8)
+- [x] App instalável em tela inteira (Etapa 8)
 
 ## Pendências do dono
 
@@ -433,3 +433,15 @@ A partir da Etapa 9, também:
   - o link da loja nasce no cadastro e não muda, nem se a loja trocar de nome;
   - o dono é a conta do e-mail `dono@exemplo.com`; sem banco, qualquer conta continua abrindo o painel de qualquer loja, para dar para testar;
   - sem banco, as fotos enviadas e as lojas criadas ficam só no aparelho de quem fez.
+- 19/12/2026 — Etapa 9 feita na branch `etapa-9` e publicada na `main`:
+  - os dados passaram a ficar guardados no aparelho (`src/lib/storage.ts`); na primeira abertura, o que estava na aba passa para o aparelho; duas abas abertas se acompanham;
+  - mensagens novas dos dois lados (`src/lib/chat.ts`): etiqueta "Nova mensagem" no cartão do pedido, número no botão de mensagens (loja e cliente) e bolinha com os pedidos novos na aba Pedidos da barra do painel;
+  - 88 testes automáticos passando (entraram os de guardar no aparelho e os de mensagens novas); build passando; lint sem erros nos arquivos da etapa;
+  - conferência no tamanho de celular (360 px), fechando e abrindo o navegador de verdade: 28 de 28 itens funcionando;
+  - os roteiros das Etapas 2 a 7 e o do app instalável rodaram de novo e continuam passando (28, 47, 39, 51, 39, 123 e 13).
+- Decisões da Etapa 9 (dentro do que o plano pede):
+  - o mesmo conteúdo é sempre gravado do mesmo jeito, e nada é gravado quando não mudou: assim duas abas abertas não ficam trocando dados sem parar;
+  - a conversa aberta marca como vistas também as mensagens que chegam enquanto ela está na tela;
+  - o número das mensagens novas também é lido pelo leitor de tela do celular ("Mensagens com Marina (2 mensagens novas)"), assim como o da aba Pedidos ("Pedidos, 1 pedido novo");
+  - a foto do relato de problema continua valendo só enquanto a página está aberta (muda na Etapa 13, como manda o plano); se outra aba gravar, a aba que mostra a foto continua com ela.
+- Para os roteiros de teste: o da Etapa 7 apagava os dados limpando a aba; agora limpa também o aparelho.

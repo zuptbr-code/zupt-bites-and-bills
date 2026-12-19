@@ -41,7 +41,7 @@ export function ChatScreen({
   /** The back link. */
   back: ReactNode;
 }) {
-  const { chats, sendMessage } = useApp();
+  const { chats, sendMessage, markChatSeen } = useApp();
   const messages = messagesOf(chats, order.number);
   const open = canChat(order);
   const [text, setText] = useState("");
@@ -52,6 +52,11 @@ export function ChatScreen({
   useEffect(() => {
     endRef.current?.scrollIntoView?.({ block: "end" });
   }, [messages.length]);
+
+  // While the conversation is open, every message in it is seen (Etapa 9).
+  useEffect(() => {
+    markChatSeen(order.number, side);
+  }, [markChatSeen, order.number, side, messages.length]);
 
   const send = (value: string) => {
     const problem = messageProblem(value);

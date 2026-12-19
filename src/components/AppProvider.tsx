@@ -75,12 +75,17 @@ import {
 } from "@/lib/catalog";
 import { cleanProfile, type Profile } from "@/lib/validation";
 import {
+  isMessageNotice,
+  markSeen,
   messageNotice,
   sendMessage as sendMessageRule,
+  unseenCount,
   type ChatMessage,
   type Chats,
+  type ChatSeen,
   type ChatSide,
 } from "@/lib/chat";
+import { STATE_KEY, deviceStore, loadSaved, saveSaved, tabStore } from "@/lib/storage";
 import { withRatings } from "@/lib/sales";
 
 export type { Rating } from "@/lib/orders";
@@ -112,6 +117,10 @@ type AppValue = {
   chats: Chats;
   /** Sends a message in the order's conversation; false when it cannot go. */
   sendMessage: (orderNumber: string, from: ChatSide, text: string) => boolean;
+  /** How many messages from the other side this side has not seen yet (Etapa 9). */
+  unseenMessages: (orderNumber: string, side: ChatSide) => number;
+  /** Opening the conversation marks every message as seen (and the customer's message notices as read). */
+  markChatSeen: (orderNumber: string, side: ChatSide) => void;
   reportProblem: (orderNumber: string, problem: Problem) => void;
   notify: (title: string, text: string) => void;
   addresses: Address[];
@@ -164,8 +173,7 @@ type AppValue = {
 
 const AppContext = createContext<AppValue | null>(null);
 
-// Everything lives in this browser tab: there is no database (fonte da verdade, seção 8).
-const STATE_KEY = "zupt:estado";
+// Everything lives on this device: there is no database (fonte da verdade, seção 8).
 const STATE_VERSION = 1;
 export const NOTE_LENGTH = 140;
 
@@ -185,6 +193,7 @@ type Saved = {
   split: Split;
   catalog: Catalog;
   chats: Chats;
+  chatSeen: ChatSeen;
 };
 
 function initialState(): Saved {
@@ -204,6 +213,7 @@ function initialState(): Saved {
     split: noSplit,
     catalog: sampleCatalog,
     chats: {},
+    chatSeen: {},
   };
 }
 
@@ -256,11 +266,11 @@ function readCatalog(value: unknown): Catalog | null {
   };
 }
 
-/** Reads what this tab saved; anything damaged falls back to the examples. */
-function readState(): Saved {
+/** Reads the saved text; anything damaged falls back to the examples. */
+function readState(text: string | null): Saved {
   const start = initialState();
   try {
-    const raw = loose<keyof Saved | "v">(JSON.parse(sessionStorage.getItem(STATE_KEY) ?? "null"));
+    const raw = loose<keyof Saved | "v">(JSON.parse(text ?? "null"));
     if (!raw || raw.v !== STATE_VERSION) return start;
 
     // The catalog comes first: the bag and the orders are checked against it.
@@ -381,9 +391,22 @@ function readState(): Saved {
       });
     }
 
+    const chatSeen: ChatSeen = {};
+    for (const [orderNumber, sides] of Object.entries(loose<string>(raw.chatSeen) ?? {})) {
+      if (!chats[orderNumber]) continue;
+      const counts = loose<ChatSide>(sides);
+      const kept: ChatSeen[string] = {};
+      for (const side of ["cliente", "loja"] as const) {
+        const count = counts?.[side];
+        if (typeof count === "number" && Number.isInteger(count) && count >= 0) kept[side] = count;
+      }
+      chatSeen[orderNumber] = kept;
+    }
+
     return {
       catalog,
       chats,
+      chatSeen,
       split: fitSplit({ friends, units }, cartSaved),
       cart: cartSaved,
       notes,
@@ -440,6 +463,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     split,
     catalog: savedCatalog,
     chats,
+    chatSeen,
   } = state;
 
   // The ratings the customers send update the store's rating (seção 8).
@@ -449,26 +473,47 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   // Read after the first render so the server and the browser draw the same page.
   useEffect(() => {
-    setState(readState());
+    setState(readState(loadSaved(deviceStore(), tabStore())));
     setReady(true);
   }, []);
 
   useEffect(() => {
     if (!ready) return;
-    try {
-      // The problem photo only lasts while the page is open.
-      const saved = {
-        ...state,
-        v: STATE_VERSION,
-        orders: state.orders.map((order) =>
-          order.problem ? { ...order, problem: { ...order.problem, photo: null } } : order,
-        ),
-      };
-      sessionStorage.setItem(STATE_KEY, JSON.stringify(saved));
-    } catch {
-      // Storage can be blocked; everything then lasts until the page is reloaded.
-    }
+    // The problem photo only lasts while the page is open. When the device storage is
+    // blocked, everything lasts until the page is reloaded.
+    saveSaved(deviceStore(), {
+      ...state,
+      v: STATE_VERSION,
+      orders: state.orders.map((order) =>
+        order.problem ? { ...order, problem: { ...order.problem, photo: null } } : order,
+      ),
+    });
   }, [ready, state]);
+
+  // Two open tabs always show the same data: what one saves, the other reads (seção 8).
+  useEffect(() => {
+    if (!ready) return;
+    const follow = (event: StorageEvent) => {
+      if (event.key !== STATE_KEY || event.newValue === null) return;
+      const incoming = readState(event.newValue);
+      setState((current) => ({
+        ...incoming,
+        // The problem photo is not saved: this tab keeps the one it is showing.
+        orders: incoming.orders.map((order) => {
+          const mine = current.orders.find((item) => item.number === order.number)?.problem;
+          return order.problem &&
+            !order.problem.photo &&
+            mine?.photo &&
+            mine.reason === order.problem.reason &&
+            mine.text === order.problem.text
+            ? { ...order, problem: { ...order.problem, photo: mine.photo } }
+            : order;
+        }),
+      }));
+    };
+    window.addEventListener("storage", follow);
+    return () => window.removeEventListener("storage", follow);
+  }, [ready]);
 
   const setCart = useCallback((update: (current: Cart) => Cart) => {
     setState((current) => ({ ...current, cart: update(current.cart) }));
@@ -671,6 +716,27 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const unseenMessages = useCallback(
+    (orderNumber: string, side: ChatSide) => unseenCount(chats, chatSeen, orderNumber, side),
+    [chats, chatSeen],
+  );
+  const markChatSeen = useCallback((orderNumber: string, side: ChatSide) => {
+    setState((current) => {
+      const nextSeen = markSeen(current.chats, current.chatSeen, orderNumber, side);
+      const messageIds =
+        side === "cliente"
+          ? current.notices
+              .filter((notice) => isMessageNotice(notice, orderNumber))
+              .map((notice) => notice.id)
+          : [];
+      const nextUnread = current.unread.filter((id) => !messageIds.includes(id));
+      if (nextSeen === current.chatSeen && nextUnread.length === current.unread.length) {
+        return current;
+      }
+      return { ...current, chatSeen: nextSeen, unread: nextUnread };
+    });
+  }, []);
+
   const markRead = useCallback((id: string) => {
     setState((current) => ({ ...current, unread: current.unread.filter((item) => item !== id) }));
   }, []);
@@ -813,6 +879,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       rate,
       chats,
       sendMessage,
+      unseenMessages,
+      markChatSeen,
       reportProblem,
       notify,
       addresses,
@@ -866,6 +934,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       rate,
       chats,
       sendMessage,
+      unseenMessages,
+      markChatSeen,
       reportProblem,
       notify,
       addresses,

@@ -9,6 +9,7 @@ import {
   useApp,
 } from "@/components/AppProvider";
 import { CallDialog } from "@/components/Chat";
+import { CountBadge } from "@/components/CountBadge";
 import { boxClass } from "@/components/Field";
 import { BackIcon, ChoiceDot, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { StoreNotFound } from "@/components/Panel";
@@ -26,6 +27,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { changeCents, formatBRL, formatFee, paymentLabel } from "@/lib/cart";
+import { newMessagesText } from "@/lib/chat";
 import { pageHead } from "@/lib/head";
 import {
   chargeAtDelivery,
@@ -67,8 +69,9 @@ const confirmButton = `${appMainButtonClass} w-full disabled:bg-muted disabled:t
 
 function StoreOrderPage() {
   const { slug, numero } = Route.useLoaderData();
-  const { ready, moveOrder, signedIn, catalog } = useApp();
+  const { ready, moveOrder, signedIn, catalog, unseenMessages } = useApp();
   const order = useOrder(numero);
+  const unseen = unseenMessages(numero, "loja");
   const couriers = couriersOf(slug, catalog);
   const [dialog, setDialog] = useState<"recusar" | "saiu" | "entregue" | "ligar" | null>(null);
   const [reason, setReason] = useState<string | null>(null);
@@ -156,10 +159,11 @@ function StoreOrderPage() {
             <Link
               to="/painel/$slug/pedido/$numero/conversa"
               params={{ slug, numero }}
-              aria-label={`Mensagens com ${customerName}`}
-              className={roundButton}
+              aria-label={`Mensagens com ${customerName}${unseen > 0 ? ` (${newMessagesText(unseen)})` : ""}`}
+              className={`relative ${roundButton}`}
             >
               <MessageCircle className="size-[22px]" strokeWidth={2} />
+              <CountBadge count={unseen} />
             </Link>
             {order.customer && (
               <button

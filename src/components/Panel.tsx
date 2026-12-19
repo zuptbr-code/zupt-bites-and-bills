@@ -2,7 +2,9 @@ import { Link } from "@tanstack/react-router";
 import { ClipboardList, Store as StoreIcon, UtensilsCrossed, Wallet } from "lucide-react";
 
 import { useApp } from "@/components/AppProvider";
+import { CountBadge } from "@/components/CountBadge";
 import { ScreenNotFound } from "@/components/ScreenMessage";
+import { ordersInTab } from "@/lib/orders";
 import type { Store } from "@/lib/sample-data";
 
 type PanelTab = "pedidos" | "itens" | "dados" | "vendas";
@@ -16,6 +18,9 @@ const panelTabs = [
 
 /** The bottom bar of the store panel (fonte da verdade, Tela 26). */
 export function PanelNav({ slug, active }: { slug: string; active: PanelTab }) {
+  const { ready, orders } = useApp();
+  // The orders waiting for the store, on the Pedidos tab (Etapa 9).
+  const waiting = ready ? ordersInTab(orders, slug, "novos").length : 0;
   return (
     <nav
       aria-label="Menu da loja"
@@ -29,12 +34,18 @@ export function PanelNav({ slug, active }: { slug: string; active: PanelTab }) {
             to={to}
             params={{ slug }}
             {...(current ? { "aria-current": "page" as const } : {})}
+            {...(id === "pedidos" && waiting > 0
+              ? {
+                  "aria-label": `${name}, ${waiting === 1 ? "1 pedido novo" : `${waiting} pedidos novos`}`,
+                }
+              : {})}
             className={`flex flex-col items-center gap-1 text-xs ${current ? "font-bold text-foreground" : "font-medium text-muted-foreground"}`}
           >
             <span
-              className={`flex h-[30px] w-14 items-center justify-center rounded-full ${current ? "bg-tint-mint text-brand" : ""}`}
+              className={`relative flex h-[30px] w-14 items-center justify-center rounded-full ${current ? "bg-tint-mint text-brand" : ""}`}
             >
               <Icon className="size-[22px]" strokeWidth={2} />
+              {id === "pedidos" && <CountBadge count={waiting} />}
             </span>
             {name}
           </Link>

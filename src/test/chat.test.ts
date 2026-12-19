@@ -3,12 +3,16 @@ import { describe, expect, it } from "vitest";
 import {
   MESSAGE_LENGTH,
   canChat,
+  isMessageNotice,
+  markSeen,
   messageNotice,
   messageProblem,
   messagesOf,
   quickMessages,
   sendMessage,
+  unseenCount,
   type Chats,
+  type ChatSeen,
 } from "@/lib/chat";
 
 const active = { number: "1042", status: "saiu" as const };
@@ -65,5 +69,33 @@ describe("conversa", () => {
       orderNumber: "1042",
       unread: true,
     });
+  });
+
+  it("counts the messages from the other side that were not seen yet (Etapa 9)", () => {
+    let chats: Chats = {};
+    let seen: ChatSeen = {};
+    chats = sendMessage(chats, active, "cliente", "Estou descendo", "19:40", "a") ?? chats;
+    chats = sendMessage(chats, active, "cliente", "Pode deixar na portaria", "19:40", "b") ?? chats;
+    // The customer's own messages never count for the customer.
+    expect(unseenCount(chats, seen, "1042", "cliente")).toBe(0);
+    expect(unseenCount(chats, seen, "1042", "loja")).toBe(2);
+
+    // The store opens the conversation: everything is seen.
+    seen = markSeen(chats, seen, "1042", "loja");
+    expect(unseenCount(chats, seen, "1042", "loja")).toBe(0);
+    expect(markSeen(chats, seen, "1042", "loja")).toBe(seen);
+
+    // A new message from the customer counts again; the store's answer counts for the customer.
+    chats = sendMessage(chats, active, "cliente", "Onde você está?", "19:45", "c") ?? chats;
+    chats = sendMessage(chats, active, "loja", "Estou chegando", "19:46", "d") ?? chats;
+    expect(unseenCount(chats, seen, "1042", "loja")).toBe(1);
+    expect(unseenCount(chats, seen, "1042", "cliente")).toBe(1);
+    expect(unseenCount(chats, seen, "1031", "loja")).toBe(0);
+  });
+
+  it("finds the message notices of an order", () => {
+    expect(isMessageNotice({ opens: "conversa", orderNumber: "1042" }, "1042")).toBe(true);
+    expect(isMessageNotice({ opens: "conversa", orderNumber: "1031" }, "1042")).toBe(false);
+    expect(isMessageNotice({ opens: "pedido", orderNumber: "1042" }, "1042")).toBe(false);
   });
 });

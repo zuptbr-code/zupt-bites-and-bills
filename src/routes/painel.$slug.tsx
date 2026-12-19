@@ -1,5 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, MessageCircle } from "lucide-react";
 import { z } from "zod";
 
 import { useApp } from "@/components/AppProvider";
@@ -39,7 +39,7 @@ const emptyText: Record<PanelTabId, string> = {
 function StoreOrdersPage() {
   const { slug } = Route.useLoaderData();
   const { aba } = Route.useSearch();
-  const { ready, orders, signedIn, catalog } = useApp();
+  const { ready, orders, signedIn, catalog, unseenMessages } = useApp();
   const store = getStore(slug, catalog);
   const tab: PanelTabId = panelTabs.find((item) => item.id === aba)?.id ?? "novos";
   const list = ready ? ordersInTab(orders, slug, tab) : [];
@@ -113,8 +113,16 @@ function StoreOrdersPage() {
                     {order.itemCount} {order.itemCount === 1 ? "item" : "itens"},{" "}
                     {formatBRL(order.totalCents)}
                   </span>
-                  <span className="mt-1.5 inline-flex h-7 items-center rounded-full bg-tint-mint px-3 text-sm font-semibold text-brand">
-                    {statusName[order.status]}
+                  <span className="mt-1.5 flex flex-wrap gap-2">
+                    <span className="inline-flex h-7 items-center rounded-full bg-tint-mint px-3 text-sm font-semibold text-brand">
+                      {statusName[order.status]}
+                    </span>
+                    {unseenMessages(order.number, "loja") > 0 && (
+                      <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-tint-pink px-3 text-sm font-semibold text-secondary-foreground">
+                        <MessageCircle className="size-4" strokeWidth={2.25} />
+                        Nova mensagem
+                      </span>
+                    )}
                   </span>
                 </span>
                 <ChevronRight className="size-5 text-muted-foreground" strokeWidth={2.25} />
