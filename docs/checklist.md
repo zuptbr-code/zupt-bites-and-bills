@@ -5,17 +5,24 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 
 ## Situação
 
-| Etapa | Nome                     | Situação                        |
-| ----- | ------------------------ | ------------------------------- |
-| 0     | Fonte da verdade         | feita e publicada em 18/12/2026 |
-| 1     | Pedido de verdade        | feita e publicada em 18/12/2026 |
-| 2     | Painel da loja: pedidos  | feita e publicada em 19/12/2026 |
-| 3     | Conta e perfil           | feita e publicada em 19/12/2026 |
-| 4     | Rache a conta            | feita e publicada em 19/12/2026 |
-| 5     | Itens e dados da loja    | feita e publicada em 19/12/2026 |
-| 6     | Conversa, notas e vendas | feita e publicada em 19/12/2026 |
-| 7     | Revisão final            | feita e publicada em 19/12/2026 |
-| 8     | App instalável (PWA)     | feita e publicada em 19/12/2026 |
+| Etapa | Nome                                | Situação                        |
+| ----- | ----------------------------------- | ------------------------------- |
+| 0     | Fonte da verdade                    | feita e publicada em 18/12/2026 |
+| 1     | Pedido de verdade                   | feita e publicada em 18/12/2026 |
+| 2     | Painel da loja: pedidos             | feita e publicada em 19/12/2026 |
+| 3     | Conta e perfil                      | feita e publicada em 19/12/2026 |
+| 4     | Rache a conta                       | feita e publicada em 19/12/2026 |
+| 5     | Itens e dados da loja               | feita e publicada em 19/12/2026 |
+| 6     | Conversa, notas e vendas            | feita e publicada em 19/12/2026 |
+| 7     | Revisão final                       | feita e publicada em 19/12/2026 |
+| 8     | App instalável (PWA)                | feita e publicada em 19/12/2026 |
+| 9     | Ajustes do que já existe            | a fazer                         |
+| 10    | Perfil da loja                      | a fazer                         |
+| 11    | A loja como site próprio            | a fazer                         |
+| 12    | Painel da Zupt: lojas               | a fazer                         |
+| 13    | Painel da Zupt: pedidos e problemas | a fazer                         |
+| 14    | Conta e privacidade                 | a fazer                         |
+| 15    | Revisão final 2                     | a fazer                         |
 
 ---
 
@@ -194,6 +201,122 @@ Pedido do dono em 19/12/2026 (fonte da verdade, versão 2).
 1. Abra o Zupt no Chrome do Android, vá em Perfil e toque em "Baixar o app" (ou no menu ⋮ → Instalar app).
 2. Abra o Zupt pelo ícone na tela inicial: ele ocupa a tela inteira, sem o horário em cima e sem os botões do celular embaixo.
 
+## Etapas 9 a 15 — plano da fonte da verdade, versão 3 (19/12/2026)
+
+Antes de cada uma, ler a linha da etapa e a tabela "O que consultar" na seção 9 da fonte da verdade.
+
+## Etapa 9 — Ajustes do que já existe
+
+- [ ] 9.1 Dados guardados no aparelho: fechar o app, a aba ou o navegador mantém tudo; só "Recomeçar com os dados de exemplo" volta ao começo
+- [ ] 9.2 Na primeira abertura, o que estava guardado na aba passa para o aparelho (ninguém perde o que já fez)
+- [ ] 9.3 Duas abas abertas mostram sempre os mesmos dados
+- [ ] 9.4 Mensagens novas: etiqueta "Nova mensagem" no cartão do pedido e número no botão Mensagens (painel); número no botão Mensagem do acompanhamento (cliente)
+- [ ] 9.5 Abrir a conversa marca as mensagens como vistas e, do lado do cliente, os avisos de mensagem daquele pedido como lidos
+- [ ] 9.6 Barra do painel: bolinha com o número de pedidos novos na aba Pedidos
+- [ ] Testes e build passando; telas conferidas no tamanho de celular
+
+**Como testar no celular:**
+
+1. Faça um pedido, feche o app (ou o navegador) e abra de novo: o pedido continua lá.
+2. No acompanhamento, mande uma mensagem. Abra o pedido no painel da loja: o cartão mostra "Nova mensagem" e o botão Mensagens mostra 1.
+3. Responda pelo painel e volte ao acompanhamento: o botão Mensagem mostra 1; abra a conversa e o número some.
+4. Com um pedido novo esperando, veja a bolinha na aba Pedidos da barra do painel.
+
+## Etapa 10 — Perfil da loja
+
+- [ ] 10.1 Dados da loja vira o menu da loja: Aberta/Fechada, cartão da loja (logo, nome e link), Compartilhar, Perfil da loja, Endereço e contato, Horário, Entrega e entregadores, Trocar de loja e Voltar às compras
+- [ ] 10.2 Perfil da loja: logo e capa (Enviar do celular / Sem foto), nome, tipo, especialidade, sobre (até 300 letras) e Salvar
+- [ ] 10.3 Endereço e contato: rua, número, complemento, bairro, cidade e celular da loja, com conferência, e Salvar
+- [ ] 10.4 Horário: os 7 dias (Aberto/Fechado, abre e fecha), Repetir em todos os dias, horário depois da meia-noite e Salvar
+- [ ] 10.5 Entrega e entregadores: tempo, taxa, mínimo e entregadores (o que estava em Dados da loja) e Salvar
+- [ ] 10.6 Fotos enviadas do celular, reduzidas antes de guardar (logo 256 px, capa 960 px, item 600 px); "Escolha uma foto."; "Não deu para guardar a foto. Tente outra foto."; Item da loja ganha "Enviar do celular"
+- [ ] 10.7 Cadastrar loja em 4 passos (com Endereço e contato)
+- [ ] 10.8 Lojas de exemplo com endereço, celular, horário e sobre (seção 8); lojas de teste antigas mostram "Falta preencher"
+- [ ] Testes e build passando; telas conferidas no tamanho de celular
+
+**Como testar no celular:**
+
+1. Painel → Brasa do Bairro → Dados da loja: veja o menu novo.
+2. Perfil da loja: troque a logo por uma foto do seu celular e salve; veja a logo nova no Início.
+3. Horário: feche a segunda-feira e salve.
+4. Cadastre uma loja nova: agora são 4 passos, com o endereço.
+5. Toque em Compartilhar e mande o link para você mesmo no WhatsApp.
+
+## Etapa 11 — A loja como site próprio
+
+- [ ] 11.1 Página da loja: logo sobre a capa, "Hoje: …" (ou "Hoje: fechado"), link "Sobre a loja" e Compartilhar no topo
+- [ ] 11.2 Sobre a loja: texto, endereço, Ligar para a loja, horário da semana com hoje em destaque, avaliações com comentários e Compartilhar
+- [ ] 11.3 Prévia pelo "Ver minha loja": faixa, sem coração, sem "+", sem "Ver sacola", itens não abrem, abre mesmo sem itens ("Ainda sem itens.") e Voltar volta ao painel
+- [ ] 11.4 O link aberto direto no navegador mostra a página da loja e deixa pedir
+- [ ] Testes e build passando; telas conferidas no tamanho de celular
+
+**Como testar no celular:**
+
+1. Abra a Brasa do Bairro: veja a logo, o "Hoje" e toque em Sobre a loja.
+2. Toque em Ligar para a loja.
+3. No painel, Dados da loja → Ver minha loja: veja a prévia e volte.
+4. Abra o link que você compartilhou na Etapa 10: a loja abre direto.
+
+## Etapa 12 — Painel da Zupt: lojas
+
+- [ ] 12.1 Conta do dono (`dono@exemplo.com`): o Perfil mostra "Painel da Zupt"; nas outras contas, não aparece; Criar conta e Editar perfil não aceitam o e-mail do dono
+- [ ] 12.2 Painel da Zupt fora da conta ("Entre na sua conta") e em outra conta ("Esta área é só para o dono da Zupt.")
+- [ ] 12.3 Início do dono: comissão, vendido em itens, entregues, em andamento, lojas aprovadas e cartão "Aguardando aprovação"; barra com Início e Lojas
+- [ ] 12.4 Lojas: filtros com contagem, cartão de cada loja e lista vazia
+- [ ] 12.5 Loja (lado do dono): informações, Ligar, vendas, Ver a loja (prévia), Aprovar, Não aprovar (com motivo), Suspender (com motivo, fecha na hora) e Reativar
+- [ ] 12.6 Cadastrar loja termina em "Enviar para aprovação"; a loja nova fica "Aguardando aprovação"; faixa nas 4 abas do painel; Aberta/Fechada desligado; "Pedir nova análise" na loja Não aprovada
+- [ ] 12.7 O cliente só vê loja Aprovada com item (Início, Buscar, Lojas favoritas e link); as outras mostram "Loja não encontrada"; o pedido não passa em loja não aprovada
+- [ ] 12.8 Suas lojas mostra a etiqueta da situação
+- [ ] Testes e build passando; telas conferidas no tamanho de celular
+
+**Como testar no celular:**
+
+1. Cadastre uma loja, toque em Enviar para aprovação e adicione um item.
+2. Saia da conta e entre com `dono@exemplo.com` (qualquer senha com 6 letras ou mais).
+3. Perfil → Painel da Zupt → Lojas → Aguardando aprovação → abra a loja e toque em Aprovar.
+4. Volte às compras: a loja aparece no Início.
+5. Suspenda a loja e veja que ela some para o cliente; depois reative.
+
+## Etapa 13 — Painel da Zupt: pedidos e problemas
+
+- [ ] 13.1 Pedidos (lado do dono): filtros com contagem e cartões; Pedido (lado do dono) com horários, loja, cliente, Ligar, itens, valores e divisão, entregador, conversa, avaliação e problema
+- [ ] 13.2 Problemas: Sem resposta e Respondidos; Responder (texto de até 300 letras)
+- [ ] 13.3 Cliente: aviso "A Zupt respondeu o seu relato" e "Resposta da Zupt" no acompanhamento e no Resumo
+- [ ] 13.4 Loja: "Respondido pela Zupt" e a resposta no Pedido (lado da loja)
+- [ ] 13.5 Foto do relato guardada (reduzida); relato novo volta para "Sem resposta"
+- [ ] 13.6 Barra do dono com Pedidos e Problemas (com as bolinhas); cartão "Problemas sem resposta" no Início do dono; resposta nova na Ajuda
+- [ ] Testes e build passando; telas conferidas no tamanho de celular
+
+**Como testar no celular:**
+
+1. Num pedido entregue, toque em Tive um problema e envie com uma foto.
+2. Entre como dono → Painel da Zupt → Problemas → abra o relato → Responder.
+3. Volte às compras: veja o aviso no sininho e a resposta no pedido.
+4. Abra o mesmo pedido no painel da loja: aparece "Respondido pela Zupt".
+
+## Etapa 14 — Conta e privacidade
+
+- [ ] 14.1 Termos de uso e Política de privacidade com os tópicos da seção 8 e o aviso de texto provisório
+- [ ] 14.2 Criar conta exige a caixinha do aceite; frase do Google no Entrar; links na Ajuda
+- [ ] 14.3 Excluir minha conta: não exclui com pedido em andamento; janela de confirmação; apaga os dados; os pedidos ficam com as lojas como "Cliente", sem celular, e somem de Pedidos; abre Entrar com "Sua conta foi excluída."
+- [ ] 14.4 Depois de excluir: Entrar usa a conta de exemplo; Criar conta cria uma conta nova
+- [ ] Testes e build passando; telas conferidas no tamanho de celular
+
+**Como testar no celular:**
+
+1. Saia da conta e tente criar uma conta sem marcar a caixinha.
+2. Abra os Termos de uso e a Política de privacidade pelos links.
+3. Em Editar perfil, toque em Excluir minha conta e confirme. No painel da loja, os pedidos aparecem como "Cliente".
+
+## Etapa 15 — Revisão final 2
+
+- [ ] 15.1 Todos os fluxos da seção 6 (F1 a F13) percorridos do começo ao fim
+- [ ] 15.2 Todos os botões da seção 7 (telas 1 a 45) conferidos, um por um
+- [ ] 15.3 Nenhum "Em breve" no app (busca no código sem resultado)
+- [ ] 15.4 Palavras da seção 4 iguais em todas as telas; cores só pelos tokens
+- [ ] 15.5 Telas conferidas num celular pequeno (largura de 360 px) e no app instalado
+- [ ] 15.6 Testes e build passando
+
 ---
 
 ## Não pode quebrar (conferido em toda etapa)
@@ -209,9 +332,19 @@ Conferido por último na Etapa 7, em 19/12/2026.
 - [x] Forma de pagamento com troco
 - [x] Largura máxima de 480 px e botões grandes
 
+A partir da Etapa 9, também:
+
+- [ ] Pedido do começo ao fim, dos dois lados (F1 e F2)
+- [ ] Conta rachada (F3)
+- [ ] Conversa e Ligar (F7)
+- [ ] Recomeçar com os dados de exemplo volta tudo ao começo (F8)
+- [ ] App instalável em tela inteira (Etapa 8)
+
 ## Pendências do dono
 
 - [x] Liberar acesso de escrita ao repositório para a conta conectada ao Claude (liberado em 18/12/2026)
+- [ ] Contato do responsável pelos dados (nome, e-mail e telefone) para a Política de privacidade; até lá, aparece "(a definir)" (Etapa 14)
+- [ ] Revisão dos Termos de uso e da Política de privacidade por um advogado antes de lançar ao público
 
 ## Anotações
 
@@ -287,3 +420,16 @@ Conferido por último na Etapa 7, em 19/12/2026.
   - o service worker não guarda nada no celular: cada abertura busca a versão mais nova publicada (assim o que muda no Lovable aparece na hora);
   - a tela inteira esconde as barras no Android; no iPhone a Apple não deixa esconder a barra de cima, e o app abre sem a barra do navegador;
   - a marca "Edit with Lovable" é colocada pelo Lovable, não pelo código; ela só sai pela opção do próprio Lovable.
+- 19/12/2026 — Fonte da verdade versão 3, a pedido do dono: plano das Etapas 9 a 15, com 13 telas novas (45 no total). Achados da análise que levaram ao plano:
+  - no app instalado, fechar o app apagava tudo, porque os dados ficavam só na aba → Etapa 9;
+  - a loja não ficava sabendo das mensagens novas do cliente → Etapa 9;
+  - a loja não tinha logo própria, capa, endereço, celular, horário nem uma página para divulgar → Etapas 10 e 11;
+  - qualquer loja cadastrada já aparecia para os clientes, sem ninguém da Zupt conferir → Etapa 12;
+  - o dono não tinha onde ver todas as lojas, todos os pedidos e a comissão → Etapas 12 e 13;
+  - os problemas relatados chegavam só à loja, e ninguém da Zupt respondia ao cliente → Etapa 13;
+  - não havia aceite dos termos, política de privacidade nem como excluir a conta (exigências da LGPD e da loja de apps do Google) → Etapa 14.
+- Decisões do plano versão 3:
+  - o horário da loja é informativo: quem liga e desliga os pedidos continua sendo o botão Aberta / Fechada (abrir e fechar sozinha pelo horário ficou nas ideias para depois);
+  - o link da loja nasce no cadastro e não muda, nem se a loja trocar de nome;
+  - o dono é a conta do e-mail `dono@exemplo.com`; sem banco, qualquer conta continua abrindo o painel de qualquer loja, para dar para testar;
+  - sem banco, as fotos enviadas e as lojas criadas ficam só no aparelho de quem fez.
