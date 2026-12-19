@@ -22,4 +22,10 @@ describe("App routing", () => {
     expect(router.matchRoutes("/favoritos").at(-1)?.routeId).toBe("/favoritos");
     expect(router.matchRoutes("/entrar").at(-1)?.routeId).toBe("/entrar");
   });
+
+  it("matches the split bill screen of Etapa 4", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    expect(router.matchRoutes("/rachar").at(-1)?.routeId).toBe("/rachar");
+  });
 });

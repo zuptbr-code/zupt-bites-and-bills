@@ -10,6 +10,7 @@ import {
 import { boxClass } from "@/components/Field";
 import { BackIcon, ChoiceDot, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { PanelSignIn } from "@/components/SignInPrompt";
+import { SplitSummary } from "@/components/SplitSummary";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { useOrder } from "@/components/useOrder";
 import {
@@ -23,7 +24,13 @@ import {
 } from "@/components/ui/alert-dialog";
 import { changeCents, formatBRL, formatFee, paymentLabel } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
-import { refusalReasons, statusName, tabOf, type OrderStatus } from "@/lib/orders";
+import {
+  chargeAtDelivery,
+  refusalReasons,
+  statusName,
+  tabOf,
+  type OrderStatus,
+} from "@/lib/orders";
 import { getItem, getStore, sampleCouriers } from "@/lib/sample-data";
 
 export const Route = createFileRoute("/painel/$slug_/pedido/$numero")({
@@ -83,7 +90,7 @@ function StoreOrderPage() {
   const action = nextAction[order.status];
   const change =
     order.payment.method === "dinheiro" && order.payment.cashCents
-      ? changeCents(order.totalCents, order.payment.cashCents)
+      ? changeCents(chargeAtDelivery(order), order.payment.cashCents)
       : null;
   const finalText: Partial<Record<OrderStatus, string>> = {
     entregue: `Entregue às ${order.times.entregue ?? "—"}.`,
@@ -177,9 +184,19 @@ function StoreOrderPage() {
           )}
         </section>
 
+        {order.split && (
+          <SplitSummary
+            split={order.split}
+            footer={{
+              label: "Já pago no Pix",
+              cents: order.totalCents - order.split.atDeliveryCents,
+            }}
+          />
+        )}
+
         <section className="mt-3 rounded-3xl bg-background p-[18px]">
           <h2 className={sectionTitle}>Cobrar na entrega</h2>
-          <p className="mt-0.5 text-[21px] font-bold">{formatBRL(order.totalCents)}</p>
+          <p className="mt-0.5 text-[21px] font-bold">{formatBRL(chargeAtDelivery(order))}</p>
           <p className="text-base">{paymentLabel[order.payment.method]}</p>
           {order.payment.method === "dinheiro" && (
             <p className="mt-1 text-[15px] text-muted-foreground">

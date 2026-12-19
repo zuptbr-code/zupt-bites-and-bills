@@ -40,7 +40,7 @@ function Index() {
   const { q, categoria } = Route.useSearch();
   const navigate = Route.useNavigate();
   const goTo = useNavigate();
-  const { add, comingSoon, address, unread, orders } = useApp();
+  const { add, address, unread, orders } = useApp();
   const lastOrder = lastDelivered(orders);
   const lastPhoto = lastOrder
     ? (lastOrder.cardPhoto ?? getItem(lastOrder.lines[0]?.itemId ?? "")?.photo)
@@ -206,13 +206,13 @@ function Index() {
                 <p className="mt-2 max-w-[186px] text-[15px] leading-snug">
                   Cada amigo escolhe e paga a sua parte no Pix.
                 </p>
-                <button
-                  type="button"
-                  onClick={comingSoon}
-                  className="mt-4 h-11 rounded-full bg-card px-[18px] text-[15px] font-bold text-secondary-foreground"
+                <Link
+                  to="/rachar"
+                  search={{ de: "inicio" }}
+                  className="mt-4 flex h-11 w-fit items-center rounded-full bg-card px-[18px] text-[15px] font-bold text-secondary-foreground"
                 >
                   Convidar amigos
-                </button>
+                </Link>
               </div>
               <div className="relative">
                 <img

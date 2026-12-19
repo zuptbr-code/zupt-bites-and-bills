@@ -30,7 +30,13 @@ const questions = [
   },
   {
     question: "Meu pedido veio errado. E agora?",
-    answer: "Abra o pedido e toque em Tive um problema. Conte o que houve e, se puder, mande uma foto.",
+    answer:
+      "Abra o pedido e toque em Tive um problema. Conte o que houve e, se puder, mande uma foto.",
+  },
+  {
+    question: "Como funciona a conta rachada?",
+    answer:
+      "Na sacola, toque em Convidar e adicione os amigos. Diga quem pediu cada item: cada um paga o que pediu e a entrega é dividida por igual. Os amigos pagam a parte deles no Pix e você paga o resto na entrega.",
   },
   {
     question: "Para onde vai o meu dinheiro?",

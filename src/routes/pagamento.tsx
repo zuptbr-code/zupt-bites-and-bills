@@ -13,12 +13,28 @@ import { pageHead } from "@/lib/head";
 export const Route = createFileRoute("/pagamento")({
   validateSearch: z.object({ de: z.string().optional() }),
   head: () =>
-    pageHead("Como vai pagar? | Zupt", "Escolha Pix, cartão ou dinheiro. Você paga quando o pedido chegar.", true),
+    pageHead(
+      "Como vai pagar? | Zupt",
+      "Escolha Pix, cartão ou dinheiro. Você paga quando o pedido chegar.",
+      true,
+    ),
   component: PaymentPage,
 });
 
-const methods: { id: PaymentMethod; name: string; text: string; icon: LucideIcon; button: string }[] = [
-  { id: "pix", name: "Pix", text: "O entregador mostra o código", icon: QrCode, button: "Pagar com Pix" },
+const methods: {
+  id: PaymentMethod;
+  name: string;
+  text: string;
+  icon: LucideIcon;
+  button: string;
+}[] = [
+  {
+    id: "pix",
+    name: "Pix",
+    text: "O entregador mostra o código",
+    icon: QrCode,
+    button: "Pagar com Pix",
+  },
   {
     id: "cartao",
     name: "Cartão",
@@ -26,17 +42,25 @@ const methods: { id: PaymentMethod; name: string; text: string; icon: LucideIcon
     icon: CreditCard,
     button: "Pagar com cartão",
   },
-  { id: "dinheiro", name: "Dinheiro", text: "Pago ao entregador", icon: Banknote, button: "Pagar em dinheiro" },
+  {
+    id: "dinheiro",
+    name: "Dinheiro",
+    text: "Pago ao entregador",
+    icon: Banknote,
+    button: "Pagar em dinheiro",
+  },
 ];
 
 function PaymentPage() {
   const { de } = Route.useSearch();
-  const { payment, setPayment, totals } = useApp();
+  const { payment, setPayment, totals, shares, split } = useApp();
   const navigate = useNavigate();
   const [method, setMethod] = useState<PaymentMethod>(payment.method);
   const [cash, setCash] = useState(payment.cashCents ?? 0);
 
-  const total = totals.totalCents;
+  // The change is worked out on what is paid at delivery; with a split bill, only what is left.
+  const total = shares.atDeliveryCents;
+  const splitting = split.friends.length > 0;
   const hasOrder = totals.count > 0;
   const change = changeCents(total, cash);
   const cashTooLow = method === "dinheiro" && hasOrder && cash > 0 && change === null;
@@ -71,7 +95,9 @@ function PaymentPage() {
                 <span className="min-w-0 leading-snug">
                   <span className="block text-[17px] font-bold">{name}</span>
                   <span className="block text-[15px] text-muted-foreground">
-                    {id === "dinheiro" && hasOrder ? `Total do pedido: ${formatBRL(total)}` : text}
+                    {id === "dinheiro" && hasOrder
+                      ? `${splitting ? "Você paga na entrega" : "Total do pedido"}: ${formatBRL(total)}`
+                      : text}
                   </span>
                 </span>
                 <ChoiceDot chosen={on} />
@@ -104,7 +130,7 @@ function PaymentPage() {
                       : !hasOrder
                         ? "O troco é calculado com o total da sacola."
                         : change === null
-                          ? `O valor precisa cobrir o total de ${formatBRL(total)}.`
+                          ? `O valor precisa cobrir ${splitting ? "o que você paga na entrega" : "o total"} de ${formatBRL(total)}.`
                           : change === 0
                             ? "Valor certo, sem troco."
                             : `O entregador leva ${formatBRL(change)} de troco`}

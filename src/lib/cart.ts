@@ -118,3 +118,210 @@ export function centsFromDigits(text: string) {
   const digits = text.replace(/\D/g, "").slice(0, 7);
   return digits ? Number.parseInt(digits, 10) : 0;
 }
+
+// ---------------------------------------------------------------------------
+// Conta rachada (fonte da verdade, seção 8). All amounts are integer cents.
+
+/** You plus up to five friends. */
+export const MAX_FRIENDS = 5;
+/** The id of the person using the app inside a split. */
+export const YOU = "voce";
+
+export type SplitFriend = {
+  id: string;
+  name: string;
+  /** What the friend paid by Pix. It only counts while it matches the friend's current share. */
+  paidCents: number | null;
+};
+
+/** Units of each item that belong to each friend; whatever is left of each item is yours. */
+export type Split = { friends: SplitFriend[]; units: Record<string, Record<string, number>> };
+
+export const noSplit: Split = { friends: [], units: {} };
+
+export type SplitPerson = {
+  id: string;
+  name: string;
+  units: number;
+  itemsCents: number;
+  deliveryCents: number;
+  totalCents: number;
+  paid: boolean;
+};
+
+export function splitActive(split: Split) {
+  return split.friends.length > 0;
+}
+
+/** Why a name cannot be added, or null when it can. */
+export function friendNameProblem(split: Split, name: string) {
+  const text = name.trim();
+  if (!text) return "Digite o nome do amigo.";
+  if (split.friends.length >= MAX_FRIENDS) return `Dá para rachar com até ${MAX_FRIENDS} amigos.`;
+  const same = (other: string) => other.trim().toLowerCase() === text.toLowerCase();
+  if (same("Você") || split.friends.some((friend) => same(friend.name))) {
+    return "Esse nome já está na conta.";
+  }
+  return null;
+}
+
+export function addFriend(split: Split, name: string, id: string): Split {
+  if (friendNameProblem(split, name)) return split;
+  return { ...split, friends: [...split.friends, { id, name: name.trim(), paidCents: null }] };
+}
+
+/** The friend leaves; the items they had go back to you. */
+export function removeFriend(split: Split, id: string): Split {
+  const units: Split["units"] = {};
+  for (const [itemId, owners] of Object.entries(split.units)) {
+    const rest = { ...owners };
+    delete rest[id];
+    units[itemId] = rest;
+  }
+  return { friends: split.friends.filter((friend) => friend.id !== id), units };
+}
+
+/**
+ * Keeps the split in line with the bag: only items still in the bag and friends still in
+ * the split, and never more units for the friends than the bag has (later friends lose first).
+ */
+export function fitSplit(split: Split, cart: Cart): Split {
+  const units: Split["units"] = {};
+  for (const [itemId, qty] of Object.entries(cart.items)) {
+    let left = qty;
+    const owners: Record<string, number> = {};
+    for (const friend of split.friends) {
+      const wanted = split.units[itemId]?.[friend.id] ?? 0;
+      const kept = Math.max(0, Math.min(Math.floor(wanted), left));
+      if (kept > 0) owners[friend.id] = kept;
+      left -= kept;
+    }
+    if (Object.keys(owners).length > 0) units[itemId] = owners;
+  }
+  return { friends: split.friends, units };
+}
+
+/** Units of an item that are yours: what the friends do not have. */
+export function yourUnits(split: Split, cart: Cart, itemId: string) {
+  const owners = fitSplit(split, cart).units[itemId] ?? {};
+  return (cart.items[itemId] ?? 0) - Object.values(owners).reduce((sum, qty) => sum + qty, 0);
+}
+
+/** Gives a friend this many units of an item, taken from (or given back to) you. */
+export function setFriendUnits(
+  split: Split,
+  cart: Cart,
+  itemId: string,
+  friendId: string,
+  qty: number,
+): Split {
+  const fitted = fitSplit(split, cart);
+  if (!fitted.friends.some((friend) => friend.id === friendId)) return fitted;
+  const current = fitted.units[itemId]?.[friendId] ?? 0;
+  const most = current + yourUnits(fitted, cart, itemId);
+  const next = Math.max(0, Math.min(Math.floor(qty), most));
+  return fitSplit(
+    {
+      ...fitted,
+      units: { ...fitted.units, [itemId]: { ...fitted.units[itemId], [friendId]: next } },
+    },
+    cart,
+  );
+}
+
+/**
+ * How much each person pays. Each unit costs its owner the item price; the delivery is
+ * divided equally among the people with at least one item, and the cents left over are yours.
+ */
+export function splitShares(cart: Cart, split: Split) {
+  const fitted = fitSplit(split, cart);
+  const totals = cartTotals(cart);
+  const people = [{ id: YOU, name: "Você", paidCents: null as number | null }, ...fitted.friends];
+  const count = (personId: string) =>
+    Object.keys(cart.items).reduce(
+      (sum, itemId) =>
+        sum +
+        (personId === YOU
+          ? yourUnits(fitted, cart, itemId)
+          : (fitted.units[itemId]?.[personId] ?? 0)),
+      0,
+    );
+  const itemsOf = (personId: string) =>
+    Object.keys(cart.items).reduce((sum, itemId) => {
+      const qty =
+        personId === YOU
+          ? yourUnits(fitted, cart, itemId)
+          : (fitted.units[itemId]?.[personId] ?? 0);
+      return sum + itemTotalCents(itemId, qty);
+    }, 0);
+  const withItems = people.filter((person) => count(person.id) > 0).length;
+  const each = withItems > 0 ? Math.floor(totals.deliveryCents / withItems) : 0;
+
+  const friends: SplitPerson[] = fitted.friends.map((friend) => {
+    const units = count(friend.id);
+    const itemsCents = itemsOf(friend.id);
+    const deliveryCents = units > 0 ? each : 0;
+    const totalCents = itemsCents + deliveryCents;
+    return {
+      id: friend.id,
+      name: friend.name,
+      units,
+      itemsCents,
+      deliveryCents,
+      totalCents,
+      paid: totalCents > 0 && friend.paidCents === totalCents,
+    };
+  });
+  const friendsItems = friends.reduce((sum, friend) => sum + friend.itemsCents, 0);
+  const friendsDelivery = friends.reduce((sum, friend) => sum + friend.deliveryCents, 0);
+  const you: SplitPerson = {
+    id: YOU,
+    name: "Você",
+    units: count(YOU),
+    itemsCents: totals.itemsCents - friendsItems,
+    deliveryCents: totals.deliveryCents - friendsDelivery,
+    totalCents: totals.totalCents - friendsItems - friendsDelivery,
+    paid: false,
+  };
+  const paidCents = friends
+    .filter((friend) => friend.paid)
+    .reduce((sum, friend) => sum + friend.totalCents, 0);
+  return {
+    people: [you, ...friends],
+    /** Paid by friends through Pix before the order. */
+    paidCents,
+    /** What you pay when the order arrives: the total minus what the friends already paid. */
+    atDeliveryCents: totals.totalCents - paidCents,
+  };
+}
+
+/** Marks a friend's Pix as paid with their current share, or unmarks it. */
+export function setFriendPaid(split: Split, cart: Cart, friendId: string, paid: boolean): Split {
+  const share = splitShares(cart, split).people.find((person) => person.id === friendId);
+  return {
+    ...split,
+    friends: split.friends.map((friend) =>
+      friend.id === friendId
+        ? { ...friend, paidCents: paid && share && share.totalCents > 0 ? share.totalCents : null }
+        : friend,
+    ),
+  };
+}
+
+/** An example Pix code for a friend's share: nothing is really charged. */
+export function examplePixCode(name: string, cents: number) {
+  const who = name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z0-9]/g, "")
+    .toUpperCase()
+    .slice(0, 12);
+  return `ZUPT-EXEMPLO-PIX-${who || "AMIGO"}-${cents}`;
+}
+
+/** The invitation text shared with friends. */
+export function inviteText(storeName: string | null) {
+  return storeName
+    ? `Vamos rachar a conta no Zupt? O pedido é da ${storeName}. Cada um paga o que pediu e a entrega é dividida por igual.`
+    : "Vamos pedir juntos no Zupt? Cada um paga o que pediu e a entrega é dividida por igual.";
+}

@@ -50,9 +50,10 @@ function BagPage() {
     payment,
     setQty,
     placeOrder,
-    comingSoon,
     notify,
     signedIn,
+    split,
+    shares: bill,
   } = useApp();
   const navigate = useNavigate();
   const store = cart.storeSlug ? getStore(cart.storeSlug) : undefined;
@@ -90,12 +91,15 @@ function BagPage() {
   }
 
   const belowMinimum = totals.missingForMinimumCents > 0;
+  const splitting = split.friends.length > 0;
+  // With the bill split, only what is left is paid when the order arrives (seção 8).
+  const atDelivery = bill.atDeliveryCents;
   const PaymentIcon = { pix: QrCode, cartao: CreditCard, dinheiro: Banknote }[payment.method];
   const paymentHints = {
     pix: "Você paga quando chegar",
     cartao: "Débito ou crédito, na maquininha",
     dinheiro:
-      payment.cashCents !== null && (changeCents(totals.totalCents, payment.cashCents) ?? 0) > 0
+      payment.cashCents !== null && (changeCents(atDelivery, payment.cashCents) ?? 0) > 0
         ? `Troco para ${formatBRL(payment.cashCents)}`
         : "Sem troco",
   };
@@ -185,17 +189,31 @@ function BagPage() {
         <section className="mt-3 rounded-3xl bg-tint-pink p-[18px]">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-[19px] font-bold">Conta rachada</h2>
-            <button
-              type="button"
-              onClick={comingSoon}
-              className="h-11 rounded-full bg-card px-4 text-[15px] font-bold text-secondary-foreground"
+            <Link
+              to="/rachar"
+              search={{ de: "sacola" }}
+              className="flex h-11 items-center rounded-full bg-card px-4 text-[15px] font-bold text-secondary-foreground"
             >
-              Convidar
-            </button>
+              {splitting ? "Editar" : "Convidar"}
+            </Link>
           </div>
-          <p className="mt-2 max-w-[280px] text-[15px] leading-snug">
-            Cada um paga o que pediu. A entrega é dividida por igual.
-          </p>
+          {splitting ? (
+            <dl className="mt-2 space-y-1">
+              {bill.people.map((person) => (
+                <div key={person.id} className="flex justify-between gap-3 text-[15px]">
+                  <dt className="min-w-0 truncate">{person.name}</dt>
+                  <dd className="shrink-0 font-bold">
+                    {formatBRL(person.totalCents)}
+                    {person.paid && <span className="ml-1.5 font-semibold text-success">Pago</span>}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <p className="mt-2 max-w-[280px] text-[15px] leading-snug">
+              Cada um paga o que pediu. A entrega é dividida por igual.
+            </p>
+          )}
         </section>
 
         <div className="mt-5 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
@@ -252,6 +270,18 @@ function BagPage() {
             <dt>Total</dt>
             <dd>{formatBRL(totals.totalCents)}</dd>
           </div>
+          {splitting && (
+            <>
+              <div className="flex justify-between text-base text-muted-foreground">
+                <dt>Os amigos já pagaram</dt>
+                <dd>{formatBRL(bill.paidCents)}</dd>
+              </div>
+              <div className="flex justify-between text-[19px] font-bold">
+                <dt>Você paga na entrega</dt>
+                <dd>{formatBRL(atDelivery)}</dd>
+              </div>
+            </>
+          )}
         </dl>
 
         <section className="mt-5 rounded-3xl bg-background p-[18px]">
@@ -314,7 +344,7 @@ function BagPage() {
           className="flex h-[58px] w-full items-center justify-between rounded-full bg-primary px-6 text-[17px] font-bold text-primary-foreground disabled:bg-muted disabled:text-muted-foreground"
         >
           <span>Fazer pedido</span>
-          <span>{formatBRL(totals.totalCents)}</span>
+          <span>{formatBRL(atDelivery)}</span>
         </button>
       </div>
     </div>

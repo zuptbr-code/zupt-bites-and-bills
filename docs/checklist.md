@@ -11,7 +11,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 1     | Pedido de verdade        | feita e publicada em 18/12/2026 |
 | 2     | Painel da loja: pedidos  | feita e publicada em 19/12/2026 |
 | 3     | Conta e perfil           | feita e publicada em 19/12/2026 |
-| 4     | Rache a conta            | a fazer                         |
+| 4     | Rache a conta            | feita e publicada em 19/12/2026 |
 | 5     | Itens e dados da loja    | a fazer                         |
 | 6     | Conversa, notas e vendas | a fazer                         |
 | 7     | Revisão final            | a fazer                         |
@@ -113,17 +113,17 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 
 ## Etapa 4 — Rache a conta
 
-- [ ] 4.1 Regras da conta rachada em `src/lib/cart.ts`, com testes:
+- [x] 4.1 Regras da conta rachada em `src/lib/cart.ts`, com testes:
   - divisão por unidade;
   - entrega dividida por igual entre quem tem item;
   - centavos que sobram com você;
   - você paga o resto na entrega.
-- [ ] 4.2 Tela Rachar a conta: adicionar e tirar amigos (até 5), Compartilhar convite, quem pediu o quê, quanto cada um paga, Ver Pix (Copiar código, Marcar como pago), Não rachar mais e Pronto
-- [ ] 4.3 Sacola: cartão "Conta rachada" com o valor de cada um e "Editar"; total mostra quanto você paga na entrega
-- [ ] 4.4 Forma de pagamento: troco calculado sobre o que se paga na entrega
-- [ ] 4.5 Pedido guarda a conta rachada; Resumo e Pedido (lado da loja) mostram a divisão e o valor a cobrar
-- [ ] 4.6 Início: "Convidar amigos" abre Rachar a conta; Ajuda ganha "Como funciona a conta rachada?"
-- [ ] Testes e build passando; telas conferidas no tamanho de celular
+- [x] 4.2 Tela Rachar a conta: adicionar e tirar amigos (até 5), Compartilhar convite, quem pediu o quê, quanto cada um paga, Ver Pix (Copiar código, Marcar como pago), Não rachar mais e Pronto
+- [x] 4.3 Sacola: cartão "Conta rachada" com o valor de cada um e "Editar"; total mostra quanto você paga na entrega
+- [x] 4.4 Forma de pagamento: troco calculado sobre o que se paga na entrega
+- [x] 4.5 Pedido guarda a conta rachada; Resumo e Pedido (lado da loja) mostram a divisão e o valor a cobrar
+- [x] 4.6 Início: "Convidar amigos" abre Rachar a conta; Ajuda ganha "Como funciona a conta rachada?"
+- [x] Testes e build passando; telas conferidas no tamanho de celular
 
 **Como testar no celular:**
 
@@ -216,3 +216,13 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
   - em Lojas favoritas, o coração ao lado apertava as informações da loja; foi para o canto da foto;
   - o campo de busca da loja mostrava dois botões de apagar; ficou só o "Limpar";
   - o perfil de exemplo ganhou um e-mail (marina@exemplo.com), porque Editar perfil tem o campo E-mail.
+- 19/12/2026 — Etapa 4 feita na branch `etapa-4` e publicada na `main`:
+  - 53 testes automáticos passando (entraram os da conta rachada e o do pedido que guarda a divisão); build passando; lint sem erros nos arquivos da etapa;
+  - conferência no tamanho de celular: 39 de 39 itens funcionando (amigos, até 5, quem pediu o quê, Ver Pix, Copiar código, Marcar como pago, Compartilhar convite, Não rachar mais, cartão na Sacola, troco, Resumo e painel da loja);
+  - os roteiros das Etapas 2 e 3 rodaram de novo e continuam passando (28 de 28 e 47 de 47).
+- Decisões da Etapa 4 (dentro do que o plano pede):
+  - na tela Rachar a conta, a sua linha em cada item não tem − / +: você fica com o que sobra, e é assim que a soma sempre bate com a sacola;
+  - não entra amigo com nome vazio ou repetido (nem "Você"), para cada nome aparecer uma vez só;
+  - se a parte de um amigo muda depois de ele pagar o Pix, o Pix deixa de valer e a parte dele volta para o que você paga na entrega;
+  - os amigos ficam na conta até o pedido ser feito (assim dá para convidar pelo Início antes de montar a sacola); depois do pedido, a conta rachada recomeça.
+- Achado da Etapa 4: no Pedido (lado da loja), "Cobrar na entrega" aparecia duas vezes; o cartão da conta rachada passou a mostrar "Já pago no Pix".

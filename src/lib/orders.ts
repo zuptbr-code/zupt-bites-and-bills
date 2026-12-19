@@ -1,5 +1,14 @@
 // Order rules (fonte da verdade, seção 8). Pure functions: no screen decides how an order moves.
-import { cartLines, cartTotals, formatBRL, type Cart, type Payment } from "./cart";
+import {
+  cartLines,
+  cartTotals,
+  formatBRL,
+  splitActive,
+  splitShares,
+  type Cart,
+  type Payment,
+  type Split,
+} from "./cart";
 import { getItem, type Notice, type OrderLine } from "./sample-data";
 
 export const orderStatuses = [
@@ -30,6 +39,13 @@ export type Rating = { stars: number; comment: string };
 /** The photo lives only while the page is open; it is never saved. */
 export type Problem = { reason: string; text: string; photo: string | null };
 
+/** The split bill as it was when the order was placed. */
+export type OrderSplit = {
+  people: { name: string; totalCents: number; paid: boolean }[];
+  /** What is charged when the order arrives: the total minus the Pix the friends paid. */
+  atDeliveryCents: number;
+};
+
 export type Order = {
   number: string;
   storeSlug: string;
@@ -53,6 +69,7 @@ export type Order = {
   refusalReason: string | null;
   rating: Rating | null;
   problem: Problem | null;
+  split?: OrderSplit;
   /** Replaces the list of item names on the orders screen. */
   summary?: string;
   /** Title and photo of the "Seu último pedido" card. */
@@ -148,9 +165,12 @@ export function newOrder(input: {
   payment: Payment;
   now: Date;
   code: string;
+  split?: Split;
 }): Order | null {
   const totals = cartTotals(input.cart);
   if (!input.cart.storeSlug || totals.count === 0) return null;
+  const shares =
+    input.split && splitActive(input.split) ? splitShares(input.cart, input.split) : null;
   return {
     number: input.number,
     storeSlug: input.cart.storeSlug,
@@ -175,7 +195,20 @@ export function newOrder(input: {
     refusalReason: null,
     rating: null,
     problem: null,
+    ...(shares
+      ? {
+          split: {
+            people: shares.people.map(({ name, totalCents, paid }) => ({ name, totalCents, paid })),
+            atDeliveryCents: shares.atDeliveryCents,
+          },
+        }
+      : {}),
   };
+}
+
+/** What the courier collects when the order arrives. */
+export function chargeAtDelivery(order: Order) {
+  return order.split?.atDeliveryCents ?? order.totalCents;
 }
 
 /**

@@ -13,17 +13,26 @@ import {
 } from "@/components/ui/alert-dialog";
 import { addressLine } from "@/lib/addresses";
 import {
+  addFriend as addFriendRule,
   addToCart,
   cartLines,
   cartTotals,
   emptyCart,
+  fitSplit,
+  friendNameProblem,
+  noSplit,
+  removeFriend as removeFriendRule,
   replaceCart,
+  setFriendPaid as setFriendPaidRule,
+  setFriendUnits as setFriendUnitsRule,
   setQuantity,
+  splitShares,
   type Cart,
   type CartEntry,
   type CartLine,
   type Payment,
   type PaymentMethod,
+  type Split,
 } from "@/lib/cart";
 import {
   moveOrder as moveOrderRule,
@@ -100,6 +109,15 @@ type AppValue = {
   signUp: (profile: Profile) => void;
   signOut: () => void;
   saveProfile: (profile: Profile) => void;
+  /** Conta rachada: friends, who has which units, and what each one pays (seção 8). */
+  split: Split;
+  shares: ReturnType<typeof splitShares>;
+  /** Returns why the name cannot be added, or null once added. */
+  addFriend: (name: string) => string | null;
+  removeFriend: (friendId: string) => void;
+  setFriendUnits: (itemId: string, friendId: string, qty: number) => void;
+  setFriendPaid: (friendId: string, paid: boolean) => void;
+  clearSplit: () => void;
   /** Slugs of the stores marked with the heart. */
   favorites: string[];
   toggleFavorite: (storeSlug: string) => void;
@@ -127,6 +145,7 @@ type Saved = {
   profile: Profile;
   signedIn: boolean;
   favorites: string[];
+  split: Split;
 };
 
 function initialState(): Saved {
@@ -143,6 +162,7 @@ function initialState(): Saved {
     profile: customer,
     signedIn: true,
     favorites: [],
+    split: noSplit,
   };
 }
 
@@ -236,8 +256,33 @@ function readState(): Saved {
         ? { name: savedProfile.name, phone: savedProfile.phone, email: savedProfile.email }
         : start.profile;
 
+    const savedSplit = loose<"friends" | "units">(raw.split);
+    const friends = Array.isArray(savedSplit?.friends)
+      ? savedSplit.friends
+          .map((value) => loose<"id" | "name" | "paidCents">(value))
+          .filter(
+            (friend): friend is Loose<"id" | "name" | "paidCents"> & { id: string; name: string } =>
+              friend !== null && typeof friend.id === "string" && typeof friend.name === "string",
+          )
+          .map((friend) => ({
+            id: friend.id,
+            name: friend.name,
+            paidCents: typeof friend.paidCents === "number" ? friend.paidCents : null,
+          }))
+      : [];
+    const units: Split["units"] = {};
+    for (const [itemId, owners] of Object.entries(loose<string>(savedSplit?.units) ?? {})) {
+      const kept: Record<string, number> = {};
+      for (const [friendId, qty] of Object.entries(loose<string>(owners) ?? {})) {
+        if (typeof qty === "number") kept[friendId] = qty;
+      }
+      units[itemId] = kept;
+    }
+    const cartSaved = replaceCart(entries);
+
     return {
-      cart: replaceCart(entries),
+      split: fitSplit({ friends, units }, cartSaved),
+      cart: cartSaved,
       notes,
       orders,
       notices,
@@ -291,6 +336,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     profile,
     signedIn,
     favorites,
+    split,
   } = state;
 
   // Read after the first render so the server and the browser draw the same page.
@@ -372,6 +418,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       payment,
       now: new Date(),
       code: newDeliveryCode(),
+      split,
     });
     if (!order) return null;
     setState((current) => ({
@@ -379,9 +426,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       orders: [order, ...current.orders],
       cart: emptyCart,
       notes: {},
+      split: noSplit,
     }));
     return order.number;
-  }, [signedIn, cart, notes, address, payment, orders]);
+  }, [signedIn, cart, notes, address, payment, orders, split]);
 
   const updateOrder = useCallback(
     (orderNumber: string, change: (order: Order) => Order | null) => {
@@ -528,6 +576,35 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
+  const addFriend = useCallback(
+    (name: string) => {
+      const problem = friendNameProblem(split, name);
+      if (problem) return problem;
+      const id = `amigo-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      setState((current) => ({ ...current, split: addFriendRule(current.split, name, id) }));
+      return null;
+    },
+    [split],
+  );
+  const removeFriend = useCallback((friendId: string) => {
+    setState((current) => ({ ...current, split: removeFriendRule(current.split, friendId) }));
+  }, []);
+  const setFriendUnits = useCallback((itemId: string, friendId: string, qty: number) => {
+    setState((current) => ({
+      ...current,
+      split: setFriendUnitsRule(current.split, current.cart, itemId, friendId, qty),
+    }));
+  }, []);
+  const setFriendPaid = useCallback((friendId: string, paid: boolean) => {
+    setState((current) => ({
+      ...current,
+      split: setFriendPaidRule(current.split, current.cart, friendId, paid),
+    }));
+  }, []);
+  const clearSplit = useCallback(() => {
+    setState((current) => ({ ...current, split: noSplit }));
+  }, []);
+
   const resetDemo = useCallback(() => {
     setPending(null);
     setState(initialState());
@@ -572,6 +649,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       saveProfile,
       favorites,
       toggleFavorite,
+      split,
+      shares: splitShares(cart, split),
+      addFriend,
+      removeFriend,
+      setFriendUnits,
+      setFriendPaid,
+      clearSplit,
       resetDemo,
     }),
     [
@@ -610,6 +694,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       saveProfile,
       favorites,
       toggleFavorite,
+      split,
+      addFriend,
+      removeFriend,
+      setFriendUnits,
+      setFriendPaid,
+      clearSplit,
       resetDemo,
     ],
   );

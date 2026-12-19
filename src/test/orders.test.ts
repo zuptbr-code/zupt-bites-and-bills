@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { replaceCart } from "@/lib/cart";
+import { addFriend, noSplit, replaceCart, setFriendPaid, setFriendUnits } from "@/lib/cart";
 import {
   addMinutes,
   canMove,
+  chargeAtDelivery,
   isActive,
   lastDelivered,
   moveOrder,
@@ -226,5 +227,46 @@ describe("store panel (fonte da verdade, telas 24 a 27)", () => {
       "Fora da área de entrega",
       "Outro motivo",
     ]);
+  });
+});
+
+describe("pedido com conta rachada", () => {
+  it("guarda a divisão e cobra na entrega só o que falta", () => {
+    const cart = replaceCart([
+      { itemId: "brasa-classico", qty: 2 },
+      { itemId: "guarana-lata", qty: 1 },
+    ]);
+    let split = setFriendUnits(
+      addFriend(noSplit, "João", "joao"),
+      cart,
+      "brasa-classico",
+      "joao",
+      1,
+    );
+    split = setFriendPaid(split, cart, "joao", true);
+    const order = newOrder({
+      number: "1043",
+      cart,
+      notes: {},
+      address: "Rua das Flores, 120",
+      payment: { method: "pix", cashCents: null },
+      now: at("20:05"),
+      code: "0457",
+      split,
+    });
+    expect(order?.split).toEqual({
+      people: [
+        { name: "Você", totalCents: 3785, paid: false },
+        { name: "João", totalCents: 3135, paid: true },
+      ],
+      atDeliveryCents: 3785,
+    });
+    expect(order && chargeAtDelivery(order)).toBe(3785);
+  });
+
+  it("sem amigos, não guarda divisão e cobra o total", () => {
+    const order = placed();
+    expect(order.split).toBeUndefined();
+    expect(chargeAtDelivery(order)).toBe(order.totalCents);
   });
 });

@@ -20,6 +20,7 @@ import { Route as FavoritosRouteImport } from './routes/favoritos'
 import { Route as PagamentoRouteImport } from './routes/pagamento'
 import { Route as PedidosRouteImport } from './routes/pedidos'
 import { Route as PerfilRouteImport } from './routes/perfil'
+import { Route as RacharRouteImport } from './routes/rachar'
 import { Route as SacolaRouteImport } from './routes/sacola'
 import { Route as EnderecosIndexRouteImport } from './routes/enderecos.index'
 import { Route as EnderecosIdRouteImport } from './routes/enderecos.$id'
@@ -87,6 +88,11 @@ const PedidosRoute = PedidosRouteImport.update({
 const PerfilRoute = PerfilRouteImport.update({
   id: '/perfil',
   path: '/perfil',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RacharRoute = RacharRouteImport.update({
+  id: '/rachar',
+  path: '/rachar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SacolaRoute = SacolaRouteImport.update({
@@ -167,6 +173,7 @@ export interface FileRoutesByFullPath {
   '/pagamento': typeof PagamentoRoute
   '/pedidos': typeof PedidosRoute
   '/perfil': typeof PerfilRoute
+  '/rachar': typeof RacharRoute
   '/sacola': typeof SacolaRoute
   '/enderecos/$id': typeof EnderecosIdRoute
   '/loja/$slug': typeof LojaSlugRoute
@@ -193,6 +200,7 @@ export interface FileRoutesByTo {
   '/pagamento': typeof PagamentoRoute
   '/pedidos': typeof PedidosRoute
   '/perfil': typeof PerfilRoute
+  '/rachar': typeof RacharRoute
   '/sacola': typeof SacolaRoute
   '/enderecos/$id': typeof EnderecosIdRoute
   '/loja/$slug': typeof LojaSlugRoute
@@ -220,6 +228,7 @@ export interface FileRoutesById {
   '/pagamento': typeof PagamentoRoute
   '/pedidos': typeof PedidosRoute
   '/perfil': typeof PerfilRoute
+  '/rachar': typeof RacharRoute
   '/sacola': typeof SacolaRoute
   '/enderecos/$id': typeof EnderecosIdRoute
   '/loja/$slug': typeof LojaSlugRoute
@@ -248,6 +257,7 @@ export interface FileRouteTypes {
     | '/pagamento'
     | '/pedidos'
     | '/perfil'
+    | '/rachar'
     | '/sacola'
     | '/enderecos/$id'
     | '/loja/$slug'
@@ -274,6 +284,7 @@ export interface FileRouteTypes {
     | '/pagamento'
     | '/pedidos'
     | '/perfil'
+    | '/rachar'
     | '/sacola'
     | '/enderecos/$id'
     | '/loja/$slug'
@@ -300,6 +311,7 @@ export interface FileRouteTypes {
     | '/pagamento'
     | '/pedidos'
     | '/perfil'
+    | '/rachar'
     | '/sacola'
     | '/enderecos/$id'
     | '/loja/$slug'
@@ -327,6 +339,7 @@ export interface RootRouteChildren {
   PagamentoRoute: typeof PagamentoRoute
   PedidosRoute: typeof PedidosRoute
   PerfilRoute: typeof PerfilRoute
+  RacharRoute: typeof RacharRoute
   SacolaRoute: typeof SacolaRoute
   EnderecosIdRoute: typeof EnderecosIdRoute
   LojaSlugRoute: typeof LojaSlugRoute
@@ -419,6 +432,13 @@ declare module '@tanstack/react-router' {
       path: '/perfil'
       fullPath: '/perfil'
       preLoaderRoute: typeof PerfilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rachar': {
+      id: '/rachar'
+      path: '/rachar'
+      fullPath: '/rachar'
+      preLoaderRoute: typeof RacharRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sacola': {
@@ -527,6 +547,7 @@ const rootRouteChildren: RootRouteChildren = {
   PagamentoRoute: PagamentoRoute,
   PedidosRoute: PedidosRoute,
   PerfilRoute: PerfilRoute,
+  RacharRoute: RacharRoute,
   SacolaRoute: SacolaRoute,
   EnderecosIdRoute: EnderecosIdRoute,
   LojaSlugRoute: LojaSlugRoute,

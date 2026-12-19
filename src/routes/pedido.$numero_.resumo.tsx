@@ -2,6 +2,7 @@ import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Star } from "lucide-react";
 
 import { useApp } from "@/components/AppProvider";
+import { SplitSummary } from "@/components/SplitSummary";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { useOrder } from "@/components/useOrder";
@@ -109,6 +110,13 @@ function OrderSummaryPage() {
             <dd>{formatBRL(order.totalCents)}</dd>
           </div>
         </dl>
+
+        {order.split && (
+          <SplitSummary
+            split={order.split}
+            footer={{ label: "Pago na entrega", cents: order.split.atDeliveryCents }}
+          />
+        )}
 
         {rating && (
           <p className="mt-5 flex items-center gap-1.5 rounded-3xl bg-background p-[18px] text-base font-semibold">
