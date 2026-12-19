@@ -7,6 +7,7 @@ import {
   AdminGate,
   AdminLayout,
   AdminTable,
+  DownloadButton,
   EmptyList,
   FilterChips,
   OrderCards,
@@ -19,7 +20,16 @@ import { TextField } from "@/components/Field";
 import { orderFilters, ordersIn, type OrderFilter } from "@/lib/admin";
 import { formatBRL, paymentLabel } from "@/lib/cart";
 import { getStore } from "@/lib/catalog";
-import { orderDateTime, ordersInPeriod, periods, searchOrders, type PeriodId } from "@/lib/finance";
+import { downloadCsv } from "@/lib/download";
+import {
+  csvName,
+  orderDateTime,
+  ordersCsv,
+  ordersInPeriod,
+  periods,
+  searchOrders,
+  type PeriodId,
+} from "@/lib/finance";
 import { pageHead } from "@/lib/head";
 
 const filterIds = orderFilters.map((filter) => filter.id) as [OrderFilter, ...OrderFilter[]];
@@ -130,6 +140,12 @@ function AdminOrders() {
               onPick={(filtro) => go({ ...choice, filtro })}
             />
           </div>
+          {/* Etapa 19: the orders of the table, with the search and the filters. */}
+          {list.length > 0 && (
+            <DownloadButton
+              onClick={() => downloadCsv(csvName("pedidos", new Date()), ordersCsv(list, catalog))}
+            />
+          )}
         </div>
 
         {list.length === 0 ? (

@@ -26,6 +26,7 @@ import { Route as SacolaRouteImport } from './routes/sacola'
 import { Route as TermosRouteImport } from './routes/termos'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminEntrarRouteImport } from './routes/admin.entrar'
+import { Route as AdminFinanceiroRouteImport } from './routes/admin.financeiro'
 import { Route as AdminLojasRouteImport } from './routes/admin.lojas'
 import { Route as AdminPedidosRouteImport } from './routes/admin.pedidos'
 import { Route as AdminProblemasRouteImport } from './routes/admin.problemas'
@@ -142,6 +143,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
 const AdminEntrarRoute = AdminEntrarRouteImport.update({
   id: '/admin/entrar',
   path: '/admin/entrar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminFinanceiroRoute = AdminFinanceiroRouteImport.update({
+  id: '/admin/financeiro',
+  path: '/admin/financeiro',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminLojasRoute = AdminLojasRouteImport.update({
@@ -323,6 +329,7 @@ export interface FileRoutesByFullPath {
   '/sacola': typeof SacolaRoute
   '/termos': typeof TermosRoute
   '/admin/entrar': typeof AdminEntrarRoute
+  '/admin/financeiro': typeof AdminFinanceiroRoute
   '/admin/lojas': typeof AdminLojasRoute
   '/admin/pedidos': typeof AdminPedidosRoute
   '/admin/problemas': typeof AdminProblemasRoute
@@ -374,6 +381,7 @@ export interface FileRoutesByTo {
   '/sacola': typeof SacolaRoute
   '/termos': typeof TermosRoute
   '/admin/entrar': typeof AdminEntrarRoute
+  '/admin/financeiro': typeof AdminFinanceiroRoute
   '/admin/lojas': typeof AdminLojasRoute
   '/admin/pedidos': typeof AdminPedidosRoute
   '/admin/problemas': typeof AdminProblemasRoute
@@ -426,6 +434,7 @@ export interface FileRoutesById {
   '/sacola': typeof SacolaRoute
   '/termos': typeof TermosRoute
   '/admin/entrar': typeof AdminEntrarRoute
+  '/admin/financeiro': typeof AdminFinanceiroRoute
   '/admin/lojas': typeof AdminLojasRoute
   '/admin/pedidos': typeof AdminPedidosRoute
   '/admin/problemas': typeof AdminProblemasRoute
@@ -479,6 +488,7 @@ export interface FileRouteTypes {
     | '/sacola'
     | '/termos'
     | '/admin/entrar'
+    | '/admin/financeiro'
     | '/admin/lojas'
     | '/admin/pedidos'
     | '/admin/problemas'
@@ -530,6 +540,7 @@ export interface FileRouteTypes {
     | '/sacola'
     | '/termos'
     | '/admin/entrar'
+    | '/admin/financeiro'
     | '/admin/lojas'
     | '/admin/pedidos'
     | '/admin/problemas'
@@ -581,6 +592,7 @@ export interface FileRouteTypes {
     | '/sacola'
     | '/termos'
     | '/admin/entrar'
+    | '/admin/financeiro'
     | '/admin/lojas'
     | '/admin/pedidos'
     | '/admin/problemas'
@@ -633,6 +645,7 @@ export interface RootRouteChildren {
   SacolaRoute: typeof SacolaRoute
   TermosRoute: typeof TermosRoute
   AdminEntrarRoute: typeof AdminEntrarRoute
+  AdminFinanceiroRoute: typeof AdminFinanceiroRoute
   AdminLojasRoute: typeof AdminLojasRoute
   AdminPedidosRoute: typeof AdminPedidosRoute
   AdminProblemasRoute: typeof AdminProblemasRoute
@@ -787,6 +800,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/entrar'
       fullPath: '/admin/entrar'
       preLoaderRoute: typeof AdminEntrarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/financeiro': {
+      id: '/admin/financeiro'
+      path: '/admin/financeiro'
+      fullPath: '/admin/financeiro'
+      preLoaderRoute: typeof AdminFinanceiroRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/lojas': {
@@ -1033,6 +1053,7 @@ const rootRouteChildren: RootRouteChildren = {
   SacolaRoute: SacolaRoute,
   TermosRoute: TermosRoute,
   AdminEntrarRoute: AdminEntrarRoute,
+  AdminFinanceiroRoute: AdminFinanceiroRoute,
   AdminLojasRoute: AdminLojasRoute,
   AdminPedidosRoute: AdminPedidosRoute,
   AdminProblemasRoute: AdminProblemasRoute,

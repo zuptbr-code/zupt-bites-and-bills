@@ -3,19 +3,21 @@ import { Link, Navigate, useNavigate } from "@tanstack/react-router";
 import {
   ChevronRight,
   ClipboardList,
+  Download,
   LayoutDashboard,
   LogOut,
   Menu,
   MessageCircleWarning,
   Store as StoreIcon,
+  Wallet,
   X,
 } from "lucide-react";
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { useApp } from "@/components/AppProvider";
 import { boxClass } from "@/components/Field";
 import { formatBRL } from "@/lib/cart";
-import { fullDate } from "@/lib/finance";
+import type { ChartPoint } from "@/lib/finance";
 import { ZuptLogo } from "@/components/ZuptLogo";
 import { orderWhen, statusNames, unansweredCount, type StoreStatus } from "@/lib/admin";
 import { getStore } from "@/lib/catalog";
@@ -26,6 +28,8 @@ const adminTabs = [
   { id: "lojas", to: "/admin/lojas", name: "Lojas", icon: StoreIcon },
   { id: "pedidos", to: "/admin/pedidos", name: "Pedidos", icon: ClipboardList },
   { id: "problemas", to: "/admin/problemas", name: "Problemas", icon: MessageCircleWarning },
+  // Etapa 19: each option enters with its screen (seção 14.7, never "Em breve").
+  { id: "financeiro", to: "/admin/financeiro", name: "Financeiro", icon: Wallet },
 ] as const;
 
 export type AdminTab = (typeof adminTabs)[number]["id"];
@@ -66,6 +70,9 @@ function AdminMenu({ active, onPick }: { active: AdminTab; onPick?: () => void }
             <Link
               key={id}
               to={to}
+              // Only the open screen is "current" (the router would also mark Visão geral, the
+              // start of every address of the panel).
+              activeOptions={{ exact: true, includeSearch: false }}
               onClick={onPick}
               {...(current ? { "aria-current": "page" as const } : {})}
               {...(count > 0 ? { "aria-label": `${name}, ${badge[id]?.label}` } : {})}
@@ -211,10 +218,13 @@ export function PanelCard({
 export function StatCard({
   label,
   value,
+  note,
   strong = false,
 }: {
   label: string;
   value: string;
+  /** A small line under the number (for example the value of the cancelled orders). */
+  note?: string;
   strong?: boolean;
 }) {
   return (
@@ -226,78 +236,76 @@ export function StatCard({
         className={`leading-tight font-extrabold whitespace-nowrap lg:mt-1 ${strong ? "text-2xl lg:text-[32px]" : "text-xl lg:text-[26px]"}`}
       >
         {value}
+        {note && (
+          <span className="block text-sm font-semibold text-muted-foreground lg:mt-1 lg:text-[15px]">
+            {note}
+          </span>
+        )}
       </p>
     </div>
   );
 }
 
 /**
- * Vendas dos últimos 30 dias (tela 40): one bar a day, in `brand`. Passing the mouse over a
- * bar, tapping it or reaching it with the keyboard shows the day and the value.
+ * Bar chart of Vendido em itens (telas 40 and 50): one bar a day or a month, in `brand`.
+ * Passing the mouse over a bar, tapping it or reaching it with the keyboard shows the day (or
+ * month) and the value. With few bars they keep a bar's width, side by side in the middle.
  */
-export function SalesChart({ days }: { days: { day: string; itemsCents: number }[] }) {
+export function SalesChart({ points }: { points: ChartPoint[] }) {
   const [picked, setPicked] = useState<number | null>(null);
-  const max = Math.max(1, ...days.map((one) => one.itemsCents));
-  const shown = picked === null ? null : days[picked];
-  const align =
-    picked === null
-      ? ""
-      : picked < 4
-        ? "translate-x-0"
-        : picked > days.length - 5
-          ? "-translate-x-full"
-          : "-translate-x-1/2";
-  const left =
-    picked === null
-      ? 0
-      : picked < 4
-        ? (picked / days.length) * 100
-        : picked > days.length - 5
-          ? ((picked + 1) / days.length) * 100
-          : ((picked + 0.5) / days.length) * 100;
-  const short = (day: string) => fullDate(day).slice(0, 5);
+  const max = Math.max(1, ...points.map((one) => one.itemsCents));
+  const align = (index: number) =>
+    index < 4 && index < points.length / 2
+      ? "left-0"
+      : index > points.length - 5
+        ? "right-0"
+        : "left-1/2 -translate-x-1/2";
+  const first = points[0];
+  const last = points.at(-1);
   return (
     <div>
-      <div className="relative pt-14">
-        {shown && (
-          <div
-            role="status"
-            className={`pointer-events-none absolute top-0 rounded-xl bg-foreground px-3 py-1.5 text-sm whitespace-nowrap text-card ${align}`}
-            style={{ left: `${left}%` }}
-          >
-            <span className="block">{fullDate(shown.day)}</span>
-            <span className="block font-bold">{formatBRL(shown.itemsCents)}</span>
-          </div>
-        )}
+      <div className="pt-14">
         <div
-          className="flex h-44 items-end gap-[2px] border-b border-border lg:h-56"
+          className="flex h-44 items-end justify-center gap-[2px] border-b border-border lg:h-56"
           onMouseLeave={() => setPicked(null)}
         >
-          {days.map((one, index) => (
-            <button
-              key={one.day}
-              type="button"
-              aria-label={`${fullDate(one.day)}: ${formatBRL(one.itemsCents)}`}
-              onMouseEnter={() => setPicked(index)}
-              onFocus={() => setPicked(index)}
-              onBlur={() => setPicked(null)}
-              onClick={() => setPicked(index)}
-              className="flex h-full min-w-0 flex-1 items-end"
-            >
-              <span
-                className={`block w-full rounded-t-[4px] ${picked === index ? "bg-brand-mid" : "bg-brand"}`}
-                style={{
-                  height:
-                    one.itemsCents > 0 ? `${Math.max(2, (one.itemsCents / max) * 100)}%` : "0",
-                }}
-              />
-            </button>
+          {points.map((one, index) => (
+            <div key={one.key} className="relative flex h-full max-w-16 min-w-0 flex-1 items-end">
+              {picked === index && (
+                <div
+                  role="status"
+                  className={`pointer-events-none absolute -top-14 z-10 rounded-xl bg-foreground px-3 py-1.5 text-sm whitespace-nowrap text-card ${align(index)}`}
+                >
+                  <span className="block">{one.label}</span>
+                  <span className="block font-bold">{formatBRL(one.itemsCents)}</span>
+                </div>
+              )}
+              <button
+                type="button"
+                aria-label={`${one.label}: ${formatBRL(one.itemsCents)}`}
+                onMouseEnter={() => setPicked(index)}
+                onFocus={() => setPicked(index)}
+                onBlur={() => setPicked(null)}
+                onClick={() => setPicked(index)}
+                className="flex h-full w-full items-end"
+              >
+                <span
+                  className={`block w-full rounded-t-[4px] ${picked === index ? "bg-brand-mid" : "bg-brand"}`}
+                  style={{
+                    height:
+                      one.itemsCents > 0 ? `${Math.max(2, (one.itemsCents / max) * 100)}%` : "0",
+                  }}
+                />
+              </button>
+            </div>
           ))}
         </div>
       </div>
-      <div className="mt-2 flex justify-between text-sm text-muted-foreground">
-        <span>{days[0] ? short(days[0].day) : ""}</span>
-        <span>{days.at(-1) ? short(days.at(-1)?.day ?? "") : ""}</span>
+      <div
+        className={`mt-2 flex text-sm text-muted-foreground ${points.length > 1 ? "justify-between" : "justify-center"}`}
+      >
+        <span>{first?.short}</span>
+        {last && last !== first && <span>{last.short}</span>}
       </div>
     </div>
   );
@@ -430,8 +438,20 @@ export function FilterChips<Id extends string>({
   onPick: (id: Id) => void;
   label?: string;
 }) {
+  const row = useRef<HTMLDivElement>(null);
+  // On the phone the row scrolls sideways: the chosen one is always in sight (Etapa 19).
+  useEffect(() => {
+    const box = row.current;
+    const on = box?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!box || !on) return;
+    const left = on.offsetLeft - box.offsetLeft;
+    if (left < box.scrollLeft || left + on.offsetWidth > box.scrollLeft + box.clientWidth) {
+      box.scrollLeft = left + on.offsetWidth - box.clientWidth + 20;
+    }
+  }, [value]);
   return (
     <div
+      ref={row}
       role="group"
       aria-label={label}
       className="flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:flex-wrap lg:px-0"
@@ -498,6 +518,20 @@ export function OrderCards({ orders }: { orders: Order[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Baixar planilha (Etapa 19): the .csv of what the screen shows (seção 14.8). */
+export function DownloadButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex h-12 w-full items-center justify-center gap-2 rounded-full border-2 border-border px-5 text-base font-bold lg:w-fit"
+    >
+      <Download className="size-5" strokeWidth={2.25} />
+      Baixar planilha
+    </button>
   );
 }
 

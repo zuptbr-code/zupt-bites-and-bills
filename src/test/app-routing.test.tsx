@@ -129,7 +129,17 @@ describe("App routing", () => {
     );
   });
 
-  it("opens every one of the 49 screens of the plan (seções 5 and 14)", () => {
+  it("matches the Financeiro of Etapa 19, with its period in the address", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const match = (search?: Record<string, string>) =>
+      router.matchRoutes("/admin/financeiro", search).at(-1);
+    expect(match()?.routeId).toBe("/admin/financeiro");
+    const chosen = match({ periodo: "datas", de: "2026-12-01", ate: "2026-12-10" })?.search;
+    expect(chosen).toEqual({ periodo: "datas", de: "2026-12-01", ate: "2026-12-10" });
+    expect(match({ periodo: "tudo", de: "ontem" })?.search).toEqual({});
+  });
+
+  it("opens every one of the 50 screens of the plan so far (seções 5 and 14)", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     const screens = [
       "/",
@@ -181,10 +191,11 @@ describe("App routing", () => {
       "/painel/criar-conta",
       "/painel/conta",
       "/admin/entrar",
+      "/admin/financeiro",
     ];
-    expect(screens).toHaveLength(49);
+    expect(screens).toHaveLength(50);
     const ids = screens.map((path) => router.matchRoutes(path).at(-1)?.routeId);
     expect(ids.filter((id) => !id || id === "__root__")).toEqual([]);
-    expect(new Set(ids).size).toBe(49);
+    expect(new Set(ids).size).toBe(50);
   });
 });

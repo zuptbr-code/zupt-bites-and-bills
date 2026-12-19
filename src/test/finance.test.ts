@@ -107,8 +107,8 @@ describe("números (seção 14.8, Financeiro)", () => {
   it("vendas dos últimos 30 dias, dia a dia, do mais antigo para hoje", () => {
     const days = dailySales(orders, now);
     expect(days).toHaveLength(30);
-    expect(days[0]?.day).toBe("2026-11-20");
-    expect(days[29]?.day).toBe("2026-12-19");
+    expect(days[0]?.key).toBe("2026-11-20");
+    expect(days[29]?.key).toBe("2026-12-19");
     const sum = days.reduce((total, one) => total + one.itemsCents, 0);
     expect(sum).toBe(salesTotals(ordersInPeriod(orders, "30-dias", now)).itemsCents);
     const today = orders.filter(

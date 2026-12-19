@@ -385,12 +385,12 @@ Antes de cada uma, ler a seção 14 da fonte da verdade (que manda a partir da E
 
 ## Etapa 19 — Financeiro do dono
 
-- [ ] 19.1 Financeiro com os períodos (Hoje, 7 dias, 30 dias, Este mês, Mês passado e Escolher datas, com as mensagens)
-- [ ] 19.2 Números: comissão, vendido em itens, pedidos entregues, ticket médio, taxas de entrega e cancelados e recusados
-- [ ] 19.3 Gráfico por dia (por mês, com mais de 62 dias); Por loja; Por forma de pagamento (com Pix dos amigos)
-- [ ] 19.4 Baixar planilha no Financeiro e em Pedidos (abre no Excel e no Google Planilhas, com acentos certos)
-- [ ] 19.5 Financeiro no menu
-- [ ] Testes e build passando; telas conferidas no computador e no celular
+- [x] 19.1 Financeiro com os períodos (Hoje, 7 dias, 30 dias, Este mês, Mês passado e Escolher datas, com as mensagens)
+- [x] 19.2 Números: comissão, vendido em itens, pedidos entregues, ticket médio, taxas de entrega e cancelados e recusados
+- [x] 19.3 Gráfico por dia (por mês, com mais de 62 dias); Por loja; Por forma de pagamento (com Pix dos amigos)
+- [x] 19.4 Baixar planilha no Financeiro e em Pedidos (abre no Excel e no Google Planilhas, com acentos certos)
+- [x] 19.5 Financeiro no menu
+- [x] Testes e build passando; telas conferidas no computador e no celular
 
 **Como testar:**
 
@@ -758,3 +758,21 @@ A partir da Etapa 16, também (versão 4 da fonte da verdade):
   - a busca não liga para acentos nem para maiúsculas;
   - o dia do problema na tabela vem do dia que o relato mostra, com o ano pela mesma regra dos pedidos guardados antes da Etapa 17;
   - o botão Responder fica na coluna da direita no computador e dentro do problema no celular, como antes; no celular, o Pedido continua na ordem de antes.
+- 19/12/2026 — Etapa 19 (Financeiro do dono) feita na branch `etapa-19` e publicada na `main`:
+  - tela nova Financeiro (`/admin/financeiro`), com a opção Financeiro no menu: Período (Hoje, 7 dias, 30 dias, Este mês, Mês passado e Escolher datas, com De e Até e as mensagens "Escolha as duas datas." e "A data De precisa ser antes da Até."), começando em Este mês;
+  - Números: comissão da Zupt (em destaque), vendido em itens, pedidos entregues, ticket médio, taxas de entrega (das lojas) e cancelados e recusados (quantos e o valor em itens);
+  - gráfico do vendido em itens por dia do período (com mais de 62 dias, uma barra por mês), Por loja (entregues, vendido, comissão, ticket médio e parte do total; a linha abre a Loja) e Por forma de pagamento (Pix, Cartão e Dinheiro com o valor cobrado na entrega, e Pix dos amigos);
+  - Baixar planilha no Financeiro (os pedidos entregues do período) e em Pedidos (os pedidos da tabela, com a busca e os filtros): arquivo `zupt-pedidos-AAAA-MM-DD.csv`, com ponto e vírgula, valores 1234,56, datas 19/12/2026 e acentos certos no Excel e no Google Planilhas;
+  - regras novas em `src/lib/finance.ts` (datas escolhidas, números, gráfico por dia ou por mês, por loja, por forma de pagamento e planilha), com testes;
+  - 189 testes automáticos passando; build passando; lint sem erros nos arquivos da etapa;
+  - roteiro novo da etapa no navegador (1366 px, 1920 px, 360 px e 320 px), baixando as planilhas e conferindo o conteúdo: todas as conferências passando;
+  - os roteiros das etapas anteriores continuam passando; o que mudou de propósito: o menu do dono tem 5 opções (com Financeiro).
+- Decisões da Etapa 19 (dentro do que o plano pede):
+  - o Financeiro entra no menu como uma opção só; Resumo, Comissões e Lançamentos aparecem dentro dele nas Etapas 20 e 21, quando essas telas existirem (nunca "Em breve");
+  - em Escolher datas, De e Até no mesmo dia vale (um dia); os números aparecem assim que as duas datas estão certas, sem botão a mais; as datas não passam de hoje;
+  - sem pedido entregue no período, os números continuam (zerados, com o ticket médio "—", e os cancelados e recusados, se houver), a frase "Nenhum pedido entregue neste período." fica no lugar do gráfico e das tabelas, e o Baixar planilha não aparece; em Pedidos, sem pedido na tabela, também não;
+  - Por loja mostra as lojas com pedido entregue no período, da que mais vendeu para a que menos vendeu; a parte do total é do vendido em itens;
+  - em Por forma de pagamento, "pedidos" do Pix dos amigos é quantos pedidos tiveram conta rachada; uma frase curta explica o que é o valor;
+  - a planilha do Financeiro tem as mesmas colunas da tabela de Pedidos; a hora aparece junto com o dia quando o pedido tem a hora;
+  - no celular, a fileira de períodos (e as outras fileiras de filtros) rola sozinha até a opção escolhida, para ela ficar à vista;
+  - no menu, só a tela aberta fica marcada como a atual (antes, para quem usa leitor de tela, a Visão geral também era anunciada como atual nas outras telas).

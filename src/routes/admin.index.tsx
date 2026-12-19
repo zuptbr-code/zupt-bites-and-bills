@@ -118,7 +118,7 @@ function AdminHome() {
         </PanelCard>
 
         <PanelCard title="Vendas dos últimos 30 dias">
-          <SalesChart days={dailySales(orders, now)} />
+          <SalesChart points={dailySales(orders, now)} />
         </PanelCard>
 
         <PanelCard

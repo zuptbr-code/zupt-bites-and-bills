@@ -2,7 +2,8 @@
 // "Financeiro"). Money in integer cents; orders count by the full day they were placed.
 import type { Catalog } from "./catalog";
 import { addDays, dayKey } from "./dates";
-import type { Order } from "./orders";
+import { paymentLabel } from "./cart";
+import { statusName, type Order } from "./orders";
 import { ZUPT_PERCENT } from "./sales";
 import type { Store } from "./sample-data";
 
@@ -68,15 +69,9 @@ export function salesTotals(orders: Order[]) {
   };
 }
 
-/** Vendido em itens, day by day, for the last days up to today (oldest first). */
-export function dailySales(orders: Order[], now: Date, days = 30) {
-  return Array.from({ length: days }, (_, index) => {
-    const day = dayKey(addDays(now, index - days + 1));
-    return {
-      day,
-      itemsCents: salesTotals(orders.filter((order) => order.day === day)).itemsCents,
-    };
-  });
+/** Vendido em itens, day by day, for the last 30 days up to today (oldest first; tela 40). */
+export function dailySales(orders: Order[], now: Date) {
+  return salesSeries(orders, { from: dayKey(addDays(now, -29)), to: dayKey(now) });
 }
 
 /** The stores that sold most this month, in items; only stores with a delivered order. */
@@ -130,4 +125,188 @@ export function searchOrders(orders: Order[], text: string, catalog: Catalog) {
       (storeName.get(order.storeSlug) ?? "").includes(wanted) ||
       plain(order.customer?.name ?? "").includes(wanted),
   );
+}
+
+// ---- Etapa 19: Financeiro do dono (tela 50, seção 14.8: "Financeiro" and "Planilha") ----
+
+/** The periods of the Financeiro: no "Tudo"; "Escolher datas" takes De and Até. */
+export const financePeriods = [
+  ...periods.filter((period) => period.id !== "tudo"),
+  { id: "datas", name: "Escolher datas" },
+] as const;
+
+export type FinancePeriodId = (typeof financePeriods)[number]["id"];
+
+/**
+ * Escolher datas: both days are needed and De cannot come after Até (the same day is one
+ * day). Days are "2026-12-19", as the date fields give them.
+ */
+export function checkDates(from: string, to: string) {
+  if (!from || !to) return "Escolha as duas datas.";
+  if (from > to) return "A data De precisa ser antes da Até.";
+  return null;
+}
+
+/** The first and last day of a Financeiro period; null while the chosen dates are not right. */
+export function financeRange(
+  id: FinancePeriodId,
+  now: Date,
+  dates: { from: string; to: string } = { from: "", to: "" },
+) {
+  if (id !== "datas") return periodRange(id, now);
+  return checkDates(dates.from, dates.to) ? null : { from: dates.from, to: dates.to };
+}
+
+/** The orders placed from one full day to another, both included. */
+export function ordersBetween(orders: Order[], range: { from: string; to: string }) {
+  return orders.filter((order) => order.day >= range.from && order.day <= range.to);
+}
+
+/**
+ * The numbers of the Financeiro: the sales of the delivered orders, the delivery fees (they
+ * go to the stores' couriers) and the refused and cancelled ones, with the items not sold.
+ */
+export function financeNumbers(orders: Order[]) {
+  const delivered = orders.filter((order) => order.status === "entregue");
+  const lost = orders.filter(
+    (order) => order.status === "recusado" || order.status === "cancelado",
+  );
+  return {
+    ...salesTotals(orders),
+    deliveryCents: delivered.reduce((sum, order) => sum + order.deliveryCents, 0),
+    lost: lost.length,
+    lostItemsCents: lost.reduce((sum, order) => sum + order.itemsCents, 0),
+  };
+}
+
+const dayMs = 24 * 60 * 60 * 1000;
+const dateOf = (day: string) => {
+  const [year = 0, month = 1, date = 1] = day.split("-").map(Number);
+  return new Date(year, month - 1, date, 12);
+};
+
+/** How many days a range has, both ends included. */
+export function daysIn(range: { from: string; to: string }) {
+  return Math.round((dateOf(range.to).getTime() - dateOf(range.from).getTime()) / dayMs) + 1;
+}
+
+export type ChartPoint = { key: string; label: string; short: string; itemsCents: number };
+
+/**
+ * Vendido em itens of the period for the chart: one bar a day; with more than 62 days, one
+ * bar a month ("12/2026").
+ */
+export function salesSeries(orders: Order[], range: { from: string; to: string }): ChartPoint[] {
+  const delivered = ordersBetween(orders, range).filter((order) => order.status === "entregue");
+  const sum = (pick: (order: Order) => boolean) =>
+    delivered.filter(pick).reduce((total, order) => total + order.itemsCents, 0);
+  const days = daysIn(range);
+  if (days > 62) {
+    const points: ChartPoint[] = [];
+    for (let month = range.from.slice(0, 7); month <= range.to.slice(0, 7);) {
+      const [year = 0, number = 1] = month.split("-").map(Number);
+      const label = `${month.slice(5)}/${year}`;
+      points.push({
+        key: month,
+        label,
+        short: label,
+        itemsCents: sum((o) => o.day.startsWith(month)),
+      });
+      month = dayKey(new Date(year, number, 1)).slice(0, 7);
+    }
+    return points;
+  }
+  return Array.from({ length: days }, (_, index) => {
+    const day = dayKey(addDays(dateOf(range.from), index));
+    return {
+      key: day,
+      label: fullDate(day),
+      short: fullDate(day).slice(0, 5),
+      itemsCents: sum((o) => o.day === day),
+    };
+  });
+}
+
+/** "45,3%": the share of a part in the total, with one decimal. */
+export function percentText(part: number, total: number) {
+  if (total <= 0) return "0%";
+  return `${((part * 100) / total).toFixed(1).replace(".", ",").replace(",0", "")}%`;
+}
+
+/**
+ * Por loja: the stores that delivered in the period, most sold first, with the commission,
+ * the ticket médio and the share of everything sold in items.
+ */
+export function salesByStore(orders: Order[], catalog: Catalog) {
+  const all = salesTotals(orders).itemsCents;
+  return catalog.stores
+    .map((store) => {
+      const totals = salesTotals(orders.filter((order) => order.storeSlug === store.slug));
+      return { store, ...totals, share: percentText(totals.itemsCents, all) };
+    })
+    .filter((one) => one.delivered > 0)
+    .sort((a, b) => b.itemsCents - a.itemsCents || a.store.name.localeCompare(b.store.name));
+}
+
+/**
+ * Por forma de pagamento: what was charged at delivery in each way, from the delivered orders.
+ * In a split bill the friends' Pix was paid before, so it shows apart as "Pix dos amigos".
+ */
+export function salesByPayment(orders: Order[]) {
+  const delivered = orders.filter((order) => order.status === "entregue");
+  const charged = (order: Order) => order.split?.atDeliveryCents ?? order.totalCents;
+  const way = (id: "pix" | "cartao" | "dinheiro", name: string) => {
+    const list = delivered.filter((order) => order.payment.method === id);
+    return { id, name, orders: list.length, cents: list.reduce((s, o) => s + charged(o), 0) };
+  };
+  const split = delivered.filter((order) => order.split);
+  return [
+    way("pix", "Pix"),
+    way("cartao", "Cartão"),
+    way("dinheiro", "Dinheiro"),
+    {
+      id: "amigos" as const,
+      name: "Pix dos amigos",
+      orders: split.length,
+      cents: split.reduce((s, o) => s + o.totalCents - charged(o), 0),
+    },
+  ];
+}
+
+// ---- Planilha (seção 14.8): .csv with ";", "1234,56", "19/12/2026" and the right accents ----
+
+/** "1234,56": money in the spreadsheet, with no "R$" and no thousand dots. */
+export function csvMoney(cents: number) {
+  return (cents / 100).toFixed(2).replace(".", ",");
+}
+
+function csvCell(value: string) {
+  return /[";\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+}
+
+/** The lines of a spreadsheet, the first one with the names of the columns. */
+export function toCsv(rows: string[][]) {
+  return rows.map((row) => row.map(csvCell).join(";")).join("\r\n") + "\r\n";
+}
+
+/** The orders spreadsheet: the columns of the Pedidos table (tela 43). */
+export function ordersCsv(orders: Order[], catalog: Catalog) {
+  const names = new Map(catalog.stores.map((store) => [store.slug, store.name]));
+  return toCsv([
+    ["Pedido", "Dia e hora", "Loja", "Cliente", "Pagamento", "Total", "Etapa"],
+    ...orders.map((order) => [
+      order.number,
+      orderDateTime(order),
+      names.get(order.storeSlug) ?? "Loja",
+      order.customer?.name ?? "Cliente",
+      paymentLabel[order.payment.method],
+      csvMoney(order.totalCents),
+      statusName[order.status],
+    ]),
+  ]);
+}
+
+/** "zupt-pedidos-2026-12-19.csv": the name of the file, with the day it was made. */
+export function csvName(kind: "pedidos" | "comissoes", now: Date) {
+  return `zupt-${kind}-${dayKey(now)}.csv`;
 }
