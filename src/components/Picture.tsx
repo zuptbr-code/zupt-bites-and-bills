@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import { useEffect, useRef, type ComponentProps } from "react";
 
 import { ZMark } from "@/components/ZMark";
 
@@ -12,7 +12,28 @@ export function Picture({
   className = "",
   ...img
 }: ComponentProps<"img"> & { src: string | undefined }) {
-  if (src) return <img src={src} alt={alt} className={className} {...img} />;
+  // A screen opened straight from its address can show the photo of the
+  // first page load, before the saved data was read: React does not fix a
+  // photo address during that start. This puts the saved photo in place
+  // (and the start does not warn about it).
+  const photo = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    if (src && photo.current && photo.current.getAttribute("src") !== src) {
+      photo.current.setAttribute("src", src);
+    }
+  }, [src]);
+  if (src) {
+    return (
+      <img
+        ref={photo}
+        src={src}
+        alt={alt}
+        className={className}
+        suppressHydrationWarning
+        {...img}
+      />
+    );
+  }
   return (
     <span
       role="img"

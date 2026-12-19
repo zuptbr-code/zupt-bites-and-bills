@@ -114,7 +114,7 @@ describe("App routing", () => {
     expect(id("/painel/brasa-do-bairro/entrega")).toBe("/painel/$slug_/entrega");
   });
 
-  it("opens every one of the 32 screens of the plan (seção 5)", () => {
+  it("opens every one of the 45 screens of the plan (seção 5)", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     const screens = [
       "/",
@@ -149,10 +149,23 @@ describe("App routing", () => {
       "/painel/brasa-do-bairro/itens/novo",
       "/painel/brasa-do-bairro/dados",
       "/painel/brasa-do-bairro/vendas",
+      "/loja/brasa-do-bairro/sobre",
+      "/termos",
+      "/privacidade",
+      "/painel/brasa-do-bairro/perfil",
+      "/painel/brasa-do-bairro/endereco",
+      "/painel/brasa-do-bairro/horario",
+      "/painel/brasa-do-bairro/entrega",
+      "/admin",
+      "/admin/lojas",
+      "/admin/lojas/brasa-do-bairro",
+      "/admin/pedidos",
+      "/admin/pedidos/1042",
+      "/admin/problemas",
     ];
-    expect(screens).toHaveLength(32);
+    expect(screens).toHaveLength(45);
     const ids = screens.map((path) => router.matchRoutes(path).at(-1)?.routeId);
     expect(ids.filter((id) => !id || id === "__root__")).toEqual([]);
-    expect(new Set(ids).size).toBe(32);
+    expect(new Set(ids).size).toBe(45);
   });
 });

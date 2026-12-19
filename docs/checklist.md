@@ -22,7 +22,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 12    | Painel da Zupt: lojas               | feita e publicada em 19/12/2026 |
 | 13    | Painel da Zupt: pedidos e problemas | feita e publicada em 19/12/2026 |
 | 14    | Conta e privacidade                 | feita e publicada em 19/12/2026 |
-| 15    | Revisão final 2                     | a fazer                         |
+| 15    | Revisão final 2                     | feita e publicada em 19/12/2026 |
 
 ---
 
@@ -310,12 +310,12 @@ Antes de cada uma, ler a linha da etapa e a tabela "O que consultar" na seção 
 
 ## Etapa 15 — Revisão final 2
 
-- [ ] 15.1 Todos os fluxos da seção 6 (F1 a F13) percorridos do começo ao fim
-- [ ] 15.2 Todos os botões da seção 7 (telas 1 a 45) conferidos, um por um
-- [ ] 15.3 Nenhum "Em breve" no app (busca no código sem resultado)
-- [ ] 15.4 Palavras da seção 4 iguais em todas as telas; cores só pelos tokens
-- [ ] 15.5 Telas conferidas num celular pequeno (largura de 360 px) e no app instalado
-- [ ] 15.6 Testes e build passando
+- [x] 15.1 Todos os fluxos da seção 6 (F1 a F13) percorridos do começo ao fim
+- [x] 15.2 Todos os botões da seção 7 (telas 1 a 45) conferidos, um por um
+- [x] 15.3 Nenhum "Em breve" no app (busca no código sem resultado)
+- [x] 15.4 Palavras da seção 4 iguais em todas as telas; cores só pelos tokens
+- [x] 15.5 Telas conferidas num celular pequeno (largura de 360 px) e no app instalado
+- [x] 15.6 Testes e build passando
 
 ---
 
@@ -526,3 +526,14 @@ A partir da Etapa 9, também (conferido por último na Etapa 9, em 19/12/2026):
   - um pedido da conta excluída aberto pelo endereço mostra "Pedido não encontrado" para o cliente;
   - a conta nova, depois de excluir, começa sem endereços.
 - Para os roteiros de teste: Criar conta agora pede para marcar a caixinha antes do botão final.
+- 19/12/2026 — Etapa 15 (revisão final 2) feita na branch `etapa-15` e publicada na `main`:
+  - roteiro novo da revisão, num celular pequeno (360 px): os fluxos F1 a F13 feitos de ponta a ponta, um atrás do outro (recomeçar, comprar, a loja atende, conversar e ligar, cancelar, recusar, conta rachada, avaliar, relatar com foto, a Zupt responde, cuidar da loja, montar a página da loja, cliente pelo link, cadastrar e aprovar loja, não aprovar, pedir nova análise, suspender, reativar, conta e excluir a conta);
+  - as 45 telas da seção 5 (e mais 4 variações: Buscar com todas as lojas, Endereço novo, Item novo da loja e Pedido do dono aberto de Problemas) abertas em 360 px, em 320 px e como app instalado (tela inteira): todas abrem com título e conteúdo, nenhuma passa da largura e nenhuma mostra "Em breve" ou texto quebrado; o Voltar de 20 telas leva para a tela que a seção 7 diz; no app instalado, "Baixar o app" some: 107 de 107 conferências;
+  - os botões das telas 1 a 45 conferidos de novo pelos roteiros das Etapas 2 a 7 e 10 a 14, que continuam passando (28, 47, 39, 52, 39, 123, 96, 51, 78, 59 e 49), e o do app instalável (13);
+  - 141 testes automáticos passando (o teste das telas agora abre as 45 telas do plano); build passando; lint sem erros nos arquivos da etapa;
+  - busca no código por "Em breve": nenhum resultado;
+  - palavras da seção 4: busca no código e nas telas sem "carrinho", "produto" ou outra palavra no lugar das do plano;
+  - cores: as telas usam só os tokens; as exceções continuam as mesmas da Etapa 7 (o "G" do Google e a página de erro do servidor que veio com o Lovable), mais a cor da barra do celular no app instalado (`theme-color`, Etapa 8, que precisa ser escrita como cor), o fundo branco por baixo das fotos enviadas com partes transparentes e a cor escura por trás das janelas, que vem pronta nos componentes de janela;
+  - a lista "Não pode quebrar" foi conferida de novo nesta etapa e continua valendo.
+- Achados e correções da Etapa 15:
+  - depois de a loja trocar a logo ou a capa, Pedidos e Buscar, abertos direto pelo endereço (ou ao abrir o app), podiam continuar mostrando a foto antiga; agora a foto guardada sempre aparece (`Picture`).
