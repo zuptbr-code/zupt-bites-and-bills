@@ -2,7 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { ChevronRight, Wallet } from "lucide-react";
 
 import { useApp } from "@/components/AppProvider";
-import { PanelNav, StatusBanner, StoreNotFound } from "@/components/Panel";
+import { StatusBanner, StoreFrame, StoreNotFound } from "@/components/Panel";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { PanelSignIn } from "@/components/SignInPrompt";
 import { formatBRL } from "@/lib/cart";
@@ -30,9 +30,9 @@ function SalesPage() {
   const count = sales.orders.length;
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-28">
+    <StoreFrame store={store} active="vendas" className="pb-28">
       <ScreenHeader title={store.name} subtitle="Vendas">
-        <Link to="/painel" aria-label="Trocar de loja" className={backButtonClass}>
+        <Link to="/painel" aria-label="Trocar de loja" className={`${backButtonClass} lg:hidden`}>
           <BackIcon />
         </Link>
       </ScreenHeader>
@@ -108,8 +108,6 @@ function SalesPage() {
           </section>
         )}
       </main>
-
-      <PanelNav slug={slug} active="vendas" />
-    </div>
+    </StoreFrame>
   );
 }

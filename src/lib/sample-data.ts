@@ -51,7 +51,16 @@ export type Store = {
   statusReason: string;
   /** The e-mail of the conta de loja the store belongs to (Etapa 16). */
   ownerEmail: string;
+  /** Formas de pagamento (Etapa 22): Pix is always accepted; Cartão and Dinheiro on or off. */
+  payments: StorePayments;
+  /** "Som de pedido novo" in Configurações da loja (Etapa 22). */
+  newOrderSound: boolean;
 };
+
+export type StorePayments = { cartao: boolean; dinheiro: boolean };
+
+/** Example stores and new stores accept the three ways (seção 14.8). */
+export const allPayments: StorePayments = { cartao: true, dinheiro: true };
 
 export type MenuItem = {
   id: string;
@@ -104,6 +113,8 @@ export const stores: Store[] = [
     status: "aprovada",
     statusReason: "",
     ownerEmail: STORE_ACCOUNT_EMAIL,
+    payments: allPayments,
+    newOrderSound: true,
   },
   {
     slug: "cantina-da-nona",
@@ -133,6 +144,8 @@ export const stores: Store[] = [
     status: "aprovada",
     statusReason: "",
     ownerEmail: STORE_ACCOUNT_EMAIL,
+    payments: allPayments,
+    newOrderSound: true,
   },
   {
     slug: "mercado-sol",
@@ -162,6 +175,8 @@ export const stores: Store[] = [
     status: "aprovada",
     statusReason: "",
     ownerEmail: STORE_ACCOUNT_EMAIL,
+    payments: allPayments,
+    newOrderSound: true,
   },
 ];
 

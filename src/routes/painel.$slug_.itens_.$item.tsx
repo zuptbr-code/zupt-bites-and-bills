@@ -9,7 +9,7 @@ import {
   useApp,
 } from "@/components/AppProvider";
 import { MoneyField, TextField, boxClass } from "@/components/Field";
-import { OnOff, StoreNotFound } from "@/components/Panel";
+import { OnOff, panelBarClass, StoreFrame, StoreNotFound } from "@/components/Panel";
 import { PhotoError, SendPhotoButton } from "@/components/PhotoUpload";
 import { Picture } from "@/components/Picture";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
@@ -94,7 +94,8 @@ function ItemFormScreen({
   start: ItemForm;
   sections: string[];
 }) {
-  const { saveItem, removeItem } = useApp();
+  const { saveItem, removeItem, panelStore } = useApp();
+  const store = panelStore(slug);
   const navigate = useNavigate();
   const [form, setForm] = useState<ItemForm>(start);
   const [newSection, setNewSection] = useState(sections.length === 0);
@@ -110,7 +111,7 @@ function ItemFormScreen({
   const back = () => void navigate({ to: "/painel/$slug/itens", params: { slug } });
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-32">
+    <StoreFrame store={store} className="pb-32">
       <ScreenHeader title={itemId ? "Editar item" : "Novo item"}>
         <Link
           to="/painel/$slug/itens"
@@ -324,7 +325,7 @@ function ItemFormScreen({
         )}
       </form>
 
-      <div className="fixed bottom-0 left-1/2 z-20 w-full max-w-[480px] -translate-x-1/2 border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className={panelBarClass}>
         <button
           type="submit"
           form="item-da-loja"
@@ -357,6 +358,6 @@ function ItemFormScreen({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </StoreFrame>
   );
 }

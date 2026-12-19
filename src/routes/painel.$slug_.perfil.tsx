@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useApp } from "@/components/AppProvider";
 import { categories } from "@/components/categories";
 import { ChoiceChips, TextField, boxClass } from "@/components/Field";
-import { StoreNotFound } from "@/components/Panel";
+import { panelBarClass, StoreFrame, StoreNotFound } from "@/components/Panel";
 import { NoPhotoButton, PhotoError, SendPhotoButton } from "@/components/PhotoUpload";
 import { Picture } from "@/components/Picture";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
@@ -49,7 +49,7 @@ function ProfileFormScreen({ store }: { store: Store }) {
     setForm((current) => ({ ...current, [field]: value }));
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-32">
+    <StoreFrame store={store} className="pb-32">
       <ScreenHeader title="Perfil da loja" subtitle={store.name}>
         <Link
           to="/painel/$slug/dados"
@@ -190,7 +190,7 @@ function ProfileFormScreen({ store }: { store: Store }) {
         </div>
       </form>
 
-      <div className="fixed bottom-0 left-1/2 z-20 w-full max-w-[480px] -translate-x-1/2 border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className={panelBarClass}>
         <button
           type="submit"
           form="perfil-da-loja"
@@ -199,6 +199,6 @@ function ProfileFormScreen({ store }: { store: Store }) {
           Salvar
         </button>
       </div>
-    </div>
+    </StoreFrame>
   );
 }

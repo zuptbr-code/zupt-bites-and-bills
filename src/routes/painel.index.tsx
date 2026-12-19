@@ -3,6 +3,7 @@ import { ChevronRight, Plus, Store as StoreIcon, UserRound } from "lucide-react"
 
 import { StatusChip } from "@/components/Admin";
 import { useApp } from "@/components/AppProvider";
+import { StoreFrame } from "@/components/Panel";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { PanelSignIn } from "@/components/SignInPrompt";
 import { pageHead } from "@/lib/head";
@@ -25,7 +26,7 @@ function StoresPanelPage() {
   const stores = storesOfAccount(catalog, storeProfile.email);
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-10">
+    <StoreFrame className="pb-10">
       <ScreenHeader title="Suas lojas" subtitle="Painel da loja" />
 
       <main className="px-5">
@@ -112,6 +113,6 @@ function StoresPanelPage() {
           Cadastrar loja
         </Link>
       </main>
-    </div>
+    </StoreFrame>
   );
 }

@@ -109,6 +109,16 @@ export const paymentLabel: Record<PaymentMethod, string> = {
   dinheiro: "Dinheiro na entrega",
 };
 
+/**
+ * Sacola (Etapa 22): the warning when the chosen way is one the bag's store does not take
+ * (for example after changing stores); null when it takes it. Pix is always taken.
+ */
+export function paymentNotAccepted(method: PaymentMethod, accepted: PaymentMethod[]) {
+  if (accepted.includes(method)) return null;
+  const name = method === "cartao" ? "cartão" : "dinheiro";
+  return `Esta loja não aceita ${name}. Troque a forma de pagamento.`;
+}
+
 /** Change the courier must bring; null when the cash does not cover the total. */
 export function changeCents(totalCents: number, cashCents: number) {
   return cashCents >= totalCents ? cashCents - totalCents : null;

@@ -1,16 +1,17 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ChevronRight, MessageCircle } from "lucide-react";
+import { ChevronRight, MessageCircle, Volume2, VolumeX } from "lucide-react";
 import { z } from "zod";
 
 import { useApp } from "@/components/AppProvider";
-import { OpenSwitch, PanelNav, StatusBanner, StoreNotFound } from "@/components/Panel";
+import { OpenSwitch, StatusBanner, StoreFrame, StoreNotFound } from "@/components/Panel";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { PanelSignIn } from "@/components/SignInPrompt";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
-import { formatBRL } from "@/lib/cart";
+import { useSoundState } from "@/components/useNewOrderSound";
+import { formatBRL, paymentLabel } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
-import { ordersInTab, panelTabs, statusName, type PanelTabId } from "@/lib/orders";
-import { getStore } from "@/lib/catalog";
+import { getItem, getStore } from "@/lib/catalog";
+import { ordersInTab, panelTabs, statusName, type Order, type PanelTabId } from "@/lib/orders";
 
 export const Route = createFileRoute("/painel/$slug")({
   validateSearch: z.object({ aba: z.string().optional() }),
@@ -36,38 +37,127 @@ const emptyText: Record<PanelTabId, string> = {
   concluidos: "Nenhum pedido concluído hoje.",
 };
 
+/** "2 Brasa Clássico, 1 Batata rústica": the items of the order, short. */
+function itemsSummary(order: Order) {
+  if (order.summary) return order.summary;
+  return order.lines
+    .map((line) => `${line.qty} ${getItem(line.itemId)?.name ?? "item"}`)
+    .join(", ");
+}
+
+/**
+ * The card of an order (Etapa 22): number, customer, time it arrived, items, total, way of
+ * paying and "Nova mensagem"; it opens the Pedido.
+ */
+function OrderCard({ slug, order, unseen }: { slug: string; order: Order; unseen: boolean }) {
+  return (
+    <Link
+      to="/painel/$slug/pedido/$numero"
+      params={{ slug, numero: order.number }}
+      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-4 lg:rounded-2xl lg:border lg:border-border lg:bg-card lg:px-4 lg:py-3.5"
+    >
+      <span className="min-w-0 leading-snug">
+        <span className="block truncate text-[17px] font-bold">
+          Pedido {order.number}
+          <span className="font-medium text-muted-foreground">
+            {" "}
+            · {order.times.aguardando ?? order.date}
+          </span>
+        </span>
+        <span className="block truncate text-[15px] font-semibold">
+          {order.customer?.name ?? "Cliente"}
+        </span>
+        <span className="block truncate lg:whitespace-normal text-[15px] text-muted-foreground">
+          {itemsSummary(order)}
+        </span>
+        <span className="block truncate lg:whitespace-normal text-[15px] text-muted-foreground">
+          {formatBRL(order.totalCents)} · {paymentLabel[order.payment.method]}
+        </span>
+        <span className="mt-1.5 flex flex-wrap gap-2">
+          <span className="inline-flex h-7 items-center rounded-full bg-tint-mint px-3 text-sm font-semibold text-brand">
+            {statusName[order.status]}
+          </span>
+          {unseen && (
+            <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-tint-pink px-3 text-sm font-semibold text-secondary-foreground">
+              <MessageCircle className="size-4" strokeWidth={2.25} />
+              Nova mensagem
+            </span>
+          )}
+        </span>
+      </span>
+      <ChevronRight className="size-5 text-muted-foreground" strokeWidth={2.25} />
+    </Link>
+  );
+}
+
 function StoreOrdersPage() {
   const { slug } = Route.useLoaderData();
   const { aba } = Route.useSearch();
-  const { ready, orders, storeSignedIn, catalog, unseenMessages, panelStore } = useApp();
+  const { ready, orders, storeSignedIn, unseenMessages, panelStore } = useApp();
   const store = panelStore(slug);
+  const sound = useSoundState(store);
   const tab: PanelTabId = panelTabs.find((item) => item.id === aba)?.id ?? "novos";
-  const list = ready ? ordersInTab(orders, slug, tab) : [];
+  const inTab = (id: PanelTabId) => (ready ? ordersInTab(orders, slug, id) : []);
+  const list = inTab(tab);
 
   if (ready && !storeSignedIn) return <PanelSignIn back={`/painel/${slug}`} />;
   if (ready && !store) return <StoreNotFound />;
 
+  const cards = (items: Order[]) => (
+    <ul className="divide-y divide-border lg:space-y-3 lg:divide-y-0">
+      {items.map((order) => (
+        <li key={order.number}>
+          <OrderCard slug={slug} order={order} unseen={unseenMessages(order.number, "loja") > 0} />
+        </li>
+      ))}
+    </ul>
+  );
+
   return (
-    <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-28">
+    <StoreFrame store={store} active="pedidos" wide className="pb-28">
       <ScreenHeader title={store?.name ?? ""} subtitle="Pedidos da loja">
-        <Link to="/painel" aria-label="Trocar de loja" className={backButtonClass}>
+        <Link to="/painel" aria-label="Trocar de loja" className={`${backButtonClass} lg:hidden`}>
           <BackIcon />
         </Link>
       </ScreenHeader>
 
       {store && (
-        <div className="px-5 pb-3">
+        <div className="space-y-3 px-5 pb-3">
           <StatusBanner store={store} />
-          <OpenSwitch store={store} />
+          {/* Som de pedido novo (Etapa 22): the browser only plays after a touch. */}
+          {sound.banner && (
+            <button
+              type="button"
+              onClick={sound.unlock}
+              className="flex w-full items-center gap-3 rounded-3xl bg-tint-cream p-4 text-left text-base font-semibold"
+            >
+              <Volume2 className="size-6 shrink-0 text-brand" strokeWidth={2} />
+              Toque para ativar o som de pedido novo
+            </button>
+          )}
+          {sound.ringing && (
+            <button
+              type="button"
+              onClick={sound.silence}
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-secondary text-base font-bold text-secondary-foreground"
+            >
+              <VolumeX className="size-5" strokeWidth={2} />
+              Silenciar
+            </button>
+          )}
+          {/* On the computer the switch is in the menu on the left. */}
+          <div className="lg:hidden">
+            <OpenSwitch store={store} />
+          </div>
         </div>
       )}
 
       <nav
         aria-label="Situação dos pedidos"
-        className="sticky top-0 z-10 grid grid-cols-4 border-b border-border bg-card px-3"
+        className="sticky top-0 z-10 grid grid-cols-4 border-b border-border bg-card px-3 lg:hidden"
       >
         {panelTabs.map((item) => {
-          const count = ready ? ordersInTab(orders, slug, item.id).length : 0;
+          const count = inTab(item.id).length;
           const active = item.id === tab;
           return (
             <Link
@@ -90,50 +180,40 @@ function StoreOrdersPage() {
         })}
       </nav>
 
-      <main className="px-5">
+      <main className="px-5 lg:hidden">
         {ready && list.length === 0 && (
           <p className="mt-6 text-base text-muted-foreground">{emptyText[tab]}</p>
         )}
-        <ul className="divide-y divide-border">
-          {list.map((order) => (
-            <li key={order.number}>
-              <Link
-                to="/painel/$slug/pedido/$numero"
-                params={{ slug, numero: order.number }}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-4"
-              >
-                <span className="min-w-0 leading-snug">
-                  <span className="block truncate text-[17px] font-bold">
-                    Pedido {order.number}
-                    <span className="font-medium text-muted-foreground">
-                      {" "}
-                      · {order.times.aguardando ?? order.date}
-                    </span>
-                  </span>
-                  <span className="block truncate text-[15px] text-muted-foreground">
-                    {order.itemCount} {order.itemCount === 1 ? "item" : "itens"},{" "}
-                    {formatBRL(order.totalCents)}
-                  </span>
-                  <span className="mt-1.5 flex flex-wrap gap-2">
-                    <span className="inline-flex h-7 items-center rounded-full bg-tint-mint px-3 text-sm font-semibold text-brand">
-                      {statusName[order.status]}
-                    </span>
-                    {unseenMessages(order.number, "loja") > 0 && (
-                      <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-tint-pink px-3 text-sm font-semibold text-secondary-foreground">
-                        <MessageCircle className="size-4" strokeWidth={2.25} />
-                        Nova mensagem
-                      </span>
-                    )}
-                  </span>
-                </span>
-                <ChevronRight className="size-5 text-muted-foreground" strokeWidth={2.25} />
-              </Link>
-            </li>
-          ))}
-        </ul>
+        {cards(list)}
       </main>
 
-      <PanelNav slug={slug} active="pedidos" />
-    </div>
+      {/* Computer (Etapa 22): the 4 tabs side by side, each with its count and cards. */}
+      <div className="hidden gap-4 px-5 pb-4 lg:grid lg:grid-cols-4">
+        {panelTabs.map((item) => {
+          const items = inTab(item.id);
+          return (
+            <section
+              key={item.id}
+              aria-labelledby={`coluna-${item.id}`}
+              className="min-w-0 rounded-3xl bg-background p-3"
+            >
+              <h2
+                id={`coluna-${item.id}`}
+                className="flex items-center gap-2 px-1 pb-3 text-lg font-bold"
+              >
+                {item.name}
+                <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-primary px-1.5 text-sm font-bold text-primary-foreground">
+                  {items.length}
+                </span>
+              </h2>
+              {ready && items.length === 0 && (
+                <p className="px-1 pb-2 text-[15px] text-muted-foreground">{emptyText[item.id]}</p>
+              )}
+              {cards(items)}
+            </section>
+          );
+        })}
+      </div>
+    </StoreFrame>
   );
 }

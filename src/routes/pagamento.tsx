@@ -8,6 +8,7 @@ import { boxClass } from "@/components/Field";
 import { BackIcon, ChoiceDot, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { returnPath } from "@/lib/addresses";
 import { centsFromDigits, changeCents, formatBRL, type PaymentMethod } from "@/lib/cart";
+import { acceptedMethods, getStore } from "@/lib/catalog";
 import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/pagamento")({
@@ -53,9 +54,12 @@ const methods: {
 
 function PaymentPage() {
   const { de } = Route.useSearch();
-  const { payment, setPayment, totals, shares, split } = useApp();
+  const { payment, setPayment, totals, shares, split, cart } = useApp();
   const navigate = useNavigate();
-  const [method, setMethod] = useState<PaymentMethod>(payment.method);
+  const [picked, setMethod] = useState<PaymentMethod>(payment.method);
+  // Only the ways the bag's store accepts (Etapa 22); with the bag empty, the three.
+  const accepted = acceptedMethods(cart.storeSlug ? getStore(cart.storeSlug) : undefined);
+  const method = accepted.includes(picked) ? picked : "pix";
   const [cash, setCash] = useState(payment.cashCents ?? 0);
 
   // The change is worked out on what is paid at delivery; with a split bill, only what is left.
@@ -75,71 +79,73 @@ function PaymentPage() {
       </ScreenHeader>
 
       <main role="radiogroup" aria-label="Forma de pagamento" className="space-y-3.5 px-5 pt-1">
-        {methods.map(({ id, name, text, icon: Icon }) => {
-          const on = method === id;
-          return (
-            <div
-              key={id}
-              className={`rounded-[28px] border-2 bg-card p-[18px] ${on ? "border-primary" : "border-border"}`}
-            >
-              <button
-                type="button"
-                role="radio"
-                aria-checked={on}
-                onClick={() => setMethod(id)}
-                className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3.5 text-left"
+        {methods
+          .filter((item) => accepted.includes(item.id))
+          .map(({ id, name, text, icon: Icon }) => {
+            const on = method === id;
+            return (
+              <div
+                key={id}
+                className={`rounded-[28px] border-2 bg-card p-[18px] ${on ? "border-primary" : "border-border"}`}
               >
-                <span className="flex size-11 items-center justify-center rounded-[14px] bg-tint-mint text-brand">
-                  <Icon className="size-[22px]" strokeWidth={1.75} />
-                </span>
-                <span className="min-w-0 leading-snug">
-                  <span className="block text-[17px] font-bold">{name}</span>
-                  <span className="block text-[15px] text-muted-foreground">
-                    {id === "dinheiro" && hasOrder
-                      ? `${splitting ? "Você paga na entrega" : "Total do pedido"}: ${formatBRL(total)}`
-                      : text}
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => setMethod(id)}
+                  className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3.5 text-left"
+                >
+                  <span className="flex size-11 items-center justify-center rounded-[14px] bg-tint-mint text-brand">
+                    <Icon className="size-[22px]" strokeWidth={1.75} />
                   </span>
-                </span>
-                <ChoiceDot chosen={on} />
-              </button>
+                  <span className="min-w-0 leading-snug">
+                    <span className="block text-[17px] font-bold">{name}</span>
+                    <span className="block text-[15px] text-muted-foreground">
+                      {id === "dinheiro" && hasOrder
+                        ? `${splitting ? "Você paga na entrega" : "Total do pedido"}: ${formatBRL(total)}`
+                        : text}
+                    </span>
+                  </span>
+                  <ChoiceDot chosen={on} />
+                </button>
 
-              {id === "dinheiro" && on && (
-                <div className="mt-[18px] border-t border-border pt-4">
-                  <label htmlFor="troco" className="block text-[15px] font-bold">
-                    Troco para quanto?
-                  </label>
-                  <input
-                    id="troco"
-                    type="text"
-                    inputMode="numeric"
-                    autoComplete="off"
-                    placeholder="R$ 0,00"
-                    aria-describedby="troco-ajuda"
-                    aria-invalid={cashTooLow ? true : undefined}
-                    value={cash > 0 ? formatBRL(cash) : ""}
-                    onChange={(event) => setCash(centsFromDigits(event.target.value))}
-                    className={`mt-2.5 block h-[54px] w-full px-[18px] text-[17px] font-bold placeholder:font-normal ${boxClass}`}
-                  />
-                  <p
-                    id="troco-ajuda"
-                    role="status"
-                    className={`mt-3 text-[15px] ${cashTooLow ? "font-semibold text-secondary-foreground" : "text-muted-foreground"}`}
-                  >
-                    {cash === 0
-                      ? "Deixe em branco se não precisar de troco."
-                      : !hasOrder
-                        ? "O troco é calculado com o total da sacola."
-                        : change === null
-                          ? `O valor precisa cobrir ${splitting ? "o que você paga na entrega" : "o total"} de ${formatBRL(total)}.`
-                          : change === 0
-                            ? "Valor certo, sem troco."
-                            : `O entregador leva ${formatBRL(change)} de troco`}
-                  </p>
-                </div>
-              )}
-            </div>
-          );
-        })}
+                {id === "dinheiro" && on && (
+                  <div className="mt-[18px] border-t border-border pt-4">
+                    <label htmlFor="troco" className="block text-[15px] font-bold">
+                      Troco para quanto?
+                    </label>
+                    <input
+                      id="troco"
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="off"
+                      placeholder="R$ 0,00"
+                      aria-describedby="troco-ajuda"
+                      aria-invalid={cashTooLow ? true : undefined}
+                      value={cash > 0 ? formatBRL(cash) : ""}
+                      onChange={(event) => setCash(centsFromDigits(event.target.value))}
+                      className={`mt-2.5 block h-[54px] w-full px-[18px] text-[17px] font-bold placeholder:font-normal ${boxClass}`}
+                    />
+                    <p
+                      id="troco-ajuda"
+                      role="status"
+                      className={`mt-3 text-[15px] ${cashTooLow ? "font-semibold text-secondary-foreground" : "text-muted-foreground"}`}
+                    >
+                      {cash === 0
+                        ? "Deixe em branco se não precisar de troco."
+                        : !hasOrder
+                          ? "O troco é calculado com o total da sacola."
+                          : change === null
+                            ? `O valor precisa cobrir ${splitting ? "o que você paga na entrega" : "o total"} de ${formatBRL(total)}.`
+                            : change === 0
+                              ? "Valor certo, sem troco."
+                              : `O entregador leva ${formatBRL(change)} de troco`}
+                    </p>
+                  </div>
+                )}
+              </div>
+            );
+          })}
       </main>
 
       <div className="fixed bottom-0 left-1/2 z-20 w-full max-w-[480px] -translate-x-1/2 border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">

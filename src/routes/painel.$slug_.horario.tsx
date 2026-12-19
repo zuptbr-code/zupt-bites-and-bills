@@ -3,7 +3,7 @@ import { Copy } from "lucide-react";
 import { useState } from "react";
 
 import { useApp } from "@/components/AppProvider";
-import { OnOff, StoreNotFound } from "@/components/Panel";
+import { OnOff, panelBarClass, StoreFrame, StoreNotFound } from "@/components/Panel";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { PanelSignIn } from "@/components/SignInPrompt";
 import { getStore } from "@/lib/catalog";
@@ -46,7 +46,7 @@ function HoursFormScreen({ store }: { store: Store }) {
     setWeek((current) => current.map((one, i) => (i === index ? day : one)));
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-32">
+    <StoreFrame store={store} className="pb-32">
       <ScreenHeader title="Horário" subtitle={store.name}>
         <Link
           to="/painel/$slug/dados"
@@ -133,7 +133,7 @@ function HoursFormScreen({ store }: { store: Store }) {
         })}
       </form>
 
-      <div className="fixed bottom-0 left-1/2 z-20 w-full max-w-[480px] -translate-x-1/2 border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className={panelBarClass}>
         <button
           type="submit"
           form="horario-da-loja"
@@ -142,7 +142,7 @@ function HoursFormScreen({ store }: { store: Store }) {
           Salvar
         </button>
       </div>
-    </div>
+    </StoreFrame>
   );
 }
 

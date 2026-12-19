@@ -12,7 +12,7 @@ import { CallDialog } from "@/components/Chat";
 import { CountBadge } from "@/components/CountBadge";
 import { boxClass } from "@/components/Field";
 import { BackIcon, ChoiceDot, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
-import { StoreNotFound } from "@/components/Panel";
+import { StoreFrame, StoreNotFound } from "@/components/Panel";
 import { PanelSignIn } from "@/components/SignInPrompt";
 import { SplitSummary } from "@/components/SplitSummary";
 import { ZuptAnswer } from "@/components/ZuptAnswer";
@@ -124,7 +124,7 @@ function StoreOrderPage() {
   };
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-36">
+    <StoreFrame store={panelStore(slug)} wide className="pb-36">
       <ScreenHeader title={`Pedido ${numero}`} subtitle={statusName[order.status]}>
         <Link
           to="/painel/$slug"
@@ -137,181 +137,212 @@ function StoreOrderPage() {
         </Link>
       </ScreenHeader>
 
-      <main className="px-5">
-        <p className="mt-1 flex h-9 w-fit items-center rounded-full bg-tint-mint px-3.5 text-sm font-semibold text-brand">
-          {order.times.aguardando ? `Feito às ${order.times.aguardando}` : `Feito em ${order.date}`}
-        </p>
-
-        {finalText[order.status] && (
-          <p
-            role="status"
-            className="mt-4 rounded-3xl bg-tint-pink p-[18px] text-base font-semibold"
-          >
-            {finalText[order.status]}
-          </p>
-        )}
-
-        <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-3xl bg-background p-[18px]">
-          <div className="min-w-0 leading-snug">
-            <h2 className={`truncate ${sectionTitle}`}>{customerName}</h2>
-            <p className="truncate text-[15px] text-muted-foreground">Cliente do pedido</p>
+      {/*
+        Etapa 22 (tela 27): two columns on the computer. On the left, the items, the customer
+        and the address, the rating and the problem; on the right, the step, the buttons,
+        Cobrar na entrega and the courier. On the phone the columns open up (display:
+        contents) and `order-*` keeps the parts in the order they had before.
+      */}
+      <main className="flex flex-col px-5 lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-8 lg:pt-2">
+        <div className="contents lg:block lg:[&>*:first-child]:mt-0">
+          <div className="order-6 lg:[&>*:first-child]:mt-0">
+            <h2 className={`mt-5 ${sectionTitle}`}>Itens</h2>
+            <ul className="mt-1 divide-y divide-border border-b border-border">
+              {order.lines.map((line) => {
+                const item = getItem(line.itemId);
+                return (
+                  <li key={line.itemId} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 py-3">
+                    <div className="min-w-0 leading-snug">
+                      <p className="text-[17px] font-bold">
+                        {line.qty} {item?.name ?? "Item"}
+                      </p>
+                      {line.note && (
+                        <p className="text-sm break-words text-muted-foreground">
+                          Obs.: {line.note}
+                        </p>
+                      )}
+                    </div>
+                    <p className="text-base font-bold">
+                      {formatBRL((line.unitCents ?? item?.priceCents ?? 0) * line.qty)}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+            <dl className="mt-3 space-y-1.5">
+              <div className="flex justify-between text-base text-muted-foreground">
+                <dt>Itens</dt>
+                <dd>{formatBRL(order.itemsCents)}</dd>
+              </div>
+              <div className="flex justify-between text-base text-muted-foreground">
+                <dt>Entrega</dt>
+                <dd>{formatFee(order.deliveryCents)}</dd>
+              </div>
+              <div className="flex justify-between pt-1 text-[21px] font-bold">
+                <dt>Total</dt>
+                <dd>{formatBRL(order.totalCents)}</dd>
+              </div>
+            </dl>
           </div>
-          <div className="flex gap-3">
-            <Link
-              to="/painel/$slug/pedido/$numero/conversa"
-              params={{ slug, numero }}
-              aria-label={`Mensagens com ${customerName}${unseen > 0 ? ` (${newMessagesText(unseen)})` : ""}`}
-              className={`relative ${roundButton}`}
-            >
-              <MessageCircle className="size-[22px]" strokeWidth={2} />
-              <CountBadge count={unseen} />
-            </Link>
-            {order.customer?.phone && (
-              <button
-                type="button"
-                aria-label="Ligar para o cliente"
-                onClick={() => setDialog("ligar")}
-                className={roundButton}
-              >
-                <Phone className="size-[22px]" strokeWidth={2} />
-              </button>
+          <div className="order-3">
+            <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-3xl bg-background p-[18px]">
+              <div className="min-w-0 leading-snug">
+                <h2 className={`truncate ${sectionTitle}`}>{customerName}</h2>
+                <p className="truncate text-[15px] text-muted-foreground">Cliente do pedido</p>
+              </div>
+              <div className="flex gap-3">
+                <Link
+                  to="/painel/$slug/pedido/$numero/conversa"
+                  params={{ slug, numero }}
+                  aria-label={`Mensagens com ${customerName}${unseen > 0 ? ` (${newMessagesText(unseen)})` : ""}`}
+                  className={`relative ${roundButton}`}
+                >
+                  <MessageCircle className="size-[22px]" strokeWidth={2} />
+                  <CountBadge count={unseen} />
+                </Link>
+                {order.customer?.phone && (
+                  <button
+                    type="button"
+                    aria-label="Ligar para o cliente"
+                    onClick={() => setDialog("ligar")}
+                    className={roundButton}
+                  >
+                    <Phone className="size-[22px]" strokeWidth={2} />
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+          <div className="order-7">
+            <section className="mt-5 rounded-3xl bg-background p-[18px]">
+              <h2 className={sectionTitle}>Entregar em</h2>
+              <p className="mt-0.5 text-base">{order.address}</p>
+              {order.courier && (
+                <p className="mt-2 text-[15px] text-muted-foreground lg:hidden">
+                  Entregador: {order.courier.name}, {order.courier.phone}
+                </p>
+              )}
+            </section>
+          </div>
+          <div className="order-4">
+            {order.rating && (
+              <section className="mt-3 rounded-3xl bg-tint-pink p-[18px]">
+                <h2 className={sectionTitle}>Avaliação do cliente</h2>
+                <p
+                  className="mt-1 flex items-center gap-1"
+                  aria-label={`Nota ${order.rating.stars} de 5`}
+                >
+                  {[1, 2, 3, 4, 5].map((value) => (
+                    <Star
+                      key={value}
+                      aria-hidden
+                      className={`size-6 ${value <= (order.rating?.stars ?? 0) ? "fill-rating text-rating" : "text-muted-foreground/40"}`}
+                    />
+                  ))}
+                </p>
+                {order.rating.comment && (
+                  <p className="mt-1.5 text-base break-words">“{order.rating.comment}”</p>
+                )}
+              </section>
+            )}
+          </div>
+          <div className="order-5">
+            {order.problem && (
+              <section className="mt-3 rounded-3xl bg-tint-pink p-[18px]">
+                <h2 className={sectionTitle}>Problema relatado</h2>
+                <p className="mt-0.5 text-base font-semibold">{order.problem.reason}</p>
+                {order.problem.text && (
+                  <p className="mt-1 text-base break-words">{order.problem.text}</p>
+                )}
+                {order.problem.photo && (
+                  <img
+                    src={order.problem.photo}
+                    alt="Foto enviada pelo cliente"
+                    className="mt-3 max-h-56 w-full rounded-[16px] object-cover"
+                  />
+                )}
+                <ZuptAnswer problem={order.problem} title="Respondido pela Zupt" inside />
+              </section>
             )}
           </div>
         </div>
-
-        {order.rating && (
-          <section className="mt-3 rounded-3xl bg-tint-pink p-[18px]">
-            <h2 className={sectionTitle}>Avaliação do cliente</h2>
-            <p
-              className="mt-1 flex items-center gap-1"
-              aria-label={`Nota ${order.rating.stars} de 5`}
-            >
-              {[1, 2, 3, 4, 5].map((value) => (
-                <Star
-                  key={value}
-                  aria-hidden
-                  className={`size-6 ${value <= (order.rating?.stars ?? 0) ? "fill-rating text-rating" : "text-muted-foreground/40"}`}
-                />
-              ))}
+        <div className="contents lg:block">
+          <div className="order-1">
+            <p className="mt-1 flex h-9 w-fit items-center rounded-full bg-tint-mint px-3.5 text-sm font-semibold text-brand">
+              {order.times.aguardando
+                ? `Feito às ${order.times.aguardando}`
+                : `Feito em ${order.date}`}
             </p>
-            {order.rating.comment && (
-              <p className="mt-1.5 text-base break-words">“{order.rating.comment}”</p>
+            {finalText[order.status] && (
+              <p
+                role="status"
+                className="mt-4 rounded-3xl bg-tint-pink p-[18px] text-base font-semibold"
+              >
+                {finalText[order.status]}
+              </p>
             )}
-          </section>
-        )}
-
-        {order.problem && (
-          <section className="mt-3 rounded-3xl bg-tint-pink p-[18px]">
-            <h2 className={sectionTitle}>Problema relatado</h2>
-            <p className="mt-0.5 text-base font-semibold">{order.problem.reason}</p>
-            {order.problem.text && (
-              <p className="mt-1 text-base break-words">{order.problem.text}</p>
+          </div>
+          <div className="order-10">
+            {action && (
+              <div className="fixed bottom-0 left-1/2 z-20 w-full max-w-[480px] -translate-x-1/2 space-y-2 border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:static lg:mt-4 lg:max-w-none lg:translate-x-0 lg:border-t-0 lg:bg-transparent lg:px-0 lg:pt-0 lg:pb-0">
+                <button
+                  type="button"
+                  onClick={openAction}
+                  className="flex h-[58px] w-full items-center justify-center rounded-full bg-primary text-[17px] font-bold text-primary-foreground"
+                >
+                  {action.name}
+                </button>
+                {order.status === "aguardando" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setReason(null);
+                      setOtherReason("");
+                      setDialog("recusar");
+                    }}
+                    className="flex h-[52px] w-full items-center justify-center rounded-full border-2 border-border bg-card text-[17px] font-semibold text-destructive"
+                  >
+                    Recusar
+                  </button>
+                )}
+              </div>
             )}
-            {order.problem.photo && (
-              <img
-                src={order.problem.photo}
-                alt="Foto enviada pelo cliente"
-                className="mt-3 max-h-56 w-full rounded-[16px] object-cover"
+          </div>
+          <div className="order-8">
+            {order.split && (
+              <SplitSummary
+                split={order.split}
+                footer={{
+                  label: "Já pago no Pix",
+                  cents: order.totalCents - order.split.atDeliveryCents,
+                }}
               />
             )}
-            <ZuptAnswer problem={order.problem} title="Respondido pela Zupt" inside />
-          </section>
-        )}
-
-        <h2 className={`mt-5 ${sectionTitle}`}>Itens</h2>
-        <ul className="mt-1 divide-y divide-border border-b border-border">
-          {order.lines.map((line) => {
-            const item = getItem(line.itemId);
-            return (
-              <li key={line.itemId} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 py-3">
-                <div className="min-w-0 leading-snug">
-                  <p className="text-[17px] font-bold">
-                    {line.qty} {item?.name ?? "Item"}
-                  </p>
-                  {line.note && (
-                    <p className="text-sm break-words text-muted-foreground">Obs.: {line.note}</p>
-                  )}
-                </div>
-                <p className="text-base font-bold">
-                  {formatBRL((line.unitCents ?? item?.priceCents ?? 0) * line.qty)}
+          </div>
+          <div className="order-9">
+            <section className="mt-3 rounded-3xl bg-background p-[18px]">
+              <h2 className={sectionTitle}>Cobrar na entrega</h2>
+              <p className="mt-0.5 text-[21px] font-bold">{formatBRL(chargeAtDelivery(order))}</p>
+              <p className="text-base">{paymentLabel[order.payment.method]}</p>
+              {order.payment.method === "dinheiro" && (
+                <p className="mt-1 text-[15px] text-muted-foreground">
+                  {order.payment.cashCents && change !== null
+                    ? `Levar troco de ${formatBRL(change)} para uma nota de ${formatBRL(order.payment.cashCents)}.`
+                    : "Sem troco."}
                 </p>
-              </li>
-            );
-          })}
-        </ul>
-        <dl className="mt-3 space-y-1.5">
-          <div className="flex justify-between text-base text-muted-foreground">
-            <dt>Itens</dt>
-            <dd>{formatBRL(order.itemsCents)}</dd>
+              )}
+            </section>
+            {order.courier && (
+              <section className="mt-3 hidden rounded-3xl bg-background p-[18px] lg:block">
+                <h2 className={sectionTitle}>Entregador</h2>
+                <p className="mt-0.5 text-base">
+                  {order.courier.name}, {order.courier.phone}
+                </p>
+              </section>
+            )}
           </div>
-          <div className="flex justify-between text-base text-muted-foreground">
-            <dt>Entrega</dt>
-            <dd>{formatFee(order.deliveryCents)}</dd>
-          </div>
-          <div className="flex justify-between pt-1 text-[21px] font-bold">
-            <dt>Total</dt>
-            <dd>{formatBRL(order.totalCents)}</dd>
-          </div>
-        </dl>
-
-        <section className="mt-5 rounded-3xl bg-background p-[18px]">
-          <h2 className={sectionTitle}>Entregar em</h2>
-          <p className="mt-0.5 text-base">{order.address}</p>
-          {order.courier && (
-            <p className="mt-2 text-[15px] text-muted-foreground">
-              Entregador: {order.courier.name}, {order.courier.phone}
-            </p>
-          )}
-        </section>
-
-        {order.split && (
-          <SplitSummary
-            split={order.split}
-            footer={{
-              label: "Já pago no Pix",
-              cents: order.totalCents - order.split.atDeliveryCents,
-            }}
-          />
-        )}
-
-        <section className="mt-3 rounded-3xl bg-background p-[18px]">
-          <h2 className={sectionTitle}>Cobrar na entrega</h2>
-          <p className="mt-0.5 text-[21px] font-bold">{formatBRL(chargeAtDelivery(order))}</p>
-          <p className="text-base">{paymentLabel[order.payment.method]}</p>
-          {order.payment.method === "dinheiro" && (
-            <p className="mt-1 text-[15px] text-muted-foreground">
-              {order.payment.cashCents && change !== null
-                ? `Levar troco de ${formatBRL(change)} para uma nota de ${formatBRL(order.payment.cashCents)}.`
-                : "Sem troco."}
-            </p>
-          )}
-        </section>
-      </main>
-
-      {action && (
-        <div className="fixed bottom-0 left-1/2 z-20 w-full max-w-[480px] -translate-x-1/2 space-y-2 border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          <button
-            type="button"
-            onClick={openAction}
-            className="flex h-[58px] w-full items-center justify-center rounded-full bg-primary text-[17px] font-bold text-primary-foreground"
-          >
-            {action.name}
-          </button>
-          {order.status === "aguardando" && (
-            <button
-              type="button"
-              onClick={() => {
-                setReason(null);
-                setOtherReason("");
-                setDialog("recusar");
-              }}
-              className="flex h-[52px] w-full items-center justify-center rounded-full border-2 border-border bg-card text-[17px] font-semibold text-destructive"
-            >
-              Recusar
-            </button>
-          )}
         </div>
-      )}
+      </main>
 
       {order.customer?.phone && (
         <CallDialog
@@ -473,6 +504,6 @@ function StoreOrderPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </StoreFrame>
   );
 }

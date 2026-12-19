@@ -2,11 +2,12 @@
 // Everything starts from the examples in sample-data.ts and lives in this browser tab:
 // there is no database. The AppProvider keeps the current catalog here, so every rule
 // (bag, orders, search) reads the same stores and items the screens show.
-import { centsFromDigits } from "./cart";
+import { centsFromDigits, type PaymentMethod } from "./cart";
 import type { WeekHours } from "./hours";
 import { weekIsRight } from "./hours";
 import type { Courier } from "./orders";
 import {
+  allPayments,
   menuItems as sampleItems,
   sampleCouriers,
   stores as sampleStores,
@@ -14,6 +15,7 @@ import {
   type MenuItem,
   type Store,
   type StoreAddress,
+  type StorePayments,
 } from "./sample-data";
 import { checkPhone, formatPhone } from "./validation";
 
@@ -420,6 +422,8 @@ export function createStore(
     status: "aguardando",
     statusReason: "",
     ownerEmail: ownerEmail.trim().toLowerCase(),
+    payments: allPayments,
+    newOrderSound: true,
   };
   return {
     catalog: {
@@ -494,4 +498,37 @@ export function removeItem(catalog: Catalog, itemId: string): Catalog {
     ...catalog,
     items: catalog.items.map((item) => (item.id === itemId ? { ...item, removed: true } : item)),
   };
+}
+
+// ---- Etapa 22: Formas de pagamento da loja and Som de pedido novo (seção 14.8) ----
+
+/** The ways the store accepts, in the app's order: Pix always, then Cartão and Dinheiro. */
+export function acceptedMethods(store: Pick<Store, "payments"> | undefined): PaymentMethod[] {
+  const payments = store?.payments ?? allPayments;
+  return [
+    "pix",
+    ...(payments.cartao ? (["cartao"] as const) : []),
+    ...(payments.dinheiro ? (["dinheiro"] as const) : []),
+  ];
+}
+
+/** "Pix, cartão e dinheiro": the text of the row in Configurações da loja. */
+export function paymentsText(store: Pick<Store, "payments">) {
+  const names = acceptedMethods(store).map(
+    (method) => ({ pix: "Pix", cartao: "cartão", dinheiro: "dinheiro" })[method],
+  );
+  return names.length === 1 ? names[0]! : `${names.slice(0, -1).join(", ")} e ${names.at(-1)}`;
+}
+
+/** Salvar (tela 54): the store's Cartão and Dinheiro; Pix stays always on. */
+export function saveStorePayments(catalog: Catalog, slug: string, payments: StorePayments) {
+  return changeStore(catalog, slug, (store) => ({
+    ...store,
+    payments: { cartao: payments.cartao, dinheiro: payments.dinheiro },
+  }));
+}
+
+/** The "Som de pedido novo" switch. */
+export function setNewOrderSound(catalog: Catalog, slug: string, on: boolean) {
+  return changeStore(catalog, slug, (store) => ({ ...store, newOrderSound: on }));
 }

@@ -2,7 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { Plus, UtensilsCrossed } from "lucide-react";
 
 import { useApp } from "@/components/AppProvider";
-import { OnOff, PanelNav, StatusBanner, StoreNotFound } from "@/components/Panel";
+import { OnOff, StatusBanner, StoreFrame, StoreNotFound } from "@/components/Panel";
 import { Picture } from "@/components/Picture";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { PanelSignIn } from "@/components/SignInPrompt";
@@ -35,9 +35,9 @@ function StoreItemsPage() {
   ].filter((name, index, all) => all.indexOf(name) === index);
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-28">
+    <StoreFrame store={store} active="itens" className="pb-28">
       <ScreenHeader title={store.name} subtitle="Itens da loja">
-        <Link to="/painel" aria-label="Trocar de loja" className={backButtonClass}>
+        <Link to="/painel" aria-label="Trocar de loja" className={`${backButtonClass} lg:hidden`}>
           <BackIcon />
         </Link>
       </ScreenHeader>
@@ -126,8 +126,6 @@ function StoreItemsPage() {
           </>
         )}
       </main>
-
-      <PanelNav slug={slug} active="itens" />
-    </div>
+    </StoreFrame>
   );
 }

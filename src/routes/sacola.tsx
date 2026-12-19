@@ -12,8 +12,8 @@ import {
 
 import { useApp } from "@/components/AppProvider";
 import { addressLine } from "@/lib/addresses";
-import { changeCents, formatBRL, formatFee, paymentLabel } from "@/lib/cart";
-import { canOrderItem, getStore } from "@/lib/catalog";
+import { changeCents, formatBRL, formatFee, paymentLabel, paymentNotAccepted } from "@/lib/cart";
+import { acceptedMethods, canOrderItem, getStore } from "@/lib/catalog";
 import { Picture } from "@/components/Picture";
 
 export const Route = createFileRoute("/sacola")({
@@ -96,6 +96,8 @@ function BagPage() {
   const closed = !store.open;
   const blocked = lines.filter((line) => !canOrderItem(line.item));
   const blockedNames = blocked.map((line) => line.item.name);
+  // A way the store does not accept stops the order (Etapa 22, seção 14.8).
+  const notAccepted = paymentNotAccepted(payment.method, acceptedMethods(store));
   const splitting = split.friends.length > 0;
   // With the bill split, only what is left is paid when the order arrives (seção 8).
   const atDelivery = bill.atDeliveryCents;
@@ -338,20 +340,28 @@ function BagPage() {
             para pedir.
           </p>
         )}
-        {!closed && blocked.length === 0 && belowMinimum && (
+        {!closed && blocked.length === 0 && notAccepted && (
+          <p
+            role="status"
+            className="mb-2 text-center text-sm font-semibold text-secondary-foreground"
+          >
+            {notAccepted}
+          </p>
+        )}
+        {!closed && blocked.length === 0 && !notAccepted && belowMinimum && (
           <p role="status" className="mb-2 text-center text-sm text-muted-foreground">
             Faltam {formatBRL(totals.missingForMinimumCents)} para o pedido mínimo de{" "}
             {formatBRL(totals.minOrderCents)}.
           </p>
         )}
-        {!closed && blocked.length === 0 && !belowMinimum && !address && (
+        {!closed && blocked.length === 0 && !notAccepted && !belowMinimum && !address && (
           <p role="status" className="mb-2 text-center text-sm text-muted-foreground">
             Escolha o endereço de entrega para fazer o pedido.
           </p>
         )}
         <button
           type="button"
-          disabled={closed || blocked.length > 0 || belowMinimum || !address}
+          disabled={closed || blocked.length > 0 || !!notAccepted || belowMinimum || !address}
           onClick={() => {
             // Out of the account: sign in first, then come back to the bag (seção 7, Tela 5).
             if (!signedIn) {

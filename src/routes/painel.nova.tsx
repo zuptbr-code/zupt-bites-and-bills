@@ -3,6 +3,7 @@ import { Store as StoreIcon } from "lucide-react";
 import { useState } from "react";
 
 import { useApp } from "@/components/AppProvider";
+import { StoreFrame, panelBarClass } from "@/components/Panel";
 import { categories } from "@/components/categories";
 import { ChoiceChips, MoneyField, TextField } from "@/components/Field";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
@@ -77,7 +78,7 @@ function NewStorePage() {
   const minimum = Number.parseInt(form.minimum || "0", 10);
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-40">
+    <StoreFrame className="pb-40">
       <ScreenHeader
         title="Cadastrar loja"
         subtitle={`Passo ${step} de ${LAST} · ${stepTitles[step - 1]}`}
@@ -209,7 +210,7 @@ function NewStorePage() {
         )}
       </main>
 
-      <div className="fixed bottom-0 left-1/2 z-20 w-full max-w-[480px] -translate-x-1/2 space-y-2 border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className={`${panelBarClass} space-y-2`}>
         <button
           type="button"
           onClick={step === LAST ? create : next}
@@ -227,6 +228,6 @@ function NewStorePage() {
           </button>
         )}
       </div>
-    </div>
+    </StoreFrame>
   );
 }

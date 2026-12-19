@@ -64,6 +64,7 @@ import {
   type Notice,
   type Store,
   type StoreAddress,
+  type StorePayments,
   type StoreStatus,
 } from "@/lib/sample-data";
 import {
@@ -74,6 +75,7 @@ import {
   newProblem as newProblemRule,
 } from "@/lib/admin";
 import {
+  acceptedMethods,
   canOrderItem,
   createStore as createStoreRule,
   getItem,
@@ -86,7 +88,9 @@ import {
   saveStorePlace as saveStorePlaceRule,
   saveStoreProfile as saveStoreProfileRule,
   setCurrentCatalog,
+  saveStorePayments as saveStorePaymentsRule,
   setItemAvailable as setItemAvailableRule,
+  setNewOrderSound as setNewOrderSoundRule,
   setStoreOpen as setStoreOpenRule,
   type Catalog,
   type ItemForm,
@@ -247,6 +251,10 @@ type AppValue = {
   saveStoreProfile: (slug: string, form: ProfileForm) => PhotoSave;
   /** Saves "Endereço e contato"; false when a field is wrong. */
   saveStorePlace: (slug: string, form: PlaceForm) => boolean;
+  /** Formas de pagamento (tela 54): Cartão and Dinheiro on or off; Pix is always on. */
+  saveStorePayments: (slug: string, payments: StorePayments) => void;
+  /** The "Som de pedido novo" switch of Configurações da loja. */
+  setNewOrderSound: (slug: string, on: boolean) => void;
   /** Saves "Horário"; false when a day is wrong. */
   saveStoreHours: (slug: string, week: WeekHours) => boolean;
   /** Creates a store (closed, no items) and returns its address, or null. */
@@ -454,6 +462,12 @@ function readStoreProfile(store: Store): Store {
     // Stores made before Etapa 16 go to the example conta de loja: nothing disappears.
     ownerEmail:
       typeof raw.ownerEmail === "string" && raw.ownerEmail ? raw.ownerEmail : STORE_ACCOUNT_EMAIL,
+    // Stores made before Etapa 22 accept the three ways and ring for new orders.
+    payments: {
+      cartao: typeof raw.payments?.cartao === "boolean" ? raw.payments.cartao : true,
+      dinheiro: typeof raw.payments?.dinheiro === "boolean" ? raw.payments.dinheiro : true,
+    },
+    newOrderSound: typeof raw.newOrderSound === "boolean" ? raw.newOrderSound : true,
   };
 }
 
@@ -820,6 +834,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       totals.missingForMinimumCents > 0 ||
       !address ||
       !getStore(cart.storeSlug, catalog)?.open ||
+      // Etapa 22: only a way the store accepts.
+      !acceptedMethods(getStore(cart.storeSlug, catalog)).includes(payment.method) ||
       cartLines(cart).some((line) => !canOrderItem(line.item, catalog))
     ) {
       return null;
@@ -1223,6 +1239,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
       changeCatalog((current) => setItemAvailableRule(current, itemId, available)),
     [changeCatalog],
   );
+  const saveStorePayments = useCallback(
+    (slug: string, payments: StorePayments) =>
+      changeCatalog((current) => saveStorePaymentsRule(current, slug, payments)),
+    [changeCatalog],
+  );
+  const setNewOrderSound = useCallback(
+    (slug: string, on: boolean) =>
+      changeCatalog((current) => setNewOrderSoundRule(current, slug, on)),
+    [changeCatalog],
+  );
   const removeItem = useCallback(
     (itemId: string) => changeCatalog((current) => removeItemRule(current, itemId)),
     [changeCatalog],
@@ -1353,6 +1379,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       saveItem,
       setItemAvailable,
       removeItem,
+      saveStorePayments,
+      setNewOrderSound,
       split,
       shares: splitShares(cart, split),
       addFriend,
@@ -1433,6 +1461,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       saveItem,
       setItemAvailable,
       removeItem,
+      saveStorePayments,
+      setNewOrderSound,
       split,
       addFriend,
       removeFriend,

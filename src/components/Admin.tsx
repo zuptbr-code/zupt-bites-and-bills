@@ -363,7 +363,7 @@ export function SalesChart({ points }: { points: ChartPoint[] }) {
 
 /**
  * Entradas e saídas of 6 months (tela 53): two bars a month, Entradas in `brand` and Saídas in
- * `primary`, with the legend on top. Passing the mouse, tapping or reaching a month with the
+ * `sun` (seção 14.4), with the legend on top. Passing the mouse, tapping or reaching a month with the
  * keyboard shows the month with both values.
  */
 export function LedgerChart({ points }: { points: LedgerPoint[] }) {
@@ -380,7 +380,7 @@ export function LedgerChart({ points }: { points: LedgerPoint[] }) {
           Entradas
         </li>
         <li className="flex items-center gap-2">
-          <span aria-hidden className="size-3 rounded-[3px] bg-primary" />
+          <span aria-hidden className="size-3 rounded-[3px] bg-sun" />
           Saídas
         </li>
       </ul>
@@ -415,7 +415,7 @@ export function LedgerChart({ points }: { points: LedgerPoint[] }) {
                   style={{ height: height(one.inCents) }}
                 />
                 <span
-                  className="block w-full max-w-8 rounded-t-[4px] bg-primary"
+                  className="block w-full max-w-8 rounded-t-[4px] bg-sun"
                   style={{ height: height(one.outCents) }}
                 />
               </button>

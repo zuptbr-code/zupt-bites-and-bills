@@ -1,15 +1,25 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { Bike, ChevronRight, Clock, Eye, MapPin, Share2, Store as StoreIcon } from "lucide-react";
+import {
+  Bell,
+  Bike,
+  ChevronRight,
+  Clock,
+  CreditCard,
+  Eye,
+  MapPin,
+  Share2,
+  Store as StoreIcon,
+} from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 import { useApp } from "@/components/AppProvider";
-import { OpenSwitch, PanelNav, StatusBanner, StoreNotFound } from "@/components/Panel";
+import { OnOff, OpenSwitch, StatusBanner, StoreFrame, StoreNotFound } from "@/components/Panel";
 import { Picture } from "@/components/Picture";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { PanelSignIn } from "@/components/SignInPrompt";
 import { useShareStore } from "@/components/useShareStore";
 import { formatFee } from "@/lib/cart";
-import { couriersOf, getStore, storeAddressLine, storeLink } from "@/lib/catalog";
+import { couriersOf, paymentsText, storeAddressLine, storeLink } from "@/lib/catalog";
 import { pageHead } from "@/lib/head";
 import { todayText } from "@/lib/hours";
 import { PREVIEW_FROM_PANEL } from "@/lib/preview";
@@ -17,8 +27,8 @@ import { PREVIEW_FROM_PANEL } from "@/lib/preview";
 export const Route = createFileRoute("/painel/$slug_/dados")({
   head: () =>
     pageHead(
-      "Dados da loja | Zupt",
-      "Aberta ou fechada, perfil, endereço, horário e entrega da loja.",
+      "Configurações da loja | Zupt",
+      "Aberta ou fechada, perfil, endereço, horário, entrega, formas de pagamento e som da loja.",
       true,
     ),
   component: StoreDataPage,
@@ -39,7 +49,8 @@ function MenuRow({
     | "/painel/$slug/perfil"
     | "/painel/$slug/endereco"
     | "/painel/$slug/horario"
-    | "/painel/$slug/entrega";
+    | "/painel/$slug/entrega"
+    | "/painel/$slug/pagamentos";
   slug: string;
   icon: LucideIcon;
   title: string;
@@ -63,7 +74,7 @@ function MenuRow({
 
 function StoreDataPage() {
   const { slug } = Route.useParams();
-  const { ready, storeSignedIn, catalog, panelStore } = useApp();
+  const { ready, storeSignedIn, catalog, panelStore, setNewOrderSound } = useApp();
   const share = useShareStore();
   const store = panelStore(slug);
 
@@ -76,9 +87,9 @@ function StoreDataPage() {
   const deliveryText = `${store.minutes} min · ${formatFee(store.deliveryCents)} · ${couriers} ${couriers === 1 ? "entregador" : "entregadores"}`;
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-28">
-      <ScreenHeader title={store.name} subtitle="Dados da loja">
-        <Link to="/painel" aria-label="Trocar de loja" className={backButtonClass}>
+    <StoreFrame store={store} active="dados" className="pb-28">
+      <ScreenHeader title={store.name} subtitle="Configurações da loja">
+        <Link to="/painel" aria-label="Trocar de loja" className={`${backButtonClass} lg:hidden`}>
           <BackIcon />
         </Link>
       </ScreenHeader>
@@ -149,6 +160,25 @@ function StoreDataPage() {
             title="Entrega e entregadores"
             text={deliveryText}
           />
+          {/* Etapa 22: the ways the store accepts and the sound of a new order. */}
+          <MenuRow
+            to="/painel/$slug/pagamentos"
+            slug={slug}
+            icon={CreditCard}
+            title="Formas de pagamento"
+            text={paymentsText(store)}
+          />
+          <li className={rowClass}>
+            <span className="flex size-11 items-center justify-center rounded-[14px] bg-tint-mint text-brand">
+              <Bell className="size-[22px]" strokeWidth={1.75} />
+            </span>
+            <span className="min-w-0 truncate text-[17px] font-semibold">Som de pedido novo</span>
+            <OnOff
+              on={store.newOrderSound}
+              label="Som de pedido novo"
+              onChange={(on) => setNewOrderSound(slug, on)}
+            />
+          </li>
         </ul>
 
         <div className="mt-3 pb-2">
@@ -160,7 +190,6 @@ function StoreDataPage() {
           </Link>
         </div>
       </main>
-      <PanelNav slug={slug} active="dados" />
-    </div>
+    </StoreFrame>
   );
 }

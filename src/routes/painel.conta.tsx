@@ -3,6 +3,7 @@ import { LogOut, Mail, Phone, User } from "lucide-react";
 import { useState } from "react";
 
 import { useApp } from "@/components/AppProvider";
+import { StoreFrame, panelBarClass } from "@/components/Panel";
 import { TextField } from "@/components/Field";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { PanelSignIn } from "@/components/SignInPrompt";
@@ -34,7 +35,7 @@ function AccountForm({ start }: { start: Profile }) {
     setForm((current) => ({ ...current, [field]: event.target.value }));
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-32">
+    <StoreFrame className="pb-32">
       <ScreenHeader title="Minha conta" subtitle="Painel da loja">
         <Link to="/painel" aria-label="Voltar" className={backButtonClass}>
           <BackIcon />
@@ -106,7 +107,7 @@ function AccountForm({ start }: { start: Profile }) {
         </Link>
       </div>
 
-      <div className="fixed bottom-0 left-1/2 z-20 w-full max-w-[480px] -translate-x-1/2 border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className={panelBarClass}>
         <button
           type="submit"
           form="minha-conta"
@@ -115,6 +116,6 @@ function AccountForm({ start }: { start: Profile }) {
           Salvar
         </button>
       </div>
-    </div>
+    </StoreFrame>
   );
 }

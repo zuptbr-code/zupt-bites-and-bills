@@ -68,7 +68,10 @@ export function ChatScreen({
   };
 
   return (
-    <div className="mx-auto flex h-dvh w-full max-w-[480px] flex-col bg-card">
+    <div
+      // In the Painel da loja on the computer it fills the card of the frame (Etapa 22).
+      className={`mx-auto flex h-dvh w-full max-w-[480px] flex-col bg-card ${side === "loja" ? "lg:h-[calc(100dvh-4.5rem-2px)] lg:max-w-none lg:rounded-3xl" : ""}`}
+    >
       <ScreenHeader title={title} subtitle={`Pedido ${order.number}`}>
         {back}
       </ScreenHeader>

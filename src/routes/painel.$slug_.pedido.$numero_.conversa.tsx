@@ -2,7 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 
 import { useApp } from "@/components/AppProvider";
 import { ChatScreen } from "@/components/Chat";
-import { StoreNotFound } from "@/components/Panel";
+import { StoreFrame, StoreNotFound } from "@/components/Panel";
 import { BackIcon, backButtonClass } from "@/components/ScreenHeader";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { PanelSignIn } from "@/components/SignInPrompt";
@@ -39,20 +39,22 @@ function StoreChatPage() {
     );
   }
   return (
-    <ChatScreen
-      order={order}
-      side="loja"
-      title={order.customer?.name ?? "Cliente"}
-      back={
-        <Link
-          to="/painel/$slug/pedido/$numero"
-          params={{ slug, numero }}
-          aria-label="Voltar"
-          className={backButtonClass}
-        >
-          <BackIcon />
-        </Link>
-      }
-    />
+    <StoreFrame store={panelStore(slug)}>
+      <ChatScreen
+        order={order}
+        side="loja"
+        title={order.customer?.name ?? "Cliente"}
+        back={
+          <Link
+            to="/painel/$slug/pedido/$numero"
+            params={{ slug, numero }}
+            aria-label="Voltar"
+            className={backButtonClass}
+          >
+            <BackIcon />
+          </Link>
+        }
+      />
+    </StoreFrame>
   );
 }

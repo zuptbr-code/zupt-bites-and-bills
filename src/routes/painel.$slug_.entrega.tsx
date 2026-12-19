@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { useApp } from "@/components/AppProvider";
 import { MoneyField, TextField } from "@/components/Field";
-import { StoreNotFound } from "@/components/Panel";
+import { panelBarClass, StoreFrame, StoreNotFound } from "@/components/Panel";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { PanelSignIn } from "@/components/SignInPrompt";
 import {
@@ -71,7 +71,7 @@ function DeliveryForm({ store, couriers: startCouriers }: { store: Store; courie
   };
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-32">
+    <StoreFrame store={store} className="pb-32">
       <ScreenHeader title="Entrega e entregadores" subtitle={store.name}>
         <Link
           to="/painel/$slug/dados"
@@ -208,7 +208,7 @@ function DeliveryForm({ store, couriers: startCouriers }: { store: Store; courie
         </section>
       </form>
 
-      <div className="fixed bottom-0 left-1/2 z-20 w-full max-w-[480px] -translate-x-1/2 border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className={panelBarClass}>
         <button
           type="submit"
           form="entrega-da-loja"
@@ -217,6 +217,6 @@ function DeliveryForm({ store, couriers: startCouriers }: { store: Store; courie
           Salvar
         </button>
       </div>
-    </div>
+    </StoreFrame>
   );
 }

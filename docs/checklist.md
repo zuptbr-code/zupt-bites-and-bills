@@ -428,13 +428,13 @@ Antes de cada uma, ler a seção 14 da fonte da verdade (que manda a partir da E
 
 ## Etapa 22 — Painel da loja no computador
 
-- [ ] 22.1 Moldura nova: menu lateral no computador (loja aberta, Trocar de loja, Aberta/Fechada, Pedidos, Itens, Vendas e Configurações, Ver minha loja, Minha conta e Sair); barra de baixo no celular
-- [ ] 22.2 Pedidos da loja: quadro com 4 colunas no computador; cartão com número, cliente, hora, itens, total, forma de pagamento e "Nova mensagem"
-- [ ] 22.3 Pedido (lado da loja) em duas colunas no computador
-- [ ] 22.4 Configurações da loja (antes Dados da loja), com Formas de pagamento e Som de pedido novo
-- [ ] 22.5 Formas de pagamento: Pix sempre; Cartão e Dinheiro; no app do cliente, só as formas aceitas e o aviso na Sacola
-- [ ] 22.6 Som de pedido novo a cada 10 segundos, faixa "Toque para ativar o som de pedido novo", Silenciar e o número no título da aba
-- [ ] Testes e build passando; telas conferidas no computador e no celular
+- [x] 22.1 Moldura nova: menu lateral no computador (loja aberta, Trocar de loja, Aberta/Fechada, Pedidos, Itens, Vendas e Configurações, Ver minha loja, Minha conta e Sair); barra de baixo no celular
+- [x] 22.2 Pedidos da loja: quadro com 4 colunas no computador; cartão com número, cliente, hora, itens, total, forma de pagamento e "Nova mensagem"
+- [x] 22.3 Pedido (lado da loja) em duas colunas no computador
+- [x] 22.4 Configurações da loja (antes Dados da loja), com Formas de pagamento e Som de pedido novo
+- [x] 22.5 Formas de pagamento: Pix sempre; Cartão e Dinheiro; no app do cliente, só as formas aceitas e o aviso na Sacola
+- [x] 22.6 Som de pedido novo a cada 10 segundos, faixa "Toque para ativar o som de pedido novo", Silenciar e o número no título da aba
+- [x] Testes e build passando; telas conferidas no computador e no celular
 
 **Como testar:**
 
@@ -820,3 +820,26 @@ A partir da Etapa 16, também (versão 4 da fonte da verdade):
   - o Saldo abaixo de zero aparece com "−" (por exemplo, −R$ 270,88);
   - no celular, Nova entrada, Nova saída e Baixar planilha ficam um embaixo do outro, para os nomes caberem inteiros;
   - quem já usava o app ganha os lançamentos de exemplo; os exemplos podem ser apagados (não são automáticos).
+- 19/12/2026 — Etapa 22 (Painel da loja no computador) feita na branch `etapa-22` e publicada na `main`:
+  - moldura nova do Painel da loja: no computador (1024 px ou mais), menu lateral verde com o logo e "Painel da loja", a loja aberta (logo e nome) com "Trocar de loja", o botão Aberta / Fechada, Pedidos (com a bolinha), Itens, Vendas e Configurações, "Ver minha loja" e, no pé, o nome da conta, "Minha conta" e Sair; a tela fica num cartão ao lado; no celular, a barra de baixo com Pedidos, Itens, Vendas e Configurações;
+  - Pedidos da loja: no computador, as 4 abas viram 4 colunas (Novos, Em preparo, Na rua e Concluídos), cada uma com a contagem e os cartões; o cartão (no computador e no celular) mostra número, hora em que chegou, cliente, resumo dos itens, total, forma de pagamento e "Nova mensagem";
+  - Pedido (lado da loja) em duas colunas no computador: à esquerda itens e observações, cliente (com a conversa) e endereço, avaliação e problema; à direita a etapa, os botões das mudanças, Cobrar na entrega e o entregador; no celular continua como era;
+  - Dados da loja passa a se chamar Configurações da loja e ganha as linhas "Formas de pagamento" (abre a tela nova 54) e "Som de pedido novo" (interruptor, ligado no começo); o resto continua igual;
+  - tela nova Formas de pagamento (`/painel/:loja/pagamentos`): Pix sempre ligado, com a frase do plano; Cartão e Dinheiro com interruptor; Salvar guarda e volta; Voltar não guarda; no app do cliente, Forma de pagamento mostra só as formas que a loja da sacola aceita, e a Sacola avisa "Esta loja não aceita [cartão / dinheiro]. Troque a forma de pagamento." com o Fazer pedido desligado;
+  - som de pedido novo feito pelo próprio app: com pedido em "Aguardando a loja", toca a cada 10 segundos em qualquer tela da loja; faixa "Toque para ativar o som de pedido novo" na tela Pedidos até o primeiro toque; "Silenciar" para o som até chegar outro pedido novo; o título da aba ganha o número na frente, por exemplo "(2) Pedidos da Brasa do Bairro | Zupt";
+  - correção do gráfico de Lançamentos (Etapa 21): as saídas passam a ser amarelas (`sun`), como a seção 14.4 manda (antes estavam em rosa);
+  - regras novas em `src/lib/catalog.ts` (formas aceitas, texto da linha, salvar, interruptor do som), `src/lib/cart.ts` (aviso da Sacola) e `src/lib/new-order-sound.ts` (quando toca, a faixa e o número no título), com testes;
+  - 237 testes automáticos passando; build passando; lint sem erros nos arquivos da etapa;
+  - roteiro novo da etapa no navegador (1366 px, 1920 px, 390 px, 360 px e 320 px), com o som contado de verdade e um pedido chegando de outra aba: todas as conferências passando, sem rolar para o lado;
+  - os roteiros das etapas anteriores continuam passando; o que mudou de propósito: na barra de baixo do Painel da loja, "Dados" virou "Configurações" e foi para o fim (Pedidos, Itens, Vendas e Configurações).
+- Decisões da Etapa 22 (dentro do que o plano pede):
+  - no menu e na barra a opção ainda se chama Vendas e abre a tela 32 como ela é (Financeiro vem na Etapa 23, como o plano manda);
+  - Pedidos e Pedido usam a largura da tela (até 1280 px); as outras telas da loja ficam num cartão mais estreito (até 720 px), porque são formulários e listas curtas; nas telas de formulário, o botão Salvar fica no fim do cartão no computador (no celular continua preso embaixo);
+  - no computador, a seta "Trocar de loja" do topo e o Aberta / Fechada da tela Pedidos saem, porque estão no menu lateral; em Configurações da loja ficam os dois, como o plano manda ("continuam iguais");
+  - Suas lojas, Cadastrar loja e Minha conta têm o menu lateral só com o logo e o pé (nome da conta, Minha conta e Sair), porque ainda não há loja aberta; Entrar e Criar conta de loja continuam como eram (antes de entrar não há menu);
+  - o entregador aparece, no computador, num cartão próprio na coluna da direita; no celular continua dentro de "Entregar em";
+  - a hora no cartão é a hora em que o pedido chegou; os pedidos de exemplo de outros dias mostram o dia;
+  - o som é um aviso curto de duas notas; ele toca logo que um pedido chega (com o som já ativado) e depois a cada 10 segundos; mudar de tela da loja não recomeça a contagem; o "Silenciar" aparece só enquanto o som está tocando;
+  - a faixa de ativar o som é um botão (dá para ativar também pelo teclado); com o "Som de pedido novo" desligado, a faixa não aparece e o título da aba continua mostrando o número;
+  - salvar as Formas de pagamento mostra o mesmo aviso das outras telas da loja ("Dados salvos");
+  - na Forma de pagamento do cliente, se a forma guardada não é aceita pela loja da sacola, a tela já começa em Pix; com a sacola vazia aparecem as três.
