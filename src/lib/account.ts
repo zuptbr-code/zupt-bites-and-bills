@@ -14,9 +14,17 @@ export const DELETED_NAME = "Cliente";
 /** Criar conta and Criar conta de loja need the Termos de uso accepted (seção 8). */
 export const ACCEPT_ERROR = "Marque que você aceita os termos para criar a conta.";
 
-/** The orders the person sees in Pedidos: not the ones of a deleted account. */
+/**
+ * Whether the customer's app shows the order: not one of a deleted account, and never an
+ * example order of another customer (Etapa 17).
+ */
+export function isMyOrder(order: Pick<Order, "deletedAccount" | "otherCustomer">) {
+  return !order.deletedAccount && !order.otherCustomer;
+}
+
+/** The orders the person sees in Pedidos and in "Seu último pedido". */
 export function myOrders(orders: Order[]) {
-  return orders.filter((order) => !order.deletedAccount);
+  return orders.filter(isMyOrder);
 }
 
 /** An account with an order on its way cannot be deleted. */
@@ -30,7 +38,7 @@ export function canDeleteAccount(orders: Order[]) {
  */
 export function ordersAfterDelete(orders: Order[]): Order[] {
   return orders.map((order) =>
-    order.deletedAccount
+    !isMyOrder(order)
       ? order
       : { ...order, customer: { name: DELETED_NAME, phone: "" }, deletedAccount: true },
   );

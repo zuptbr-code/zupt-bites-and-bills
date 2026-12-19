@@ -37,6 +37,7 @@ import {
 import {
   clockTime,
   moveOrder as moveOrderRule,
+  withFullDay,
   newDeliveryCode,
   newOrder,
   nextOrderNumber,
@@ -52,8 +53,8 @@ import {
   STORE_ACCOUNT_EMAIL,
   customer,
   sampleAddresses,
-  sampleNotices,
-  sampleOrders,
+  sampleNoticesFor,
+  sampleOrdersFor,
   sampleSearches,
   storeAccount,
   type Address,
@@ -268,12 +269,15 @@ type Saved = {
 };
 
 function initialState(): Saved {
+  // The example orders are made from today (seção 14.8), also when "Recomeçar" is tapped.
+  const today = new Date();
+  const notices = sampleNoticesFor(today);
   return {
     cart: emptyCart,
     notes: {},
-    orders: sampleOrders,
-    notices: sampleNotices,
-    unread: sampleNotices.filter((item) => item.unread).map((item) => item.id),
+    orders: sampleOrdersFor(today),
+    notices,
+    unread: notices.filter((item) => item.unread).map((item) => item.id),
     addresses: sampleAddresses,
     addressId: sampleAddresses[0]?.id ?? null,
     payment: { method: "pix", cashCents: null },
@@ -409,17 +413,19 @@ function readState(text: string | null): Saved {
     }
 
     const orders = Array.isArray(raw.orders)
-      ? raw.orders.filter((value): value is Order => {
-          const order = loose<"number" | "storeSlug" | "status" | "lines">(value);
-          return (
-            order !== null &&
-            typeof order.number === "string" &&
-            typeof order.storeSlug === "string" &&
-            getStore(order.storeSlug) !== undefined &&
-            orderStatuses.includes(order.status as OrderStatus) &&
-            Array.isArray(order.lines)
-          );
-        })
+      ? raw.orders
+          .filter((value): value is Order => {
+            const order = loose<"number" | "storeSlug" | "status" | "lines">(value);
+            return (
+              order !== null &&
+              typeof order.number === "string" &&
+              typeof order.storeSlug === "string" &&
+              getStore(order.storeSlug) !== undefined &&
+              orderStatuses.includes(order.status as OrderStatus) &&
+              Array.isArray(order.lines)
+            );
+          })
+          .map((order) => withFullDay(order, new Date()))
       : start.orders;
 
     const notices = Array.isArray(raw.notices)

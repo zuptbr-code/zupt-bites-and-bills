@@ -11,9 +11,13 @@ import {
   profileAfterSignIn,
 } from "@/lib/account";
 import { lastDelivered } from "@/lib/orders";
-import { customer, sampleOrders } from "@/lib/sample-data";
+import { customer, sampleOrdersFor } from "@/lib/sample-data";
 
-const delivered = sampleOrders.filter((order) => order.status === "entregue");
+// The example orders of 19/12/2026, 20:00 (seção 14.8).
+const sampleOrders = sampleOrdersFor(new Date(2026, 11, 19, 20, 0));
+
+// Marina's delivered orders: the other customers' example orders are never hers.
+const delivered = myOrders(sampleOrders).filter((order) => order.status === "entregue");
 
 describe("excluir minha conta (fonte da verdade, seção 8)", () => {
   it("com pedido em andamento não exclui", () => {
@@ -44,6 +48,10 @@ describe("excluir minha conta (fonte da verdade, seção 8)", () => {
     const fresh = { ...delivered[0]!, number: "1050", status: "aguardando" as const };
     expect(canDeleteAccount([...old, fresh])).toBe(false);
     expect(myOrders([...old, fresh]).map((o) => o.number)).toEqual(["1050"]);
+    // Os pedidos de exemplo de outros clientes continuam iguais.
+    const others = sampleOrders.filter((o) => o.otherCustomer);
+    expect(others.length).toBeGreaterThan(100);
+    expect(old.filter((o) => o.otherCustomer)).toEqual(others);
     // Excluir de novo não mexe nos pedidos que já eram de conta excluída.
     expect(ordersAfterDelete(old)).toEqual(old);
   });

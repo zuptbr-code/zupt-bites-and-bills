@@ -38,7 +38,11 @@ import {
   type StoreForm,
 } from "@/lib/catalog";
 import { salesOf } from "@/lib/sales";
-import { sampleOrders, type StoreStatus } from "@/lib/sample-data";
+import { sampleOrdersFor, type StoreStatus } from "@/lib/sample-data";
+import { myOrders } from "@/lib/account";
+
+// The example orders of 19/12/2026, 20:00 (seção 14.8).
+const sampleOrders = sampleOrdersFor(new Date(2026, 11, 19, 20, 0));
 
 const statuses: StoreStatus[] = ["aguardando", "aprovada", "nao-aprovada", "suspensa"];
 
@@ -199,7 +203,8 @@ describe("pedidos e problemas do dono (Etapa 13)", () => {
   const now = new Date("2026-12-19T20:15:00");
 
   it("filtros de Pedidos: em andamento, entregues, recusados e cancelados, com problema", () => {
-    const orders = [...sampleOrders.filter((o) => o.number !== "1031"), reported("1031")];
+    // Marina's orders (the other customers' examples are counted in the tests of Etapa 17).
+    const orders = [...myOrders(sampleOrders).filter((o) => o.number !== "1031"), reported("1031")];
     expect(orderFilters.map((f) => f.id)[0]).toBe("em-andamento");
     expect(ordersIn(orders, "em-andamento").map((o) => o.number)).toEqual(["1042"]);
     expect(ordersIn(orders, "entregues").map((o) => o.number)).toEqual(["1031", "1024", "1017"]);
@@ -211,10 +216,10 @@ describe("pedidos e problemas do dono (Etapa 13)", () => {
 
   it("cartão do pedido: a hora para os de hoje, o dia para os outros", () => {
     const today = { ...going, date: "19 de dezembro", times: { aguardando: "19:10" } };
-    expect(orderWhen(today, "19 de dezembro")).toBe("19:10");
-    expect(orderWhen(today, "20 de dezembro")).toBe("19 de dezembro");
+    expect(orderWhen(today, "2026-12-19")).toBe("19:10");
+    expect(orderWhen(today, "2026-12-20")).toBe("19 de dezembro");
     const old = sampleOrders.find((o) => o.number === "1024")!;
-    expect(orderWhen(old, "19 de dezembro")).toBe(old.date);
+    expect(orderWhen(old, "2026-12-19")).toBe("8 de dezembro");
   });
 
   it("relato novo fica Sem resposta, com a data em que foi enviado", () => {

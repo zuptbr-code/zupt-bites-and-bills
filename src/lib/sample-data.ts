@@ -1,6 +1,7 @@
 // EXEMPLO: every store, menu item and order in this file is sample data.
 // It stands in for the real data until the app has a database.
-import type { WeekHours } from "./hours";
+import { addDays, addMinutes, dateLabel, dayKey, shortDate } from "./dates";
+import { dayIndex, type WeekHours } from "./hours";
 import type { Courier, Order } from "./orders";
 import type { Profile } from "./validation";
 import { photos } from "./photos";
@@ -321,107 +322,319 @@ export const customer: Profile = {
   email: "marina@exemplo.com",
 };
 
-// EXEMPLO: the orders the app starts with. 1042 is on its way; the others were delivered.
-export const sampleOrders: Order[] = [
-  {
-    number: "1042",
-    storeSlug: "brasa-do-bairro",
-    date: "Hoje",
-    status: "saiu",
-    times: { aguardando: "19:09", aceito: "19:10", preparando: "19:14", saiu: "19:33" },
-    arrival: "19:42",
-    lines: [
-      { itemId: "brasa-classico", qty: 2, unitCents: 2890 },
-      { itemId: "batata-rustica", qty: 1, unitCents: 1600 },
-      { itemId: "guarana-lata", qty: 2, unitCents: 650 },
-    ],
-    itemCount: 5,
-    itemsCents: 8680,
-    deliveryCents: 490,
-    totalCents: 9170,
-    address: "Rua das Flores, 120",
-    payment: { method: "pix", cashCents: null },
-    deliveryCode: "4821",
-    courier: { name: "Rafael", phone: "(35) 99812-3401" },
-    refusalReason: null,
-    rating: null,
-    problem: null,
-    customer: { name: customer.name, phone: customer.phone },
-  },
-  {
-    number: "1031",
-    storeSlug: "brasa-do-bairro",
-    date: "12 de dezembro",
-    status: "entregue",
-    times: {},
-    arrival: null,
-    lines: [
-      { itemId: "brasa-classico", qty: 1, unitCents: 2890 },
-      { itemId: "batata-rustica", qty: 1, unitCents: 1600 },
-    ],
-    itemCount: 2,
-    itemsCents: 4490,
-    deliveryCents: 490,
-    totalCents: 4980,
-    address: "Rua das Flores, 120",
-    payment: { method: "pix", cashCents: null },
-    deliveryCode: "3307",
-    courier: { name: "Rafael", phone: "(35) 99812-3401" },
-    refusalReason: null,
-    rating: null,
-    problem: null,
-    customer: { name: customer.name, phone: customer.phone },
-    cardTitle: "Clássico e batata",
-    cardPhoto: photos.hamburguerBatata,
-  },
-  {
-    number: "1024",
-    storeSlug: "cantina-da-nona",
-    date: "8 de dezembro",
-    status: "entregue",
-    times: {},
-    arrival: null,
-    lines: [{ itemId: "lasanha-da-casa", qty: 1, unitCents: 3900 }],
-    itemCount: 1,
-    itemsCents: 3900,
-    deliveryCents: 0,
-    totalCents: 3900,
-    address: "Avenida Brasil, 900, sala 12",
-    payment: { method: "cartao", cashCents: null },
-    deliveryCode: "5512",
-    courier: { name: "Júlia", phone: "(35) 99734-2210" },
-    refusalReason: null,
-    rating: null,
-    problem: null,
-    customer: { name: customer.name, phone: customer.phone },
-  },
-  {
-    number: "1017",
-    storeSlug: "mercado-sol",
-    date: "2 de dezembro",
-    status: "entregue",
-    times: {},
-    arrival: null,
-    lines: [
-      { itemId: "pao-caseiro", qty: 2, unitCents: 1490 },
-      { itemId: "queijo-minas", qty: 1, unitCents: 2990 },
-      { itemId: "leite-integral", qty: 3, unitCents: 660 },
-    ],
-    itemCount: 6,
-    itemsCents: 7950,
-    deliveryCents: 390,
-    totalCents: 8340,
-    address: "Rua das Flores, 120",
-    payment: { method: "dinheiro", cashCents: 10000 },
-    deliveryCode: "9046",
-    courier: { name: "Carlos", phone: "(35) 99655-7788" },
-    refusalReason: null,
-    rating: null,
-    problem: null,
-    customer: { name: customer.name, phone: customer.phone },
-    summary: "6 itens de mercado",
-  },
+// EXEMPLO: the customer's orders (fonte da verdade, seção 14.8): 1042 is on its way today; the
+// others were delivered 7, 11 and 17 days before the day the example data is made.
+function marinaOrders(today: Date): Order[] {
+  return [
+    {
+      number: "1042",
+      storeSlug: "brasa-do-bairro",
+      date: "Hoje",
+      day: dayKey(today),
+      status: "saiu",
+      times: { aguardando: "19:09", aceito: "19:10", preparando: "19:14", saiu: "19:33" },
+      arrival: "19:42",
+      lines: [
+        { itemId: "brasa-classico", qty: 2, unitCents: 2890 },
+        { itemId: "batata-rustica", qty: 1, unitCents: 1600 },
+        { itemId: "guarana-lata", qty: 2, unitCents: 650 },
+      ],
+      itemCount: 5,
+      itemsCents: 8680,
+      deliveryCents: 490,
+      totalCents: 9170,
+      address: "Rua das Flores, 120",
+      payment: { method: "pix", cashCents: null },
+      deliveryCode: "4821",
+      courier: { name: "Rafael", phone: "(35) 99812-3401" },
+      refusalReason: null,
+      rating: null,
+      problem: null,
+      customer: { name: customer.name, phone: customer.phone },
+    },
+    {
+      number: "1031",
+      storeSlug: "brasa-do-bairro",
+      date: dateLabel(addDays(today, -7)),
+      day: dayKey(addDays(today, -7)),
+      status: "entregue",
+      times: {},
+      arrival: null,
+      lines: [
+        { itemId: "brasa-classico", qty: 1, unitCents: 2890 },
+        { itemId: "batata-rustica", qty: 1, unitCents: 1600 },
+      ],
+      itemCount: 2,
+      itemsCents: 4490,
+      deliveryCents: 490,
+      totalCents: 4980,
+      address: "Rua das Flores, 120",
+      payment: { method: "pix", cashCents: null },
+      deliveryCode: "3307",
+      courier: { name: "Rafael", phone: "(35) 99812-3401" },
+      refusalReason: null,
+      rating: null,
+      problem: null,
+      customer: { name: customer.name, phone: customer.phone },
+      cardTitle: "Clássico e batata",
+      cardPhoto: photos.hamburguerBatata,
+    },
+    {
+      number: "1024",
+      storeSlug: "cantina-da-nona",
+      date: dateLabel(addDays(today, -11)),
+      day: dayKey(addDays(today, -11)),
+      status: "entregue",
+      times: {},
+      arrival: null,
+      lines: [{ itemId: "lasanha-da-casa", qty: 1, unitCents: 3900 }],
+      itemCount: 1,
+      itemsCents: 3900,
+      deliveryCents: 0,
+      totalCents: 3900,
+      address: "Avenida Brasil, 900, sala 12",
+      payment: { method: "cartao", cashCents: null },
+      deliveryCode: "5512",
+      courier: { name: "Júlia", phone: "(35) 99734-2210" },
+      refusalReason: null,
+      rating: null,
+      problem: null,
+      customer: { name: customer.name, phone: customer.phone },
+    },
+    {
+      number: "1017",
+      storeSlug: "mercado-sol",
+      date: dateLabel(addDays(today, -17)),
+      day: dayKey(addDays(today, -17)),
+      status: "entregue",
+      times: {},
+      arrival: null,
+      lines: [
+        { itemId: "pao-caseiro", qty: 2, unitCents: 1490 },
+        { itemId: "queijo-minas", qty: 1, unitCents: 2990 },
+        { itemId: "leite-integral", qty: 3, unitCents: 660 },
+      ],
+      itemCount: 6,
+      itemsCents: 7950,
+      deliveryCents: 390,
+      totalCents: 8340,
+      address: "Rua das Flores, 120",
+      payment: { method: "dinheiro", cashCents: 10000 },
+      deliveryCode: "9046",
+      courier: { name: "Carlos", phone: "(35) 99655-7788" },
+      refusalReason: null,
+      rating: null,
+      problem: null,
+      customer: { name: customer.name, phone: customer.phone },
+      summary: "6 itens de mercado",
+    },
+  ];
+}
+
+// ---- Etapa 17: pedidos de exemplo da operação (seção 14.8) ----
+
+// EXEMPLO: the 12 other customers of the example orders, in Pouso Alegre.
+const otherCustomers = [
+  { name: "João Pereira", phone: "(35) 99101-1201", address: "Rua das Acácias, 45" },
+  { name: "Beatriz Lima", phone: "(35) 99102-1302", address: "Rua Bom Jesus, 210" },
+  { name: "Rafaela Costa", phone: "(35) 99103-1403", address: "Avenida Vicente Simões, 1180" },
+  { name: "Pedro Alves", phone: "(35) 99104-1504", address: "Rua Coronel Otávio Meyer, 77" },
+  { name: "Camila Rocha", phone: "(35) 99105-1605", address: "Rua dos Jacarandás, 390" },
+  { name: "Lucas Martins", phone: "(35) 99106-1706", address: "Rua Comendador José Garcia, 512" },
+  { name: "Juliana Ferreira", phone: "(35) 99107-1807", address: "Rua das Hortênsias, 18" },
+  { name: "Gabriel Santos", phone: "(35) 99108-1908", address: "Avenida Perimetral, 2045" },
+  { name: "Larissa Oliveira", phone: "(35) 99109-2009", address: "Rua Afonso Pena, 260" },
+  { name: "Thiago Ribeiro", phone: "(35) 99110-2110", address: "Rua São José, 133" },
+  { name: "Fernanda Gomes", phone: "(35) 99111-2211", address: "Rua dos Ipês Amarelos, 54" },
+  { name: "Rodrigo Carvalho", phone: "(35) 99112-2312", address: "Rua Doutor Lisboa, 401" },
 ];
+
+/** A fixed rule for "random" choices: the same numbers every time, so the examples never change. */
+function fixedRandom(seed: number) {
+  let state = seed;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let value = Math.imul(state ^ (state >>> 15), 1 | state);
+    value = (value + Math.imul(value ^ (value >>> 7), 61 | value)) ^ value;
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const minutesOf = (time: string) => {
+  const [hours = 0, mins = 0] = time.split(":").map(Number);
+  return hours * 60 + mins;
+};
+
+type Planned = {
+  offset: number;
+  storeSlug: string;
+  time: string;
+  status: "entregue" | "recusado" | "cancelado" | "preparando" | "aguardando";
+};
+
+/** The other customers' orders of one day (offset days from today), at stores open that day. */
+function planDay(offset: number, count: number, today: Date, random: () => number): Planned[] {
+  const week = dayIndex(addDays(today, offset));
+  const open = stores.filter((store) => store.hours?.[week]?.open);
+  return Array.from({ length: count }, () => {
+    const store = open[Math.floor(random() * open.length)] ?? stores[1]!;
+    const hours = store.hours![week]!;
+    // From 15 minutes after opening to 45 minutes before closing.
+    const start = minutesOf(hours.from) + 15;
+    const end = minutesOf(hours.to) - 45;
+    const minute = start + Math.floor(random() * Math.max(1, end - start));
+    const roll = random();
+    return {
+      offset,
+      storeSlug: store.slug,
+      time: addMinutes("00:00", minute),
+      status: roll < 0.07 ? "recusado" : roll < 0.13 ? "cancelado" : "entregue",
+    };
+  });
+}
+
+/**
+ * Which days get the other customers' orders: 1 or 2 a day for 90 days; between the customer's
+ * own orders (17, 11 and 7 days ago) only the numbers left over; today, the four of the plan.
+ */
+function planOrders(today: Date, random: () => number): Planned[] {
+  const planned: Planned[] = [];
+  for (let offset = -90; offset <= -18; offset++) {
+    planned.push(...planDay(offset, 1 + Math.floor(random() * 2), today, random));
+  }
+  // Numbers 1018 to 1023, 1025 to 1030 and 1032 to 1037: six between each two of hers.
+  const between: [number[], number][] = [
+    [[-16, -15, -14, -13, -12], 6],
+    [[-10, -9, -8], 6],
+    [[-6, -5, -4, -3, -2, -1], 6],
+  ];
+  for (const [days, total] of between) {
+    const counts = days.map(() => Math.floor(total / days.length));
+    for (let left = total - counts.reduce((a, b) => a + b, 0); left > 0; left--) {
+      const free = counts.map((count, index) => (count < 2 ? index : -1)).filter((i) => i >= 0);
+      const pick = free[Math.floor(random() * free.length)] ?? 0;
+      counts[pick] = (counts[pick] ?? 0) + 1;
+    }
+    days.forEach((offset, index) =>
+      planned.push(...planDay(offset, counts[index] ?? 1, today, random)),
+    );
+  }
+  // Today, before 1042: two delivered at the end of the morning, then two at the Cantina.
+  planned.push(
+    { offset: 0, storeSlug: "mercado-sol", time: "11:20", status: "entregue" },
+    { offset: 0, storeSlug: "cantina-da-nona", time: "11:45", status: "entregue" },
+    { offset: 0, storeSlug: "cantina-da-nona", time: "18:50", status: "preparando" },
+    { offset: 0, storeSlug: "cantina-da-nona", time: "19:04", status: "aguardando" },
+  );
+  return planned.sort((a, b) => a.offset - b.offset || a.time.localeCompare(b.time));
+}
+
+function plannedOrder(plan: Planned, number: string, today: Date, random: () => number): Order {
+  const store = stores.find((one) => one.slug === plan.storeSlug)!;
+  const who = otherCustomers[Math.floor(random() * otherCustomers.length)]!;
+  const menu = menuItems.filter((item) => item.storeSlug === store.slug && item.available);
+  // One to three different items, usually one of each, up to the store's minimum order.
+  const left = [...menu];
+  const lines: OrderLine[] = [];
+  let itemsCents = 0;
+  const kinds = 1 + Math.floor(random() * 3);
+  while (left.length > 0 && (lines.length < kinds || itemsCents < store.minOrderCents)) {
+    const item = left.splice(Math.floor(random() * left.length), 1)[0]!;
+    const qty = random() < 0.25 ? 2 : 1;
+    lines.push({ itemId: item.id, qty, unitCents: item.priceCents });
+    itemsCents += item.priceCents * qty;
+  }
+  const totalCents = itemsCents + store.deliveryCents;
+  const roll = random();
+  const method = roll < 0.45 ? "pix" : roll < 0.8 ? "cartao" : "dinheiro";
+  const cashCents = method === "dinheiro" ? Math.ceil(totalCents / 5000) * 5000 : null;
+  const t = plan.time;
+  const m = store.minutes;
+  const delivered = plan.status === "entregue";
+  const times: Order["times"] =
+    plan.status === "entregue"
+      ? {
+          aguardando: t,
+          aceito: addMinutes(t, 2),
+          preparando: addMinutes(t, 4),
+          saiu: addMinutes(t, Math.max(10, m - 12)),
+          chegou: addMinutes(t, m - 2),
+          entregue: addMinutes(t, m),
+        }
+      : plan.status === "preparando"
+        ? { aguardando: t, aceito: addMinutes(t, 2), preparando: addMinutes(t, 7) }
+        : plan.status === "recusado"
+          ? { aguardando: t, recusado: addMinutes(t, 3) }
+          : plan.status === "cancelado"
+            ? { aguardando: t, cancelado: addMinutes(t, 2) }
+            : { aguardando: t };
+  const accepted = plan.status === "entregue" || plan.status === "preparando";
+  const day = addDays(today, plan.offset);
+  const order: Order = {
+    number,
+    storeSlug: store.slug,
+    date: plan.offset === 0 ? "Hoje" : dateLabel(day),
+    day: dayKey(day),
+    status: plan.status,
+    times,
+    arrival: accepted ? addMinutes(t, 2 + m) : null,
+    lines,
+    itemCount: lines.reduce((sum, line) => sum + line.qty, 0),
+    itemsCents,
+    deliveryCents: store.deliveryCents,
+    totalCents,
+    address: who.address,
+    payment: { method, cashCents },
+    deliveryCode: Math.floor(random() * 10000)
+      .toString()
+      .padStart(4, "0"),
+    courier: delivered ? (sampleCouriers[store.slug]?.[0] ?? null) : null,
+    refusalReason:
+      plan.status === "recusado"
+        ? random() < 0.5
+          ? "Loja cheia agora"
+          : "Sem um dos itens"
+        : null,
+    rating: null,
+    problem: null,
+    customer: { name: who.name, phone: who.phone },
+    otherCustomer: true,
+  };
+  // Some delivered orders were split with friends (other example customers) who paid by Pix.
+  if (delivered && lines.length >= 2 && random() < 0.15) {
+    const friend = otherCustomers.filter((one) => one !== who)[Math.floor(random() * 11)]!;
+    const friendItems = (lines[1]?.unitCents ?? 0) * (lines[1]?.qty ?? 0);
+    const share = Math.floor(store.deliveryCents / 2);
+    const friendTotal = friendItems + share;
+    order.split = {
+      people: [
+        { name: "Você", totalCents: totalCents - friendTotal, paid: false },
+        { name: friend.name.split(" ")[0]!, totalCents: friendTotal, paid: true },
+      ],
+      atDeliveryCents: totalCents - friendTotal,
+    };
+  }
+  return order;
+}
+
+/**
+ * EXEMPLO: every order the app starts with, made from the day it starts (seção 14.8): the
+ * customer's four and the other customers' orders of the last 90 days, numbered by day and
+ * hour up to 1042. Always the same for the same day.
+ */
+export function sampleOrdersFor(today: Date): Order[] {
+  const random = fixedRandom(1042);
+  const hers = marinaOrders(today);
+  const taken = new Set(hers.map((order) => order.number));
+  const planned = planOrders(today, random);
+  let number = 1042 - planned.length - hers.length;
+  const others = planned.map((plan) => {
+    do number++;
+    while (taken.has(String(number)));
+    return plannedOrder(plan, String(number), today, random);
+  });
+  return [...hers, ...others].sort((a, b) => Number(b.number) - Number(a.number));
+}
 
 export type Address = {
   id: string;
@@ -470,64 +683,66 @@ export type Notice = {
   unread: boolean;
 };
 
-// EXEMPLO: the notices behind the bell.
-export const sampleNotices: Notice[] = [
-  {
-    id: "saiu",
-    group: "Hoje",
-    title: "Rafael saiu com o seu pedido",
-    text: "Chega às 19:42. O código de entrega está no pedido.",
-    when: "19:33",
-    icon: "z",
-    opens: "pedido",
-    orderNumber: "1042",
-    unread: true,
-  },
-  {
-    id: "preparando",
-    group: "Hoje",
-    title: "A Brasa do Bairro está preparando",
-    text: "Pedido 1042",
-    when: "19:14",
-    icon: "z",
-    opens: "pedido",
-    orderNumber: "1042",
-    unread: false,
-  },
-  {
-    id: "aceito",
-    group: "Hoje",
-    title: "Pedido aceito",
-    text: "A loja aceitou o pedido 1042",
-    when: "19:10",
-    icon: "z",
-    opens: "pedido",
-    orderNumber: "1042",
-    unread: false,
-  },
-  {
-    id: "avaliar",
-    group: "Antes",
-    title: "Como foi a Brasa do Bairro?",
-    text: "Dê uma nota para o pedido de 12 de dezembro",
-    when: "12 dez",
-    icon: "star",
-    opens: "avaliar",
-    orderNumber: "1031",
-    unread: false,
-  },
-  {
-    id: "entregue",
-    group: "Antes",
-    title: "Pedido entregue",
-    text: "Cantina da Nona, R$ 39,00",
-    when: "8 dez",
-    icon: "z",
-    opens: "resumo",
-    orderNumber: "1024",
-    unread: false,
-  },
-];
+// EXEMPLO: the notices behind the bell, with the days of the orders they are about.
+export function sampleNoticesFor(today: Date): Notice[] {
+  return [
+    {
+      id: "saiu",
+      group: "Hoje",
+      title: "Rafael saiu com o seu pedido",
+      text: "Chega às 19:42. O código de entrega está no pedido.",
+      when: "19:33",
+      icon: "z",
+      opens: "pedido",
+      orderNumber: "1042",
+      unread: true,
+    },
+    {
+      id: "preparando",
+      group: "Hoje",
+      title: "A Brasa do Bairro está preparando",
+      text: "Pedido 1042",
+      when: "19:14",
+      icon: "z",
+      opens: "pedido",
+      orderNumber: "1042",
+      unread: false,
+    },
+    {
+      id: "aceito",
+      group: "Hoje",
+      title: "Pedido aceito",
+      text: "A loja aceitou o pedido 1042",
+      when: "19:10",
+      icon: "z",
+      opens: "pedido",
+      orderNumber: "1042",
+      unread: false,
+    },
+    {
+      id: "avaliar",
+      group: "Antes",
+      title: "Como foi a Brasa do Bairro?",
+      text: `Dê uma nota para o pedido de ${dateLabel(addDays(today, -7))}`,
+      when: shortDate(addDays(today, -7)),
+      icon: "star",
+      opens: "avaliar",
+      orderNumber: "1031",
+      unread: false,
+    },
+    {
+      id: "entregue",
+      group: "Antes",
+      title: "Pedido entregue",
+      text: "Cantina da Nona, R$ 39,00",
+      when: shortDate(addDays(today, -11)),
+      icon: "z",
+      opens: "resumo",
+      orderNumber: "1024",
+      unread: false,
+    },
+  ];
+}
 
 // EXEMPLO: what the search screen shows before anything is typed.
 export const sampleSearches = ["Hambúrguer", "Lasanha", "Pão caseiro"];

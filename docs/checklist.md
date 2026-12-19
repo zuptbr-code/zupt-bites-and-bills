@@ -24,7 +24,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 14    | Conta e privacidade                 | feita e publicada em 19/12/2026 |
 | 15    | Revisão final 2                     | feita e publicada em 19/12/2026 |
 | 16    | Três áreas separadas                | feita e publicada em 19/12/2026 |
-| 17    | Datas e pedidos de exemplo          | a fazer                         |
+| 17    | Datas e pedidos de exemplo          | feita e publicada em 19/12/2026 |
 | 18    | Painel da Zupt no computador        | a fazer                         |
 | 19    | Financeiro do dono                  | a fazer                         |
 | 20    | Comissões                           | a fazer                         |
@@ -353,13 +353,13 @@ Antes de cada uma, ler a seção 14 da fonte da verdade (que manda a partir da E
 
 ## Etapa 17 — Datas e pedidos de exemplo
 
-- [ ] 17.1 Todo pedido guarda o dia completo (dia, mês e ano); os pedidos guardados antes ganham o ano pela regra da seção 14.8
-- [ ] 17.2 Pedidos da Marina contados a partir de hoje (1042 hoje; 1031, 1024 e 1017 há 7, 11 e 17 dias)
-- [ ] 17.3 Pedidos de outros clientes dos últimos 90 dias (12 clientes de exemplo; só nos dias e horários de cada loja; entregues, recusados, cancelados e com conta rachada), sempre os mesmos e numerados até o 1042; hoje, um em "Preparando" e um em "Aguardando a loja" na Cantina da Nona
-- [ ] 17.4 O próximo pedido feito no app continua sendo o 1043
-- [ ] 17.5 App do cliente: Pedidos e "Seu último pedido" só com os pedidos do cliente; nota das lojas e Sobre a loja sem mudança
-- [ ] 17.6 Painel da loja: Concluídos só com os de hoje ("Nenhum pedido concluído hoje.")
-- [ ] Testes e build passando; telas conferidas no celular e no computador
+- [x] 17.1 Todo pedido guarda o dia completo (dia, mês e ano); os pedidos guardados antes ganham o ano pela regra da seção 14.8
+- [x] 17.2 Pedidos da Marina contados a partir de hoje (1042 hoje; 1031, 1024 e 1017 há 7, 11 e 17 dias)
+- [x] 17.3 Pedidos de outros clientes dos últimos 90 dias (12 clientes de exemplo; só nos dias e horários de cada loja; entregues, recusados, cancelados e com conta rachada), sempre os mesmos e numerados até o 1042; hoje, um em "Preparando" e um em "Aguardando a loja" na Cantina da Nona
+- [x] 17.4 O próximo pedido feito no app continua sendo o 1043
+- [x] 17.5 App do cliente: Pedidos e "Seu último pedido" só com os pedidos do cliente; nota das lojas e Sobre a loja sem mudança
+- [x] 17.6 Painel da loja: Concluídos só com os de hoje ("Nenhum pedido concluído hoje.")
+- [x] Testes e build passando; telas conferidas no celular e no computador
 
 **Como testar:**
 
@@ -727,3 +727,17 @@ A partir da Etapa 16, também (versão 4 da fonte da verdade):
   - os endereços `/painel/entrar`, `/painel/criar-conta` e `/painel/conta` ficam reservados: nenhuma loja nova recebe esses nomes;
   - Esqueci a senha aberto pelo Entrar (loja) leva `?de=loja` no endereço, para voltar para o Entrar (loja); os Termos e a Política abertos no Criar conta de loja levam `?de=criar-conta-loja`.
 - Para os roteiros de teste: os painéis agora pedem o Entrar de cada um (`/painel/entrar` com `loja@exemplo.com` e `/admin/entrar` com `dono@exemplo.com`); o Perfil não tem mais o "Painel da Zupt".
+- 19/12/2026 — Etapa 17 (Datas e pedidos de exemplo) feita na branch `etapa-17` e publicada na `main`:
+  - todo pedido guarda o dia completo (dia, mês e ano); o app e o Painel da loja continuam mostrando o dia como antes ("12 de dezembro"; o 1042, "Hoje"); os pedidos guardados antes ganham o ano pela regra da seção 14.8, e "Hoje" vira o dia da primeira abertura;
+  - os dados de exemplo nascem do dia em que o app abre (e de novo ao tocar em Recomeçar): os pedidos da Marina ficam a 0, 7, 11 e 17 dias de hoje, e entram os pedidos de 12 clientes de exemplo dos últimos 90 dias (de 1 a 2 por dia, só nos dias e horários de cada loja, a maioria entregue, alguns recusados com motivo e cancelados, com Pix, cartão e dinheiro, alguns com conta rachada), numerados pela ordem do dia e da hora até o 1042; hoje, um entregue no Mercado Sol e um na Cantina no fim da manhã, e na Cantina um em "Preparando" e um em "Aguardando a loja"; o primeiro pedido feito no app continua sendo o 1043;
+  - o app do cliente mostra só os pedidos da conta (Pedidos, "Seu último pedido" e, abertos pelo endereço, os de outros clientes dão "Pedido não encontrado"); a nota das lojas e Sobre a loja não mudam; excluir a conta não mexe nos pedidos de outros clientes;
+  - Painel da loja: Concluídos mostra só os de hoje (sem nenhum, "Nenhum pedido concluído hoje."); Vendas mostra todos os entregues; Painel da Zupt: Pedidos com os pedidos de todos os clientes (hora para os de hoje, dia para os outros);
+  - 162 testes automáticos passando (regras novas de datas e dos pedidos de exemplo); build passando; lint sem erros nos arquivos da etapa;
+  - roteiro novo da etapa no navegador (360 px, 320 px, 1366 px e 1920 px): 37 de 37 conferências;
+  - os roteiros das etapas anteriores continuam passando: o da Etapa 16 (73), o da revisão final com as 49 telas (107), os das Etapas 2 a 7 e 10 a 14 (29, 44, 39, 52, 39, 124, 96, 51, 68, 56 e 50) e o do app instalável (13). As contagens que mudaram de propósito (Concluídos só de hoje; Vendas e Pedidos do dono com os pedidos de exemplo; Recomeçar com mais de 100 pedidos) agora são calculadas a partir dos dados guardados.
+- Decisões da Etapa 17 (dentro do que o plano pede):
+  - os avisos de exemplo do sininho ("Dê uma nota para o pedido de 12 de dezembro", "12 dez" e "8 dez") acompanham os dias dos pedidos da Marina, para não mostrar um dia diferente do pedido;
+  - o dia completo fica guardado como "2026-12-19" junto com o dia que a tela já mostrava;
+  - quem já usava o app continua com os seus pedidos (agora com o dia completo); os pedidos de exemplo de outros clientes aparecem depois de tocar em "Recomeçar com os dados de exemplo";
+  - nas contas rachadas de exemplo, quem dividiu é outro cliente de exemplo (pelo primeiro nome), que pagou a parte dele no Pix;
+  - endereços e celulares dos 12 clientes são de exemplo, em Pouso Alegre.

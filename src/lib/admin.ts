@@ -154,10 +154,12 @@ export function ordersIn(orders: Order[], filter: OrderFilter): Order[] {
   return byNewest(orders.filter(pick[filter]));
 }
 
-/** "Data ou hora" of an order card: the hour for today's orders, the day for the others. */
+/**
+ * "Data ou hora" of an order card: the hour for today's orders, the day for the others.
+ * Today is the full day ("2026-12-19", Etapa 17).
+ */
 export function orderWhen(order: Order, today: string) {
-  const isToday = order.date === "Hoje" || order.date === today;
-  return isToday && order.times.aguardando ? order.times.aguardando : order.date;
+  return order.day === today && order.times.aguardando ? order.times.aguardando : order.date;
 }
 
 export type ProblemFilter = "sem-resposta" | "respondidos";

@@ -14,9 +14,14 @@ import {
   setQuantity,
 } from "@/lib/cart";
 import { searchCatalog } from "@/lib/search";
-import { sampleOrders } from "@/lib/sample-data";
+import { sampleOrdersFor } from "@/lib/sample-data";
+import { myOrders } from "@/lib/account";
 
-const delivered = sampleOrders.filter((order) => order.status === "entregue");
+// The example orders of 19/12/2026, 20:00 (seção 14.8).
+const sampleOrders = sampleOrdersFor(new Date(2026, 11, 19, 20, 0));
+
+// Marina's delivered orders (the customer's own, seção 14.8).
+const delivered = myOrders(sampleOrders).filter((order) => order.status === "entregue");
 const lastDeliveredExample = delivered[0];
 
 const ownerCheck = replaceCart([

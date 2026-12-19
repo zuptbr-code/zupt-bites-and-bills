@@ -33,7 +33,7 @@ const emptyText: Record<PanelTabId, string> = {
   novos: "Nenhum pedido novo agora.",
   preparo: "Nenhum pedido em preparo agora.",
   rua: "Nenhum pedido na rua agora.",
-  concluidos: "Nenhum pedido concluído ainda.",
+  concluidos: "Nenhum pedido concluído hoje.",
 };
 
 function StoreOrdersPage() {

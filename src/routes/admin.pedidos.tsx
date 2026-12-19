@@ -9,7 +9,7 @@ import { orderFilters, orderWhen, ordersIn } from "@/lib/admin";
 import { formatBRL } from "@/lib/cart";
 import { getStore } from "@/lib/catalog";
 import { pageHead } from "@/lib/head";
-import { dateLabel, statusName } from "@/lib/orders";
+import { dayKey, statusName } from "@/lib/orders";
 
 const filterIds = orderFilters.map((filter) => filter.id) as [
   (typeof orderFilters)[number]["id"],
@@ -38,7 +38,7 @@ function AdminOrders() {
   const { orders, catalog } = useApp();
   const navigate = useNavigate();
   const list = ordersIn(orders, filter);
-  const today = dateLabel(new Date());
+  const today = dayKey(new Date());
 
   return (
     <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-28">

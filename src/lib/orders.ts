@@ -11,6 +11,9 @@ import {
 } from "./cart";
 import { type Notice, type OrderLine } from "./sample-data";
 import { getItem, getStore } from "./catalog";
+import { addMinutes, clockTime, dateLabel, dayFromLabel, dayKey } from "./dates";
+
+export { addMinutes, clockTime, dateLabel, dayKey };
 
 export const orderStatuses = [
   "aguardando",
@@ -62,6 +65,8 @@ export type Order = {
   storeSlug: string;
   /** "18 de dezembro", or "Hoje" for the example order. */
   date: string;
+  /** The full day it was placed, as "2026-12-19" (Etapa 17, seção 14.8). */
+  day: string;
   status: OrderStatus;
   /** Clock time ("19:10") of each step reached. */
   times: Partial<Record<OrderStatus, string>>;
@@ -88,6 +93,11 @@ export type Order = {
    * phone, and the order leaves Pedidos, but the store and the Zupt still see it.
    */
   deletedAccount?: true;
+  /**
+   * An example order of another customer (Etapa 17): the store and the Zupt see it, the
+   * customer's app never does.
+   */
+  otherCustomer?: true;
   /** Replaces the list of item names on the orders screen. */
   summary?: string;
   /** Title and photo of the "Seu último pedido" card. */
@@ -142,38 +152,6 @@ export function newDeliveryCode(random: () => number = Math.random) {
     .padStart(4, "0");
 }
 
-export function clockTime(date: Date) {
-  return `${date.getHours().toString().padStart(2, "0")}:${date.getMinutes().toString().padStart(2, "0")}`;
-}
-
-/** "19:10" plus 25 minutes is "19:35"; it wraps after midnight. */
-export function addMinutes(time: string, minutes: number) {
-  const [hours = 0, mins = 0] = time.split(":").map(Number);
-  const total = (((hours * 60 + mins + minutes) % 1440) + 1440) % 1440;
-  return `${Math.floor(total / 60)
-    .toString()
-    .padStart(2, "0")}:${(total % 60).toString().padStart(2, "0")}`;
-}
-
-const months = [
-  "janeiro",
-  "fevereiro",
-  "março",
-  "abril",
-  "maio",
-  "junho",
-  "julho",
-  "agosto",
-  "setembro",
-  "outubro",
-  "novembro",
-  "dezembro",
-];
-
-export function dateLabel(date: Date) {
-  return `${date.getDate()} de ${months[date.getMonth()]}`;
-}
-
 /** A new order from the bag, waiting for the store. */
 export function newOrder(input: {
   number: string;
@@ -196,6 +174,7 @@ export function newOrder(input: {
     number: input.number,
     storeSlug: input.cart.storeSlug,
     date: dateLabel(input.now),
+    day: dayKey(input.now),
     status: "aguardando",
     times: { aguardando: clockTime(input.now) },
     arrival: null,
@@ -226,6 +205,15 @@ export function newOrder(input: {
         }
       : {}),
   };
+}
+
+/**
+ * An order saved before Etapa 17 gets its full day from the day it showed (seção 14.8); the
+ * app saves it, so "Hoje" stays the day of the first opening after the stage.
+ */
+export function withFullDay(order: Order, now: Date): Order {
+  if (typeof order.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(order.day)) return order;
+  return { ...order, day: dayFromLabel(typeof order.date === "string" ? order.date : "", now) };
 }
 
 /** What the courier collects when the order arrives. */
@@ -341,10 +329,23 @@ export function tabOf(status: OrderStatus): PanelTabId {
   );
 }
 
-/** One store's orders in a tab, newest first. */
-export function ordersInTab(orders: Order[], storeSlug: string, tab: PanelTabId) {
+/**
+ * One store's orders in a tab, newest first. Concluídos shows only the ones placed today
+ * (Etapa 17); the delivered ones of other days stay in Vendas.
+ */
+export function ordersInTab(
+  orders: Order[],
+  storeSlug: string,
+  tab: PanelTabId,
+  today = dayKey(new Date()),
+) {
   return byNewest(
-    orders.filter((order) => order.storeSlug === storeSlug && tabOf(order.status) === tab),
+    orders.filter(
+      (order) =>
+        order.storeSlug === storeSlug &&
+        tabOf(order.status) === tab &&
+        (tab !== "concluidos" || order.day === today),
+    ),
   );
 }
 

@@ -21,9 +21,14 @@ import {
   orderTitle,
   storeMoves,
   type Order,
+  type PanelTabId,
 } from "@/lib/orders";
 import { sampleCatalog, setCurrentCatalog } from "@/lib/catalog";
-import { sampleOrders } from "@/lib/sample-data";
+import { sampleOrdersFor } from "@/lib/sample-data";
+import { myOrders } from "@/lib/account";
+
+// The example orders of 19/12/2026, 20:00 (seção 14.8).
+const sampleOrders = sampleOrdersFor(new Date(2026, 11, 19, 20, 0));
 
 const at = (time: string) => new Date(`2026-12-18T${time}:00`);
 const rafael = { name: "Rafael", phone: "(35) 99812-3401" };
@@ -83,6 +88,8 @@ describe("order steps (fonte da verdade, seção 8)", () => {
       3, 6430, 490, 6920,
     ]);
     expect(order.date).toBe("18 de dezembro");
+    // Etapa 17: the full day (day, month and year).
+    expect(order.day).toBe("2026-12-18");
     expect(isActive(order)).toBe(true);
   });
 
@@ -174,8 +181,11 @@ describe("notices and the last order", () => {
   });
 
   it("shows the newest delivered order as the last one", () => {
-    expect(lastDelivered(sampleOrders)?.number).toBe("1031");
-    expect(orderTitle(sampleOrders[1] as Order)).toBe("Clássico e batata");
+    // "Seu último pedido" counts only the customer's orders (Etapa 17).
+    expect(lastDelivered(myOrders(sampleOrders))?.number).toBe("1031");
+    expect(orderTitle(sampleOrders.find((o) => o.number === "1031") as Order)).toBe(
+      "Clássico e batata",
+    );
     expect(orderTitle({ lines: [{ itemId: "lasanha-da-casa", qty: 1 }] })).toBe("Lasanha da casa");
     expect(
       orderTitle({
@@ -206,15 +216,24 @@ describe("store panel (fonte da verdade, telas 24 a 27)", () => {
   it("lists one store's orders per tab, newest first", () => {
     const novo = placed();
     const orders = [...sampleOrders, novo, { ...novo, number: "1044" }];
+    const today = "2026-12-19";
     expect(ordersInTab(orders, "brasa-do-bairro", "novos").map((o) => o.number)).toEqual([
       "1044",
       "1043",
     ]);
     expect(ordersInTab(orders, "brasa-do-bairro", "rua").map((o) => o.number)).toEqual(["1042"]);
-    expect(ordersInTab(orders, "brasa-do-bairro", "concluidos").map((o) => o.number)).toEqual([
-      "1031",
-    ]);
-    expect(ordersInTab(orders, "cantina-da-nona", "novos")).toEqual([]);
+    // Concluídos: only the ones placed today (Etapa 17); 1031 was 7 days ago.
+    expect(ordersInTab(orders, "brasa-do-bairro", "concluidos", today)).toEqual([]);
+    expect(
+      ordersInTab(orders, "brasa-do-bairro", "concluidos", "2026-12-12").map((o) => o.number),
+    ).toContain("1031");
+    // Today at the Cantina: one waiting, one being prepared and one delivered.
+    const at = (slug: string, tab: PanelTabId) =>
+      ordersInTab(orders, slug, tab, today).map((o) => o.number);
+    expect(at("cantina-da-nona", "novos")).toEqual(["1041"]);
+    expect(at("cantina-da-nona", "preparo")).toEqual(["1040"]);
+    expect(at("cantina-da-nona", "concluidos")).toEqual(["1039"]);
+    expect(at("mercado-sol", "concluidos")).toEqual(["1038"]);
   });
 
   it("counts the new orders of each store", () => {

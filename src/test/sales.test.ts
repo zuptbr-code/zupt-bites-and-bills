@@ -2,9 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import { sampleCatalog } from "@/lib/catalog";
 import type { Order } from "@/lib/orders";
-import { sampleOrders } from "@/lib/sample-data";
+import { sampleOrdersFor } from "@/lib/sample-data";
 import { formatRating, salesOf, storeComments, storeRating, withRatings } from "@/lib/sales";
 import { isPreview, previewFrom } from "@/lib/preview";
+import { myOrders } from "@/lib/account";
+
+// The example orders of 19/12/2026, 20:00 (seção 14.8).
+const sampleOrders = sampleOrdersFor(new Date(2026, 11, 19, 20, 0));
 
 const rated = (number: string, stars: number): Order => {
   const order = sampleOrders.find((item) => item.number === number);
@@ -52,8 +56,8 @@ describe("nota da loja", () => {
 
 describe("vendas", () => {
   it("counts only delivered orders of the store", () => {
-    const sales = salesOf(sampleOrders, "brasa-do-bairro");
-    // 1042 is still on its way; only 1031 was delivered.
+    const sales = salesOf(myOrders(sampleOrders), "brasa-do-bairro");
+    // Marina's orders: 1042 is still on its way; only 1031 was delivered.
     expect(sales.orders.map((order) => order.number)).toEqual(["1031"]);
     expect(sales.itemsCents).toBe(4490);
     expect(sales.zuptCents).toBe(359); // 8% of 44,90 = 3,592
@@ -62,8 +66,9 @@ describe("vendas", () => {
   });
 
   it("adds up several orders, newest first", () => {
-    const delivered = { ...sampleOrders[0]!, number: "1050", status: "entregue" as const };
-    const sales = salesOf([...sampleOrders, delivered], "brasa-do-bairro");
+    const marina = myOrders(sampleOrders);
+    const delivered = { ...marina[0]!, number: "1050", status: "entregue" as const };
+    const sales = salesOf([...marina, delivered], "brasa-do-bairro");
     expect(sales.orders.map((order) => order.number)).toEqual(["1050", "1031"]);
     expect(sales.itemsCents).toBe(8680 + 4490);
     expect(sales.zuptCents).toBe(1054); // 8% of 131,70 = 10,536
