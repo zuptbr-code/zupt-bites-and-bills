@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { sampleCatalog } from "@/lib/catalog";
 import type { Order } from "@/lib/orders";
 import { sampleOrders } from "@/lib/sample-data";
-import { formatRating, salesOf, storeRating, withRatings } from "@/lib/sales";
+import { formatRating, salesOf, storeComments, storeRating, withRatings } from "@/lib/sales";
+import { isPreview } from "@/lib/preview";
 
 const rated = (number: string, stars: number): Order => {
   const order = sampleOrders.find((item) => item.number === number);
@@ -78,5 +79,45 @@ describe("vendas", () => {
       storeCents: 0,
       deliveryCents: 0,
     });
+  });
+});
+
+describe("avaliações em Sobre a loja (tela 33)", () => {
+  it("sem comentário no app: lista vazia", () => {
+    expect(storeComments(sampleOrders, "brasa-do-bairro")).toEqual([]);
+    expect(storeComments([rated("1031", 5)], "brasa-do-bairro")).toEqual([]);
+  });
+
+  it("mostra estrelas, primeiro nome, data e comentário, do mais novo ao mais antigo", () => {
+    const one = { ...rated("1031", 5), rating: { stars: 5, comment: " Chegou quentinho " } };
+    const two = {
+      ...rated("1042", 3),
+      storeSlug: one.storeSlug,
+      rating: { stars: 3, comment: "Demorou um pouco" },
+    };
+    const found = storeComments([one, two], one.storeSlug);
+    expect(found.map((item) => item.number)).toEqual(["1042", "1031"]);
+    expect(found[1]).toEqual({
+      number: "1031",
+      stars: 5,
+      name: one.customer?.name.split(" ")[0],
+      date: one.date,
+      comment: "Chegou quentinho",
+    });
+    expect(storeComments([two], "cantina-da-nona")).toEqual([]);
+  });
+
+  it("sem o nome de quem pediu, aparece Cliente", () => {
+    const order = { ...rated("1031", 4), rating: { stars: 4, comment: "Bom" } };
+    delete order.customer;
+    expect(storeComments([order], order.storeSlug)[0]?.name).toBe("Cliente");
+  });
+});
+
+describe("prévia (seção 8)", () => {
+  it("só o painel da loja abre a prévia nesta etapa", () => {
+    expect(isPreview("painel")).toBe(true);
+    expect(isPreview(undefined)).toBe(false);
+    expect(isPreview("outra")).toBe(false);
   });
 });

@@ -1,5 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { Bike, ChevronRight, Clock, MapPin, Share2, Store as StoreIcon } from "lucide-react";
+import { Bike, ChevronRight, Clock, Eye, MapPin, Share2, Store as StoreIcon } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 import { useApp } from "@/components/AppProvider";
@@ -7,10 +7,12 @@ import { OpenSwitch, PanelNav, StoreNotFound } from "@/components/Panel";
 import { Picture } from "@/components/Picture";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { PanelSignIn } from "@/components/SignInPrompt";
+import { useShareStore } from "@/components/useShareStore";
 import { formatFee } from "@/lib/cart";
 import { couriersOf, getStore, storeAddressLine, storeLink } from "@/lib/catalog";
 import { pageHead } from "@/lib/head";
 import { todayText } from "@/lib/hours";
+import { PREVIEW_FROM_PANEL } from "@/lib/preview";
 
 export const Route = createFileRoute("/painel/$slug_/dados")({
   head: () =>
@@ -61,7 +63,8 @@ function MenuRow({
 
 function StoreDataPage() {
   const { slug } = Route.useParams();
-  const { ready, signedIn, catalog, notify } = useApp();
+  const { ready, signedIn, catalog } = useApp();
+  const share = useShareStore();
   const store = getStore(slug, catalog);
 
   if (!ready) return <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card" />;
@@ -71,24 +74,6 @@ function StoreDataPage() {
   const link = storeLink(window.location.origin, store.slug);
   const couriers = couriersOf(slug, catalog).length;
   const deliveryText = `${store.minutes} min · ${formatFee(store.deliveryCents)} · ${couriers} ${couriers === 1 ? "entregador" : "entregadores"}`;
-
-  const share = async () => {
-    if (typeof navigator.share === "function") {
-      try {
-        await navigator.share({ title: store.name, url: link });
-        return;
-      } catch (error) {
-        // The person closed the share sheet: nothing else to do.
-        if (error instanceof DOMException && error.name === "AbortError") return;
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(link);
-      notify("Link copiado", "Cole o link onde quiser divulgar a sua loja.");
-    } catch {
-      notify("Não deu para copiar", link);
-    }
-  };
 
   return (
     <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-28">
@@ -114,14 +99,25 @@ function StoreDataPage() {
             <span className="block truncate text-[15px] text-muted-foreground">{link}</span>
           </span>
         </section>
-        <button
-          type="button"
-          onClick={() => void share()}
-          className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-secondary text-base font-bold text-secondary-foreground"
-        >
-          <Share2 className="size-5" strokeWidth={2} />
-          Compartilhar
-        </button>
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          <Link
+            to="/loja/$slug"
+            params={{ slug }}
+            search={{ previa: PREVIEW_FROM_PANEL }}
+            className="flex h-12 items-center justify-center gap-2 rounded-full border border-border bg-card text-base font-bold"
+          >
+            <Eye className="size-5 text-brand" strokeWidth={2} />
+            Ver minha loja
+          </Link>
+          <button
+            type="button"
+            onClick={() => void share(store)}
+            className="flex h-12 items-center justify-center gap-2 rounded-full bg-secondary text-base font-bold text-secondary-foreground"
+          >
+            <Share2 className="size-5" strokeWidth={2} />
+            Compartilhar
+          </button>
+        </div>
 
         <ul className="mt-2 divide-y divide-border">
           <MenuRow

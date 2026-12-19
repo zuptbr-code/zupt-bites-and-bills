@@ -1,6 +1,18 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowLeft, Bike, Clock, Heart, Plus, Search, ShoppingBag, Star, X } from "lucide-react";
+import {
+  ArrowLeft,
+  Bike,
+  Clock,
+  Heart,
+  Plus,
+  Search,
+  Share2,
+  ShoppingBag,
+  Star,
+  X,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { z } from "zod";
 
 import { useApp } from "@/components/AppProvider";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
@@ -9,8 +21,13 @@ import { type MenuItem, type Store } from "@/lib/sample-data";
 import { canOrderItem, getStore, itemsOfStore, sectionsWithItems } from "@/lib/catalog";
 import { searchStore } from "@/lib/search";
 import { Picture } from "@/components/Picture";
+import { useShareStore } from "@/components/useShareStore";
+import { todayText } from "@/lib/hours";
+import { isPreview } from "@/lib/preview";
 
 export const Route = createFileRoute("/loja/$slug")({
+  // "?previa=painel": the store as the customers see it, opened from the store panel (tela 3).
+  validateSearch: z.object({ previa: z.string().optional().catch(undefined) }),
   // The store is looked up on the screen too: stores made in this tab only exist there.
   loader: ({ params }) => ({ store: getStore(params.slug) }),
   head: ({ loaderData }) => {
@@ -41,21 +58,26 @@ const roundButton = "flex size-11 items-center justify-center rounded-full bg-ca
 
 function StorePage() {
   const { slug } = Route.useParams();
+  const { previa } = Route.useSearch();
+  const preview = isPreview(previa);
   const { ready, catalog } = useApp();
   const store = getStore(slug, catalog);
-  // A store only shows to customers once it has at least one item (seção 8).
-  if (!store || itemsOfStore(slug, catalog).length === 0) {
+  // A store only shows to customers once it has at least one item (seção 8); the preview
+  // opens in any case.
+  if (!store || (!preview && itemsOfStore(slug, catalog).length === 0)) {
     return ready ? (
       <ScreenNotFound title="Loja não encontrada" text="Esta loja não está no Zupt." />
     ) : (
       <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card" />
     );
   }
-  return <StoreScreen store={store} />;
+  return <StoreScreen store={store} preview={preview} />;
 }
 
-function StoreScreen({ store }: { store: Store }) {
+function StoreScreen({ store, preview }: { store: Store; preview: boolean }) {
   const { cart, totals, add, favorites, toggleFavorite, catalog } = useApp();
+  const share = useShareStore();
+  const today = todayText(store.hours, new Date());
   const items = itemsOfStore(store.slug, catalog);
   const sections = sectionsWithItems(store.slug, catalog);
   const tabs = ["Mais pedidos", ...sections];
@@ -99,37 +121,47 @@ function StoreScreen({ store }: { store: Store }) {
   const renderItem = (item: MenuItem) => {
     const qty = cart.items[item.id] ?? 0;
     const orderable = canOrderItem(item, catalog);
+    const body = (
+      <>
+        <span className="block min-w-0">
+          <span className="block text-lg font-bold">{item.name}</span>
+          <span className="mt-1 block text-[15px] leading-snug text-muted-foreground">
+            {item.description}
+          </span>
+          <span className="mt-2 block text-[17px] font-bold">
+            {formatBRL(item.priceCents)}
+            {!item.available && (
+              <span className="ml-2 inline-flex h-7 items-center rounded-full bg-background px-3 align-middle text-sm font-semibold text-muted-foreground">
+                Indisponível
+              </span>
+            )}
+          </span>
+        </span>
+        <Picture
+          src={item.photo}
+          alt={item.alt}
+          width={112}
+          height={112}
+          loading="lazy"
+          className={`size-28 shrink-0 rounded-3xl object-cover ${item.available ? "" : "opacity-50"}`}
+        />
+      </>
+    );
     return (
       <li key={item.id} className="relative py-5">
-        <Link
-          to="/loja/$slug/$itemId"
-          params={{ slug: store.slug, itemId: item.id }}
-          className="flex items-center justify-between gap-4"
-        >
-          <span className="block min-w-0">
-            <span className="block text-lg font-bold">{item.name}</span>
-            <span className="mt-1 block text-[15px] leading-snug text-muted-foreground">
-              {item.description}
-            </span>
-            <span className="mt-2 block text-[17px] font-bold">
-              {formatBRL(item.priceCents)}
-              {!item.available && (
-                <span className="ml-2 inline-flex h-7 items-center rounded-full bg-background px-3 align-middle text-sm font-semibold text-muted-foreground">
-                  Indisponível
-                </span>
-              )}
-            </span>
-          </span>
-          <Picture
-            src={item.photo}
-            alt={item.alt}
-            width={112}
-            height={112}
-            loading="lazy"
-            className={`size-28 shrink-0 rounded-3xl object-cover ${item.available ? "" : "opacity-50"}`}
-          />
-        </Link>
-        <div className={`absolute right-0 bottom-5 ${item.available ? "" : "hidden"}`}>
+        {preview ? (
+          // Prévia: the items do not open and nothing goes into the bag (seção 8).
+          <div className="flex items-center justify-between gap-4">{body}</div>
+        ) : (
+          <Link
+            to="/loja/$slug/$itemId"
+            params={{ slug: store.slug, itemId: item.id }}
+            className="flex items-center justify-between gap-4"
+          >
+            {body}
+          </Link>
+        )}
+        <div className={`absolute right-0 bottom-5 ${item.available && !preview ? "" : "hidden"}`}>
           <button
             type="button"
             disabled={!orderable}
@@ -158,9 +190,20 @@ function StoreScreen({ store }: { store: Store }) {
           className="h-60 w-full object-cover"
         />
         <div className="absolute inset-x-5 top-5 flex justify-between">
-          <Link to="/" aria-label="Voltar" className={roundButton}>
-            <ArrowLeft className="size-5" strokeWidth={2.25} />
-          </Link>
+          {preview ? (
+            <Link
+              to="/painel/$slug/dados"
+              params={{ slug: store.slug }}
+              aria-label="Voltar"
+              className={roundButton}
+            >
+              <ArrowLeft className="size-5" strokeWidth={2.25} />
+            </Link>
+          ) : (
+            <Link to="/" aria-label="Voltar" className={roundButton}>
+              <ArrowLeft className="size-5" strokeWidth={2.25} />
+            </Link>
+          )}
           <div className="flex gap-3">
             <button
               type="button"
@@ -180,21 +223,38 @@ function StoreScreen({ store }: { store: Store }) {
             </button>
             <button
               type="button"
-              aria-label="Favoritar loja"
-              aria-pressed={favorite}
-              onClick={() => toggleFavorite(store.slug)}
+              aria-label="Compartilhar a loja"
+              onClick={() => void share(store)}
               className={roundButton}
             >
-              <Heart
-                className={`size-5 ${favorite ? "fill-primary text-primary" : ""}`}
-                strokeWidth={2.25}
-              />
+              <Share2 className="size-5" strokeWidth={2.25} />
             </button>
+            {!preview && (
+              <button
+                type="button"
+                aria-label="Favoritar loja"
+                aria-pressed={favorite}
+                onClick={() => toggleFavorite(store.slug)}
+                className={roundButton}
+              >
+                <Heart
+                  className={`size-5 ${favorite ? "fill-primary text-primary" : ""}`}
+                  strokeWidth={2.25}
+                />
+              </button>
+            )}
           </div>
         </div>
       </div>
 
       <main className="relative -mt-5 rounded-t-[28px] bg-card px-5 pt-6">
+        <Picture
+          src={store.photo}
+          alt={`Logo da ${store.name}`}
+          width={76}
+          height={76}
+          className="relative -mt-16 mb-2 size-[76px] rounded-[22px] object-cover ring-4 ring-card"
+        />
         <div className="flex items-start justify-between gap-3">
           <h1 className="min-w-0 text-[28px] leading-tight font-bold">{store.name}</h1>
           {store.open ? (
@@ -218,6 +278,28 @@ function StoreScreen({ store }: { store: Store }) {
             "Nova no Zupt, ainda sem avaliações"
           )}
         </p>
+        <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[15px] text-muted-foreground">
+          {today && (
+            <>
+              <Clock className="size-4 text-brand" strokeWidth={2} />
+              <span>{today}</span>
+              <span aria-hidden>·</span>
+            </>
+          )}
+          <Link
+            to="/loja/$slug/sobre"
+            params={{ slug: store.slug }}
+            search={preview ? { previa: "painel" } : {}}
+            className="flex h-8 items-center font-semibold text-secondary-foreground"
+          >
+            Sobre a loja
+          </Link>
+        </p>
+        {preview && (
+          <p role="status" className="mt-3 rounded-3xl bg-background p-4 text-[15px]">
+            Prévia: é assim que os clientes veem esta loja
+          </p>
+        )}
         {!store.open && (
           <p role="status" className="mt-3 rounded-3xl bg-background p-4 text-[15px]">
             A loja está fechada agora. Dá para olhar o cardápio, mas não dá para pedir.
@@ -278,7 +360,11 @@ function StoreScreen({ store }: { store: Store }) {
           </div>
         )}
 
-        {found ? (
+        {items.length === 0 ? (
+          <p role="status" className="py-10 text-center text-base text-muted-foreground">
+            Ainda sem itens.
+          </p>
+        ) : found ? (
           <section aria-label="Itens encontrados" className="mt-2">
             {found.length > 0 ? (
               <ul className="divide-y divide-border">{found.map(renderItem)}</ul>
@@ -327,7 +413,7 @@ function StoreScreen({ store }: { store: Store }) {
         )}
       </main>
 
-      {totals.count > 0 && (
+      {totals.count > 0 && !preview && (
         <div className="fixed bottom-0 left-1/2 z-20 w-full max-w-[480px] -translate-x-1/2 border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <Link
             to="/sacola"

@@ -50,6 +50,15 @@ describe("App routing", () => {
     expect(id("/painel/brasa-do-bairro/vendas")).toBe("/painel/$slug_/vendas");
   });
 
+  it("matches Sobre a loja of Etapa 11 (not taken for an item)", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const id = (path: string) => router.matchRoutes(path).at(-1)?.routeId;
+
+    expect(id("/loja/brasa-do-bairro/sobre")).toBe("/loja/$slug_/sobre");
+    expect(id("/loja/brasa-do-bairro/brasa-classico")).toBe("/loja/$slug_/$itemId");
+    expect(id("/loja/brasa-do-bairro?previa=painel")).toBe("/loja/$slug");
+  });
+
   it("matches the store profile screens of Etapa 10", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     const id = (path: string) => router.matchRoutes(path).at(-1)?.routeId;

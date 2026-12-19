@@ -31,6 +31,7 @@ import { Route as PainelNovaRouteImport } from './routes/painel.nova'
 import { Route as PedidoNumeroRouteImport } from './routes/pedido.$numero'
 import { Route as PerfilEditarRouteImport } from './routes/perfil_.editar'
 import { Route as LojaSlugItemIdRouteImport } from './routes/loja.$slug_.$itemId'
+import { Route as LojaSlugSobreRouteImport } from './routes/loja.$slug_.sobre'
 import { Route as PainelSlugDadosRouteImport } from './routes/painel.$slug_.dados'
 import { Route as PainelSlugEnderecoRouteImport } from './routes/painel.$slug_.endereco'
 import { Route as PainelSlugEntregaRouteImport } from './routes/painel.$slug_.entrega'
@@ -156,6 +157,11 @@ const LojaSlugItemIdRoute = LojaSlugItemIdRouteImport.update({
   path: '/loja/$slug/$itemId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LojaSlugSobreRoute = LojaSlugSobreRouteImport.update({
+  id: '/loja/$slug_/sobre',
+  path: '/loja/$slug/sobre',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PainelSlugDadosRoute = PainelSlugDadosRouteImport.update({
   id: '/painel/$slug_/dados',
   path: '/painel/$slug/dados',
@@ -251,6 +257,7 @@ export interface FileRoutesByFullPath {
   '/enderecos/': typeof EnderecosIndexRoute
   '/painel/': typeof PainelIndexRoute
   '/loja/$slug/$itemId': typeof LojaSlugItemIdRoute
+  '/loja/$slug/sobre': typeof LojaSlugSobreRoute
   '/painel/$slug/dados': typeof PainelSlugDadosRoute
   '/painel/$slug/endereco': typeof PainelSlugEnderecoRoute
   '/painel/$slug/entrega': typeof PainelSlugEntregaRoute
@@ -289,6 +296,7 @@ export interface FileRoutesByTo {
   '/enderecos': typeof EnderecosIndexRoute
   '/painel': typeof PainelIndexRoute
   '/loja/$slug/$itemId': typeof LojaSlugItemIdRoute
+  '/loja/$slug/sobre': typeof LojaSlugSobreRoute
   '/painel/$slug/dados': typeof PainelSlugDadosRoute
   '/painel/$slug/endereco': typeof PainelSlugEnderecoRoute
   '/painel/$slug/entrega': typeof PainelSlugEntregaRoute
@@ -328,6 +336,7 @@ export interface FileRoutesById {
   '/enderecos/': typeof EnderecosIndexRoute
   '/painel/': typeof PainelIndexRoute
   '/loja/$slug_/$itemId': typeof LojaSlugItemIdRoute
+  '/loja/$slug_/sobre': typeof LojaSlugSobreRoute
   '/painel/$slug_/dados': typeof PainelSlugDadosRoute
   '/painel/$slug_/endereco': typeof PainelSlugEnderecoRoute
   '/painel/$slug_/entrega': typeof PainelSlugEntregaRoute
@@ -368,6 +377,7 @@ export interface FileRouteTypes {
     | '/enderecos/'
     | '/painel/'
     | '/loja/$slug/$itemId'
+    | '/loja/$slug/sobre'
     | '/painel/$slug/dados'
     | '/painel/$slug/endereco'
     | '/painel/$slug/entrega'
@@ -406,6 +416,7 @@ export interface FileRouteTypes {
     | '/enderecos'
     | '/painel'
     | '/loja/$slug/$itemId'
+    | '/loja/$slug/sobre'
     | '/painel/$slug/dados'
     | '/painel/$slug/endereco'
     | '/painel/$slug/entrega'
@@ -444,6 +455,7 @@ export interface FileRouteTypes {
     | '/enderecos/'
     | '/painel/'
     | '/loja/$slug_/$itemId'
+    | '/loja/$slug_/sobre'
     | '/painel/$slug_/dados'
     | '/painel/$slug_/endereco'
     | '/painel/$slug_/entrega'
@@ -483,6 +495,7 @@ export interface RootRouteChildren {
   EnderecosIndexRoute: typeof EnderecosIndexRoute
   PainelIndexRoute: typeof PainelIndexRoute
   LojaSlugItemIdRoute: typeof LojaSlugItemIdRoute
+  LojaSlugSobreRoute: typeof LojaSlugSobreRoute
   PainelSlugDadosRoute: typeof PainelSlugDadosRoute
   PainelSlugEnderecoRoute: typeof PainelSlugEnderecoRoute
   PainelSlugEntregaRoute: typeof PainelSlugEntregaRoute
@@ -655,6 +668,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LojaSlugItemIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/loja/$slug_/sobre': {
+      id: '/loja/$slug_/sobre'
+      path: '/loja/$slug/sobre'
+      fullPath: '/loja/$slug/sobre'
+      preLoaderRoute: typeof LojaSlugSobreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/painel/$slug_/dados': {
       id: '/painel/$slug_/dados'
       path: '/painel/$slug/dados'
@@ -779,6 +799,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnderecosIndexRoute: EnderecosIndexRoute,
   PainelIndexRoute: PainelIndexRoute,
   LojaSlugItemIdRoute: LojaSlugItemIdRoute,
+  LojaSlugSobreRoute: LojaSlugSobreRoute,
   PainelSlugDadosRoute: PainelSlugDadosRoute,
   PainelSlugEnderecoRoute: PainelSlugEnderecoRoute,
   PainelSlugEntregaRoute: PainelSlugEntregaRoute,

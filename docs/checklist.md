@@ -18,7 +18,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 8     | App instalável (PWA)                | feita e publicada em 19/12/2026 |
 | 9     | Ajustes do que já existe            | feita e publicada em 19/12/2026 |
 | 10    | Perfil da loja                      | feita e publicada em 19/12/2026 |
-| 11    | A loja como site próprio            | a fazer                         |
+| 11    | A loja como site próprio            | feita e publicada em 19/12/2026 |
 | 12    | Painel da Zupt: lojas               | a fazer                         |
 | 13    | Painel da Zupt: pedidos e problemas | a fazer                         |
 | 14    | Conta e privacidade                 | a fazer                         |
@@ -244,11 +244,11 @@ Antes de cada uma, ler a linha da etapa e a tabela "O que consultar" na seção 
 
 ## Etapa 11 — A loja como site próprio
 
-- [ ] 11.1 Página da loja: logo sobre a capa, "Hoje: …" (ou "Hoje: fechado"), link "Sobre a loja" e Compartilhar no topo
-- [ ] 11.2 Sobre a loja: texto, endereço, Ligar para a loja, horário da semana com hoje em destaque, avaliações com comentários e Compartilhar
-- [ ] 11.3 Prévia pelo "Ver minha loja": faixa, sem coração, sem "+", sem "Ver sacola", itens não abrem, abre mesmo sem itens ("Ainda sem itens.") e Voltar volta ao painel
-- [ ] 11.4 O link aberto direto no navegador mostra a página da loja e deixa pedir
-- [ ] Testes e build passando; telas conferidas no tamanho de celular
+- [x] 11.1 Página da loja: logo sobre a capa, "Hoje: …" (ou "Hoje: fechado"), link "Sobre a loja" e Compartilhar no topo
+- [x] 11.2 Sobre a loja: texto, endereço, Ligar para a loja, horário da semana com hoje em destaque, avaliações com comentários e Compartilhar
+- [x] 11.3 Prévia pelo "Ver minha loja": faixa, sem coração, sem "+", sem "Ver sacola", itens não abrem, abre mesmo sem itens ("Ainda sem itens.") e Voltar volta ao painel
+- [x] 11.4 O link aberto direto no navegador mostra a página da loja e deixa pedir
+- [x] Testes e build passando; telas conferidas no tamanho de celular
 
 **Como testar no celular:**
 
@@ -461,3 +461,16 @@ A partir da Etapa 9, também (conferido por último na Etapa 9, em 19/12/2026):
   - Perfil da loja e Entrega e entregadores avisam "Dados salvos" ao guardar, como Dados da loja fazia; Endereço e contato e Horário só voltam para Dados da loja, como pede o plano;
   - o aviso "Cadastre um em Dados da loja" (quando a loja não tem entregador) continua levando a Dados da loja, de onde se chega a Entrega e entregadores.
 - Para os roteiros de teste: os das Etapas 5 e 6 cadastravam a loja em 3 passos e mudavam a entrega em Dados da loja; agora preenchem o passo do endereço e usam Entrega e entregadores.
+- 19/12/2026 — Etapa 11 feita na branch `etapa-11` e publicada na `main`:
+  - página da loja: logo sobre a capa, linha "Hoje: …" embaixo da nota (some quando a loja não tem horário), link "Sobre a loja" e Compartilhar no topo;
+  - tela nova Sobre a loja (`/loja/:loja/sobre`): texto da loja, endereço, Ligar para a loja, horário da semana com hoje em destaque, avaliações (nota, número e os comentários feitos no app) e Compartilhar;
+  - prévia pelo "Ver minha loja" de Dados da loja: faixa "Prévia: é assim que os clientes veem esta loja", sem coração, sem "+", sem "Ver sacola", itens que não abrem, "Ainda sem itens." na loja vazia e Voltar para Dados da loja;
+  - o link aberto direto num navegador novo mostra a loja e deixa pedir;
+  - regras novas com testes: comentários da loja (`sales.ts`) e prévia (`preview.ts`); 112 testes automáticos passando; build passando; lint sem erros nos arquivos da etapa;
+  - conferência no tamanho de celular (360 px e 320 px): 51 de 51 itens funcionando;
+  - os roteiros das Etapas 2 a 7, o da Etapa 10 e o do app instalável rodaram de novo e continuam passando (28, 47, 39, 52, 39, 123, 96 e 13).
+- Decisões da Etapa 11 (dentro do que o plano pede):
+  - a prévia é a mesma página da loja com `?previa=painel` no endereço; o Painel da Zupt ganha a sua na Etapa 12;
+  - na prévia, a lupa (Buscar na loja) e o Compartilhar continuam, porque não fazem pedido;
+  - em Sobre a loja, a data de cada comentário é a data do pedido avaliado; sem o nome de quem pediu, aparece "Cliente";
+  - Sobre a loja segue a mesma regra da página da loja: fora da prévia, loja sem itens mostra "Loja não encontrada".

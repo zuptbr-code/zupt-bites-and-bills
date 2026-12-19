@@ -32,6 +32,29 @@ export function storeRating(
   return { rating: formatRating(total / reviews), reviews };
 }
 
+/** A rating with a comment, as Sobre a loja shows it (tela 33). */
+export type StoreComment = {
+  number: string;
+  stars: number;
+  /** The first name of who ordered; "Cliente" when it is not known. */
+  name: string;
+  date: string;
+  comment: string;
+};
+
+/** The ratings sent in the app that have a comment, newest first. */
+export function storeComments(orders: Order[], storeSlug: string): StoreComment[] {
+  return byNewest(orders)
+    .filter((order) => order.storeSlug === storeSlug && order.rating?.comment.trim())
+    .map((order) => ({
+      number: order.number,
+      stars: order.rating?.stars ?? 0,
+      name: order.customer?.name.trim().split(/\s+/)[0] || "Cliente",
+      date: order.date,
+      comment: order.rating?.comment.trim() ?? "",
+    }));
+}
+
 /** The catalog as the screens show it: each store with its rating up to date. */
 export function withRatings(catalog: Catalog, orders: Order[]): Catalog {
   if (!orders.some((order) => order.rating)) return catalog;
