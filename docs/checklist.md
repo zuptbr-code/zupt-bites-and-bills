@@ -20,7 +20,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 10    | Perfil da loja                      | feita e publicada em 19/12/2026 |
 | 11    | A loja como site próprio            | feita e publicada em 19/12/2026 |
 | 12    | Painel da Zupt: lojas               | feita e publicada em 19/12/2026 |
-| 13    | Painel da Zupt: pedidos e problemas | a fazer                         |
+| 13    | Painel da Zupt: pedidos e problemas | feita e publicada em 19/12/2026 |
 | 14    | Conta e privacidade                 | a fazer                         |
 | 15    | Revisão final 2                     | a fazer                         |
 
@@ -279,13 +279,13 @@ Antes de cada uma, ler a linha da etapa e a tabela "O que consultar" na seção 
 
 ## Etapa 13 — Painel da Zupt: pedidos e problemas
 
-- [ ] 13.1 Pedidos (lado do dono): filtros com contagem e cartões; Pedido (lado do dono) com horários, loja, cliente, Ligar, itens, valores e divisão, entregador, conversa, avaliação e problema
-- [ ] 13.2 Problemas: Sem resposta e Respondidos; Responder (texto de até 300 letras)
-- [ ] 13.3 Cliente: aviso "A Zupt respondeu o seu relato" e "Resposta da Zupt" no acompanhamento e no Resumo
-- [ ] 13.4 Loja: "Respondido pela Zupt" e a resposta no Pedido (lado da loja)
-- [ ] 13.5 Foto do relato guardada (reduzida); relato novo volta para "Sem resposta"
-- [ ] 13.6 Barra do dono com Pedidos e Problemas (com as bolinhas); cartão "Problemas sem resposta" no Início do dono; resposta nova na Ajuda
-- [ ] Testes e build passando; telas conferidas no tamanho de celular
+- [x] 13.1 Pedidos (lado do dono): filtros com contagem e cartões; Pedido (lado do dono) com horários, loja, cliente, Ligar, itens, valores e divisão, entregador, conversa, avaliação e problema
+- [x] 13.2 Problemas: Sem resposta e Respondidos; Responder (texto de até 300 letras)
+- [x] 13.3 Cliente: aviso "A Zupt respondeu o seu relato" e "Resposta da Zupt" no acompanhamento e no Resumo
+- [x] 13.4 Loja: "Respondido pela Zupt" e a resposta no Pedido (lado da loja)
+- [x] 13.5 Foto do relato guardada (reduzida); relato novo volta para "Sem resposta"
+- [x] 13.6 Barra do dono com Pedidos e Problemas (com as bolinhas); cartão "Problemas sem resposta" no Início do dono; resposta nova na Ajuda
+- [x] Testes e build passando; telas conferidas no tamanho de celular
 
 **Como testar no celular:**
 
@@ -491,3 +491,22 @@ A partir da Etapa 9, também (conferido por último na Etapa 9, em 19/12/2026):
   - na Loja do lado do dono, a logo e o horário aparecem quando preenchidos; quando faltam, a linha mostra "Falta preencher" (também para nenhum item e nenhum entregador);
   - nas janelas "Não aprovar a loja?" e "Suspender a loja?", o Confirmar é vermelho (o que não tem volta, seção 3) e o motivo mostra quantas letras faltam, como em Sobre a loja.
 - Para os roteiros de teste: o botão final do cadastro agora é "Enviar para aprovação"; no da Etapa 5, a loja nova é aprovada antes de aparecer para o cliente (o caminho do dono está no roteiro da Etapa 12).
+- 19/12/2026 — Etapa 13 feita na branch `etapa-13` e publicada na `main`:
+  - telas novas: Pedidos do lado do dono (43, `/admin/pedidos`), Pedido do lado do dono (44, `/admin/pedidos/:numero`) e Problemas (45, `/admin/problemas`); a barra do dono ganhou Pedidos e Problemas (com a bolinha dos problemas sem resposta) e o Início do dono, o cartão "Problemas sem resposta";
+  - Pedidos: filtros Em andamento, Entregues, Recusados e cancelados e Com problema, com a contagem; Pedido do lado do dono com etapa e horários, loja e cliente (com Ligar), itens, total, forma de pagamento, conta rachada, divisão (parte da loja, parte da Zupt e taxa do entregador), entregador, conversa (só leitura), avaliação e problema; o dono não muda a etapa de nenhum pedido;
+  - Problemas: Sem resposta e Respondidos; Responder com texto obrigatório de até 300 letras; enviada, a resposta não muda mais;
+  - cliente: aviso "A Zupt respondeu o seu relato" (abre o Resumo) e "Resposta da Zupt" no acompanhamento e no Resumo; loja: "Respondido pela Zupt" com a resposta no Pedido do lado da loja;
+  - a foto do relato agora é reduzida (até 600 no lado maior) e fica guardada no aparelho; arquivo que não é foto mostra "Escolha uma foto." e foto sem espaço, "Não deu para guardar a foto. Tente outra foto."; um relato novo no mesmo pedido substitui o anterior e volta para "Sem resposta";
+  - Ajuda: "… A Zupt responde pelo sininho.";
+  - regras novas com testes em `admin.ts` (filtros, relato, resposta, aviso, divisão e horários do pedido); 136 testes automáticos passando; build passando; lint sem erros nos arquivos da etapa;
+  - conferência no tamanho de celular (360 px e 320 px), fazendo o caminho F12 inteiro com uma foto de verdade e enchendo o aparelho para ver a mensagem de falta de espaço: 59 de 59 itens funcionando;
+  - os roteiros das Etapas 2 a 7, 10, 11 e 12 e o do app instalável rodaram de novo e continuam passando (28, 47, 39, 52, 39, 123, 96, 51, 78 e 13).
+- Decisões da Etapa 13 (dentro do que o plano pede):
+  - o cartão de Pedidos mostra a hora quando o pedido é de hoje e o dia quando é de outro dia; os pedidos de exemplo só guardam o dia, então mostram "Feito em …" no lugar dos horários;
+  - a data de um problema é o dia em que o cliente enviou o relato; relatos enviados antes desta etapa usam o dia do pedido e ficam "Sem resposta";
+  - Pedido do lado do dono abre de Problemas com `?de=problemas` no endereço, para o Voltar voltar para Problemas;
+  - Pedidos e Problemas têm o mesmo Voltar às compras do Início do dono, como Lojas;
+  - a conversa só aparece no Pedido do lado do dono quando tem mensagens, como a avaliação e o problema;
+  - a janela Responder diz "O cliente recebe a resposta pelo sininho. Depois de enviada, ela não muda mais.", e o botão "Enviar resposta" usa a cor principal (não é uma das ações que pedem o vermelho na seção 3);
+  - com o relato novo, a resposta antiga deixa de aparecer para o cliente e para a loja (o aviso antigo continua no sininho).
+- Para os roteiros de teste: o da Etapa 12 contava 2 abas na barra do dono; agora conta 4.

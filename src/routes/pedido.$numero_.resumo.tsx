@@ -2,6 +2,7 @@ import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Star } from "lucide-react";
 
 import { useApp } from "@/components/AppProvider";
+import { ZuptAnswer } from "@/components/ZuptAnswer";
 import { SplitSummary } from "@/components/SplitSummary";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
@@ -132,6 +133,8 @@ function OrderSummaryPage() {
             <span className="sr-only">{rating.stars} de 5</span>
           </p>
         )}
+
+        <ZuptAnswer problem={order.problem} />
 
         <div className="mt-6 space-y-3">
           {!active ? (

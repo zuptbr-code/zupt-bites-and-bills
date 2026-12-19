@@ -15,6 +15,7 @@ import { BackIcon, ChoiceDot, ScreenHeader, backButtonClass } from "@/components
 import { StoreNotFound } from "@/components/Panel";
 import { PanelSignIn } from "@/components/SignInPrompt";
 import { SplitSummary } from "@/components/SplitSummary";
+import { ZuptAnswer } from "@/components/ZuptAnswer";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { useOrder } from "@/components/useOrder";
 import {
@@ -213,6 +214,7 @@ function StoreOrderPage() {
                 className="mt-3 max-h-56 w-full rounded-[16px] object-cover"
               />
             )}
+            <ZuptAnswer problem={order.problem} title="Respondido pela Zupt" inside />
           </section>
         )}
 

@@ -2,7 +2,7 @@ import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ChevronRight, Store as StoreIcon } from "lucide-react";
 import { z } from "zod";
 
-import { AdminGate, AdminNav, StatusChip } from "@/components/Admin";
+import { AdminGate, AdminNav, EmptyList, FilterChips, StatusChip } from "@/components/Admin";
 import { useApp } from "@/components/AppProvider";
 import { Picture } from "@/components/Picture";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
@@ -46,42 +46,28 @@ function AdminStores() {
         </Link>
       </ScreenHeader>
 
-      <div
-        role="group"
-        aria-label="Filtros"
-        className="flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]"
-      >
-        {storeFilters.map((one) => {
-          const on = one.id === filter;
-          const count = storesIn(catalog, one.id).length;
-          return (
-            <button
-              key={one.id}
-              type="button"
-              aria-pressed={on}
-              onClick={() =>
-                void navigate({
-                  to: "/admin/lojas",
-                  search: one.id === "todas" ? {} : { filtro: one.id },
-                  replace: true,
-                })
-              }
-              className={`h-11 shrink-0 rounded-full border px-4 text-[15px] font-semibold whitespace-nowrap ${on ? "border-brand bg-brand text-brand-foreground" : "border-border bg-card"}`}
-            >
-              {one.name} ({count})
-            </button>
-          );
-        })}
-      </div>
+      <FilterChips
+        options={storeFilters.map((one) => ({
+          id: one.id,
+          name: one.name,
+          count: storesIn(catalog, one.id).length,
+        }))}
+        value={filter}
+        onPick={(id) =>
+          void navigate({
+            to: "/admin/lojas",
+            search: id === "todas" ? {} : { filtro: id },
+            replace: true,
+          })
+        }
+      />
 
       <main className="px-5">
         {stores.length === 0 ? (
-          <div className="flex flex-col items-center pt-14 text-center">
-            <span className="flex size-[72px] items-center justify-center rounded-full bg-tint-mint text-brand">
-              <StoreIcon className="size-8" strokeWidth={1.75} />
-            </span>
-            <h2 className="mt-5 text-[22px] font-bold">Nenhuma loja aqui.</h2>
-          </div>
+          <EmptyList
+            icon={<StoreIcon className="size-8" strokeWidth={1.75} />}
+            text="Nenhuma loja aqui."
+          />
         ) : (
           <ul className="mt-2 divide-y divide-border">
             {stores.map((store) => {

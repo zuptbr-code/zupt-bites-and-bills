@@ -2,9 +2,17 @@
 // There is no database: the owner is whoever signs in with the owner's e-mail.
 import type { Catalog } from "./catalog";
 import { getStore, itemsOfStore } from "./catalog";
-import type { Order, OrderStatus } from "./orders";
-import { salesOf } from "./sales";
-import type { Store, StoreStatus } from "./sample-data";
+import {
+  byNewest,
+  clockTime,
+  dateLabel,
+  orderStatuses,
+  type Order,
+  type OrderStatus,
+  type Problem,
+} from "./orders";
+import { ZUPT_PERCENT, salesOf } from "./sales";
+import type { Notice, Store, StoreStatus } from "./sample-data";
 
 export type { StoreStatus } from "./sample-data";
 
@@ -123,4 +131,121 @@ export function ownerSummary(catalog: Catalog, orders: Order[]) {
 /** How many items a store lists (deleted ones left out), for the owner's store screen. */
 export function itemCount(catalog: Catalog, slug: string) {
   return itemsOfStore(slug, catalog).length;
+}
+
+// ---- Etapa 13: pedidos e problemas (fonte da verdade, seção 8: "Problemas relatados") ----
+
+/** The filters of Pedidos (tela 43), "Em andamento" first. */
+export const orderFilters = [
+  { id: "em-andamento", name: "Em andamento" },
+  { id: "entregues", name: "Entregues" },
+  { id: "recusados", name: "Recusados e cancelados" },
+  { id: "com-problema", name: "Com problema" },
+] as const;
+
+export type OrderFilter = (typeof orderFilters)[number]["id"];
+
+export function ordersIn(orders: Order[], filter: OrderFilter): Order[] {
+  const pick: Record<OrderFilter, (order: Order) => boolean> = {
+    "em-andamento": (order) => inProgress.includes(order.status),
+    entregues: (order) => order.status === "entregue",
+    recusados: (order) => order.status === "recusado" || order.status === "cancelado",
+    "com-problema": (order) => order.problem !== null,
+  };
+  return byNewest(orders.filter(pick[filter]));
+}
+
+/** "Data ou hora" of an order card: the hour for today's orders, the day for the others. */
+export function orderWhen(order: Order, today: string) {
+  const isToday = order.date === "Hoje" || order.date === today;
+  return isToday && order.times.aguardando ? order.times.aguardando : order.date;
+}
+
+export type ProblemFilter = "sem-resposta" | "respondidos";
+
+/** The filters of Problemas (tela 45), "Sem resposta" first. */
+export const problemFilters: { id: ProblemFilter; name: string }[] = [
+  { id: "sem-resposta", name: "Sem resposta" },
+  { id: "respondidos", name: "Respondidos" },
+];
+
+export function isAnswered(problem: Problem) {
+  return typeof problem.answer === "string" && problem.answer.length > 0;
+}
+
+export function problemsIn(orders: Order[], filter: ProblemFilter): Order[] {
+  return byNewest(
+    orders.filter(
+      (order) => order.problem !== null && (filter === "respondidos") === isAnswered(order.problem),
+    ),
+  );
+}
+
+/** The day a problem was sent; reports made before Etapa 13 take the order's day. */
+export function problemDate(order: Order) {
+  return order.problem?.date ?? order.date;
+}
+
+export const ANSWER_LENGTH = 300;
+
+export function checkAnswer(text: string) {
+  if (!text.trim()) return "Escreva a resposta.";
+  if (text.trim().length > ANSWER_LENGTH) {
+    return `A resposta pode ter até ${ANSWER_LENGTH} letras.`;
+  }
+  return null;
+}
+
+/**
+ * The owner answers a problem "Sem resposta" once: after that the answer does not change.
+ * Null when there is nothing to answer or the text is not right.
+ */
+export function answerProblem(order: Order, text: string): Order | null {
+  if (!order.problem || isAnswered(order.problem) || checkAnswer(text)) return null;
+  return { ...order, problem: { ...order.problem, answer: text.trim() } };
+}
+
+/** A new report replaces the one before and goes back to "Sem resposta". */
+export function newProblem(
+  problem: Pick<Problem, "reason" | "text" | "photo">,
+  now: Date,
+): Problem {
+  return { ...problem, date: dateLabel(now), answer: null };
+}
+
+/** The customer's notice: "A Zupt respondeu o seu relato", with the answer; opens the Resumo. */
+export function answerNotice(order: Order, now: Date): Notice | null {
+  if (!order.problem || !isAnswered(order.problem)) return null;
+  return {
+    id: `${order.number}-resposta`,
+    group: "Hoje",
+    title: "A Zupt respondeu o seu relato",
+    text: order.problem.answer ?? "",
+    when: clockTime(now),
+    icon: "z",
+    opens: "resumo",
+    orderNumber: order.number,
+    unread: true,
+  };
+}
+
+export function unansweredCount(orders: Order[]) {
+  return problemsIn(orders, "sem-resposta").length;
+}
+
+/** How the order's money is split (tela 44): the same 8% as Vendas; the fee goes to the courier. */
+export function orderShares(order: Order) {
+  const zuptCents = Math.round((order.itemsCents * ZUPT_PERCENT) / 100);
+  return {
+    storeCents: order.itemsCents - zuptCents,
+    zuptCents,
+    courierCents: order.deliveryCents,
+  };
+}
+
+/** "Etapa e horários": each step the order reached, with its time, in order. */
+export function orderTimeline(order: Order) {
+  return orderStatuses
+    .filter((status) => order.times[status])
+    .map((status) => ({ status, time: order.times[status] ?? "" }));
 }

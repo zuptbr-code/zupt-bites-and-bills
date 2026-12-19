@@ -13,6 +13,7 @@ import { CountBadge } from "@/components/CountBadge";
 import { OrderTrack, type OrderStep } from "@/components/OrderTrack";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { useOrder } from "@/components/useOrder";
+import { ZuptAnswer } from "@/components/ZuptAnswer";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -285,6 +286,8 @@ function OrderPage() {
           </span>
           <ChevronRight className="size-5 text-muted-foreground" strokeWidth={2.25} />
         </Link>
+
+        <ZuptAnswer problem={order.problem} />
 
         {situation === "aguardando" && (
           <button

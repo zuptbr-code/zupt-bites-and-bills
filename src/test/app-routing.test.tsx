@@ -73,6 +73,21 @@ describe("App routing", () => {
     expect(search("outra").filtro).toBeUndefined();
   });
 
+  it("matches the Painel da Zupt screens of Etapa 13", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const id = (path: string) => router.matchRoutes(path).at(-1)?.routeId;
+
+    expect(id("/admin/pedidos")).toBe("/admin/pedidos");
+    expect(id("/admin/pedidos/1042")).toBe("/admin/pedidos_/$numero");
+    expect(id("/admin/problemas")).toBe("/admin/problemas");
+    const search = (path: string, value: Record<string, string>) =>
+      router.matchRoutes(path, value).at(-1)?.search as { filtro?: string; de?: string };
+    expect(search("/admin/pedidos", { filtro: "com-problema" }).filtro).toBe("com-problema");
+    expect(search("/admin/pedidos", { filtro: "outra" }).filtro).toBeUndefined();
+    expect(search("/admin/problemas", { filtro: "respondidos" }).filtro).toBe("respondidos");
+    expect(search("/admin/pedidos/1042", { de: "problemas" }).de).toBe("problemas");
+  });
+
   it("matches the store profile screens of Etapa 10", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     const id = (path: string) => router.matchRoutes(path).at(-1)?.routeId;

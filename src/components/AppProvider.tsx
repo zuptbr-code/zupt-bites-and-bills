@@ -60,7 +60,13 @@ import {
   type StoreAddress,
   type StoreStatus,
 } from "@/lib/sample-data";
-import { isOwner as isOwnerRule, moveStoreStatus as moveStoreStatusRule } from "@/lib/admin";
+import {
+  answerNotice as answerNoticeRule,
+  answerProblem as answerProblemRule,
+  isOwner as isOwnerRule,
+  moveStoreStatus as moveStoreStatusRule,
+  newProblem as newProblemRule,
+} from "@/lib/admin";
 import {
   canOrderItem,
   createStore as createStoreRule,
@@ -135,7 +141,13 @@ type AppValue = {
   unseenMessages: (orderNumber: string, side: ChatSide) => number;
   /** Opening the conversation marks every message as seen (and the customer's message notices as read). */
   markChatSeen: (orderNumber: string, side: ChatSide) => void;
-  reportProblem: (orderNumber: string, problem: Problem) => void;
+  /** Keeps the report with its photo; false when the photo does not fit on the device. */
+  reportProblem: (
+    orderNumber: string,
+    problem: Pick<Problem, "reason" | "text" | "photo">,
+  ) => boolean;
+  /** The owner answers a problem "Sem resposta" (Etapa 13); false when it cannot go. */
+  answerProblem: (orderNumber: string, text: string) => boolean;
   notify: (title: string, text: string) => void;
   addresses: Address[];
   address: Address | undefined;
@@ -495,15 +507,9 @@ export const appDialogClass = dialogClass;
 export const appMainButtonClass = mainButtonClass;
 export const appQuietButtonClass = quietButtonClass;
 
-/** What goes on the device. The problem photo only lasts while the page is open. */
+/** What goes on the device. From Etapa 13 the problem photo is kept too (made smaller). */
 function savedValue(state: Saved) {
-  return {
-    ...state,
-    v: STATE_VERSION,
-    orders: state.orders.map((order) =>
-      order.problem ? { ...order, problem: { ...order.problem, photo: null } } : order,
-    ),
-  };
+  return { ...state, v: STATE_VERSION };
 }
 
 /**
@@ -511,8 +517,12 @@ function savedValue(state: Saved) {
  * does not go in (seção 8, Fotos). When the device storage is blocked, it always fits.
  */
 function catalogFits(state: Saved, catalog: Catalog) {
+  return stateFits({ ...state, catalog });
+}
+
+function stateFits(state: Saved) {
   const device = deviceStore();
-  return !device || saveSaved(device, savedValue({ ...state, catalog }));
+  return !device || saveSaved(device, savedValue(state));
 }
 
 export function AppProvider({ children }: { children: ReactNode }) {
@@ -564,21 +574,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!ready) return;
     const follow = (event: StorageEvent) => {
       if (event.key !== STATE_KEY || event.newValue === null) return;
-      const incoming = readState(event.newValue);
-      setState((current) => ({
-        ...incoming,
-        // The problem photo is not saved: this tab keeps the one it is showing.
-        orders: incoming.orders.map((order) => {
-          const mine = current.orders.find((item) => item.number === order.number)?.problem;
-          return order.problem &&
-            !order.problem.photo &&
-            mine?.photo &&
-            mine.reason === order.problem.reason &&
-            mine.text === order.problem.text
-            ? { ...order, problem: { ...order.problem, photo: mine.photo } }
-            : order;
-        }),
-      }));
+      setState(readState(event.newValue));
     };
     window.addEventListener("storage", follow);
     return () => window.removeEventListener("storage", follow);
@@ -721,8 +717,29 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const reportProblem = useCallback(
-    (orderNumber: string, problem: Problem) => {
-      updateOrder(orderNumber, (order) => ({ ...order, problem }));
+    (orderNumber: string, problem: Pick<Problem, "reason" | "text" | "photo">) => {
+      const report = newProblemRule(problem, new Date());
+      const orders = state.orders.map((order) =>
+        order.number === orderNumber ? { ...order, problem: report } : order,
+      );
+      // A photo that does not fit on the device does not go in (seção 8, Fotos).
+      if (report.photo && !stateFits({ ...state, orders })) return false;
+      return updateOrder(orderNumber, (order) => ({ ...order, problem: report })) !== null;
+    },
+    [state, updateOrder],
+  );
+
+  const answerProblem = useCallback(
+    (orderNumber: string, text: string) => {
+      const answered = updateOrder(orderNumber, (order) => answerProblemRule(order, text));
+      const notice = answered ? answerNoticeRule(answered, new Date()) : null;
+      if (!notice) return false;
+      setState((current) => ({
+        ...current,
+        notices: [notice, ...current.notices.filter((item) => item.id !== notice.id)],
+        unread: [notice.id, ...current.unread.filter((id) => id !== notice.id)],
+      }));
+      return true;
     },
     [updateOrder],
   );
@@ -990,6 +1007,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       unseenMessages,
       markChatSeen,
       reportProblem,
+      answerProblem,
       notify,
       addresses,
       address,
@@ -1050,6 +1068,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       unseenMessages,
       markChatSeen,
       reportProblem,
+      answerProblem,
       notify,
       addresses,
       address,

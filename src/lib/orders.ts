@@ -37,8 +37,18 @@ export const statusName: Record<OrderStatus, string> = {
 
 export type Courier = { name: string; phone: string };
 export type Rating = { stars: number; comment: string };
-/** The photo lives only while the page is open; it is never saved. */
-export type Problem = { reason: string; text: string; photo: string | null };
+/**
+ * What the customer reported (tela 12). From Etapa 13 the photo is kept, made smaller, and
+ * the Zupt's answer ("Respondido") stays with it; null means "Sem resposta".
+ */
+export type Problem = {
+  reason: string;
+  text: string;
+  photo: string | null;
+  /** The day it was sent ("19 de dezembro"); older reports take the order's date. */
+  date?: string;
+  answer?: string | null;
+};
 
 /** The split bill as it was when the order was placed. */
 export type OrderSplit = {

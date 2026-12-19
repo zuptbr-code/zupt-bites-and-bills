@@ -31,7 +31,7 @@ const questions = [
   {
     question: "Meu pedido veio errado. E agora?",
     answer:
-      "Abra o pedido e toque em Tive um problema. Conte o que houve e, se puder, mande uma foto.",
+      "Abra o pedido e toque em Tive um problema. Conte o que houve e, se puder, mande uma foto. A Zupt responde pelo sininho.",
   },
   {
     question: "Como funciona a conta rachada?",

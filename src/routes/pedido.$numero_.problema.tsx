@@ -1,14 +1,17 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { Camera, Check, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
 import { useApp } from "@/components/AppProvider";
 import { boxClass } from "@/components/Field";
+import { PhotoError } from "@/components/PhotoUpload";
 import { BackIcon, ChoiceDot, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { useOrder } from "@/components/useOrder";
 import { pageHead } from "@/lib/head";
 import { isActive } from "@/lib/orders";
+import { deviceStore, roomFor } from "@/lib/storage";
+import { NO_ROOM, reducePhoto } from "@/lib/upload";
 
 export const Route = createFileRoute("/pedido/$numero_/problema")({
   loader: ({ params }) => ({ numero: params.numero }),
@@ -24,18 +27,11 @@ function ProblemPage() {
   const [reason, setReason] = useState<string | null>(null);
   const [text, setText] = useState("");
   const [photo, setPhoto] = useState<string | null>(null);
+  const [photoError, setPhotoError] = useState("");
   const [sent, setSent] = useState(false);
-  const sentRef = useRef(false);
   const { ready, reportProblem } = useApp();
   const order = useOrder(numero);
   const inProgress = order ? isActive(order) : false;
-
-  // A photo that was not sent is released when it changes; a sent one stays with the order.
-  useEffect(() => {
-    return () => {
-      if (photo && !sentRef.current) URL.revokeObjectURL(photo);
-    };
-  }, [photo]);
 
   if (!ready) return null;
   if (!order) {
@@ -137,7 +133,10 @@ function ProblemPage() {
             <button
               type="button"
               aria-label="Tirar a foto"
-              onClick={() => setPhoto(null)}
+              onClick={() => {
+                setPhoto(null);
+                setPhotoError("");
+              }}
               className="absolute -top-2 -right-2 flex size-11 items-center justify-center rounded-full bg-brand text-brand-foreground ring-[3px] ring-card"
             >
               <X className="size-5" strokeWidth={2.5} />
@@ -151,13 +150,22 @@ function ProblemPage() {
               type="file"
               accept="image/*"
               className="sr-only"
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                if (file && file.type.startsWith("image/")) setPhoto(URL.createObjectURL(file));
+              onChange={async (event) => {
+                const input = event.currentTarget;
+                const file = input.files?.[0];
+                input.value = "";
+                if (!file) return;
+                // Made smaller before it is kept, like the store photos (seção 8, Fotos).
+                const result = await reducePhoto(file, "relato");
+                if (!result.ok) return setPhotoError(result.error);
+                if (!roomFor(deviceStore(), result.url)) return setPhotoError(NO_ROOM);
+                setPhotoError("");
+                setPhoto(result.url);
               }}
             />
           </label>
         )}
+        <PhotoError message={photoError} />
       </main>
 
       <div className="fixed bottom-0 left-1/2 z-20 w-full max-w-[480px] -translate-x-1/2 border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
@@ -166,8 +174,9 @@ function ProblemPage() {
           disabled={reason === null || (reason === "Outro" && text.trim().length === 0)}
           onClick={() => {
             if (!reason) return;
-            sentRef.current = true;
-            reportProblem(numero, { reason, text: text.trim(), photo });
+            if (!reportProblem(numero, { reason, text: text.trim(), photo })) {
+              return setPhotoError(NO_ROOM);
+            }
             setSent(true);
           }}
           className="h-[58px] w-full rounded-full bg-primary text-[17px] font-bold text-primary-foreground disabled:bg-muted disabled:text-muted-foreground"

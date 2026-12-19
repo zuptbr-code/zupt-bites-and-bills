@@ -1,10 +1,11 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ChevronRight, Clock } from "lucide-react";
+import { ChevronRight, Clock, MessageCircleWarning } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { AdminGate, AdminNav } from "@/components/Admin";
 import { useApp } from "@/components/AppProvider";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
-import { ownerSummary } from "@/lib/admin";
+import { ownerSummary, unansweredCount } from "@/lib/admin";
 import { formatBRL } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
 import { ZUPT_PERCENT } from "@/lib/sales";
@@ -26,6 +27,7 @@ function AdminHomePage() {
 function AdminHome() {
   const { catalog, orders } = useApp();
   const summary = ownerSummary(catalog, orders);
+  const unanswered = unansweredCount(orders);
   const rows: [string, string][] = [
     ["Vendido em itens", formatBRL(summary.itemsCents)],
     ["Pedidos entregues", String(summary.delivered)],
@@ -55,39 +57,80 @@ function AdminHome() {
           </dl>
         </section>
 
-        <Link
+        <HomeCard
           to="/admin/lojas"
           search={{ filtro: "aguardando" }}
-          className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 rounded-3xl border border-border p-[18px]"
-        >
-          <span className="flex size-12 items-center justify-center rounded-2xl bg-tint-pink text-secondary-foreground">
-            <Clock className="size-6" strokeWidth={2} />
-          </span>
-          <span className="min-w-0 leading-snug">
-            <span className="block text-lg font-bold">Aguardando aprovação</span>
-            <span className="block text-[15px] text-muted-foreground">
-              {summary.waiting === 0
-                ? "Nenhuma loja esperando"
-                : summary.waiting === 1
-                  ? "1 loja esperando"
-                  : `${summary.waiting} lojas esperando`}
-            </span>
-          </span>
-          <span className="flex items-center gap-2">
-            {summary.waiting > 0 && (
-              <span
-                aria-hidden
-                className="flex size-7 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground"
-              >
-                {summary.waiting}
-              </span>
-            )}
-            <ChevronRight className="size-5 text-muted-foreground" strokeWidth={2.25} />
-          </span>
-        </Link>
+          icon={<Clock className="size-6" strokeWidth={2} />}
+          title="Aguardando aprovação"
+          count={summary.waiting}
+          text={
+            summary.waiting === 0
+              ? "Nenhuma loja esperando"
+              : summary.waiting === 1
+                ? "1 loja esperando"
+                : `${summary.waiting} lojas esperando`
+          }
+        />
+        <HomeCard
+          to="/admin/problemas"
+          icon={<MessageCircleWarning className="size-6" strokeWidth={2} />}
+          title="Problemas sem resposta"
+          count={unanswered}
+          text={
+            unanswered === 0
+              ? "Nenhum problema esperando"
+              : unanswered === 1
+                ? "1 problema esperando"
+                : `${unanswered} problemas esperando`
+          }
+        />
       </main>
 
       <AdminNav active="inicio" />
     </div>
+  );
+}
+
+/** A card of the Início do dono that opens the list of what is waiting. */
+function HomeCard({
+  to,
+  search,
+  icon,
+  title,
+  count,
+  text,
+}: {
+  to: "/admin/lojas" | "/admin/problemas";
+  search?: { filtro: "aguardando" };
+  icon: ReactNode;
+  title: string;
+  count: number;
+  text: string;
+}) {
+  return (
+    <Link
+      to={to}
+      {...(search ? { search } : {})}
+      className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 rounded-3xl border border-border p-[18px]"
+    >
+      <span className="flex size-12 items-center justify-center rounded-2xl bg-tint-pink text-secondary-foreground">
+        {icon}
+      </span>
+      <span className="min-w-0 leading-snug">
+        <span className="block text-lg font-bold">{title}</span>
+        <span className="block text-[15px] text-muted-foreground">{text}</span>
+      </span>
+      <span className="flex items-center gap-2">
+        {count > 0 && (
+          <span
+            aria-hidden
+            className="flex size-7 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground"
+          >
+            {count}
+          </span>
+        )}
+        <ChevronRight className="size-5 text-muted-foreground" strokeWidth={2.25} />
+      </span>
+    </Link>
   );
 }

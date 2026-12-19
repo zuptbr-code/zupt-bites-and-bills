@@ -1,17 +1,32 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  ANSWER_LENGTH,
   OWNER_EMAIL,
   REASON_LENGTH,
+  answerNotice,
+  answerProblem,
   canMoveStatus,
+  checkAnswer,
   checkReason,
+  isAnswered,
   isOwner,
   itemCount,
   moveStoreStatus,
+  newProblem,
+  orderFilters,
+  orderShares,
+  orderTimeline,
+  orderWhen,
+  ordersIn,
   ownerSummary,
+  problemDate,
+  problemFilters,
+  problemsIn,
   storeFilters,
   storesIn,
   takesOwnerEmail,
+  unansweredCount,
 } from "@/lib/admin";
 import {
   createStore,
@@ -168,5 +183,123 @@ describe("dono da Zupt (fonte da verdade, seção 8)", () => {
       available: true,
     });
     expect(saved && itemCount(saved.catalog, made.slug)).toBe(1);
+  });
+});
+
+describe("pedidos e problemas do dono (Etapa 13)", () => {
+  const going = sampleOrders.find((one) => one.number === "1042")!;
+  const reported = (number: string, answer?: string | null) => {
+    const order = sampleOrders.find((one) => one.number === number)!;
+    return {
+      ...order,
+      problem: {
+        ...newProblem({ reason: "Veio faltando", text: "Faltou a batata.", photo: null }, now),
+        ...(answer === undefined ? {} : { answer }),
+      },
+    };
+  };
+  const now = new Date("2026-12-19T20:15:00");
+
+  it("filtros de Pedidos: em andamento, entregues, recusados e cancelados, com problema", () => {
+    const orders = [...sampleOrders.filter((o) => o.number !== "1031"), reported("1031")];
+    expect(orderFilters.map((f) => f.id)[0]).toBe("em-andamento");
+    expect(ordersIn(orders, "em-andamento").map((o) => o.number)).toEqual(["1042"]);
+    expect(ordersIn(orders, "entregues").map((o) => o.number)).toEqual(["1031", "1024", "1017"]);
+    expect(ordersIn(orders, "recusados")).toHaveLength(0);
+    expect(ordersIn(orders, "com-problema").map((o) => o.number)).toEqual(["1031"]);
+    const cancelled = { ...going, number: "1050", status: "cancelado" as const };
+    expect(ordersIn([cancelled], "recusados").map((o) => o.number)).toEqual(["1050"]);
+  });
+
+  it("cartão do pedido: a hora para os de hoje, o dia para os outros", () => {
+    const today = { ...going, date: "19 de dezembro", times: { aguardando: "19:10" } };
+    expect(orderWhen(today, "19 de dezembro")).toBe("19:10");
+    expect(orderWhen(today, "20 de dezembro")).toBe("19 de dezembro");
+    const old = sampleOrders.find((o) => o.number === "1024")!;
+    expect(orderWhen(old, "19 de dezembro")).toBe(old.date);
+  });
+
+  it("relato novo fica Sem resposta, com a data em que foi enviado", () => {
+    const report = newProblem(
+      { reason: "Não chegou", text: "", photo: "data:image/jpeg;base64,AA" },
+      now,
+    );
+    expect(report).toEqual({
+      reason: "Não chegou",
+      text: "",
+      photo: "data:image/jpeg;base64,AA",
+      date: "19 de dezembro",
+      answer: null,
+    });
+    expect(isAnswered(report)).toBe(false);
+  });
+
+  it("responder: texto obrigatório, até 300 letras, e não muda mais", () => {
+    expect(checkAnswer("  ")).toBe("Escreva a resposta.");
+    expect(checkAnswer("a".repeat(ANSWER_LENGTH + 1))).toBe("A resposta pode ter até 300 letras.");
+    expect(checkAnswer("a".repeat(ANSWER_LENGTH))).toBeNull();
+    const order = reported("1031");
+    expect(answerProblem(order, "")).toBeNull();
+    const answered = answerProblem(order, "  Vamos devolver o valor da batata. ")!;
+    expect(answered.problem).toMatchObject({ answer: "Vamos devolver o valor da batata." });
+    expect(isAnswered(answered.problem!)).toBe(true);
+    expect(answerProblem(answered, "Outra resposta")).toBeNull();
+    expect(answerProblem(going, "Sem relato")).toBeNull();
+  });
+
+  it("aviso do cliente: A Zupt respondeu o seu relato, com a resposta, abre o Resumo", () => {
+    expect(answerNotice(reported("1031"), now)).toBeNull();
+    const answered = answerProblem(reported("1031"), "Vamos devolver o valor.")!;
+    expect(answerNotice(answered, now)).toMatchObject({
+      id: "1031-resposta",
+      title: "A Zupt respondeu o seu relato",
+      text: "Vamos devolver o valor.",
+      opens: "resumo",
+      orderNumber: "1031",
+      when: "20:15",
+      unread: true,
+    });
+  });
+
+  it("Problemas: Sem resposta e Respondidos; um relato novo volta para Sem resposta", () => {
+    const answered = answerProblem(reported("1031"), "Resolvido.")!;
+    const orders = [answered, reported("1024")];
+    expect(problemFilters[0]?.id).toBe("sem-resposta");
+    expect(problemsIn(orders, "sem-resposta").map((o) => o.number)).toEqual(["1024"]);
+    expect(problemsIn(orders, "respondidos").map((o) => o.number)).toEqual(["1031"]);
+    expect(unansweredCount(orders)).toBe(1);
+    const again = {
+      ...answered,
+      problem: newProblem({ reason: "Outro", text: "De novo.", photo: null }, now),
+    };
+    expect(problemsIn([again], "sem-resposta").map((o) => o.number)).toEqual(["1031"]);
+  });
+
+  it("relato antigo (antes da Etapa 13) fica Sem resposta e usa o dia do pedido", () => {
+    const old = sampleOrders.find((o) => o.number === "1024")!;
+    const withOld = { ...old, problem: { reason: "Veio errado", text: "", photo: null } };
+    expect(isAnswered(withOld.problem)).toBe(false);
+    expect(problemDate(withOld)).toBe(old.date);
+    expect(unansweredCount([withOld])).toBe(1);
+  });
+
+  it("divisão do pedido: parte da loja, 8% da Zupt e taxa do entregador", () => {
+    const order = going;
+    const shares = orderShares(order);
+    expect(shares.zuptCents).toBe(Math.round(order.itemsCents * 0.08));
+    expect(shares.storeCents + shares.zuptCents).toBe(order.itemsCents);
+    expect(shares.courierCents).toBe(order.deliveryCents);
+  });
+
+  it("etapa e horários na ordem das etapas", () => {
+    const order = {
+      ...going,
+      times: { saiu: "19:40", aguardando: "19:10", aceito: "19:12" },
+    };
+    expect(orderTimeline(order)).toEqual([
+      { status: "aguardando", time: "19:10" },
+      { status: "aceito", time: "19:12" },
+      { status: "saiu", time: "19:40" },
+    ]);
   });
 });
