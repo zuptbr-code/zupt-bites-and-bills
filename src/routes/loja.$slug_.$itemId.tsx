@@ -7,7 +7,7 @@ import { boxClass } from "@/components/Field";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { formatBRL, itemTotalCents } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
-import { canOrderItem, getItem, getStore } from "@/lib/catalog";
+import { canOrderItem, getItem, getStore, storeShows } from "@/lib/catalog";
 import type { MenuItem, Store } from "@/lib/sample-data";
 import { Picture } from "@/components/Picture";
 
@@ -40,7 +40,14 @@ function ItemPage() {
   const { ready, catalog } = useApp();
   const store = getStore(slug, catalog);
   const item = getItem(itemId, catalog);
-  if (!store || !item || item.removed || item.storeSlug !== store.slug) {
+  // An item of a store the customers cannot see is not found either (seção 8).
+  if (
+    !store ||
+    !storeShows(store, catalog) ||
+    !item ||
+    item.removed ||
+    item.storeSlug !== store.slug
+  ) {
     return ready ? (
       <ScreenNotFound title="Item não encontrado" text="Este item não está no cardápio da loja." />
     ) : (

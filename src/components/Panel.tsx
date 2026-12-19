@@ -60,10 +60,12 @@ export function OnOff({
   on,
   label,
   onChange,
+  disabled = false,
 }: {
   on: boolean;
   label: string;
   onChange: (on: boolean) => void;
+  disabled?: boolean;
 }) {
   return (
     <button
@@ -71,8 +73,9 @@ export function OnOff({
       role="switch"
       aria-checked={on}
       aria-label={label}
+      disabled={disabled}
       onClick={() => onChange(!on)}
-      className={`relative h-8 w-[52px] shrink-0 rounded-full transition-colors ${on ? "bg-brand" : "bg-muted-foreground/35"}`}
+      className={`relative h-8 w-[52px] shrink-0 rounded-full transition-colors disabled:opacity-40 ${on ? "bg-brand" : "bg-muted-foreground/35"}`}
     >
       <span
         aria-hidden
@@ -100,8 +103,45 @@ export function OpenSwitch({ store }: { store: Store }) {
       <OnOff
         on={store.open}
         label="Receber pedidos"
+        // Only a store approved by the Zupt can open (seção 8, Situação da loja).
+        disabled={store.status !== "aprovada"}
         onChange={(open) => setStoreOpen(store.slug, open)}
       />
+    </div>
+  );
+}
+
+/**
+ * The banner on top of the 4 panel tabs while the store is not approved (seção 8). In
+ * Dados da loja, a store that was not approved can ask for a new review.
+ */
+export function StatusBanner({
+  store,
+  canAskReview = false,
+}: {
+  store: Store;
+  canAskReview?: boolean;
+}) {
+  const { moveStoreStatus } = useApp();
+  if (store.status === "aprovada") return null;
+  const text =
+    store.status === "aguardando"
+      ? "Sua loja está esperando a aprovação da Zupt. Enquanto isso, monte os itens e o perfil."
+      : store.status === "nao-aprovada"
+        ? `A Zupt não aprovou a sua loja: ${store.statusReason}`
+        : `A Zupt suspendeu a sua loja: ${store.statusReason}`;
+  return (
+    <div role="status" className="mb-3 rounded-3xl bg-background p-4 text-[15px]">
+      <p>{text}</p>
+      {canAskReview && store.status === "nao-aprovada" && (
+        <button
+          type="button"
+          onClick={() => moveStoreStatus(store.slug, "aguardando", "loja")}
+          className="mt-3 flex h-12 w-full items-center justify-center rounded-full bg-secondary text-base font-bold text-secondary-foreground"
+        >
+          Pedir nova análise
+        </button>
+      )}
     </div>
   );
 }

@@ -54,9 +54,17 @@ export function itemsOfStore(slug: string, catalog: Catalog = current) {
   return catalog.items.filter((item) => item.storeSlug === slug && !item.removed);
 }
 
-/** The stores the customer sees: a new store only shows once it has at least one item. */
+/**
+ * Whether customers can see the store (lists, search, favorites and its link): approved by
+ * the Zupt and with at least one item (seção 8).
+ */
+export function storeShows(store: Store, catalog: Catalog = current) {
+  return store.status === "aprovada" && itemsOfStore(store.slug, catalog).length > 0;
+}
+
+/** The stores the customer sees. */
 export function visibleStores(catalog: Catalog = current) {
-  return catalog.stores.filter((store) => itemsOfStore(store.slug, catalog).length > 0);
+  return catalog.stores.filter((store) => storeShows(store, catalog));
 }
 
 export function couriersOf(slug: string, catalog: Catalog = current) {
@@ -66,7 +74,7 @@ export function couriersOf(slug: string, catalog: Catalog = current) {
 /** Whether an item can go into the bag right now. */
 export function canOrderItem(item: MenuItem, catalog: Catalog = current) {
   const store = getStore(item.storeSlug, catalog);
-  return Boolean(store?.open && item.available && !item.removed);
+  return Boolean(store?.status === "aprovada" && store.open && item.available && !item.removed);
 }
 
 /** The sections of a store that have items, in the store's order. */
@@ -293,7 +301,9 @@ function uniqueId(base: string, taken: string[], fallback: string) {
   return id;
 }
 
+/** Only an approved store can open (seção 8); closing is always allowed. */
 export function setStoreOpen(catalog: Catalog, slug: string, open: boolean): Catalog {
+  if (open && getStore(slug, catalog)?.status !== "aprovada") return catalog;
   return {
     ...catalog,
     stores: catalog.stores.map((store) => (store.slug === slug ? { ...store, open } : store)),
@@ -375,8 +385,9 @@ export function saveStoreHours(catalog: Catalog, slug: string, week: WeekHours) 
 }
 
 /**
- * A new store starts closed, with no items, no logo, no capa, no hours, no "Sobre" and no
- * couriers, with the address and the phone of the cadastro (seção 8, "Loja nova").
+ * A new store starts closed and "Aguardando aprovação", with no items, no logo, no capa,
+ * no hours, no "Sobre" and no couriers, with the address and the phone of the cadastro
+ * (seção 8, "Loja nova").
  */
 export function createStore(
   catalog: Catalog,
@@ -403,6 +414,9 @@ export function createStore(
     about: "",
     ...placeChanges(place),
     hours: null,
+    // Etapa 12: a new store waits for the Zupt's approval.
+    status: "aguardando",
+    statusReason: "",
   };
   return {
     catalog: {

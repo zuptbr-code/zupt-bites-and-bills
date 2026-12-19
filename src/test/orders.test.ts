@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { moveStoreStatus } from "@/lib/admin";
 import { addFriend, noSplit, replaceCart, setFriendPaid, setFriendUnits } from "@/lib/cart";
 import {
   addMinutes,
@@ -21,6 +22,7 @@ import {
   storeMoves,
   type Order,
 } from "@/lib/orders";
+import { sampleCatalog, setCurrentCatalog } from "@/lib/catalog";
 import { sampleOrders } from "@/lib/sample-data";
 
 const at = (time: string) => new Date(`2026-12-18T${time}:00`);
@@ -270,5 +272,24 @@ describe("pedido com conta rachada", () => {
     const order = placed();
     expect(order.split).toBeUndefined();
     expect(chargeAtDelivery(order)).toBe(order.totalCents);
+  });
+});
+
+describe("store situation and orders (Etapa 12)", () => {
+  it("refuses an order from a store that is not approved", () => {
+    const suspended = moveStoreStatus(
+      sampleCatalog,
+      "brasa-do-bairro",
+      "suspensa",
+      "dono",
+      "Reclamações de atraso.",
+    )!;
+    setCurrentCatalog(suspended);
+    try {
+      expect(() => placed()).toThrow();
+    } finally {
+      setCurrentCatalog(sampleCatalog);
+    }
+    expect(placed().status).toBe("aguardando");
   });
 });

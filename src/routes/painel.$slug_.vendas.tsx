@@ -2,7 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { ChevronRight, Wallet } from "lucide-react";
 
 import { useApp } from "@/components/AppProvider";
-import { PanelNav, StoreNotFound } from "@/components/Panel";
+import { PanelNav, StatusBanner, StoreNotFound } from "@/components/Panel";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { PanelSignIn } from "@/components/SignInPrompt";
 import { formatBRL } from "@/lib/cart";
@@ -38,6 +38,7 @@ function SalesPage() {
       </ScreenHeader>
 
       <main className="px-5">
+        <StatusBanner store={store} />
         <section aria-label="Resumo" className="rounded-3xl bg-tint-mint p-[18px]">
           <p className="text-[15px] font-semibold text-brand">
             {count === 1 ? "1 pedido entregue" : `${count} pedidos entregues`}

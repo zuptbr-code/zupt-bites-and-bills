@@ -18,15 +18,16 @@ import { useApp } from "@/components/AppProvider";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { formatBRL, formatFee } from "@/lib/cart";
 import { type MenuItem, type Store } from "@/lib/sample-data";
-import { canOrderItem, getStore, itemsOfStore, sectionsWithItems } from "@/lib/catalog";
+import { canOrderItem, getStore, itemsOfStore, sectionsWithItems, storeShows } from "@/lib/catalog";
 import { searchStore } from "@/lib/search";
 import { Picture } from "@/components/Picture";
 import { useShareStore } from "@/components/useShareStore";
 import { todayText } from "@/lib/hours";
-import { isPreview } from "@/lib/preview";
+import { PREVIEW_FROM_ADMIN, previewFrom, type PreviewFrom } from "@/lib/preview";
 
 export const Route = createFileRoute("/loja/$slug")({
-  // "?previa=painel": the store as the customers see it, opened from the store panel (tela 3).
+  // "?previa=painel" (store panel, tela 3) or "?previa=zupt" (Painel da Zupt, tela 42): the store
+  // as the customers see it.
   validateSearch: z.object({ previa: z.string().optional().catch(undefined) }),
   // The store is looked up on the screen too: stores made in this tab only exist there.
   loader: ({ params }) => ({ store: getStore(params.slug) }),
@@ -59,22 +60,24 @@ const roundButton = "flex size-11 items-center justify-center rounded-full bg-ca
 function StorePage() {
   const { slug } = Route.useParams();
   const { previa } = Route.useSearch();
-  const preview = isPreview(previa);
+  const from = previewFrom(previa);
+  const preview = from !== null;
   const { ready, catalog } = useApp();
   const store = getStore(slug, catalog);
-  // A store only shows to customers once it has at least one item (seção 8); the preview
+  // Customers only see an approved store with at least one item (seção 8); the preview
   // opens in any case.
-  if (!store || (!preview && itemsOfStore(slug, catalog).length === 0)) {
+  if (!store || (!preview && !storeShows(store, catalog))) {
     return ready ? (
       <ScreenNotFound title="Loja não encontrada" text="Esta loja não está no Zupt." />
     ) : (
       <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card" />
     );
   }
-  return <StoreScreen store={store} preview={preview} />;
+  return <StoreScreen store={store} from={from} />;
 }
 
-function StoreScreen({ store, preview }: { store: Store; preview: boolean }) {
+function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }) {
+  const preview = from !== null;
   const { cart, totals, add, favorites, toggleFavorite, catalog } = useApp();
   const share = useShareStore();
   const today = todayText(store.hours, new Date());
@@ -190,7 +193,16 @@ function StoreScreen({ store, preview }: { store: Store; preview: boolean }) {
           className="h-60 w-full object-cover"
         />
         <div className="absolute inset-x-5 top-5 flex justify-between">
-          {preview ? (
+          {from === PREVIEW_FROM_ADMIN ? (
+            <Link
+              to="/admin/lojas/$loja"
+              params={{ loja: store.slug }}
+              aria-label="Voltar"
+              className={roundButton}
+            >
+              <ArrowLeft className="size-5" strokeWidth={2.25} />
+            </Link>
+          ) : preview ? (
             <Link
               to="/painel/$slug/dados"
               params={{ slug: store.slug }}
@@ -289,7 +301,7 @@ function StoreScreen({ store, preview }: { store: Store; preview: boolean }) {
           <Link
             to="/loja/$slug/sobre"
             params={{ slug: store.slug }}
-            search={preview ? { previa: "painel" } : {}}
+            search={from ? { previa: from } : {}}
             className="flex h-8 items-center font-semibold text-secondary-foreground"
           >
             Sobre a loja

@@ -202,8 +202,8 @@ function NewStorePage() {
               ))}
             </dl>
             <p className="text-base text-muted-foreground">
-              A loja começa fechada e sem itens. Depois de criar, adicione os itens e abra a loja em
-              Dados.
+              A loja começa fechada e sem itens, esperando a aprovação da Zupt. Enquanto isso, monte
+              os itens e o perfil.
             </p>
           </>
         )}
@@ -215,7 +215,7 @@ function NewStorePage() {
           onClick={step === LAST ? create : next}
           className="flex h-[58px] w-full items-center justify-center rounded-full bg-primary text-[17px] font-bold text-primary-foreground"
         >
-          {step === LAST ? "Criar loja" : "Continuar"}
+          {step === LAST ? "Enviar para aprovação" : "Continuar"}
         </button>
         {step > 1 && (
           <button

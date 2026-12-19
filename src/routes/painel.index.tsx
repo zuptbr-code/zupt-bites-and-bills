@@ -1,6 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ChevronRight, Plus } from "lucide-react";
 
+import { StatusChip } from "@/components/Admin";
 import { useApp } from "@/components/AppProvider";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { PanelSignIn } from "@/components/SignInPrompt";
@@ -59,6 +60,11 @@ function StoresPanelPage() {
                           : `${count} pedidos novos`}
                       {!store.open && " · Fechada"}
                     </span>
+                    {store.status !== "aprovada" && (
+                      <span className="mt-1 block">
+                        <StatusChip status={store.status} />
+                      </span>
+                    )}
                   </span>
                   <span className="flex items-center gap-2">
                     {count > 0 && (

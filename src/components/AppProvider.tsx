@@ -58,7 +58,9 @@ import {
   type Notice,
   type Store,
   type StoreAddress,
+  type StoreStatus,
 } from "@/lib/sample-data";
+import { isOwner as isOwnerRule, moveStoreStatus as moveStoreStatusRule } from "@/lib/admin";
 import {
   canOrderItem,
   createStore as createStoreRule,
@@ -152,6 +154,8 @@ type AppValue = {
   signedIn: boolean;
   /** Any valid e-mail and password enter: there is no database to check them. */
   signIn: (email: string) => void;
+  /** Signed in with the owner's e-mail: the Perfil shows the Painel da Zupt (Etapa 12). */
+  isOwner: boolean;
   signInWithGoogle: () => void;
   signUp: (profile: Profile) => void;
   signOut: () => void;
@@ -168,6 +172,8 @@ type AppValue = {
   /** Stores, items and couriers as the stores edit them (seção 8, F6), with each rating up to date. */
   catalog: Catalog;
   setStoreOpen: (slug: string, open: boolean) => void;
+  /** Aprovar, Não aprovar, Suspender, Reativar (owner) or Pedir nova análise (store). */
+  moveStoreStatus: (slug: string, to: StoreStatus, by: "dono" | "loja", reason?: string) => boolean;
   /** Saves "Entrega e entregadores"; false when a field is wrong. */
   saveStore: (slug: string, form: StoreForm, couriers: Courier[]) => boolean;
   /** Saves "Perfil da loja" (logo and capa included). */
@@ -271,8 +277,15 @@ function readStoreProfile(store: Store): Store {
     address: readAddress(raw.address),
     phone: typeof raw.phone === "string" ? raw.phone : "",
     hours: readWeek(raw.hours),
+    // Stores made in tests before Etapa 12 stay approved: nothing disappears (seção 8).
+    status: storeStatuses.includes(raw.status as StoreStatus)
+      ? (raw.status as StoreStatus)
+      : "aprovada",
+    statusReason: typeof raw.statusReason === "string" ? raw.statusReason : "",
   };
 }
+
+const storeStatuses: StoreStatus[] = ["aguardando", "aprovada", "nao-aprovada", "suspensa"];
 
 /** The saved catalog, or null when it is missing or damaged. */
 function readCatalog(value: unknown): Catalog | null {
@@ -874,6 +887,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
       changeCatalog((current) => setStoreOpenRule(current, slug, open)),
     [changeCatalog],
   );
+  const moveStoreStatus = useCallback(
+    (slug: string, to: StoreStatus, by: "dono" | "loja", reason = "") => {
+      const next = moveStoreStatusRule(savedCatalog, slug, to, by, reason);
+      if (!next) return false;
+      changeCatalog(() => next);
+      return true;
+    },
+    [savedCatalog, changeCatalog],
+  );
+  const isOwner = isOwnerRule(signedIn, profile.email);
   const saveStore = useCallback(
     (slug: string, form: StoreForm, couriers: Courier[]) => {
       const next = saveStoreRule(savedCatalog, slug, form, couriers);
@@ -983,6 +1006,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       profile,
       signedIn,
       signIn,
+      isOwner,
       signInWithGoogle,
       signUp,
       signOut,
@@ -991,6 +1015,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       toggleFavorite,
       catalog,
       setStoreOpen,
+      moveStoreStatus,
       saveStore,
       saveStoreProfile,
       saveStorePlace,
@@ -1041,6 +1066,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       profile,
       signedIn,
       signIn,
+      isOwner,
       signInWithGoogle,
       signUp,
       signOut,
@@ -1049,6 +1075,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       toggleFavorite,
       catalog,
       setStoreOpen,
+      moveStoreStatus,
       saveStore,
       saveStoreProfile,
       saveStorePlace,

@@ -19,7 +19,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 9     | Ajustes do que já existe            | feita e publicada em 19/12/2026 |
 | 10    | Perfil da loja                      | feita e publicada em 19/12/2026 |
 | 11    | A loja como site próprio            | feita e publicada em 19/12/2026 |
-| 12    | Painel da Zupt: lojas               | a fazer                         |
+| 12    | Painel da Zupt: lojas               | feita e publicada em 19/12/2026 |
 | 13    | Painel da Zupt: pedidos e problemas | a fazer                         |
 | 14    | Conta e privacidade                 | a fazer                         |
 | 15    | Revisão final 2                     | a fazer                         |
@@ -259,15 +259,15 @@ Antes de cada uma, ler a linha da etapa e a tabela "O que consultar" na seção 
 
 ## Etapa 12 — Painel da Zupt: lojas
 
-- [ ] 12.1 Conta do dono (`dono@exemplo.com`): o Perfil mostra "Painel da Zupt"; nas outras contas, não aparece; Criar conta e Editar perfil não aceitam o e-mail do dono
-- [ ] 12.2 Painel da Zupt fora da conta ("Entre na sua conta") e em outra conta ("Esta área é só para o dono da Zupt.")
-- [ ] 12.3 Início do dono: comissão, vendido em itens, entregues, em andamento, lojas aprovadas e cartão "Aguardando aprovação"; barra com Início e Lojas
-- [ ] 12.4 Lojas: filtros com contagem, cartão de cada loja e lista vazia
-- [ ] 12.5 Loja (lado do dono): informações, Ligar, vendas, Ver a loja (prévia), Aprovar, Não aprovar (com motivo), Suspender (com motivo, fecha na hora) e Reativar
-- [ ] 12.6 Cadastrar loja termina em "Enviar para aprovação"; a loja nova fica "Aguardando aprovação"; faixa nas 4 abas do painel; Aberta/Fechada desligado; "Pedir nova análise" na loja Não aprovada
-- [ ] 12.7 O cliente só vê loja Aprovada com item (Início, Buscar, Lojas favoritas e link); as outras mostram "Loja não encontrada"; o pedido não passa em loja não aprovada
-- [ ] 12.8 Suas lojas mostra a etiqueta da situação
-- [ ] Testes e build passando; telas conferidas no tamanho de celular
+- [x] 12.1 Conta do dono (`dono@exemplo.com`): o Perfil mostra "Painel da Zupt"; nas outras contas, não aparece; Criar conta e Editar perfil não aceitam o e-mail do dono
+- [x] 12.2 Painel da Zupt fora da conta ("Entre na sua conta") e em outra conta ("Esta área é só para o dono da Zupt.")
+- [x] 12.3 Início do dono: comissão, vendido em itens, entregues, em andamento, lojas aprovadas e cartão "Aguardando aprovação"; barra com Início e Lojas
+- [x] 12.4 Lojas: filtros com contagem, cartão de cada loja e lista vazia
+- [x] 12.5 Loja (lado do dono): informações, Ligar, vendas, Ver a loja (prévia), Aprovar, Não aprovar (com motivo), Suspender (com motivo, fecha na hora) e Reativar
+- [x] 12.6 Cadastrar loja termina em "Enviar para aprovação"; a loja nova fica "Aguardando aprovação"; faixa nas 4 abas do painel; Aberta/Fechada desligado; "Pedir nova análise" na loja Não aprovada
+- [x] 12.7 O cliente só vê loja Aprovada com item (Início, Buscar, Lojas favoritas e link); as outras mostram "Loja não encontrada"; o pedido não passa em loja não aprovada
+- [x] 12.8 Suas lojas mostra a etiqueta da situação
+- [x] Testes e build passando; telas conferidas no tamanho de celular
 
 **Como testar no celular:**
 
@@ -474,3 +474,20 @@ A partir da Etapa 9, também (conferido por último na Etapa 9, em 19/12/2026):
   - na prévia, a lupa (Buscar na loja) e o Compartilhar continuam, porque não fazem pedido;
   - em Sobre a loja, a data de cada comentário é a data do pedido avaliado; sem o nome de quem pediu, aparece "Cliente";
   - Sobre a loja segue a mesma regra da página da loja: fora da prévia, loja sem itens mostra "Loja não encontrada".
+- 19/12/2026 — Etapa 12 feita na branch `etapa-12` e publicada na `main`:
+  - conta do dono (`dono@exemplo.com`): o Perfil mostra "Painel da Zupt" (Lojas, pedidos e problemas), acima de "Quero vender no Zupt"; Criar conta e Editar perfil não aceitam o e-mail do dono;
+  - Painel da Zupt fechado fora da conta ("Entre na sua conta") e nas outras contas ("Esta área é só para o dono da Zupt." com "Voltar para o início");
+  - telas novas: Início do dono (40, `/admin`), Lojas (41, `/admin/lojas`) e Loja do lado do dono (42, `/admin/lojas/:loja`), com a barra Início e Lojas (bolinha das lojas esperando);
+  - situação da loja: Aguardando aprovação, Aprovada, Não aprovada e Suspensa, só com as mudanças da tabela da seção 8; motivo obrigatório até 200 letras; Suspender fecha a loja na hora; Reativar volta para Aprovada, ainda fechada;
+  - Cadastrar loja termina em "Enviar para aprovação"; faixa da situação nas 4 abas do painel da loja; Aberta/Fechada desligado fora de Aprovada; "Pedir nova análise" em Dados da loja; etiqueta da situação em Suas lojas;
+  - o cliente só vê loja Aprovada com item (Início, Buscar, Lojas favoritas, link e itens); a regra do pedido recusa loja não aprovada; lojas de teste salvas antes desta etapa continuam Aprovadas;
+  - regras novas com testes: `admin.ts` (dono, situação da loja, motivo, filtros e números do Início), e em `catalog.ts` e `orders.ts` (quem aparece, abre e recebe pedido); 126 testes automáticos passando; build passando; lint sem erros nos arquivos da etapa;
+  - conferência no tamanho de celular (360 px e 320 px), fazendo o caminho F11 inteiro (cadastrar, entrar como dono, aprovar, suspender, reativar, não aprovar e pedir nova análise): 78 de 78 itens funcionando;
+  - os roteiros das Etapas 2 a 7, 10 e 11 e o do app instalável rodaram de novo e continuam passando (28, 47, 39, 52, 39, 123, 96, 51 e 13).
+- Decisões da Etapa 12 (dentro do que o plano pede):
+  - o aviso do último passo do cadastro mudou para "A loja começa fechada e sem itens, esperando a aprovação da Zupt. Enquanto isso, monte os itens e o perfil.", para combinar com o botão "Enviar para aprovação";
+  - "Ver a loja" abre a mesma prévia com `?previa=zupt` no endereço; o Voltar da prévia (e do Sobre a loja aberto dela) volta para a loja do lado do dono;
+  - Lojas tem o mesmo Voltar às compras do Início do dono, como as abas do painel da loja têm o mesmo Voltar;
+  - na Loja do lado do dono, a logo e o horário aparecem quando preenchidos; quando faltam, a linha mostra "Falta preencher" (também para nenhum item e nenhum entregador);
+  - nas janelas "Não aprovar a loja?" e "Suspender a loja?", o Confirmar é vermelho (o que não tem volta, seção 3) e o motivo mostra quantas letras faltam, como em Sobre a loja.
+- Para os roteiros de teste: o botão final do cadastro agora é "Enviar para aprovação"; no da Etapa 5, a loja nova é aprovada antes de aparecer para o cliente (o caminho do dono está no roteiro da Etapa 12).

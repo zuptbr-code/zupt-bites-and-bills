@@ -8,9 +8,9 @@ import { CallDialog } from "@/components/Chat";
 import { Picture } from "@/components/Picture";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { useShareStore } from "@/components/useShareStore";
-import { getStore, itemsOfStore, storeAddressLine } from "@/lib/catalog";
+import { getStore, storeAddressLine, storeShows } from "@/lib/catalog";
 import { dayIndex, dayNames, dayText } from "@/lib/hours";
-import { PREVIEW_FROM_PANEL, isPreview } from "@/lib/preview";
+import { previewFrom, type PreviewFrom } from "@/lib/preview";
 import { storeComments } from "@/lib/sales";
 import type { Store } from "@/lib/sample-data";
 
@@ -37,18 +37,19 @@ const roundButton = "flex size-11 items-center justify-center rounded-full bg-ca
 function StoreAboutPage() {
   const { slug } = Route.useParams();
   const { previa } = Route.useSearch();
-  const preview = isPreview(previa);
+  const from = previewFrom(previa);
+  const preview = from !== null;
   const { ready, catalog } = useApp();
   const store = getStore(slug, catalog);
   // The same rule as the store page: customers only see a store with at least one item.
-  if (!store || (!preview && itemsOfStore(slug, catalog).length === 0)) {
+  if (!store || (!preview && !storeShows(store, catalog))) {
     return ready ? (
       <ScreenNotFound title="Loja não encontrada" text="Esta loja não está no Zupt." />
     ) : (
       <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card" />
     );
   }
-  return <StoreAbout store={store} preview={preview} />;
+  return <StoreAbout store={store} from={from} />;
 }
 
 function Stars({ count }: { count: number }) {
@@ -65,7 +66,7 @@ function Stars({ count }: { count: number }) {
   );
 }
 
-function StoreAbout({ store, preview }: { store: Store; preview: boolean }) {
+function StoreAbout({ store, from }: { store: Store; from: PreviewFrom | null }) {
   const { orders } = useApp();
   const share = useShareStore();
   const [calling, setCalling] = useState(false);
@@ -86,7 +87,7 @@ function StoreAbout({ store, preview }: { store: Store; preview: boolean }) {
           <Link
             to="/loja/$slug"
             params={{ slug: store.slug }}
-            search={preview ? { previa: PREVIEW_FROM_PANEL } : {}}
+            search={from ? { previa: from } : {}}
             aria-label="Voltar"
             className={roundButton}
           >

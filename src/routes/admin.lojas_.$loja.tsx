@@ -1,0 +1,349 @@
+import { Link, createFileRoute } from "@tanstack/react-router";
+import { Eye, Phone, Store as StoreIcon } from "lucide-react";
+import { useState } from "react";
+
+import { AdminGate, StatusChip } from "@/components/Admin";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { appDialogClass, appQuietButtonClass, useApp } from "@/components/AppProvider";
+import { categories } from "@/components/categories";
+import { CallDialog } from "@/components/Chat";
+import { boxClass } from "@/components/Field";
+import { Picture } from "@/components/Picture";
+import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
+import { REASON_LENGTH, checkReason, itemCount } from "@/lib/admin";
+import { formatBRL, formatFee } from "@/lib/cart";
+import { couriersOf, getStore, storeAddressLine } from "@/lib/catalog";
+import { pageHead } from "@/lib/head";
+import { dayNames, dayText } from "@/lib/hours";
+import { PREVIEW_FROM_ADMIN } from "@/lib/preview";
+import { ZUPT_PERCENT, salesOf } from "@/lib/sales";
+import type { Store } from "@/lib/sample-data";
+
+export const Route = createFileRoute("/admin/lojas_/$loja")({
+  head: () => pageHead("Loja | Painel da Zupt", "A loja vista pelo dono da Zupt.", true),
+  component: AdminStorePage,
+});
+
+const MISSING = "Falta preencher";
+
+/** Tela 42 — Loja (lado do dono). */
+function AdminStorePage() {
+  const { loja } = Route.useParams();
+  return (
+    <AdminGate back={`/admin/lojas/${loja}`}>
+      <AdminStore slug={loja} />
+    </AdminGate>
+  );
+}
+
+type Ask = "nao-aprovada" | "suspensa";
+
+const asks: Record<Ask, { title: string; text: string }> = {
+  "nao-aprovada": {
+    title: "Não aprovar a loja?",
+    text: "A loja vê o motivo e pode pedir uma nova análise.",
+  },
+  suspensa: {
+    title: "Suspender a loja?",
+    text: "A loja fecha na hora e some para os clientes. Os pedidos em andamento continuam.",
+  },
+};
+
+function AdminStore({ slug }: { slug: string }) {
+  const { catalog, orders, moveStoreStatus } = useApp();
+  const store = getStore(slug, catalog);
+  const [calling, setCalling] = useState(false);
+  const [ask, setAsk] = useState<Ask | null>(null);
+
+  if (!store) {
+    return (
+      <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-10">
+        <ScreenHeader title="Loja não encontrada" subtitle="Painel da Zupt">
+          <Link to="/admin/lojas" aria-label="Voltar" className={backButtonClass}>
+            <BackIcon />
+          </Link>
+        </ScreenHeader>
+        <div className="flex flex-col items-center px-8 pt-14 text-center">
+          <span className="flex size-[72px] items-center justify-center rounded-full bg-tint-mint text-brand">
+            <StoreIcon className="size-8" strokeWidth={1.75} />
+          </span>
+          <h2 className="mt-5 text-[22px] font-bold">Esta loja não está no Zupt.</h2>
+        </div>
+      </div>
+    );
+  }
+
+  const sales = salesOf(orders, slug);
+  const info = storeInfo(store, itemCount(catalog, slug), couriersOf(slug, catalog).length);
+  const mainButton =
+    "flex h-[58px] w-full items-center justify-center rounded-full bg-primary text-[17px] font-bold text-primary-foreground";
+  const outlineButton =
+    "flex h-[58px] w-full items-center justify-center rounded-full border-2 border-destructive text-[17px] font-bold text-destructive";
+
+  return (
+    <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-10">
+      <ScreenHeader title={store.name} subtitle="Painel da Zupt">
+        <Link to="/admin/lojas" aria-label="Voltar" className={backButtonClass}>
+          <BackIcon />
+        </Link>
+      </ScreenHeader>
+
+      <main className="space-y-6 px-5">
+        <section aria-labelledby="informacoes">
+          <h2 id="informacoes" className="sr-only">
+            Informações
+          </h2>
+          <div className="flex items-center gap-4">
+            <Picture
+              src={store.photo}
+              alt={`Logo da ${store.name}`}
+              width={72}
+              height={72}
+              className="size-[72px] shrink-0 rounded-[20px] object-cover"
+            />
+            <div className="min-w-0 leading-snug">
+              <p className="truncate text-xl font-bold">{store.name}</p>
+              <p className="truncate text-[15px] text-muted-foreground">{store.kind || MISSING}</p>
+              <span className="mt-1 block">
+                <StatusChip status={store.status} />
+              </span>
+            </div>
+          </div>
+          {store.statusReason && (
+            <p className="mt-3 rounded-2xl bg-tint-pink px-4 py-3 text-base text-secondary-foreground">
+              Motivo: {store.statusReason}
+            </p>
+          )}
+
+          <dl className="mt-4 divide-y divide-border rounded-3xl bg-background px-[18px]">
+            {info.map(([label, value]) => (
+              <div key={label} className="flex justify-between gap-3 py-3 text-base">
+                <dt className="shrink-0 text-muted-foreground">{label}</dt>
+                <dd
+                  className={`min-w-0 text-right font-bold ${value === MISSING ? "text-secondary-foreground" : ""}`}
+                >
+                  {value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          {store.hours && (
+            <>
+              <h3 className="mt-4 text-[17px] font-bold">Horário</h3>
+              <ul aria-label="Horário" className="mt-2 rounded-3xl bg-background px-[18px] py-2">
+                {store.hours.map((day, index) => (
+                  <li key={dayNames[index]} className="flex justify-between gap-3 py-1.5 text-base">
+                    <span className="text-muted-foreground">{dayNames[index]}</span>
+                    <span className="font-semibold">{day.open ? dayText(day) : "Fechado"}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+
+        {store.phone && (
+          <button
+            type="button"
+            onClick={() => setCalling(true)}
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-secondary text-base font-bold text-secondary-foreground"
+          >
+            <Phone className="size-5" strokeWidth={2.25} />
+            Ligar para a loja
+          </button>
+        )}
+
+        <section aria-labelledby="vendas-da-loja" className="rounded-3xl bg-tint-mint p-[18px]">
+          <h2 id="vendas-da-loja" className="text-[17px] font-bold">
+            Vendas da loja
+          </h2>
+          <dl className="mt-2 space-y-1.5">
+            <div className="flex justify-between text-base">
+              <dt>Pedidos entregues</dt>
+              <dd className="font-semibold">{sales.orders.length}</dd>
+            </div>
+            <div className="flex justify-between text-base">
+              <dt>Vendido em itens</dt>
+              <dd className="font-semibold">{formatBRL(sales.itemsCents)}</dd>
+            </div>
+            <div className="flex justify-between text-base">
+              <dt>Comissão da Zupt ({ZUPT_PERCENT}%)</dt>
+              <dd className="font-bold">{formatBRL(sales.zuptCents)}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <div className="space-y-3">
+          <Link
+            to="/loja/$slug"
+            params={{ slug }}
+            search={{ previa: PREVIEW_FROM_ADMIN }}
+            className="flex h-[58px] w-full items-center justify-center gap-2 rounded-full border-2 border-border text-[17px] font-bold"
+          >
+            <Eye className="size-5" strokeWidth={2.25} />
+            Ver a loja
+          </Link>
+          {store.status === "aguardando" && (
+            <>
+              <button
+                type="button"
+                onClick={() => moveStoreStatus(slug, "aprovada", "dono")}
+                className={mainButton}
+              >
+                Aprovar
+              </button>
+              <button
+                type="button"
+                onClick={() => setAsk("nao-aprovada")}
+                className={outlineButton}
+              >
+                Não aprovar
+              </button>
+            </>
+          )}
+          {store.status === "aprovada" && (
+            <button type="button" onClick={() => setAsk("suspensa")} className={outlineButton}>
+              Suspender
+            </button>
+          )}
+          {store.status === "suspensa" && (
+            <button
+              type="button"
+              onClick={() => moveStoreStatus(slug, "aprovada", "dono")}
+              className={mainButton}
+            >
+              Reativar
+            </button>
+          )}
+        </div>
+      </main>
+
+      {store.phone && (
+        <CallDialog
+          open={calling}
+          onOpenChange={setCalling}
+          title="Ligar para a loja"
+          name={store.name}
+          phone={store.phone}
+        />
+      )}
+
+      <ReasonDialog
+        ask={ask}
+        onClose={() => setAsk(null)}
+        onConfirm={(to, reason) => {
+          if (moveStoreStatus(slug, to, "dono", reason)) setAsk(null);
+        }}
+      />
+    </div>
+  );
+}
+
+/** What the owner sees about the store; what the store did not fill in says so. */
+function storeInfo(store: Store, items: number, couriers: number): [string, string][] {
+  const kind = categories.find((one) => one.id === store.category)?.name;
+  // The logo and the hours show by themselves when filled in; here only when missing.
+  const rows: [string, string | null][] = [
+    ["Logo", store.photo ? null : MISSING],
+    ["Tipo", kind ?? MISSING],
+    ["Endereço", storeAddressLine(store.address) ?? MISSING],
+    ["Celular", store.phone || MISSING],
+    ["Horário", store.hours ? null : MISSING],
+    ["Tempo médio", `${store.minutes} min`],
+    ["Taxa de entrega", formatFee(store.deliveryCents)],
+    ["Pedido mínimo", store.minOrderCents > 0 ? formatBRL(store.minOrderCents) : "Livre"],
+    ["Itens", items > 0 ? String(items) : MISSING],
+    ["Entregadores", couriers > 0 ? String(couriers) : MISSING],
+  ];
+  return rows.filter((row): row is [string, string] => row[1] !== null);
+}
+
+/** "Não aprovar" and "Suspender" always ask first, with the reason (seção 8). */
+function ReasonDialog({
+  ask,
+  onClose,
+  onConfirm,
+}: {
+  ask: Ask | null;
+  onClose: () => void;
+  onConfirm: (to: Ask, reason: string) => void;
+}) {
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const shown = ask ? asks[ask] : null;
+
+  return (
+    <AlertDialog
+      open={ask !== null}
+      onOpenChange={(open) => {
+        if (open) return;
+        setReason("");
+        setError(null);
+        onClose();
+      }}
+    >
+      <AlertDialogContent className={appDialogClass}>
+        <AlertDialogHeader className="space-y-2 text-left">
+          <AlertDialogTitle className="text-[22px] font-bold">{shown?.title}</AlertDialogTitle>
+          <AlertDialogDescription className="text-base text-muted-foreground">
+            {shown?.text}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <div>
+          <label htmlFor="motivo" className="block text-[15px] font-bold">
+            Motivo
+          </label>
+          <textarea
+            id="motivo"
+            rows={3}
+            maxLength={REASON_LENGTH}
+            placeholder="Escreva o motivo"
+            aria-invalid={error ? true : undefined}
+            value={reason}
+            onChange={(event) => {
+              setReason(event.target.value);
+              setError(null);
+            }}
+            className={`mt-2 block h-[108px] w-full resize-none px-4 py-3 ${boxClass}`}
+          />
+          {error ? (
+            <p role="alert" className="mt-1.5 text-sm font-semibold text-secondary-foreground">
+              {error}
+            </p>
+          ) : (
+            <p className="mt-1.5 text-sm text-muted-foreground">
+              {reason.length} de {REASON_LENGTH} letras
+            </p>
+          )}
+        </div>
+        <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
+          <button
+            type="button"
+            onClick={() => {
+              const problem = checkReason(reason);
+              if (problem) {
+                setError(problem);
+                return;
+              }
+              if (!ask) return;
+              onConfirm(ask, reason);
+              setReason("");
+            }}
+            className="h-12 rounded-full bg-destructive text-base font-bold text-destructive-foreground"
+          >
+            Confirmar
+          </button>
+          <AlertDialogCancel className={appQuietButtonClass}>Voltar</AlertDialogCancel>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}

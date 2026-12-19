@@ -59,6 +59,20 @@ describe("App routing", () => {
     expect(id("/loja/brasa-do-bairro?previa=painel")).toBe("/loja/$slug");
   });
 
+  it("matches the Painel da Zupt screens of Etapa 12", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const id = (path: string) => router.matchRoutes(path).at(-1)?.routeId;
+
+    expect(id("/admin")).toBe("/admin/");
+    expect(id("/admin/lojas")).toBe("/admin/lojas");
+    expect(id("/admin/lojas/brasa-do-bairro")).toBe("/admin/lojas_/$loja");
+    // Lojas opens at "Aguardando aprovação" from Início; anything else falls back to Todas.
+    const search = (filtro: string) =>
+      router.matchRoutes("/admin/lojas", { filtro }).at(-1)?.search as { filtro?: string };
+    expect(search("aguardando").filtro).toBe("aguardando");
+    expect(search("outra").filtro).toBeUndefined();
+  });
+
   it("matches the store profile screens of Etapa 10", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     const id = (path: string) => router.matchRoutes(path).at(-1)?.routeId;

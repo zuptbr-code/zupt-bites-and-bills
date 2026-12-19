@@ -6,7 +6,7 @@ import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHead
 import { StoreRow } from "@/components/StoreRow";
 import { pageHead } from "@/lib/head";
 import { type Store } from "@/lib/sample-data";
-import { getStore } from "@/lib/catalog";
+import { getStore, storeShows } from "@/lib/catalog";
 
 export const Route = createFileRoute("/favoritos")({
   head: () => pageHead("Lojas favoritas | Zupt", "As lojas que você guardou com o coração.", true),
@@ -17,7 +17,8 @@ function FavoritesPage() {
   const { ready, favorites, toggleFavorite, catalog } = useApp();
   const list = favorites
     .map((slug) => getStore(slug, catalog))
-    .filter((store): store is Store => store !== undefined);
+    // Only the stores the customer can see; the heart comes back with the store (seção 8).
+    .filter((store): store is Store => store !== undefined && storeShows(store, catalog));
 
   return (
     <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-10">

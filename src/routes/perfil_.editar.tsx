@@ -7,6 +7,7 @@ import { TextField } from "@/components/Field";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { SignInPrompt } from "@/components/SignInPrompt";
 import { pageHead } from "@/lib/head";
+import { takesOwnerEmail } from "@/lib/admin";
 import { checkProfile, type Profile } from "@/lib/validation";
 
 export const Route = createFileRoute("/perfil_/editar")({
@@ -36,12 +37,21 @@ function EditProfilePage() {
   );
 }
 
+/** Nobody else takes the Zupt owner's e-mail (seção 8, Dono da Zupt). */
+function profileErrors(form: Profile, startEmail: string) {
+  const errors = checkProfile(form);
+  if (!errors.email && takesOwnerEmail(form.email, startEmail)) {
+    errors.email = "Este e-mail já tem conta.";
+  }
+  return errors;
+}
+
 function ProfileForm({ start }: { start: Profile }) {
   const { saveProfile } = useApp();
   const navigate = useNavigate();
   const [form, setForm] = useState<Profile>(start);
   const [tried, setTried] = useState(false);
-  const errors = tried ? checkProfile(form) : {};
+  const errors = tried ? profileErrors(form, start.email) : {};
   const change = (field: keyof Profile) => (event: { target: { value: string } }) =>
     setForm((current) => ({ ...current, [field]: event.target.value }));
 
@@ -53,7 +63,7 @@ function ProfileForm({ start }: { start: Profile }) {
         onSubmit={(event) => {
           event.preventDefault();
           setTried(true);
-          if (Object.keys(checkProfile(form)).length > 0) return;
+          if (Object.keys(profileErrors(form, start.email)).length > 0) return;
           saveProfile(form);
           void navigate({ to: "/perfil" });
         }}

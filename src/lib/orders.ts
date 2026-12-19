@@ -10,7 +10,7 @@ import {
   type Split,
 } from "./cart";
 import { type Notice, type OrderLine } from "./sample-data";
-import { getItem } from "./catalog";
+import { getItem, getStore } from "./catalog";
 
 export const orderStatuses = [
   "aguardando",
@@ -173,6 +173,8 @@ export function newOrder(input: {
 }): Order | null {
   const totals = cartTotals(input.cart);
   if (!input.cart.storeSlug || totals.count === 0) return null;
+  // Only a store approved by the Zupt takes orders (seção 8, Situação da loja).
+  if (getStore(input.cart.storeSlug)?.status !== "aprovada") return null;
   const shares =
     input.split && splitActive(input.split) ? splitShares(input.cart, input.split) : null;
   return {

@@ -3,7 +3,7 @@ import { ChevronRight, MessageCircle } from "lucide-react";
 import { z } from "zod";
 
 import { useApp } from "@/components/AppProvider";
-import { OpenSwitch, PanelNav, StoreNotFound } from "@/components/Panel";
+import { OpenSwitch, PanelNav, StatusBanner, StoreNotFound } from "@/components/Panel";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { PanelSignIn } from "@/components/SignInPrompt";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
@@ -57,6 +57,7 @@ function StoreOrdersPage() {
 
       {store && (
         <div className="px-5 pb-3">
+          <StatusBanner store={store} />
           <OpenSwitch store={store} />
         </div>
       )}

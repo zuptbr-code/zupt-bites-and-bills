@@ -3,7 +3,7 @@ import { Bike, ChevronRight, Clock, Eye, MapPin, Share2, Store as StoreIcon } fr
 import type { LucideIcon } from "lucide-react";
 
 import { useApp } from "@/components/AppProvider";
-import { OpenSwitch, PanelNav, StoreNotFound } from "@/components/Panel";
+import { OpenSwitch, PanelNav, StatusBanner, StoreNotFound } from "@/components/Panel";
 import { Picture } from "@/components/Picture";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { PanelSignIn } from "@/components/SignInPrompt";
@@ -83,6 +83,7 @@ function StoreDataPage() {
         </Link>
       </ScreenHeader>
       <main className="px-5">
+        <StatusBanner store={store} canAskReview />
         <OpenSwitch store={store} />
 
         <section

@@ -7,6 +7,9 @@ import { photos } from "./photos";
 
 export type CategoryId = "comida" | "mercado" | "farmacia" | "pet";
 
+/** Where the store stands with the Zupt (Etapa 12): only an approved store shows and sells. */
+export type StoreStatus = "aguardando" | "aprovada" | "nao-aprovada" | "suspensa";
+
 /** Where the store is (Etapa 10). Only the complement can be empty. */
 export type StoreAddress = {
   street: string;
@@ -41,6 +44,9 @@ export type Store = {
   phone: string;
   /** Monday first; null when the store has saved no hours. */
   hours: WeekHours | null;
+  status: StoreStatus;
+  /** Why the Zupt did not approve or suspended the store; "" otherwise. */
+  statusReason: string;
 };
 
 export type MenuItem = {
@@ -88,6 +94,8 @@ export const stores: Store[] = [
     },
     phone: "(35) 99801-1020",
     hours: [closed, ...Array.from({ length: 6 }, () => from("18:00", "23:30"))],
+    status: "aprovada",
+    statusReason: "",
   },
   {
     slug: "cantina-da-nona",
@@ -114,6 +122,8 @@ export const stores: Store[] = [
     },
     phone: "(35) 99702-3344",
     hours: Array.from({ length: 7 }, () => from("11:00", "23:00")),
+    status: "aprovada",
+    statusReason: "",
   },
   {
     slug: "mercado-sol",
@@ -140,6 +150,8 @@ export const stores: Store[] = [
     },
     phone: "(35) 99603-5566",
     hours: [...Array.from({ length: 6 }, () => from("07:00", "21:00")), from("08:00", "13:00")],
+    status: "aprovada",
+    statusReason: "",
   },
 ];
 

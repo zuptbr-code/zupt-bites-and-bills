@@ -2,7 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { Plus, UtensilsCrossed } from "lucide-react";
 
 import { useApp } from "@/components/AppProvider";
-import { OnOff, PanelNav, StoreNotFound } from "@/components/Panel";
+import { OnOff, PanelNav, StatusBanner, StoreNotFound } from "@/components/Panel";
 import { Picture } from "@/components/Picture";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { PanelSignIn } from "@/components/SignInPrompt";
@@ -43,6 +43,7 @@ function StoreItemsPage() {
       </ScreenHeader>
 
       <main className="px-5">
+        <StatusBanner store={store} />
         {items.length === 0 ? (
           <div className="flex flex-col items-center pt-12 text-center">
             <span className="flex size-[72px] items-center justify-center rounded-full bg-tint-mint text-brand">

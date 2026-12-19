@@ -9,6 +9,7 @@ import {
   MapPin,
   Pencil,
   RotateCcw,
+  ShieldCheck,
   Store,
   Wallet,
   type LucideIcon,
@@ -35,6 +36,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { paymentLabel } from "@/lib/cart";
+import { getStore, storeShows } from "@/lib/catalog";
 import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/perfil")({
@@ -76,16 +78,18 @@ function ProfilePage() {
     signOut,
     favorites,
     notify,
+    isOwner,
+    catalog,
   } = useApp();
   const { installed, install } = useInstallApp();
   const navigate = useNavigate();
   const [askReset, setAskReset] = useState(false);
-  const favoriteText =
-    favorites.length === 0
-      ? "Nenhuma loja"
-      : favorites.length === 1
-        ? "1 loja"
-        : `${favorites.length} lojas`;
+  // Only the favorites the customer can see now (seção 8, Etapa 12).
+  const shown = favorites.filter((slug) => {
+    const store = getStore(slug, catalog);
+    return store !== undefined && storeShows(store, catalog);
+  }).length;
+  const favoriteText = shown === 0 ? "Nenhuma loja" : shown === 1 ? "1 loja" : `${shown} lojas`;
   const labels = addresses.map((address) => address.label);
   const addressText =
     labels.length === 0
@@ -188,6 +192,24 @@ function ProfilePage() {
             </Row>
           )}
         </ul>
+
+        {isOwner && (
+          <Link
+            to="/admin"
+            className="mt-4 grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3.5 rounded-3xl bg-tint-pink p-[18px] text-left"
+          >
+            <span className="flex size-12 items-center justify-center rounded-full bg-card text-secondary-foreground">
+              <ShieldCheck className="size-[22px]" strokeWidth={1.75} />
+            </span>
+            <span className="min-w-0 leading-snug">
+              <span className="block truncate text-[17px] font-bold">Painel da Zupt</span>
+              <span className="block truncate text-[15px] text-secondary-foreground">
+                Lojas, pedidos e problemas
+              </span>
+            </span>
+            <ChevronRight className="size-5 text-secondary-foreground" strokeWidth={2.25} />
+          </Link>
+        )}
 
         <Link
           to="/painel"

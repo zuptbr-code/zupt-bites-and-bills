@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { moveStoreStatus } from "@/lib/admin";
 import { addToCart, cartTotals, emptyCart } from "@/lib/cart";
 import {
   canOrderItem,
@@ -29,6 +30,7 @@ import {
   setStoreOpen,
   slugify,
   storeFormOf,
+  storeShows,
   visibleStores,
   type ItemForm,
   type PlaceForm,
@@ -80,16 +82,37 @@ describe("lojas e itens (seção 8 e F6)", () => {
     );
   });
 
-  it("com um item, a loja aparece; a seção nova entra na loja", () => {
+  it("com um item e aprovada, a loja aparece; a seção nova entra na loja", () => {
     const made = createStore(sampleCatalog, pizzaria, lugar)!;
+    expect(getStore(made.slug, made.catalog)).toMatchObject({ status: "aguardando", open: false });
     const saved = saveItem(made.catalog, made.slug, null, calabresa)!;
-    expect(visibleStores(saved.catalog).map((s) => s.slug)).toContain("pizzaria-do-ze");
-    expect(getStore(made.slug, saved.catalog)?.sections).toEqual(["Pizzas"]);
-    expect(getItem(saved.id, saved.catalog)).toMatchObject({ priceCents: 4590, photo: "" });
+    // Esperando a aprovação: com item, ainda não aparece e não abre (Etapa 12).
+    expect(visibleStores(saved.catalog).map((s) => s.slug)).not.toContain("pizzaria-do-ze");
+    expect(setStoreOpen(saved.catalog, made.slug, true)).toBe(saved.catalog);
+    const approved = moveStoreStatus(saved.catalog, made.slug, "aprovada", "dono")!;
+    expect(visibleStores(approved).map((s) => s.slug)).toContain("pizzaria-do-ze");
+    expect(getStore(made.slug, approved)?.sections).toEqual(["Pizzas"]);
+    expect(getItem(saved.id, approved)).toMatchObject({ priceCents: 4590, photo: "" });
     // Fechada: aparece, mas não deixa pedir.
-    expect(canOrderItem(getItem(saved.id, saved.catalog)!, saved.catalog)).toBe(false);
-    const opened = setStoreOpen(saved.catalog, made.slug, true);
+    expect(canOrderItem(getItem(saved.id, approved)!, approved)).toBe(false);
+    const opened = setStoreOpen(approved, made.slug, true);
     expect(canOrderItem(getItem(saved.id, opened)!, opened)).toBe(true);
+  });
+
+  it("só a loja aprovada com item aparece, abre e recebe pedido (Etapa 12)", () => {
+    const suspended = moveStoreStatus(
+      sampleCatalog,
+      "brasa-do-bairro",
+      "suspensa",
+      "dono",
+      "Reclamações de atraso.",
+    )!;
+    const brasa = getStore("brasa-do-bairro", suspended)!;
+    expect(storeShows(brasa, suspended)).toBe(false);
+    expect(visibleStores(suspended).map((s) => s.slug)).not.toContain("brasa-do-bairro");
+    expect(canOrderItem(getItem("brasa-classico", suspended)!, suspended)).toBe(false);
+    expect(setStoreOpen(suspended, "brasa-do-bairro", true)).toBe(suspended);
+    expect(storeShows(getStore("brasa-do-bairro", sampleCatalog)!, sampleCatalog)).toBe(true);
   });
 
   it("endereços não se repetem e 'nova' fica reservado", () => {

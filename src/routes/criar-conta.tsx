@@ -6,12 +6,22 @@ import { useApp } from "@/components/AppProvider";
 import { AuthScreen, authLink, authMainButton } from "@/components/AuthScreen";
 import { TextField } from "@/components/Field";
 import { pageHead } from "@/lib/head";
+import { takesOwnerEmail } from "@/lib/admin";
 import { checkPassword, checkProfile, type Profile } from "@/lib/validation";
 
 export const Route = createFileRoute("/criar-conta")({
   head: () => pageHead("Criar conta | Zupt", "Crie a sua conta no Zupt e peça perto de você."),
   component: SignUpPage,
 });
+
+/** Nobody creates an account with the Zupt owner's e-mail (seção 8, Dono da Zupt). */
+function signUpErrors(form: Profile) {
+  const errors = checkProfile(form);
+  if (!errors.email && takesOwnerEmail(form.email)) {
+    errors.email = "Este e-mail já tem conta. Toque em Entrar.";
+  }
+  return errors;
+}
 
 // Simulated: the account only lives in this tab, there is no database (seção 8).
 function SignUpPage() {
@@ -20,7 +30,7 @@ function SignUpPage() {
   const [form, setForm] = useState<Profile>({ name: "", phone: "", email: "" });
   const [password, setPassword] = useState("");
   const [tried, setTried] = useState(false);
-  const errors = tried ? checkProfile(form) : {};
+  const errors = tried ? signUpErrors(form) : {};
   const passwordError = tried ? (checkPassword(password) ?? undefined) : undefined;
   const change = (field: keyof Profile) => (event: { target: { value: string } }) =>
     setForm((current) => ({ ...current, [field]: event.target.value }));
@@ -43,7 +53,7 @@ function SignUpPage() {
         onSubmit={(event) => {
           event.preventDefault();
           setTried(true);
-          if (Object.keys(checkProfile(form)).length > 0 || checkPassword(password)) return;
+          if (Object.keys(signUpErrors(form)).length > 0 || checkPassword(password)) return;
           signUp(form);
           void navigate({ to: "/" });
         }}

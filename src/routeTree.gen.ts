@@ -22,6 +22,8 @@ import { Route as PedidosRouteImport } from './routes/pedidos'
 import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as RacharRouteImport } from './routes/rachar'
 import { Route as SacolaRouteImport } from './routes/sacola'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminLojasRouteImport } from './routes/admin.lojas'
 import { Route as EnderecosIndexRouteImport } from './routes/enderecos.index'
 import { Route as EnderecosIdRouteImport } from './routes/enderecos.$id'
 import { Route as LojaSlugRouteImport } from './routes/loja.$slug'
@@ -30,6 +32,7 @@ import { Route as PainelSlugRouteImport } from './routes/painel.$slug'
 import { Route as PainelNovaRouteImport } from './routes/painel.nova'
 import { Route as PedidoNumeroRouteImport } from './routes/pedido.$numero'
 import { Route as PerfilEditarRouteImport } from './routes/perfil_.editar'
+import { Route as AdminLojasLojaRouteImport } from './routes/admin.lojas_.$loja'
 import { Route as LojaSlugItemIdRouteImport } from './routes/loja.$slug_.$itemId'
 import { Route as LojaSlugSobreRouteImport } from './routes/loja.$slug_.sobre'
 import { Route as PainelSlugDadosRouteImport } from './routes/painel.$slug_.dados'
@@ -112,6 +115,16 @@ const SacolaRoute = SacolaRouteImport.update({
   path: '/sacola',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminLojasRoute = AdminLojasRouteImport.update({
+  id: '/admin/lojas',
+  path: '/admin/lojas',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EnderecosIndexRoute = EnderecosIndexRouteImport.update({
   id: '/enderecos/',
   path: '/enderecos/',
@@ -150,6 +163,11 @@ const PedidoNumeroRoute = PedidoNumeroRouteImport.update({
 const PerfilEditarRoute = PerfilEditarRouteImport.update({
   id: '/perfil_/editar',
   path: '/perfil/editar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminLojasLojaRoute = AdminLojasLojaRouteImport.update({
+  id: '/admin/lojas_/$loja',
+  path: '/admin/lojas/$loja',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LojaSlugItemIdRoute = LojaSlugItemIdRouteImport.update({
@@ -248,14 +266,17 @@ export interface FileRoutesByFullPath {
   '/perfil': typeof PerfilRoute
   '/rachar': typeof RacharRoute
   '/sacola': typeof SacolaRoute
+  '/admin/lojas': typeof AdminLojasRoute
   '/enderecos/$id': typeof EnderecosIdRoute
   '/loja/$slug': typeof LojaSlugRoute
   '/painel/$slug': typeof PainelSlugRoute
   '/painel/nova': typeof PainelNovaRoute
   '/pedido/$numero': typeof PedidoNumeroRoute
   '/perfil/editar': typeof PerfilEditarRoute
+  '/admin/': typeof AdminIndexRoute
   '/enderecos/': typeof EnderecosIndexRoute
   '/painel/': typeof PainelIndexRoute
+  '/admin/lojas/$loja': typeof AdminLojasLojaRoute
   '/loja/$slug/$itemId': typeof LojaSlugItemIdRoute
   '/loja/$slug/sobre': typeof LojaSlugSobreRoute
   '/painel/$slug/dados': typeof PainelSlugDadosRoute
@@ -287,14 +308,17 @@ export interface FileRoutesByTo {
   '/perfil': typeof PerfilRoute
   '/rachar': typeof RacharRoute
   '/sacola': typeof SacolaRoute
+  '/admin/lojas': typeof AdminLojasRoute
   '/enderecos/$id': typeof EnderecosIdRoute
   '/loja/$slug': typeof LojaSlugRoute
   '/painel/$slug': typeof PainelSlugRoute
   '/painel/nova': typeof PainelNovaRoute
   '/pedido/$numero': typeof PedidoNumeroRoute
   '/perfil/editar': typeof PerfilEditarRoute
+  '/admin': typeof AdminIndexRoute
   '/enderecos': typeof EnderecosIndexRoute
   '/painel': typeof PainelIndexRoute
+  '/admin/lojas/$loja': typeof AdminLojasLojaRoute
   '/loja/$slug/$itemId': typeof LojaSlugItemIdRoute
   '/loja/$slug/sobre': typeof LojaSlugSobreRoute
   '/painel/$slug/dados': typeof PainelSlugDadosRoute
@@ -327,14 +351,17 @@ export interface FileRoutesById {
   '/perfil': typeof PerfilRoute
   '/rachar': typeof RacharRoute
   '/sacola': typeof SacolaRoute
+  '/admin/lojas': typeof AdminLojasRoute
   '/enderecos/$id': typeof EnderecosIdRoute
   '/loja/$slug': typeof LojaSlugRoute
   '/painel/$slug': typeof PainelSlugRoute
   '/painel/nova': typeof PainelNovaRoute
   '/pedido/$numero': typeof PedidoNumeroRoute
   '/perfil_/editar': typeof PerfilEditarRoute
+  '/admin/': typeof AdminIndexRoute
   '/enderecos/': typeof EnderecosIndexRoute
   '/painel/': typeof PainelIndexRoute
+  '/admin/lojas_/$loja': typeof AdminLojasLojaRoute
   '/loja/$slug_/$itemId': typeof LojaSlugItemIdRoute
   '/loja/$slug_/sobre': typeof LojaSlugSobreRoute
   '/painel/$slug_/dados': typeof PainelSlugDadosRoute
@@ -368,14 +395,17 @@ export interface FileRouteTypes {
     | '/perfil'
     | '/rachar'
     | '/sacola'
+    | '/admin/lojas'
     | '/enderecos/$id'
     | '/loja/$slug'
     | '/painel/$slug'
     | '/painel/nova'
     | '/pedido/$numero'
     | '/perfil/editar'
+    | '/admin/'
     | '/enderecos/'
     | '/painel/'
+    | '/admin/lojas/$loja'
     | '/loja/$slug/$itemId'
     | '/loja/$slug/sobre'
     | '/painel/$slug/dados'
@@ -407,14 +437,17 @@ export interface FileRouteTypes {
     | '/perfil'
     | '/rachar'
     | '/sacola'
+    | '/admin/lojas'
     | '/enderecos/$id'
     | '/loja/$slug'
     | '/painel/$slug'
     | '/painel/nova'
     | '/pedido/$numero'
     | '/perfil/editar'
+    | '/admin'
     | '/enderecos'
     | '/painel'
+    | '/admin/lojas/$loja'
     | '/loja/$slug/$itemId'
     | '/loja/$slug/sobre'
     | '/painel/$slug/dados'
@@ -446,14 +479,17 @@ export interface FileRouteTypes {
     | '/perfil'
     | '/rachar'
     | '/sacola'
+    | '/admin/lojas'
     | '/enderecos/$id'
     | '/loja/$slug'
     | '/painel/$slug'
     | '/painel/nova'
     | '/pedido/$numero'
     | '/perfil_/editar'
+    | '/admin/'
     | '/enderecos/'
     | '/painel/'
+    | '/admin/lojas_/$loja'
     | '/loja/$slug_/$itemId'
     | '/loja/$slug_/sobre'
     | '/painel/$slug_/dados'
@@ -486,14 +522,17 @@ export interface RootRouteChildren {
   PerfilRoute: typeof PerfilRoute
   RacharRoute: typeof RacharRoute
   SacolaRoute: typeof SacolaRoute
+  AdminLojasRoute: typeof AdminLojasRoute
   EnderecosIdRoute: typeof EnderecosIdRoute
   LojaSlugRoute: typeof LojaSlugRoute
   PainelSlugRoute: typeof PainelSlugRoute
   PainelNovaRoute: typeof PainelNovaRoute
   PedidoNumeroRoute: typeof PedidoNumeroRoute
   PerfilEditarRoute: typeof PerfilEditarRoute
+  AdminIndexRoute: typeof AdminIndexRoute
   EnderecosIndexRoute: typeof EnderecosIndexRoute
   PainelIndexRoute: typeof PainelIndexRoute
+  AdminLojasLojaRoute: typeof AdminLojasLojaRoute
   LojaSlugItemIdRoute: typeof LojaSlugItemIdRoute
   LojaSlugSobreRoute: typeof LojaSlugSobreRoute
   PainelSlugDadosRoute: typeof PainelSlugDadosRoute
@@ -605,6 +644,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SacolaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/': {
+      id: '/admin/'
+      path: '/admin'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/lojas': {
+      id: '/admin/lojas'
+      path: '/admin/lojas'
+      fullPath: '/admin/lojas'
+      preLoaderRoute: typeof AdminLojasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/enderecos/': {
       id: '/enderecos/'
       path: '/enderecos'
@@ -659,6 +712,13 @@ declare module '@tanstack/react-router' {
       path: '/perfil/editar'
       fullPath: '/perfil/editar'
       preLoaderRoute: typeof PerfilEditarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/lojas_/$loja': {
+      id: '/admin/lojas_/$loja'
+      path: '/admin/lojas/$loja'
+      fullPath: '/admin/lojas/$loja'
+      preLoaderRoute: typeof AdminLojasLojaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/loja/$slug_/$itemId': {
@@ -790,14 +850,17 @@ const rootRouteChildren: RootRouteChildren = {
   PerfilRoute: PerfilRoute,
   RacharRoute: RacharRoute,
   SacolaRoute: SacolaRoute,
+  AdminLojasRoute: AdminLojasRoute,
   EnderecosIdRoute: EnderecosIdRoute,
   LojaSlugRoute: LojaSlugRoute,
   PainelSlugRoute: PainelSlugRoute,
   PainelNovaRoute: PainelNovaRoute,
   PedidoNumeroRoute: PedidoNumeroRoute,
   PerfilEditarRoute: PerfilEditarRoute,
+  AdminIndexRoute: AdminIndexRoute,
   EnderecosIndexRoute: EnderecosIndexRoute,
   PainelIndexRoute: PainelIndexRoute,
+  AdminLojasLojaRoute: AdminLojasLojaRoute,
   LojaSlugItemIdRoute: LojaSlugItemIdRoute,
   LojaSlugSobreRoute: LojaSlugSobreRoute,
   PainelSlugDadosRoute: PainelSlugDadosRoute,

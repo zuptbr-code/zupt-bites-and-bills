@@ -4,7 +4,7 @@ import { sampleCatalog } from "@/lib/catalog";
 import type { Order } from "@/lib/orders";
 import { sampleOrders } from "@/lib/sample-data";
 import { formatRating, salesOf, storeComments, storeRating, withRatings } from "@/lib/sales";
-import { isPreview } from "@/lib/preview";
+import { isPreview, previewFrom } from "@/lib/preview";
 
 const rated = (number: string, stars: number): Order => {
   const order = sampleOrders.find((item) => item.number === number);
@@ -119,5 +119,12 @@ describe("prévia (seção 8)", () => {
     expect(isPreview("painel")).toBe(true);
     expect(isPreview(undefined)).toBe(false);
     expect(isPreview("outra")).toBe(false);
+  });
+
+  it("o Painel da Zupt também abre a prévia e o Voltar sabe de onde veio (Etapa 12)", () => {
+    expect(previewFrom("zupt")).toBe("zupt");
+    expect(previewFrom("painel")).toBe("painel");
+    expect(previewFrom("outra")).toBeNull();
+    expect(isPreview("zupt")).toBe(true);
   });
 });
