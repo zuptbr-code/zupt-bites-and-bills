@@ -1,21 +1,33 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ChevronRight, Clock, LogOut, MessageCircleWarning } from "lucide-react";
+import { ChevronRight, ClipboardList, Clock, MessageCircleWarning } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { AdminGate, AdminNav } from "@/components/Admin";
+import {
+  AdminGate,
+  AdminLayout,
+  AdminTable,
+  OrderCards,
+  OrderStatusChip,
+  PanelCard,
+  SalesChart,
+  StatCard,
+} from "@/components/Admin";
 import { useApp } from "@/components/AppProvider";
-import { ScreenHeader } from "@/components/ScreenHeader";
+import { Picture } from "@/components/Picture";
 import { ownerSummary, unansweredCount } from "@/lib/admin";
 import { formatBRL } from "@/lib/cart";
+import { getStore } from "@/lib/catalog";
+import { dailySales, orderDateTime, ordersInPeriod, salesTotals, topStores } from "@/lib/finance";
 import { pageHead } from "@/lib/head";
-import { ZUPT_PERCENT } from "@/lib/sales";
+import { byNewest } from "@/lib/orders";
 
 export const Route = createFileRoute("/admin/")({
-  head: () => pageHead("Painel da Zupt | Zupt", "Lojas, pedidos e problemas da Zupt.", true),
+  head: () =>
+    pageHead("Visão geral | Painel da Zupt", "Vendas, lojas, pedidos e problemas da Zupt.", true),
   component: AdminHomePage,
 });
 
-/** Tela 40 — Início do dono (fonte da verdade, seção 8: "Dono da Zupt"). */
+/** Tela 40 — Visão geral (antes Início do dono; Etapa 18, seção 14.7). */
 function AdminHomePage() {
   return (
     <AdminGate back="/admin">
@@ -24,85 +36,201 @@ function AdminHomePage() {
   );
 }
 
+const count = (value: number, one: string, many: string) =>
+  value === 1 ? `1 ${one}` : `${value} ${many}`;
+
 function AdminHome() {
-  const { catalog, orders, ownerSignOut } = useApp();
+  const { catalog, orders } = useApp();
   const navigate = useNavigate();
+  const now = new Date();
   const summary = ownerSummary(catalog, orders);
   const unanswered = unansweredCount(orders);
-  const rows: [string, string][] = [
-    ["Vendido em itens", formatBRL(summary.itemsCents)],
-    ["Pedidos entregues", String(summary.delivered)],
-    ["Pedidos em andamento", String(summary.inProgress)],
-    ["Lojas aprovadas", String(summary.approved)],
-  ];
+  const todayOrders = ordersInPeriod(orders, "hoje", now);
+  const today = salesTotals(todayOrders);
+  const month = salesTotals(ordersInPeriod(orders, "este-mes", now));
+  const latest = byNewest(orders).slice(0, 8);
+  const top = topStores(orders, catalog, now);
+  const storeName = (slug: string) => getStore(slug, catalog)?.name ?? "Loja";
+
+  const attention = [
+    summary.waiting > 0 && (
+      <AttentionCard
+        key="lojas"
+        to="/admin/lojas"
+        search={{ filtro: "aguardando" }}
+        icon={<Clock className="size-6" strokeWidth={2} />}
+        title="Lojas aguardando aprovação"
+        count={summary.waiting}
+        text={count(summary.waiting, "loja esperando", "lojas esperando")}
+      />
+    ),
+    unanswered > 0 && (
+      <AttentionCard
+        key="problemas"
+        to="/admin/problemas"
+        icon={<MessageCircleWarning className="size-6" strokeWidth={2} />}
+        title="Problemas sem resposta"
+        count={unanswered}
+        text={count(unanswered, "problema esperando", "problemas esperando")}
+      />
+    ),
+    summary.inProgress > 0 && (
+      <AttentionCard
+        key="pedidos"
+        to="/admin/pedidos"
+        icon={<ClipboardList className="size-6" strokeWidth={2} />}
+        title="Pedidos em andamento"
+        count={summary.inProgress}
+        text={count(summary.inProgress, "pedido em andamento", "pedidos em andamento")}
+      />
+    ),
+  ].filter(Boolean);
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-28">
-      <ScreenHeader title="Painel da Zupt" subtitle="Lojas, pedidos e problemas" />
+    <AdminLayout active="visao-geral" title="Visão geral">
+      <main className="space-y-6">
+        <PanelCard title="Hoje">
+          <div className="grid gap-3 lg:grid-cols-3">
+            <StatCard label="Pedidos feitos hoje" value={String(todayOrders.length)} />
+            <StatCard label="Vendido hoje em itens" value={formatBRL(today.itemsCents)} />
+            <StatCard label="Comissão de hoje" value={formatBRL(today.zuptCents)} />
+          </div>
+        </PanelCard>
 
-      <main className="space-y-4 px-5">
-        <section aria-label="Resumo" className="rounded-3xl bg-tint-mint p-[18px]">
-          <p className="text-[15px] text-muted-foreground">Comissão da Zupt ({ZUPT_PERCENT}%)</p>
-          <p className="text-[34px] leading-tight font-extrabold">{formatBRL(summary.zuptCents)}</p>
-          <dl className="mt-3 space-y-1.5 border-t border-border pt-3">
-            {rows.map(([label, value]) => (
-              <div key={label} className="flex justify-between text-base">
-                <dt>{label}</dt>
-                <dd className="font-semibold">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+        <PanelCard title="Este mês">
+          <div className="grid gap-3 lg:grid-cols-4">
+            <StatCard label="Comissão do mês" value={formatBRL(month.zuptCents)} strong />
+            <StatCard label="Vendido em itens" value={formatBRL(month.itemsCents)} />
+            <StatCard label="Pedidos entregues" value={String(month.delivered)} />
+            <StatCard
+              label="Ticket médio"
+              value={month.ticketCents === null ? "—" : formatBRL(month.ticketCents)}
+            />
+          </div>
+        </PanelCard>
 
-        <HomeCard
-          to="/admin/lojas"
-          search={{ filtro: "aguardando" }}
-          icon={<Clock className="size-6" strokeWidth={2} />}
-          title="Aguardando aprovação"
-          count={summary.waiting}
-          text={
-            summary.waiting === 0
-              ? "Nenhuma loja esperando"
-              : summary.waiting === 1
-                ? "1 loja esperando"
-                : `${summary.waiting} lojas esperando`
+        <PanelCard title="Precisa da sua atenção">
+          {attention.length === 0 ? (
+            <p className="text-base text-muted-foreground">Nada esperando por você agora.</p>
+          ) : (
+            <div className="grid gap-3 lg:grid-cols-3">{attention}</div>
+          )}
+        </PanelCard>
+
+        <PanelCard title="Vendas dos últimos 30 dias">
+          <SalesChart days={dailySales(orders, now)} />
+        </PanelCard>
+
+        <PanelCard
+          title="Últimos pedidos"
+          action={
+            <Link to="/admin/pedidos" className="text-base font-semibold text-brand">
+              Ver todos
+            </Link>
           }
-        />
-        <HomeCard
-          to="/admin/problemas"
-          icon={<MessageCircleWarning className="size-6" strokeWidth={2} />}
-          title="Problemas sem resposta"
-          count={unanswered}
-          text={
-            unanswered === 0
-              ? "Nenhum problema esperando"
-              : unanswered === 1
-                ? "1 problema esperando"
-                : `${unanswered} problemas esperando`
-          }
-        />
-
-        {/* Etapa 16: sai só do Painel da Zupt; na Etapa 18 vai para o pé do menu. */}
-        <button
-          type="button"
-          onClick={() => {
-            // Leave first, so the screen does not ask to sign in again on the way out.
-            void navigate({ to: "/admin/entrar" }).then(ownerSignOut);
-          }}
-          className="mt-1 flex h-12 w-fit items-center gap-3 text-base font-semibold text-muted-foreground"
         >
-          <LogOut className="size-5" strokeWidth={2} />
-          Sair do Painel da Zupt
-        </button>
-      </main>
+          <AdminTable
+            label="Últimos pedidos"
+            rows={latest}
+            rowKey={(order) => order.number}
+            open={(order) =>
+              void navigate({ to: "/admin/pedidos/$numero", params: { numero: order.number } })
+            }
+            columns={[
+              {
+                name: "Pedido",
+                cell: (order) => (
+                  <Link
+                    to="/admin/pedidos/$numero"
+                    params={{ numero: order.number }}
+                    className="font-bold"
+                  >
+                    {order.number}
+                  </Link>
+                ),
+              },
+              { name: "Loja", cell: (order) => storeName(order.storeSlug) },
+              { name: "Cliente", cell: (order) => order.customer?.name ?? "Cliente" },
+              {
+                name: "Dia e hora",
+                cell: (order) => <span className="whitespace-nowrap">{orderDateTime(order)}</span>,
+              },
+              { name: "Total", end: true, cell: (order) => formatBRL(order.totalCents) },
+              { name: "Etapa", cell: (order) => <OrderStatusChip status={order.status} /> },
+            ]}
+          />
+          <OrderCards orders={latest} />
+        </PanelCard>
 
-      <AdminNav active="inicio" />
-    </div>
+        <PanelCard title="Lojas que mais venderam no mês">
+          {top.length === 0 ? (
+            <p className="text-base text-muted-foreground">Nenhum pedido entregue neste mês.</p>
+          ) : (
+            <>
+              <AdminTable
+                label="Lojas que mais venderam no mês"
+                rows={top}
+                rowKey={(one) => one.store.slug}
+                open={(one) =>
+                  void navigate({ to: "/admin/lojas/$loja", params: { loja: one.store.slug } })
+                }
+                columns={[
+                  {
+                    name: "Loja",
+                    cell: (one) => (
+                      <Link
+                        to="/admin/lojas/$loja"
+                        params={{ loja: one.store.slug }}
+                        className="font-bold"
+                      >
+                        {one.store.name}
+                      </Link>
+                    ),
+                  },
+                  { name: "Pedidos entregues", end: true, cell: (one) => String(one.delivered) },
+                  { name: "Vendido em itens", end: true, cell: (one) => formatBRL(one.itemsCents) },
+                ]}
+              />
+              <ul className="divide-y divide-border lg:hidden">
+                {top.map((one) => (
+                  <li key={one.store.slug}>
+                    <Link
+                      to="/admin/lojas/$loja"
+                      params={{ loja: one.store.slug }}
+                      className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 py-3"
+                    >
+                      <Picture
+                        src={one.store.photo}
+                        alt={one.store.alt}
+                        width={56}
+                        height={56}
+                        loading="lazy"
+                        className="size-14 rounded-2xl object-cover"
+                      />
+                      <span className="min-w-0 leading-snug">
+                        <span className="block truncate text-[17px] font-bold">
+                          {one.store.name}
+                        </span>
+                        <span className="block truncate text-[15px] text-muted-foreground">
+                          {count(one.delivered, "pedido entregue", "pedidos entregues")} ·{" "}
+                          {formatBRL(one.itemsCents)}
+                        </span>
+                      </span>
+                      <ChevronRight className="size-5 text-muted-foreground" strokeWidth={2.25} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </PanelCard>
+      </main>
+    </AdminLayout>
   );
 }
 
-/** A card of the Início do dono that opens the list of what is waiting. */
-function HomeCard({
+/** A card of "Precisa da sua atenção" that opens the right screen, with the number. */
+function AttentionCard({
   to,
   search,
   icon,
@@ -110,7 +238,7 @@ function HomeCard({
   count,
   text,
 }: {
-  to: "/admin/lojas" | "/admin/problemas";
+  to: "/admin/lojas" | "/admin/problemas" | "/admin/pedidos";
   search?: { filtro: "aguardando" };
   icon: ReactNode;
   title: string;
@@ -121,7 +249,7 @@ function HomeCard({
     <Link
       to={to}
       {...(search ? { search } : {})}
-      className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 rounded-3xl border border-border p-[18px]"
+      className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 rounded-3xl border border-border bg-card p-[18px]"
     >
       <span className="flex size-12 items-center justify-center rounded-2xl bg-tint-pink text-secondary-foreground">
         {icon}
@@ -131,14 +259,12 @@ function HomeCard({
         <span className="block text-[15px] text-muted-foreground">{text}</span>
       </span>
       <span className="flex items-center gap-2">
-        {count > 0 && (
-          <span
-            aria-hidden
-            className="flex size-7 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground"
-          >
-            {count}
-          </span>
-        )}
+        <span
+          aria-hidden
+          className="flex size-7 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground"
+        >
+          {count}
+        </span>
         <ChevronRight className="size-5 text-muted-foreground" strokeWidth={2.25} />
       </span>
     </Link>

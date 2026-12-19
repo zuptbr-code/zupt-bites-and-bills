@@ -3,7 +3,7 @@ import { ClipboardList, Phone, Star } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
 
-import { AdminGate, EmptyList } from "@/components/Admin";
+import { AdminGate, AdminLayout, EmptyList } from "@/components/Admin";
 import {
   appDialogClass,
   appMainButtonClass,
@@ -12,7 +12,7 @@ import {
 } from "@/components/AppProvider";
 import { CallDialog } from "@/components/Chat";
 import { boxClass } from "@/components/Field";
-import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
+import { BackIcon, backButtonClass } from "@/components/ScreenHeader";
 import { SplitSummary } from "@/components/SplitSummary";
 import {
   AlertDialog,
@@ -47,6 +47,8 @@ export const Route = createFileRoute("/admin/pedidos_/$numero")({
 
 const sectionTitle = "text-[17px] font-bold";
 const card = "mt-3 rounded-3xl bg-background p-[18px]";
+/** A column of the computer (a card); on the phone it opens up into the single column. */
+const column = "contents lg:block lg:rounded-3xl lg:border lg:border-border lg:bg-card lg:p-6";
 const roundButton = "flex size-12 items-center justify-center rounded-full bg-tint-mint text-brand";
 
 /** Tela 44 — Pedido (lado do dono): everything about the order, read only, plus Responder. */
@@ -79,15 +81,16 @@ function AdminOrder({ numero }: { numero: string }) {
 
   if (!order) {
     return (
-      <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-10">
-        <ScreenHeader title="Pedido não encontrado" subtitle="Painel da Zupt">
-          {back}
-        </ScreenHeader>
+      <AdminLayout
+        active={de === "problemas" ? "problemas" : "pedidos"}
+        title="Pedido não encontrado"
+        back={back}
+      >
         <EmptyList
           icon={<ClipboardList className="size-8" strokeWidth={1.75} />}
           text="Não achamos um pedido com esse número."
         />
-      </div>
+      </AdminLayout>
     );
   }
 
@@ -97,161 +100,198 @@ function AdminOrder({ numero }: { numero: string }) {
   const timeline = orderTimeline(order);
   const shares = orderShares(order);
   const messages = messagesOf(chats, numero);
+  const canAnswer = order.problem !== null && !isAnswered(order.problem);
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-10">
-      <ScreenHeader title={`Pedido ${numero}`} subtitle={statusName[order.status]}>
-        {back}
-      </ScreenHeader>
-
-      <main className="px-5">
-        <section aria-label="Etapa e horários" className="rounded-3xl bg-tint-mint p-[18px]">
-          <h2 className={`${sectionTitle} text-brand`}>{statusName[order.status]}</h2>
-          {timeline.length > 0 ? (
-            <ol className="mt-2 space-y-1">
-              {timeline.map(({ status, time }) => (
-                <li key={status} className="flex justify-between gap-3 text-base">
-                  <span>{status === "aguardando" ? "Pedido feito" : statusName[status]}</span>
-                  <span className="font-semibold">{time}</span>
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <p className="mt-1 text-base">Feito em {order.date}</p>
-          )}
-          {order.refusalReason && <p className="mt-2 text-base">Motivo: {order.refusalReason}</p>}
-        </section>
-
-        <PersonRow
-          name={storeName}
-          role="Loja"
-          callLabel="Ligar para a loja"
-          canCall={Boolean(store?.phone)}
-          onCall={() => setCalling("loja")}
-        />
-        <PersonRow
-          name={customerName}
-          role="Cliente"
-          callLabel="Ligar para o cliente"
-          canCall={Boolean(order.customer?.phone)}
-          onCall={() => setCalling("cliente")}
-        />
-
-        <h2 className={`mt-5 ${sectionTitle}`}>Itens</h2>
-        <ul className="mt-1 divide-y divide-border border-b border-border">
-          {order.lines.map((line) => {
-            const item = getItem(line.itemId);
-            return (
-              <li key={line.itemId} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 py-3">
-                <div className="min-w-0 leading-snug">
-                  <p className="text-[17px] font-bold">
-                    {line.qty} {item?.name ?? "Item"}
-                  </p>
-                  {line.note && (
-                    <p className="text-sm break-words text-muted-foreground">Obs.: {line.note}</p>
-                  )}
-                </div>
-                <p className="text-base font-bold">
-                  {formatBRL((line.unitCents ?? item?.priceCents ?? 0) * line.qty)}
-                </p>
-              </li>
-            );
-          })}
-        </ul>
-        <dl className="mt-3 space-y-1.5">
-          <div className="flex justify-between text-base text-muted-foreground">
-            <dt>Itens</dt>
-            <dd>{formatBRL(order.itemsCents)}</dd>
-          </div>
-          <div className="flex justify-between text-base text-muted-foreground">
-            <dt>Entrega</dt>
-            <dd>{formatFee(order.deliveryCents)}</dd>
-          </div>
-          <div className="flex justify-between pt-1 text-[21px] font-bold">
-            <dt>Total</dt>
-            <dd>{formatBRL(order.totalCents)}</dd>
-          </div>
-        </dl>
-        <p className="mt-1 text-base">{paymentLabel[order.payment.method]}</p>
-
-        {order.split && (
-          <SplitSummary
-            split={order.split}
-            footer={{
-              label: "Já pago no Pix",
-              cents: order.totalCents - order.split.atDeliveryCents,
-            }}
-          />
-        )}
-
-        <section aria-labelledby="divisao" className={card}>
-          <h2 id="divisao" className={sectionTitle}>
-            Divisão
-          </h2>
-          <dl className="mt-2 space-y-1.5">
-            <div className="flex justify-between text-base">
-              <dt>Parte da loja</dt>
-              <dd className="font-semibold">{formatBRL(shares.storeCents)}</dd>
-            </div>
-            <div className="flex justify-between text-base">
-              <dt>Parte da Zupt ({ZUPT_PERCENT}%)</dt>
-              <dd className="font-semibold">{formatBRL(shares.zuptCents)}</dd>
-            </div>
-            <div className="flex justify-between text-base">
-              <dt>Taxa do entregador</dt>
-              <dd className="font-semibold">{formatBRL(shares.courierCents)}</dd>
-            </div>
-          </dl>
-        </section>
-
-        {order.courier && (
-          <section className={card}>
-            <h2 className={sectionTitle}>Entregador</h2>
-            <p className="mt-0.5 text-base">{order.courier.name}</p>
-          </section>
-        )}
-
-        {messages.length > 0 && (
-          <section aria-labelledby="conversa" className={card}>
-            <h2 id="conversa" className={sectionTitle}>
-              Conversa
-            </h2>
-            <ol className="mt-2 space-y-2">
-              {messages.map((message) => (
-                <li key={message.id} className="text-base leading-snug">
-                  <span className="font-bold">
-                    {message.from === "loja" ? storeName : customerName}
-                  </span>{" "}
-                  <span className="text-sm text-muted-foreground">{message.time}</span>
-                  <p className="break-words">{message.text}</p>
-                </li>
-              ))}
-            </ol>
-          </section>
-        )}
-
-        {order.rating && (
-          <section className={card}>
-            <h2 className={sectionTitle}>Avaliação do cliente</h2>
-            <p
-              className="mt-1 flex items-center gap-1"
-              aria-label={`Nota ${order.rating.stars} de 5`}
-            >
-              {[1, 2, 3, 4, 5].map((value) => (
-                <Star
-                  key={value}
-                  aria-hidden
-                  className={`size-6 ${value <= (order.rating?.stars ?? 0) ? "fill-rating text-rating" : "text-muted-foreground/40"}`}
-                />
-              ))}
-            </p>
-            {order.rating.comment && (
-              <p className="mt-1.5 text-base break-words">“{order.rating.comment}”</p>
+    <AdminLayout
+      active={de === "problemas" ? "problemas" : "pedidos"}
+      title={`Pedido ${numero}`}
+      back={back}
+    >
+      {/*
+        Etapa 18 (tela 44): two columns on the computer. On the phone the two columns open up
+        (display: contents) and `order-*` keeps the parts in the order they had before.
+      */}
+      <main className="flex flex-col px-5 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-6 lg:px-0">
+        <div className={column}>
+          <section
+            aria-label="Etapa e horários"
+            className="order-1 rounded-3xl bg-tint-mint p-[18px]"
+          >
+            <h2 className={`${sectionTitle} text-brand`}>{statusName[order.status]}</h2>
+            {timeline.length > 0 ? (
+              <ol className="mt-2 space-y-1">
+                {timeline.map(({ status, time }) => (
+                  <li key={status} className="flex justify-between gap-3 text-base">
+                    <span>{status === "aguardando" ? "Pedido feito" : statusName[status]}</span>
+                    <span className="font-semibold">{time}</span>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="mt-1 text-base">Feito em {order.date}</p>
             )}
+            {order.refusalReason && <p className="mt-2 text-base">Motivo: {order.refusalReason}</p>}
           </section>
-        )}
 
-        {order.problem && <ProblemCard order={order} onAnswer={() => setAnswering(true)} />}
+          <div className="order-3">
+            <h2 className={`mt-5 ${sectionTitle}`}>Itens</h2>
+            <ul className="mt-1 divide-y divide-border border-b border-border">
+              {order.lines.map((line) => {
+                const item = getItem(line.itemId);
+                return (
+                  <li key={line.itemId} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 py-3">
+                    <div className="min-w-0 leading-snug">
+                      <p className="text-[17px] font-bold">
+                        {line.qty} {item?.name ?? "Item"}
+                      </p>
+                      {line.note && (
+                        <p className="text-sm break-words text-muted-foreground">
+                          Obs.: {line.note}
+                        </p>
+                      )}
+                    </div>
+                    <p className="text-base font-bold">
+                      {formatBRL((line.unitCents ?? item?.priceCents ?? 0) * line.qty)}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
+          {messages.length > 0 && (
+            <section aria-labelledby="conversa" className={`order-8 ${card}`}>
+              <h2 id="conversa" className={sectionTitle}>
+                Conversa
+              </h2>
+              <ol className="mt-2 space-y-2">
+                {messages.map((message) => (
+                  <li key={message.id} className="text-base leading-snug">
+                    <span className="font-bold">
+                      {message.from === "loja" ? storeName : customerName}
+                    </span>{" "}
+                    <span className="text-sm text-muted-foreground">{message.time}</span>
+                    <p className="break-words">{message.text}</p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+
+          {order.rating && (
+            <section className={`order-9 ${card}`}>
+              <h2 className={sectionTitle}>Avaliação do cliente</h2>
+              <p
+                className="mt-1 flex items-center gap-1"
+                aria-label={`Nota ${order.rating.stars} de 5`}
+              >
+                {[1, 2, 3, 4, 5].map((value) => (
+                  <Star
+                    key={value}
+                    aria-hidden
+                    className={`size-6 ${value <= (order.rating?.stars ?? 0) ? "fill-rating text-rating" : "text-muted-foreground/40"}`}
+                  />
+                ))}
+              </p>
+              {order.rating.comment && (
+                <p className="mt-1.5 text-base break-words">“{order.rating.comment}”</p>
+              )}
+            </section>
+          )}
+
+          {order.problem && (
+            <div className="order-10">
+              <ProblemCard order={order} onAnswer={() => setAnswering(true)} />
+            </div>
+          )}
+        </div>
+
+        <div className={column}>
+          <div className="order-2 lg:[&>*:first-child]:mt-0">
+            <PersonRow
+              name={storeName}
+              role="Loja"
+              callLabel="Ligar para a loja"
+              canCall={Boolean(store?.phone)}
+              onCall={() => setCalling("loja")}
+            />
+            <PersonRow
+              name={customerName}
+              role="Cliente"
+              callLabel="Ligar para o cliente"
+              canCall={Boolean(order.customer?.phone)}
+              onCall={() => setCalling("cliente")}
+            />
+          </div>
+
+          <div className="order-4">
+            <dl className="mt-3 space-y-1.5">
+              <div className="flex justify-between text-base text-muted-foreground">
+                <dt>Itens</dt>
+                <dd>{formatBRL(order.itemsCents)}</dd>
+              </div>
+              <div className="flex justify-between text-base text-muted-foreground">
+                <dt>Entrega</dt>
+                <dd>{formatFee(order.deliveryCents)}</dd>
+              </div>
+              <div className="flex justify-between pt-1 text-[21px] font-bold">
+                <dt>Total</dt>
+                <dd>{formatBRL(order.totalCents)}</dd>
+              </div>
+            </dl>
+            <p className="mt-1 text-base">{paymentLabel[order.payment.method]}</p>
+          </div>
+
+          {order.split && (
+            <div className="order-5">
+              <SplitSummary
+                split={order.split}
+                footer={{
+                  label: "Já pago no Pix",
+                  cents: order.totalCents - order.split.atDeliveryCents,
+                }}
+              />
+            </div>
+          )}
+
+          <section aria-labelledby="divisao" className={`order-6 ${card}`}>
+            <h2 id="divisao" className={sectionTitle}>
+              Divisão
+            </h2>
+            <dl className="mt-2 space-y-1.5">
+              <div className="flex justify-between text-base">
+                <dt>Parte da loja</dt>
+                <dd className="font-semibold">{formatBRL(shares.storeCents)}</dd>
+              </div>
+              <div className="flex justify-between text-base">
+                <dt>Parte da Zupt ({ZUPT_PERCENT}%)</dt>
+                <dd className="font-semibold">{formatBRL(shares.zuptCents)}</dd>
+              </div>
+              <div className="flex justify-between text-base">
+                <dt>Taxa do entregador</dt>
+                <dd className="font-semibold">{formatBRL(shares.courierCents)}</dd>
+              </div>
+            </dl>
+          </section>
+
+          {order.courier && (
+            <section className={`order-7 ${card}`}>
+              <h2 className={sectionTitle}>Entregador</h2>
+              <p className="mt-0.5 text-base">{order.courier.name}</p>
+            </section>
+          )}
+
+          {canAnswer && (
+            <button
+              type="button"
+              onClick={() => setAnswering(true)}
+              className="mt-4 hidden h-[52px] w-full items-center justify-center rounded-full bg-primary text-[17px] font-bold text-primary-foreground lg:flex"
+            >
+              Responder
+            </button>
+          )}
+        </div>
       </main>
 
       {store?.phone && (
@@ -273,7 +313,7 @@ function AdminOrder({ numero }: { numero: string }) {
         />
       )}
       <AnswerDialog numero={numero} open={answering} onOpenChange={setAnswering} />
-    </div>
+    </AdminLayout>
   );
 }
 
@@ -341,7 +381,7 @@ function ProblemCard({ order, onAnswer }: { order: Order; onAnswer: () => void }
         <button
           type="button"
           onClick={onAnswer}
-          className="mt-4 flex h-[52px] w-full items-center justify-center rounded-full bg-primary text-[17px] font-bold text-primary-foreground"
+          className="mt-4 flex h-[52px] w-full lg:hidden items-center justify-center rounded-full bg-primary text-[17px] font-bold text-primary-foreground"
         >
           Responder
         </button>

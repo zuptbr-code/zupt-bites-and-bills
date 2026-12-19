@@ -1,8 +1,8 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { Eye, Phone, Store as StoreIcon } from "lucide-react";
+import { ClipboardList, Eye, Phone, Store as StoreIcon } from "lucide-react";
 import { useState } from "react";
 
-import { AdminGate, StatusChip } from "@/components/Admin";
+import { AdminGate, AdminLayout, PanelCard, StatusChip } from "@/components/Admin";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -17,14 +17,15 @@ import { categories } from "@/components/categories";
 import { CallDialog } from "@/components/Chat";
 import { boxClass } from "@/components/Field";
 import { Picture } from "@/components/Picture";
-import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
+import { BackIcon, backButtonClass } from "@/components/ScreenHeader";
 import { REASON_LENGTH, checkReason, itemCount } from "@/lib/admin";
 import { formatBRL, formatFee } from "@/lib/cart";
 import { couriersOf, getStore, storeAddressLine } from "@/lib/catalog";
+import { ordersInPeriod, salesTotals } from "@/lib/finance";
 import { pageHead } from "@/lib/head";
 import { dayNames, dayText } from "@/lib/hours";
 import { PREVIEW_FROM_ADMIN } from "@/lib/preview";
-import { ZUPT_PERCENT, salesOf } from "@/lib/sales";
+import { ZUPT_PERCENT } from "@/lib/sales";
 import type { Store } from "@/lib/sample-data";
 
 export const Route = createFileRoute("/admin/lojas_/$loja")({
@@ -63,25 +64,31 @@ function AdminStore({ slug }: { slug: string }) {
   const [calling, setCalling] = useState(false);
   const [ask, setAsk] = useState<Ask | null>(null);
 
+  const back = (
+    <Link to="/admin/lojas" aria-label="Voltar" className={backButtonClass}>
+      <BackIcon />
+    </Link>
+  );
+
   if (!store) {
     return (
-      <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-10">
-        <ScreenHeader title="Loja não encontrada" subtitle="Painel da Zupt">
-          <Link to="/admin/lojas" aria-label="Voltar" className={backButtonClass}>
-            <BackIcon />
-          </Link>
-        </ScreenHeader>
+      <AdminLayout active="lojas" title="Loja não encontrada" back={back}>
         <div className="flex flex-col items-center px-8 pt-14 text-center">
           <span className="flex size-[72px] items-center justify-center rounded-full bg-tint-mint text-brand">
             <StoreIcon className="size-8" strokeWidth={1.75} />
           </span>
           <h2 className="mt-5 text-[22px] font-bold">Esta loja não está no Zupt.</h2>
         </div>
-      </div>
+      </AdminLayout>
     );
   }
 
-  const sales = salesOf(orders, slug);
+  // Etapa 18: the store's sales this month and since the beginning (seção 14.7, tela 42).
+  const storeOrders = orders.filter((order) => order.storeSlug === slug);
+  const sales: [string, ReturnType<typeof salesTotals>][] = [
+    ["Este mês", salesTotals(ordersInPeriod(storeOrders, "este-mes", new Date()))],
+    ["Desde o começo", salesTotals(storeOrders)],
+  ];
   const info = storeInfo(store, itemCount(catalog, slug), couriersOf(slug, catalog).length);
   const mainButton =
     "flex h-[58px] w-full items-center justify-center rounded-full bg-primary text-[17px] font-bold text-primary-foreground";
@@ -89,18 +96,10 @@ function AdminStore({ slug }: { slug: string }) {
     "flex h-[58px] w-full items-center justify-center rounded-full border-2 border-destructive text-[17px] font-bold text-destructive";
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-10">
-      <ScreenHeader title={store.name} subtitle="Painel da Zupt">
-        <Link to="/admin/lojas" aria-label="Voltar" className={backButtonClass}>
-          <BackIcon />
-        </Link>
-      </ScreenHeader>
-
-      <main className="space-y-6 px-5">
-        <section aria-labelledby="informacoes">
-          <h2 id="informacoes" className="sr-only">
-            Informações
-          </h2>
+    <AdminLayout active="lojas" title={store.name} back={back}>
+      <main className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
+        <PanelCard>
+          <h2 className="sr-only">Informações</h2>
           <div className="flex items-center gap-4">
             <Picture
               src={store.photo}
@@ -148,82 +147,96 @@ function AdminStore({ slug }: { slug: string }) {
               </ul>
             </>
           )}
-        </section>
+        </PanelCard>
 
-        {store.phone && (
-          <button
-            type="button"
-            onClick={() => setCalling(true)}
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-secondary text-base font-bold text-secondary-foreground"
-          >
-            <Phone className="size-5" strokeWidth={2.25} />
-            Ligar para a loja
-          </button>
-        )}
+        <PanelCard>
+          <section aria-labelledby="vendas-da-loja" className="rounded-3xl bg-tint-mint p-[18px]">
+            <h2 id="vendas-da-loja" className="text-[17px] font-bold">
+              Vendas da loja
+            </h2>
+            {sales.map(([period, one]) => (
+              <div key={period} className="mt-3 border-t border-border pt-3 first-of-type:mt-2">
+                <h3 className="text-[15px] font-bold text-muted-foreground">{period}</h3>
+                <dl aria-label={period} className="mt-1.5 space-y-1.5">
+                  <div className="flex justify-between text-base">
+                    <dt>Pedidos entregues</dt>
+                    <dd className="font-semibold">{one.delivered}</dd>
+                  </div>
+                  <div className="flex justify-between text-base">
+                    <dt>Vendido em itens</dt>
+                    <dd className="font-semibold">{formatBRL(one.itemsCents)}</dd>
+                  </div>
+                  <div className="flex justify-between text-base">
+                    <dt>Comissão da Zupt ({ZUPT_PERCENT}%)</dt>
+                    <dd className="font-bold">{formatBRL(one.zuptCents)}</dd>
+                  </div>
+                </dl>
+              </div>
+            ))}
+          </section>
 
-        <section aria-labelledby="vendas-da-loja" className="rounded-3xl bg-tint-mint p-[18px]">
-          <h2 id="vendas-da-loja" className="text-[17px] font-bold">
-            Vendas da loja
-          </h2>
-          <dl className="mt-2 space-y-1.5">
-            <div className="flex justify-between text-base">
-              <dt>Pedidos entregues</dt>
-              <dd className="font-semibold">{sales.orders.length}</dd>
-            </div>
-            <div className="flex justify-between text-base">
-              <dt>Vendido em itens</dt>
-              <dd className="font-semibold">{formatBRL(sales.itemsCents)}</dd>
-            </div>
-            <div className="flex justify-between text-base">
-              <dt>Comissão da Zupt ({ZUPT_PERCENT}%)</dt>
-              <dd className="font-bold">{formatBRL(sales.zuptCents)}</dd>
-            </div>
-          </dl>
-        </section>
-
-        <div className="space-y-3">
-          <Link
-            to="/loja/$slug"
-            params={{ slug }}
-            search={{ previa: PREVIEW_FROM_ADMIN }}
-            className="flex h-[58px] w-full items-center justify-center gap-2 rounded-full border-2 border-border text-[17px] font-bold"
-          >
-            <Eye className="size-5" strokeWidth={2.25} />
-            Ver a loja
-          </Link>
-          {store.status === "aguardando" && (
-            <>
+          <div className="mt-4 space-y-3">
+            <Link
+              to="/loja/$slug"
+              params={{ slug }}
+              search={{ previa: PREVIEW_FROM_ADMIN }}
+              className="flex h-[58px] w-full items-center justify-center gap-2 rounded-full border-2 border-border text-[17px] font-bold"
+            >
+              <Eye className="size-5" strokeWidth={2.25} />
+              Ver a loja
+            </Link>
+            {store.phone && (
+              <button
+                type="button"
+                onClick={() => setCalling(true)}
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-secondary text-base font-bold text-secondary-foreground"
+              >
+                <Phone className="size-5" strokeWidth={2.25} />
+                Ligar para a loja
+              </button>
+            )}
+            <Link
+              to="/admin/pedidos"
+              search={{ loja: slug }}
+              className="flex h-[58px] w-full items-center justify-center gap-2 rounded-full border-2 border-border text-[17px] font-bold"
+            >
+              <ClipboardList className="size-5" strokeWidth={2.25} />
+              Pedidos da loja
+            </Link>
+            {store.status === "aguardando" && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => moveStoreStatus(slug, "aprovada", "dono")}
+                  className={mainButton}
+                >
+                  Aprovar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAsk("nao-aprovada")}
+                  className={outlineButton}
+                >
+                  Não aprovar
+                </button>
+              </>
+            )}
+            {store.status === "aprovada" && (
+              <button type="button" onClick={() => setAsk("suspensa")} className={outlineButton}>
+                Suspender
+              </button>
+            )}
+            {store.status === "suspensa" && (
               <button
                 type="button"
                 onClick={() => moveStoreStatus(slug, "aprovada", "dono")}
                 className={mainButton}
               >
-                Aprovar
+                Reativar
               </button>
-              <button
-                type="button"
-                onClick={() => setAsk("nao-aprovada")}
-                className={outlineButton}
-              >
-                Não aprovar
-              </button>
-            </>
-          )}
-          {store.status === "aprovada" && (
-            <button type="button" onClick={() => setAsk("suspensa")} className={outlineButton}>
-              Suspender
-            </button>
-          )}
-          {store.status === "suspensa" && (
-            <button
-              type="button"
-              onClick={() => moveStoreStatus(slug, "aprovada", "dono")}
-              className={mainButton}
-            >
-              Reativar
-            </button>
-          )}
-        </div>
+            )}
+          </div>
+        </PanelCard>
       </main>
 
       {store.phone && (
@@ -243,7 +256,7 @@ function AdminStore({ slug }: { slug: string }) {
           if (moveStoreStatus(slug, to, "dono", reason)) setAsk(null);
         }}
       />
-    </div>
+    </AdminLayout>
   );
 }
 

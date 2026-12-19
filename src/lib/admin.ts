@@ -2,6 +2,7 @@
 // There is no database: the owner is whoever signs in with the owner's e-mail.
 import type { Catalog } from "./catalog";
 import { getStore, itemsOfStore } from "./catalog";
+import { dayFromLabel } from "./dates";
 import {
   byNewest,
   clockTime,
@@ -185,6 +186,14 @@ export function problemsIn(orders: Order[], filter: ProblemFilter): Order[] {
 /** The day a problem was sent; reports made before Etapa 13 take the order's day. */
 export function problemDate(order: Order) {
   return order.problem?.date ?? order.date;
+}
+
+/**
+ * The full day a problem was sent, for the table of Problemas ("19/12/2026", Etapa 18): from
+ * the day it shows, like the orders saved before Etapa 17; without it, the order's day.
+ */
+export function problemDay(order: Order, now: Date) {
+  return order.problem?.date ? dayFromLabel(order.problem.date, now) : order.day;
 }
 
 export const ANSWER_LENGTH = 300;

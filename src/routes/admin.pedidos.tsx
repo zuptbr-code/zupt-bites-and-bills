@@ -1,24 +1,38 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ChevronRight, ClipboardList } from "lucide-react";
+import { ClipboardList, Search } from "lucide-react";
+import { useState } from "react";
 import { z } from "zod";
 
-import { AdminGate, AdminNav, EmptyList, FilterChips } from "@/components/Admin";
+import {
+  AdminGate,
+  AdminLayout,
+  AdminTable,
+  EmptyList,
+  FilterChips,
+  OrderCards,
+  OrderStatusChip,
+  PanelCard,
+  StoreSelect,
+} from "@/components/Admin";
 import { useApp } from "@/components/AppProvider";
-import { ScreenHeader } from "@/components/ScreenHeader";
-import { orderFilters, orderWhen, ordersIn } from "@/lib/admin";
-import { formatBRL } from "@/lib/cart";
+import { TextField } from "@/components/Field";
+import { orderFilters, ordersIn, type OrderFilter } from "@/lib/admin";
+import { formatBRL, paymentLabel } from "@/lib/cart";
 import { getStore } from "@/lib/catalog";
+import { orderDateTime, ordersInPeriod, periods, searchOrders, type PeriodId } from "@/lib/finance";
 import { pageHead } from "@/lib/head";
-import { dayKey, statusName } from "@/lib/orders";
 
-const filterIds = orderFilters.map((filter) => filter.id) as [
-  (typeof orderFilters)[number]["id"],
-  ...(typeof orderFilters)[number]["id"][],
-];
+const filterIds = orderFilters.map((filter) => filter.id) as [OrderFilter, ...OrderFilter[]];
+const periodIds = periods.map((period) => period.id) as [PeriodId, ...PeriodId[]];
 
 export const Route = createFileRoute("/admin/pedidos")({
-  // Starts at "Em andamento" (tela 43).
-  validateSearch: z.object({ filtro: z.enum(filterIds).optional().catch(undefined) }),
+  // Starts at "Em andamento", every store and "Tudo" (tela 43).
+  validateSearch: z.object({
+    filtro: z.enum(filterIds).optional().catch(undefined),
+    loja: z.string().max(80).optional().catch(undefined),
+    periodo: z.enum(periodIds).optional().catch(undefined),
+    busca: z.string().max(60).optional().catch(undefined),
+  }),
   head: () => pageHead("Pedidos | Painel da Zupt", "Todos os pedidos da Zupt.", true),
   component: AdminOrdersPage,
 });
@@ -32,77 +46,141 @@ function AdminOrdersPage() {
   );
 }
 
+type Choice = { filtro: OrderFilter; loja: string; periodo: PeriodId; busca: string };
+
 function AdminOrders() {
-  const { filtro } = Route.useSearch();
-  const filter = filtro ?? "em-andamento";
+  const search = Route.useSearch();
   const { orders, catalog } = useApp();
   const navigate = useNavigate();
-  const list = ordersIn(orders, filter);
-  const today = dayKey(new Date());
+  const [text, setText] = useState(search.busca ?? "");
+  const choice: Choice = {
+    filtro: search.filtro ?? "em-andamento",
+    // A store that is not in the Zupt counts as "Todas".
+    loja: search.loja && getStore(search.loja, catalog) ? search.loja : "",
+    periodo: search.periodo ?? "tudo",
+    busca: text,
+  };
+  // Search, store and period first; the filters count inside them.
+  const chosen = searchOrders(
+    ordersInPeriod(
+      choice.loja ? orders.filter((order) => order.storeSlug === choice.loja) : orders,
+      choice.periodo,
+      new Date(),
+    ),
+    text,
+    catalog,
+  );
+  const list = ordersIn(chosen, choice.filtro);
+  const storeName = (slug: string) => getStore(slug, catalog)?.name ?? "Loja";
+
+  const go = (next: Choice) =>
+    void navigate({
+      to: "/admin/pedidos",
+      search: {
+        ...(next.filtro !== "em-andamento" ? { filtro: next.filtro } : {}),
+        ...(next.loja ? { loja: next.loja } : {}),
+        ...(next.periodo !== "tudo" ? { periodo: next.periodo } : {}),
+        ...(next.busca.trim() ? { busca: next.busca } : {}),
+      },
+      replace: true,
+    });
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-28">
-      <ScreenHeader title="Pedidos" subtitle="Painel da Zupt" />
+    <AdminLayout active="pedidos" title="Pedidos">
+      <PanelCard>
+        <div className="space-y-3 lg:space-y-4">
+          <div className="grid gap-3 lg:grid-cols-[minmax(0,28rem)_16rem] lg:gap-4">
+            <TextField
+              label="Buscar"
+              icon={Search}
+              type="search"
+              placeholder="Número, loja ou cliente"
+              maxLength={60}
+              value={text}
+              onChange={(event) => {
+                setText(event.target.value);
+                go({ ...choice, busca: event.target.value });
+              }}
+            />
+            <StoreSelect
+              stores={catalog.stores}
+              value={choice.loja}
+              onPick={(loja) => go({ ...choice, loja })}
+            />
+          </div>
+          <div>
+            <p className="mb-2 text-[15px] font-bold">Período</p>
+            <div className="-mx-5 lg:mx-0">
+              <FilterChips
+                label="Período"
+                options={periods.map((one) => ({ id: one.id, name: one.name }))}
+                value={choice.periodo}
+                onPick={(periodo) => go({ ...choice, periodo })}
+              />
+            </div>
+          </div>
+          <div className="-mx-5 lg:mx-0">
+            <FilterChips
+              options={orderFilters.map((one) => ({
+                id: one.id,
+                name: one.name,
+                count: ordersIn(chosen, one.id).length,
+              }))}
+              value={choice.filtro}
+              onPick={(filtro) => go({ ...choice, filtro })}
+            />
+          </div>
+        </div>
 
-      <FilterChips
-        options={orderFilters.map((one) => ({
-          id: one.id,
-          name: one.name,
-          count: ordersIn(orders, one.id).length,
-        }))}
-        value={filter}
-        onPick={(id) =>
-          void navigate({
-            to: "/admin/pedidos",
-            search: id === "em-andamento" ? {} : { filtro: id },
-            replace: true,
-          })
-        }
-      />
-
-      <main className="px-5">
         {list.length === 0 ? (
           <EmptyList
             icon={<ClipboardList className="size-8" strokeWidth={1.75} />}
             text="Nenhum pedido aqui."
           />
         ) : (
-          <ul className="mt-2 divide-y divide-border">
-            {list.map((order) => (
-              <li key={order.number}>
-                <Link
-                  to="/admin/pedidos/$numero"
-                  params={{ numero: order.number }}
-                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-4"
-                >
-                  <span className="min-w-0 leading-snug">
-                    <span className="block truncate text-[17px] font-bold">
-                      Pedido {order.number}
-                      <span className="font-medium text-muted-foreground">
-                        {" "}
-                        · {orderWhen(order, today)}
-                      </span>
-                    </span>
-                    <span className="block truncate text-[15px] text-muted-foreground">
-                      {getStore(order.storeSlug, catalog)?.name ?? "Loja"} ·{" "}
-                      {order.customer?.name ?? "Cliente"}
-                    </span>
-                    <span className="mt-1.5 flex flex-wrap items-center gap-2">
-                      <span className="inline-flex h-7 items-center rounded-full bg-tint-mint px-3 text-sm font-semibold text-brand">
-                        {statusName[order.status]}
-                      </span>
-                      <span className="text-[15px] font-bold">{formatBRL(order.totalCents)}</span>
-                    </span>
-                  </span>
-                  <ChevronRight className="size-5 text-muted-foreground" strokeWidth={2.25} />
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <div className="mt-2 lg:mt-4">
+            <AdminTable
+              label="Pedidos"
+              rows={list}
+              rowKey={(order) => order.number}
+              open={(order) =>
+                void navigate({ to: "/admin/pedidos/$numero", params: { numero: order.number } })
+              }
+              columns={[
+                {
+                  name: "Pedido",
+                  cell: (order) => (
+                    <Link
+                      to="/admin/pedidos/$numero"
+                      params={{ numero: order.number }}
+                      className="font-bold"
+                    >
+                      {order.number}
+                    </Link>
+                  ),
+                },
+                {
+                  name: "Dia e hora",
+                  cell: (order) => (
+                    <span className="whitespace-nowrap">{orderDateTime(order)}</span>
+                  ),
+                },
+                { name: "Loja", cell: (order) => storeName(order.storeSlug) },
+                { name: "Cliente", cell: (order) => order.customer?.name ?? "Cliente" },
+                {
+                  name: "Pagamento",
+                  cell: (order) => (
+                    <span className="whitespace-nowrap">{paymentLabel[order.payment.method]}</span>
+                  ),
+                },
+                { name: "Total", end: true, cell: (order) => formatBRL(order.totalCents) },
+                { name: "Etapa", cell: (order) => <OrderStatusChip status={order.status} /> },
+              ]}
+            />
+            <OrderCards orders={list} />
+          </div>
         )}
-      </main>
-
-      <AdminNav active="pedidos" />
-    </div>
+      </PanelCard>
+    </AdminLayout>
   );
 }

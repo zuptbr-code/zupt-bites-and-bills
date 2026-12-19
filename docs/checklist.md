@@ -369,13 +369,13 @@ Antes de cada uma, ler a seção 14 da fonte da verdade (que manda a partir da E
 
 ## Etapa 18 — Painel da Zupt no computador
 
-- [ ] 18.1 Moldura nova: menu lateral no computador (Visão geral, Lojas, Pedidos e Problemas, com as bolinhas; "Dono da Zupt" e Sair no pé); no celular, barra no topo com o botão Menu; sai a barra de baixo
-- [ ] 18.2 Visão geral: Hoje, Este mês, Precisa da sua atenção, gráfico dos últimos 30 dias, Últimos pedidos e Lojas que mais venderam no mês
-- [ ] 18.3 Lojas: busca, filtros e tabela; Loja (lado do dono) em duas colunas, com as vendas da loja e Pedidos da loja
-- [ ] 18.4 Pedidos: busca, filtros, Loja, Período e tabela; Pedido (lado do dono) em duas colunas
-- [ ] 18.5 Problemas em tabela, com os filtros
-- [ ] 18.6 No celular, as tabelas viram listas de cartões
-- [ ] Testes e build passando; telas conferidas no computador (1366 e 1920 px) e no celular (360 e 320 px)
+- [x] 18.1 Moldura nova: menu lateral no computador (Visão geral, Lojas, Pedidos e Problemas, com as bolinhas; "Dono da Zupt" e Sair no pé); no celular, barra no topo com o botão Menu; sai a barra de baixo
+- [x] 18.2 Visão geral: Hoje, Este mês, Precisa da sua atenção, gráfico dos últimos 30 dias, Últimos pedidos e Lojas que mais venderam no mês
+- [x] 18.3 Lojas: busca, filtros e tabela; Loja (lado do dono) em duas colunas, com as vendas da loja e Pedidos da loja
+- [x] 18.4 Pedidos: busca, filtros, Loja, Período e tabela; Pedido (lado do dono) em duas colunas
+- [x] 18.5 Problemas em tabela, com os filtros
+- [x] 18.6 No celular, as tabelas viram listas de cartões
+- [x] Testes e build passando; telas conferidas no computador (1366 e 1920 px) e no celular (360 e 320 px)
 
 **Como testar:**
 
@@ -741,3 +741,20 @@ A partir da Etapa 16, também (versão 4 da fonte da verdade):
   - quem já usava o app continua com os seus pedidos (agora com o dia completo); os pedidos de exemplo de outros clientes aparecem depois de tocar em "Recomeçar com os dados de exemplo";
   - nas contas rachadas de exemplo, quem dividiu é outro cliente de exemplo (pelo primeiro nome), que pagou a parte dele no Pix;
   - endereços e celulares dos 12 clientes são de exemplo, em Pouso Alegre.
+- 19/12/2026 — Etapa 18 (Painel da Zupt no computador) feita na branch `etapa-18` e publicada na `main`:
+  - moldura nova do Painel da Zupt: no computador (1024 px ou mais), menu lateral fixo à esquerda (256 px, verde Zupt) com o logo, "Painel da Zupt", Visão geral, Lojas, Pedidos e Problemas (bolinhas das lojas aguardando aprovação e dos problemas sem resposta) e, no pé, "Dono da Zupt" e Sair; a tela usa a largura até 1280 px, em cartões; no celular, barra no topo com o título e o botão Menu, que abre o mesmo menu por cima da tela; a barra de baixo e o "Sair do Painel da Zupt" do meio da tela saíram;
+  - Visão geral (antes Início do dono): Hoje (pedidos feitos, vendido em itens e comissão), Este mês (comissão em destaque, vendido em itens, pedidos entregues e ticket médio), Precisa da sua atenção, gráfico de barras dos últimos 30 dias (passando o mouse ou tocando numa barra aparecem o dia e o valor), Últimos pedidos (os 8 mais novos, com "Ver todos") e Lojas que mais venderam no mês;
+  - Lojas, Pedidos e Problemas em tabela no computador (a linha inteira abre o detalhe) e com as listas de cartões de antes no celular; Lojas com busca pelo nome; Pedidos com busca (número, loja ou cliente), Loja e Período (Hoje, 7 dias, 30 dias, Este mês, Mês passado e Tudo); as tabelas mostram a data com o ano; Loja e Pedido em duas colunas; "Pedidos da loja" abre Pedidos já filtrado pela loja;
+  - regras novas em `src/lib/finance.ts` (períodos, somas só dos entregues, comissão de cada pedido somada, ticket médio, vendas por dia, lojas que mais venderam, busca e data com o ano), com testes;
+  - 175 testes automáticos passando; build passando; lint sem erros nos arquivos da etapa;
+  - roteiro novo da etapa no navegador (1366 px, 1920 px, 360 px e 320 px): 148 de 148 conferências, sem rolar para o lado em nenhuma tela;
+  - os roteiros das etapas anteriores continuam passando. Mudaram de propósito: no celular o menu do dono abre pelo botão Menu; o Sair foi para o pé do menu; a Visão geral rola (tem mais números) e não tem mais as linhas "Lojas aprovadas" e "Pedidos em andamento" do resumo antigo; a comissão de Vendas é somada pedido a pedido.
+- Decisões da Etapa 18 (dentro do que o plano pede):
+  - a comissão é sempre os 8% de cada pedido, somados (seção 14.8); por isso Vendas, no Painel da loja, passou a somar do mesmo jeito: os dois painéis mostram o mesmo valor (antes podia mudar alguns centavos);
+  - "Pedidos feitos hoje" conta todos os pedidos feitos hoje, em qualquer etapa; o vendido e a comissão contam só os entregues (seção 14.8);
+  - em "Precisa da sua atenção" aparecem só os cartões com alguma coisa esperando; sem nenhum, a frase "Nada esperando por você agora.";
+  - em Lojas que mais venderam no mês, sem nenhum pedido entregue no mês aparece "Nenhum pedido entregue neste mês.";
+  - em Pedidos, a contagem de cada filtro é dentro da busca, da loja e do período escolhidos; a busca e os filtros ficam no endereço, para voltar do pedido do jeito que estava;
+  - a busca não liga para acentos nem para maiúsculas;
+  - o dia do problema na tabela vem do dia que o relato mostra, com o ano pela mesma regra dos pedidos guardados antes da Etapa 17;
+  - o botão Responder fica na coluna da direita no computador e dentro do problema no celular, como antes; no celular, o Pedido continua na ordem de antes.

@@ -71,8 +71,9 @@ describe("vendas", () => {
     const sales = salesOf([...marina, delivered], "brasa-do-bairro");
     expect(sales.orders.map((order) => order.number)).toEqual(["1050", "1031"]);
     expect(sales.itemsCents).toBe(8680 + 4490);
-    expect(sales.zuptCents).toBe(1054); // 8% of 131,70 = 10,536
-    expect(sales.storeCents).toBe(13170 - 1054);
+    // Each order's 8%, summed (seção 14.8): 6,94 (of 86,80) + 3,59 (of 44,90).
+    expect(sales.zuptCents).toBe(694 + 359);
+    expect(sales.storeCents).toBe(13170 - 1053);
     expect(sales.deliveryCents).toBe(980);
   });
 

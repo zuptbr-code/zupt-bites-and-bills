@@ -67,13 +67,19 @@ export function withRatings(catalog: Catalog, orders: Order[]): Catalog {
 /** The Zupt keeps 8% of the items. */
 export const ZUPT_PERCENT = 8;
 
-/** Vendas: only the store's delivered orders count. Delivery fees go to the courier. */
+/**
+ * Vendas: only the store's delivered orders count. Delivery fees go to the courier. From
+ * Etapa 18 the commission is each order's 8%, summed (seção 14.8), as in the Painel da Zupt.
+ */
 export function salesOf(orders: Order[], storeSlug: string) {
   const delivered = byNewest(
     orders.filter((order) => order.storeSlug === storeSlug && order.status === "entregue"),
   );
   const itemsCents = delivered.reduce((sum, order) => sum + order.itemsCents, 0);
-  const zuptCents = Math.round((itemsCents * ZUPT_PERCENT) / 100);
+  const zuptCents = delivered.reduce(
+    (sum, order) => sum + Math.round((order.itemsCents * ZUPT_PERCENT) / 100),
+    0,
+  );
   return {
     orders: delivered,
     itemsCents,
