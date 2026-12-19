@@ -5,8 +5,10 @@ import {
   canOrderItem,
   checkCourier,
   checkItemForm,
+  checkPlace,
   checkStoreAbout,
   checkStoreDelivery,
+  checkStoreProfile,
   createStore,
   getItem,
   getStore,
@@ -15,15 +17,24 @@ import {
   sampleCatalog,
   saveItem,
   saveStore,
+  saveStoreHours,
+  saveStorePlace,
+  saveStoreProfile,
   sectionsWithItems,
+  storeAddressLine,
+  storeLink,
+  storePlaceOf,
+  storeProfileOf,
   setItemAvailable,
   setStoreOpen,
   slugify,
   storeFormOf,
   visibleStores,
   type ItemForm,
+  type PlaceForm,
   type StoreForm,
 } from "@/lib/catalog";
+import { emptyWeek } from "@/lib/hours";
 import { searchCatalog } from "@/lib/search";
 
 const pizzaria: StoreForm = {
@@ -33,6 +44,14 @@ const pizzaria: StoreForm = {
   minutes: "45",
   delivery: "500",
   minimum: "",
+};
+const lugar: PlaceForm = {
+  street: "Rua Nova",
+  number: "12",
+  complement: "",
+  district: "Centro",
+  city: "Pouso Alegre",
+  phone: "35999990000",
 };
 const calabresa: ItemForm = {
   name: "Pizza calabresa",
@@ -45,7 +64,7 @@ const calabresa: ItemForm = {
 
 describe("lojas e itens (seção 8 e F6)", () => {
   it("loja nova começa fechada, sem itens e sem aparecer para o cliente", () => {
-    const made = createStore(sampleCatalog, pizzaria);
+    const made = createStore(sampleCatalog, pizzaria, lugar);
     expect(made?.slug).toBe("pizzaria-do-ze");
     const store = made && getStore(made.slug, made.catalog);
     expect(store).toMatchObject({
@@ -62,7 +81,7 @@ describe("lojas e itens (seção 8 e F6)", () => {
   });
 
   it("com um item, a loja aparece; a seção nova entra na loja", () => {
-    const made = createStore(sampleCatalog, pizzaria)!;
+    const made = createStore(sampleCatalog, pizzaria, lugar)!;
     const saved = saveItem(made.catalog, made.slug, null, calabresa)!;
     expect(visibleStores(saved.catalog).map((s) => s.slug)).toContain("pizzaria-do-ze");
     expect(getStore(made.slug, saved.catalog)?.sections).toEqual(["Pizzas"]);
@@ -74,10 +93,10 @@ describe("lojas e itens (seção 8 e F6)", () => {
   });
 
   it("endereços não se repetem e 'nova' fica reservado", () => {
-    const one = createStore(sampleCatalog, pizzaria)!;
-    const two = createStore(one.catalog, pizzaria)!;
+    const one = createStore(sampleCatalog, pizzaria, lugar)!;
+    const two = createStore(one.catalog, pizzaria, lugar)!;
     expect(two.slug).toBe("pizzaria-do-ze-2");
-    expect(createStore(sampleCatalog, { ...pizzaria, name: "Nova" })?.slug).toBe("nova-2");
+    expect(createStore(sampleCatalog, { ...pizzaria, name: "Nova" }, lugar)?.slug).toBe("nova-2");
     expect(slugify("Pão & Café da Vó")).toBe("pao-cafe-da-vo");
   });
 
@@ -156,5 +175,88 @@ describe("lojas e itens (seção 8 e F6)", () => {
     const bag = addToCart(emptyCart, [{ itemId: "guarana-lata", qty: 1 }]);
     expect(bag.ok && cartTotals(bag.cart).missingForMinimumCents).toBe(1350);
     expect(searchCatalog({ term: "", filters: [] }).stores).toHaveLength(3);
+  });
+});
+
+describe("perfil, endereço e contato da loja (seção 8, Etapa 10)", () => {
+  it("lojas de exemplo com endereço, celular e sobre", () => {
+    const brasa = getStore("brasa-do-bairro", sampleCatalog)!;
+    expect(storeAddressLine(brasa.address)).toBe("Rua das Palmeiras, 85, Centro, Pouso Alegre");
+    expect(brasa.phone).toBe("(35) 99801-1020");
+    expect(brasa.about).toBe("Hambúrguer artesanal feito na brasa, com pão da casa.");
+    expect(storeAddressLine(getStore("cantina-da-nona", sampleCatalog)!.address)).toBe(
+      "Rua dos Ipês, 210, Jardim Novo, Pouso Alegre",
+    );
+    expect(getStore("mercado-sol", sampleCatalog)!.phone).toBe("(35) 99603-5566");
+  });
+
+  it("loja nova: sem logo, capa, horário e sobre, com o endereço e o celular do cadastro", () => {
+    const made = createStore(sampleCatalog, pizzaria, lugar)!;
+    const store = getStore(made.slug, made.catalog)!;
+    expect(store).toMatchObject({ photo: "", cover: "", hours: null, about: "" });
+    expect(store.phone).toBe("(35) 99999-0000");
+    expect(storeAddressLine(store.address)).toBe("Rua Nova, 12, Centro, Pouso Alegre");
+    expect(createStore(sampleCatalog, pizzaria, { ...lugar, street: " " })).toBeNull();
+  });
+
+  it("perfil: guarda logo, capa, nome e sobre; o link não muda com o nome", () => {
+    const brasa = getStore("brasa-do-bairro", sampleCatalog)!;
+    const form = {
+      ...storeProfileOf(brasa),
+      name: "Brasa Nova",
+      about: "  Novo texto  ",
+      photo: "data:image/jpeg;base64,AAAA",
+      cover: "",
+    };
+    const next = saveStoreProfile(sampleCatalog, "brasa-do-bairro", form)!;
+    expect(getStore("brasa-do-bairro", next)).toMatchObject({
+      name: "Brasa Nova",
+      about: "Novo texto",
+      photo: "data:image/jpeg;base64,AAAA",
+      cover: "",
+      alt: "Brasa Nova",
+    });
+    expect(storeLink("https://zupt.app/", "brasa-do-bairro")).toBe(
+      "https://zupt.app/loja/brasa-do-bairro",
+    );
+    expect(saveStoreProfile(sampleCatalog, "brasa-do-bairro", { ...form, name: "" })).toBeNull();
+  });
+
+  it("sobre a loja: até 300 letras", () => {
+    const form = storeProfileOf(getStore("mercado-sol", sampleCatalog)!);
+    expect(checkStoreProfile({ ...form, about: "a".repeat(300) })).toEqual({});
+    expect(checkStoreProfile({ ...form, about: "a".repeat(301) })).toEqual({
+      about: "O texto pode ter até 300 letras.",
+    });
+  });
+
+  it("endereço e contato: as mensagens de Endereço e do celular", () => {
+    expect(checkPlace({ ...lugar, street: "", number: "", district: "", city: "" })).toEqual({
+      street: "Preencha rua.",
+      number: "Preencha número.",
+      district: "Preencha bairro.",
+      city: "Preencha cidade.",
+    });
+    expect(checkPlace({ ...lugar, phone: "3599" })).toEqual({
+      phone: "Digite o celular com DDD: 11 números.",
+    });
+    expect(checkPlace({ ...lugar, complement: "" })).toEqual({});
+    const next = saveStorePlace(sampleCatalog, "mercado-sol", {
+      ...lugar,
+      complement: "Loja 2",
+    })!;
+    expect(storeAddressLine(getStore("mercado-sol", next)!.address)).toBe(
+      "Rua Nova, 12, Loja 2, Centro, Pouso Alegre",
+    );
+    expect(storePlaceOf(getStore("mercado-sol", next)!).phone).toBe("(35) 99999-0000");
+  });
+
+  it("horário: guarda a semana certa e recusa a errada", () => {
+    const week = emptyWeek();
+    week[2] = { open: true, from: "18:00", to: "02:00" };
+    const next = saveStoreHours(sampleCatalog, "mercado-sol", week)!;
+    expect(getStore("mercado-sol", next)!.hours![2]).toEqual(week[2]);
+    week[3] = { open: true, from: "10:00", to: "10:00" };
+    expect(saveStoreHours(sampleCatalog, "mercado-sol", week)).toBeNull();
   });
 });

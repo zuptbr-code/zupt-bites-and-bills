@@ -1,10 +1,20 @@
 // EXEMPLO: every store, menu item and order in this file is sample data.
 // It stands in for the real data until the app has a database.
+import type { WeekHours } from "./hours";
 import type { Courier, Order } from "./orders";
 import type { Profile } from "./validation";
 import { photos } from "./photos";
 
 export type CategoryId = "comida" | "mercado" | "farmacia" | "pet";
+
+/** Where the store is (Etapa 10). Only the complement can be empty. */
+export type StoreAddress = {
+  street: string;
+  number: string;
+  complement: string;
+  district: string;
+  city: string;
+};
 
 export type Store = {
   slug: string;
@@ -23,6 +33,14 @@ export type Store = {
   sections: string[];
   /** A closed store shows "Fechada" and takes no orders. */
   open: boolean;
+  /** "Sobre a loja": up to 300 letters, "" when the store wrote nothing (Etapa 10). */
+  about: string;
+  /** null for stores made before Etapa 10, until the store fills it in. */
+  address: StoreAddress | null;
+  /** "(35) 99801-1020", or "" until the store fills it in. */
+  phone: string;
+  /** Monday first; null when the store has saved no hours. */
+  hours: WeekHours | null;
 };
 
 export type MenuItem = {
@@ -41,6 +59,9 @@ export type MenuItem = {
   removed?: boolean;
 };
 
+const closed = { open: false, from: "", to: "" };
+const from = (open: string, close: string) => ({ open: true, from: open, to: close });
+
 export const stores: Store[] = [
   {
     slug: "brasa-do-bairro",
@@ -57,6 +78,16 @@ export const stores: Store[] = [
     alt: "Hambúrguer artesanal",
     sections: ["Burgers", "Porções", "Bebidas"],
     open: true,
+    about: "Hambúrguer artesanal feito na brasa, com pão da casa.",
+    address: {
+      street: "Rua das Palmeiras",
+      number: "85",
+      complement: "",
+      district: "Centro",
+      city: "Pouso Alegre",
+    },
+    phone: "(35) 99801-1020",
+    hours: [closed, ...Array.from({ length: 6 }, () => from("18:00", "23:30"))],
   },
   {
     slug: "cantina-da-nona",
@@ -73,6 +104,16 @@ export const stores: Store[] = [
     alt: "Prato de massa com molho de tomate e manjericão",
     sections: ["Massas", "Sobremesas"],
     open: true,
+    about: "Massas frescas feitas como na casa da nona.",
+    address: {
+      street: "Rua dos Ipês",
+      number: "210",
+      complement: "",
+      district: "Jardim Novo",
+      city: "Pouso Alegre",
+    },
+    phone: "(35) 99702-3344",
+    hours: Array.from({ length: 7 }, () => from("11:00", "23:00")),
   },
   {
     slug: "mercado-sol",
@@ -89,6 +130,16 @@ export const stores: Store[] = [
     alt: "Cesta com pão, frutas e verduras",
     sections: ["Hortifruti", "Padaria", "Laticínios"],
     open: true,
+    about: "Mercado do bairro com hortifrúti, padaria e o básico do dia a dia.",
+    address: {
+      street: "Rua do Comércio",
+      number: "300",
+      complement: "",
+      district: "Centro",
+      city: "Pouso Alegre",
+    },
+    phone: "(35) 99603-5566",
+    hours: [...Array.from({ length: 6 }, () => from("07:00", "21:00")), from("08:00", "13:00")],
   },
 ];
 

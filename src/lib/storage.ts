@@ -76,3 +76,26 @@ export function saveSaved(device: KeyStore | null, value: unknown) {
     return false;
   }
 }
+
+const ROOM_KEY = "zupt:espaco";
+
+/**
+ * Whether the device still has room for this text next to what is already kept. It writes
+ * the text under a test name and takes it out again. When the device storage is blocked,
+ * everything lasts until the page is reloaded, so there is always room.
+ */
+export function roomFor(device: KeyStore | null, text: string) {
+  if (!device) return true;
+  try {
+    device.setItem(ROOM_KEY, text);
+    device.removeItem(ROOM_KEY);
+    return true;
+  } catch {
+    try {
+      device.removeItem(ROOM_KEY);
+    } catch {
+      // Nothing was written.
+    }
+    return false;
+  }
+}

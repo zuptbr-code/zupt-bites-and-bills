@@ -17,7 +17,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 7     | Revisão final                       | feita e publicada em 19/12/2026 |
 | 8     | App instalável (PWA)                | feita e publicada em 19/12/2026 |
 | 9     | Ajustes do que já existe            | feita e publicada em 19/12/2026 |
-| 10    | Perfil da loja                      | a fazer                         |
+| 10    | Perfil da loja                      | feita e publicada em 19/12/2026 |
 | 11    | A loja como site próprio            | a fazer                         |
 | 12    | Painel da Zupt: lojas               | a fazer                         |
 | 13    | Painel da Zupt: pedidos e problemas | a fazer                         |
@@ -224,15 +224,15 @@ Antes de cada uma, ler a linha da etapa e a tabela "O que consultar" na seção 
 
 ## Etapa 10 — Perfil da loja
 
-- [ ] 10.1 Dados da loja vira o menu da loja: Aberta/Fechada, cartão da loja (logo, nome e link), Compartilhar, Perfil da loja, Endereço e contato, Horário, Entrega e entregadores, Trocar de loja e Voltar às compras
-- [ ] 10.2 Perfil da loja: logo e capa (Enviar do celular / Sem foto), nome, tipo, especialidade, sobre (até 300 letras) e Salvar
-- [ ] 10.3 Endereço e contato: rua, número, complemento, bairro, cidade e celular da loja, com conferência, e Salvar
-- [ ] 10.4 Horário: os 7 dias (Aberto/Fechado, abre e fecha), Repetir em todos os dias, horário depois da meia-noite e Salvar
-- [ ] 10.5 Entrega e entregadores: tempo, taxa, mínimo e entregadores (o que estava em Dados da loja) e Salvar
-- [ ] 10.6 Fotos enviadas do celular, reduzidas antes de guardar (logo 256 px, capa 960 px, item 600 px); "Escolha uma foto."; "Não deu para guardar a foto. Tente outra foto."; Item da loja ganha "Enviar do celular"
-- [ ] 10.7 Cadastrar loja em 4 passos (com Endereço e contato)
-- [ ] 10.8 Lojas de exemplo com endereço, celular, horário e sobre (seção 8); lojas de teste antigas mostram "Falta preencher"
-- [ ] Testes e build passando; telas conferidas no tamanho de celular
+- [x] 10.1 Dados da loja vira o menu da loja: Aberta/Fechada, cartão da loja (logo, nome e link), Compartilhar, Perfil da loja, Endereço e contato, Horário, Entrega e entregadores, Trocar de loja e Voltar às compras
+- [x] 10.2 Perfil da loja: logo e capa (Enviar do celular / Sem foto), nome, tipo, especialidade, sobre (até 300 letras) e Salvar
+- [x] 10.3 Endereço e contato: rua, número, complemento, bairro, cidade e celular da loja, com conferência, e Salvar
+- [x] 10.4 Horário: os 7 dias (Aberto/Fechado, abre e fecha), Repetir em todos os dias, horário depois da meia-noite e Salvar
+- [x] 10.5 Entrega e entregadores: tempo, taxa, mínimo e entregadores (o que estava em Dados da loja) e Salvar
+- [x] 10.6 Fotos enviadas do celular, reduzidas antes de guardar (logo 256 px, capa 960 px, item 600 px); "Escolha uma foto."; "Não deu para guardar a foto. Tente outra foto."; Item da loja ganha "Enviar do celular"
+- [x] 10.7 Cadastrar loja em 4 passos (com Endereço e contato)
+- [x] 10.8 Lojas de exemplo com endereço, celular, horário e sobre (seção 8); lojas de teste antigas mostram "Falta preencher"
+- [x] Testes e build passando; telas conferidas no tamanho de celular
 
 **Como testar no celular:**
 
@@ -445,3 +445,19 @@ A partir da Etapa 9, também (conferido por último na Etapa 9, em 19/12/2026):
   - o número das mensagens novas também é lido pelo leitor de tela do celular ("Mensagens com Marina (2 mensagens novas)"), assim como o da aba Pedidos ("Pedidos, 1 pedido novo");
   - a foto do relato de problema continua valendo só enquanto a página está aberta (muda na Etapa 13, como manda o plano); se outra aba gravar, a aba que mostra a foto continua com ela.
 - Para os roteiros de teste: o da Etapa 7 apagava os dados limpando a aba; agora limpa também o aparelho.
+- 19/12/2026 — Etapa 10 feita na branch `etapa-10` e publicada na `main`:
+  - Dados da loja virou o menu da loja: Aberta/Fechada, cartão da loja (logo, nome e link), Compartilhar, Perfil da loja, Endereço e contato, Horário, Entrega e entregadores, Trocar de loja e Voltar às compras; a barra do painel continua;
+  - telas novas: Perfil da loja (36), Endereço e contato (37), Horário (38) e Entrega e entregadores (39, com o que estava em Dados da loja);
+  - fotos enviadas do celular (`src/lib/upload.ts`), reduzidas antes de guardar: logo 256 × 256, capa até 960 de largura, item até 600 no lado maior; também no Item da loja;
+  - Cadastrar loja em 4 passos (Sobre a loja, Endereço e contato, Entrega, Revisar);
+  - lojas de exemplo com endereço, celular, horário e sobre da seção 8; lojas de teste antigas mostram "Falta preencher";
+  - regras novas com testes: `hours.ts` (horário), `upload.ts` (fotos) e, em `catalog.ts`, perfil, endereço, contato e link da loja; 107 testes automáticos passando; build passando; lint sem erros nos arquivos da etapa;
+  - conferência no tamanho de celular (360 px e 320 px), enviando fotos de verdade e enchendo o aparelho para ver a mensagem de falta de espaço: 96 de 96 itens funcionando;
+  - os roteiros das Etapas 2 a 7 e o do app instalável rodaram de novo e continuam passando (28, 47, 39, 52, 39, 123 e 13).
+- Decisões da Etapa 10 (dentro do que o plano pede):
+  - a logo é a foto que as listas já mostravam e a capa é a foto grande do topo da loja: por isso a logo nova já aparece no Início, na Buscar, em Lojas favoritas e em Suas lojas (a logo sobre a capa chega na Etapa 11, com a página da loja);
+  - a foto escolhida aparece na hora; só entra de vez ao tocar em Salvar. Se não couber no aparelho, nem aparece: fica a foto de antes e a mensagem "Não deu para guardar a foto. Tente outra foto.";
+  - um dia salvo como fechado não guarda horas: ao ligar de novo, começa em 08:00 e 18:00 (dentro da mesma edição, desligar e ligar mantém as horas digitadas);
+  - Perfil da loja e Entrega e entregadores avisam "Dados salvos" ao guardar, como Dados da loja fazia; Endereço e contato e Horário só voltam para Dados da loja, como pede o plano;
+  - o aviso "Cadastre um em Dados da loja" (quando a loja não tem entregador) continua levando a Dados da loja, de onde se chega a Entrega e entregadores.
+- Para os roteiros de teste: os das Etapas 5 e 6 cadastravam a loja em 3 passos e mudavam a entrega em Dados da loja; agora preenchem o passo do endereço e usam Entrega e entregadores.

@@ -50,6 +50,16 @@ describe("App routing", () => {
     expect(id("/painel/brasa-do-bairro/vendas")).toBe("/painel/$slug_/vendas");
   });
 
+  it("matches the store profile screens of Etapa 10", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const id = (path: string) => router.matchRoutes(path).at(-1)?.routeId;
+
+    expect(id("/painel/brasa-do-bairro/perfil")).toBe("/painel/$slug_/perfil");
+    expect(id("/painel/brasa-do-bairro/endereco")).toBe("/painel/$slug_/endereco");
+    expect(id("/painel/brasa-do-bairro/horario")).toBe("/painel/$slug_/horario");
+    expect(id("/painel/brasa-do-bairro/entrega")).toBe("/painel/$slug_/entrega");
+  });
+
   it("opens every one of the 32 screens of the plan (seção 5)", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     const screens = [

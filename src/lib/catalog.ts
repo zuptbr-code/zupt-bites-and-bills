@@ -3,6 +3,8 @@
 // there is no database. The AppProvider keeps the current catalog here, so every rule
 // (bag, orders, search) reads the same stores and items the screens show.
 import { centsFromDigits } from "./cart";
+import type { WeekHours } from "./hours";
+import { weekIsRight } from "./hours";
 import type { Courier } from "./orders";
 import {
   menuItems as sampleItems,
@@ -11,6 +13,7 @@ import {
   type CategoryId,
   type MenuItem,
   type Store,
+  type StoreAddress,
 } from "./sample-data";
 import { checkPhone, formatPhone } from "./validation";
 
@@ -111,8 +114,8 @@ export type StoreForm = {
   minimum: string;
 };
 
-export function checkStoreAbout(form: StoreForm) {
-  const errors: Partial<Record<keyof StoreForm, string>> = {};
+export function checkStoreAbout(form: Pick<StoreForm, "name" | "kind" | "category">) {
+  const errors: Partial<Record<"name" | "kind" | "category", string>> = {};
   if (!form.name.trim()) errors.name = "Digite o nome da loja.";
   if (!form.category) errors.category = "Escolha o tipo da loja.";
   if (!form.kind.trim()) errors.kind = "Digite a especialidade, como Pizza ou Padaria.";
@@ -138,6 +141,112 @@ export function checkCourier(courier: Courier) {
   const phone = checkPhone(courier.phone);
   if (phone) errors.phone = phone;
   return errors;
+}
+
+// --- Perfil, endereço e contato da loja (Etapa 10) ---------------------------------------
+
+export const ABOUT_LENGTH = 300;
+
+/** Perfil da loja: logo and capa ("" is the Z drawing), name, type, specialty and "Sobre". */
+export type ProfileForm = Pick<StoreForm, "name" | "kind" | "category"> & {
+  about: string;
+  photo: string;
+  cover: string;
+};
+
+export function checkStoreProfile(form: ProfileForm) {
+  const errors: Partial<Record<keyof ProfileForm, string>> = checkStoreAbout(form);
+  if (form.about.trim().length > ABOUT_LENGTH) {
+    errors.about = `O texto pode ter até ${ABOUT_LENGTH} letras.`;
+  }
+  return errors;
+}
+
+export function storeProfileOf(store: Store): ProfileForm {
+  return {
+    name: store.name,
+    kind: store.kind,
+    category: store.category,
+    about: store.about,
+    photo: store.photo,
+    cover: store.cover,
+  };
+}
+
+/** Endereço e contato: the store address and the store phone. */
+export type PlaceForm = StoreAddress & { phone: string };
+
+/** The same fields, sizes and messages as the customer address (tela 8). */
+export const placeFields: {
+  name: keyof StoreAddress;
+  label: string;
+  placeholder: string;
+  required: boolean;
+  max: number;
+}[] = [
+  { name: "street", label: "Rua", placeholder: "Nome da rua ou avenida", required: true, max: 80 },
+  { name: "number", label: "Número", placeholder: "Ex.: 120", required: true, max: 10 },
+  {
+    name: "complement",
+    label: "Complemento",
+    placeholder: "Apartamento, bloco, sala",
+    required: false,
+    max: 40,
+  },
+  { name: "district", label: "Bairro", placeholder: "Nome do bairro", required: true, max: 50 },
+  { name: "city", label: "Cidade", placeholder: "Nome da cidade", required: true, max: 50 },
+];
+
+export const emptyPlace: PlaceForm = {
+  street: "",
+  number: "",
+  complement: "",
+  district: "",
+  city: "",
+  phone: "",
+};
+
+export function checkPlace(form: PlaceForm) {
+  const errors: Partial<Record<keyof PlaceForm, string>> = {};
+  for (const field of placeFields) {
+    const value = form[field.name].trim();
+    if (field.required && !value) errors[field.name] = `Preencha ${field.label.toLowerCase()}.`;
+  }
+  const phone = checkPhone(form.phone);
+  if (phone) errors.phone = phone;
+  return errors;
+}
+
+export function storePlaceOf(store: Store): PlaceForm {
+  return { ...emptyPlace, ...store.address, phone: store.phone };
+}
+
+function placeChanges(form: PlaceForm): Pick<Store, "address" | "phone"> {
+  // Like the customer address, each field keeps at most its size.
+  const address = { ...form } as StoreAddress;
+  for (const field of placeFields)
+    address[field.name] = form[field.name].trim().slice(0, field.max);
+  const { street, number, complement, district, city } = address;
+  return {
+    address: { street, number, complement, district, city },
+    phone: formatPhone(form.phone),
+  };
+}
+
+/** "Rua das Palmeiras, 85, Centro, Pouso Alegre"; null when the store has no address yet. */
+export function storeAddressLine(address: StoreAddress | null) {
+  if (!address) return null;
+  return [address.street, address.number, address.complement, address.district, address.city]
+    .filter((part) => part.trim())
+    .join(", ");
+}
+
+/**
+ * Link da loja: the app address + "/loja/" + the store's own name without accents. It is
+ * made at the cadastro and never changes, even when the store changes its name.
+ */
+export function storeLink(origin: string, slug: string) {
+  return `${origin.replace(/\/+$/, "")}/loja/${slug}`;
 }
 
 export function storeFormOf(store: Store): StoreForm {
@@ -202,7 +311,10 @@ function storeChanges(form: StoreForm) {
   };
 }
 
-/** Saves the "Dados da loja" form; returns null when a field is wrong. */
+/**
+ * Saves the delivery and the couriers ("Entrega e entregadores", Etapa 10) together with the
+ * name, type and specialty the store already has; returns null when a field is wrong.
+ */
 export function saveStore(
   catalog: Catalog,
   slug: string,
@@ -226,12 +338,53 @@ export function saveStore(
   };
 }
 
-/** A new store starts closed, with no items, no photo and no couriers (seção 8). */
+function changeStore(catalog: Catalog, slug: string, change: (store: Store) => Store): Catalog {
+  return {
+    ...catalog,
+    stores: catalog.stores.map((store) => (store.slug === slug ? change(store) : store)),
+  };
+}
+
+/** Saves "Perfil da loja"; returns null when a field is wrong. The link does not change. */
+export function saveStoreProfile(catalog: Catalog, slug: string, form: ProfileForm) {
+  if (!getStore(slug, catalog) || Object.keys(checkStoreProfile(form)).length > 0) return null;
+  return changeStore(catalog, slug, (store) => ({
+    ...store,
+    name: form.name.trim(),
+    kind: form.kind.trim(),
+    category: (form.category || "comida") as CategoryId,
+    about: form.about.trim(),
+    photo: form.photo,
+    cover: form.cover,
+    // A photo the store sent is described by the store name.
+    alt: form.photo === store.photo ? store.alt : form.name.trim(),
+  }));
+}
+
+/** Saves "Endereço e contato"; returns null when a field is wrong. */
+export function saveStorePlace(catalog: Catalog, slug: string, form: PlaceForm) {
+  if (!getStore(slug, catalog) || Object.keys(checkPlace(form)).length > 0) return null;
+  return changeStore(catalog, slug, (store) => ({ ...store, ...placeChanges(form) }));
+}
+
+/** Saves "Horário"; returns null when a day is wrong. */
+export function saveStoreHours(catalog: Catalog, slug: string, week: WeekHours) {
+  if (!getStore(slug, catalog) || !weekIsRight(week)) return null;
+  const hours = week.map((day) => (day.open ? { ...day } : { open: false, from: "", to: "" }));
+  return changeStore(catalog, slug, (store) => ({ ...store, hours }));
+}
+
+/**
+ * A new store starts closed, with no items, no logo, no capa, no hours, no "Sobre" and no
+ * couriers, with the address and the phone of the cadastro (seção 8, "Loja nova").
+ */
 export function createStore(
   catalog: Catalog,
   form: StoreForm,
+  place: PlaceForm,
 ): { catalog: Catalog; slug: string } | null {
   if (Object.keys(checkStoreForm(form)).length > 0) return null;
+  if (Object.keys(checkPlace(place)).length > 0) return null;
   const slug = uniqueId(
     slugify(form.name),
     catalog.stores.map((store) => store.slug),
@@ -247,6 +400,9 @@ export function createStore(
     alt: form.name.trim(),
     sections: [],
     open: false,
+    about: "",
+    ...placeChanges(place),
+    hours: null,
   };
   return {
     catalog: {

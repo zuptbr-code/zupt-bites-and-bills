@@ -56,6 +56,8 @@ import {
   sampleSearches,
   type Address,
   type Notice,
+  type Store,
+  type StoreAddress,
 } from "@/lib/sample-data";
 import {
   canOrderItem,
@@ -66,13 +68,20 @@ import {
   sampleCatalog,
   saveItem as saveItemRule,
   saveStore as saveStoreRule,
+  saveStoreHours as saveStoreHoursRule,
+  saveStorePlace as saveStorePlaceRule,
+  saveStoreProfile as saveStoreProfileRule,
   setCurrentCatalog,
   setItemAvailable as setItemAvailableRule,
   setStoreOpen as setStoreOpenRule,
   type Catalog,
   type ItemForm,
+  type PlaceForm,
+  type ProfileForm,
   type StoreForm,
 } from "@/lib/catalog";
+import { readWeek, type WeekHours } from "@/lib/hours";
+import { NO_ROOM } from "@/lib/upload";
 import { cleanProfile, type Profile } from "@/lib/validation";
 import {
   isMessageNotice,
@@ -89,6 +98,9 @@ import { STATE_KEY, deviceStore, loadSaved, saveSaved, tabStore } from "@/lib/st
 import { withRatings } from "@/lib/sales";
 
 export type { Rating } from "@/lib/orders";
+
+/** What a save with a photo gives back: the error is "no room on the device" or null. */
+export type PhotoSave = { ok: true; id: string } | { ok: false; error: string | null };
 
 type AppValue = {
   ready: boolean;
@@ -156,12 +168,18 @@ type AppValue = {
   /** Stores, items and couriers as the stores edit them (seção 8, F6), with each rating up to date. */
   catalog: Catalog;
   setStoreOpen: (slug: string, open: boolean) => void;
-  /** Saves "Dados da loja"; false when a field is wrong. */
+  /** Saves "Entrega e entregadores"; false when a field is wrong. */
   saveStore: (slug: string, form: StoreForm, couriers: Courier[]) => boolean;
+  /** Saves "Perfil da loja" (logo and capa included). */
+  saveStoreProfile: (slug: string, form: ProfileForm) => PhotoSave;
+  /** Saves "Endereço e contato"; false when a field is wrong. */
+  saveStorePlace: (slug: string, form: PlaceForm) => boolean;
+  /** Saves "Horário"; false when a day is wrong. */
+  saveStoreHours: (slug: string, week: WeekHours) => boolean;
   /** Creates a store (closed, no items) and returns its address, or null. */
-  createStore: (form: StoreForm) => string | null;
-  /** Creates (itemId null) or changes an item; returns its id, or null. */
-  saveItem: (slug: string, itemId: string | null, form: ItemForm) => string | null;
+  createStore: (form: StoreForm, place: PlaceForm) => string | null;
+  /** Creates (itemId null) or changes an item (its photo included). */
+  saveItem: (slug: string, itemId: string | null, form: ItemForm) => PhotoSave;
   setItemAvailable: (itemId: string, available: boolean) => void;
   removeItem: (itemId: string) => void;
   /** Slugs of the stores marked with the heart. */
@@ -231,6 +249,31 @@ function strings(value: unknown, fallback: string[]) {
     : fallback;
 }
 
+function readAddress(value: unknown): StoreAddress | null {
+  const raw = loose<keyof StoreAddress>(value);
+  if (!raw) return null;
+  const fields = ["street", "number", "complement", "district", "city"] as const;
+  if (!fields.every((field) => typeof raw[field] === "string")) return null;
+  return raw as StoreAddress;
+}
+
+/**
+ * Stores saved before Etapa 10 have no "Sobre", address, phone or hours: they stay empty
+ * until the store fills them in ("Falta preencher", seção 8).
+ */
+function readStoreProfile(store: Store): Store {
+  const raw = store as Partial<Store>;
+  return {
+    ...store,
+    photo: typeof raw.photo === "string" ? raw.photo : "",
+    cover: typeof raw.cover === "string" ? raw.cover : "",
+    about: typeof raw.about === "string" ? raw.about : "",
+    address: readAddress(raw.address),
+    phone: typeof raw.phone === "string" ? raw.phone : "",
+    hours: readWeek(raw.hours),
+  };
+}
+
 /** The saved catalog, or null when it is missing or damaged. */
 function readCatalog(value: unknown): Catalog | null {
   const raw = loose<keyof Catalog>(value);
@@ -260,7 +303,7 @@ function readCatalog(value: unknown): Catalog | null {
   const couriers = loose<string>(raw.couriers);
   if (!storesOk || !itemsOk || !couriers) return null;
   return {
-    stores: raw.stores as Catalog["stores"],
+    stores: (raw.stores as Catalog["stores"]).map(readStoreProfile),
     items: raw.items as Catalog["items"],
     couriers: couriers as Catalog["couriers"],
   };
@@ -439,6 +482,26 @@ export const appDialogClass = dialogClass;
 export const appMainButtonClass = mainButtonClass;
 export const appQuietButtonClass = quietButtonClass;
 
+/** What goes on the device. The problem photo only lasts while the page is open. */
+function savedValue(state: Saved) {
+  return {
+    ...state,
+    v: STATE_VERSION,
+    orders: state.orders.map((order) =>
+      order.problem ? { ...order, problem: { ...order.problem, photo: null } } : order,
+    ),
+  };
+}
+
+/**
+ * Whether the state with this catalog can be kept on the device. A photo that does not fit
+ * does not go in (seção 8, Fotos). When the device storage is blocked, it always fits.
+ */
+function catalogFits(state: Saved, catalog: Catalog) {
+  const device = deviceStore();
+  return !device || saveSaved(device, savedValue({ ...state, catalog }));
+}
+
 export function AppProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [state, setState] = useState<Saved>(initialState);
@@ -479,15 +542,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!ready) return;
-    // The problem photo only lasts while the page is open. When the device storage is
-    // blocked, everything lasts until the page is reloaded.
-    saveSaved(deviceStore(), {
-      ...state,
-      v: STATE_VERSION,
-      orders: state.orders.map((order) =>
-        order.problem ? { ...order, problem: { ...order.problem, photo: null } } : order,
-      ),
-    });
+    // When the device storage is blocked, everything lasts until the page is reloaded.
+    saveSaved(deviceStore(), savedValue(state));
   }, [ready, state]);
 
   // Two open tabs always show the same data: what one saves, the other reads (seção 8).
@@ -827,9 +883,37 @@ export function AppProvider({ children }: { children: ReactNode }) {
     },
     [savedCatalog, changeCatalog],
   );
+  const saveStoreProfile = useCallback(
+    (slug: string, form: ProfileForm): PhotoSave => {
+      const next = saveStoreProfileRule(state.catalog, slug, form);
+      if (!next) return { ok: false, error: null };
+      if (!catalogFits(state, next)) return { ok: false, error: NO_ROOM };
+      changeCatalog(() => next);
+      return { ok: true, id: slug };
+    },
+    [state, changeCatalog],
+  );
+  const saveStorePlace = useCallback(
+    (slug: string, form: PlaceForm) => {
+      const next = saveStorePlaceRule(savedCatalog, slug, form);
+      if (!next) return false;
+      changeCatalog(() => next);
+      return true;
+    },
+    [savedCatalog, changeCatalog],
+  );
+  const saveStoreHours = useCallback(
+    (slug: string, week: WeekHours) => {
+      const next = saveStoreHoursRule(savedCatalog, slug, week);
+      if (!next) return false;
+      changeCatalog(() => next);
+      return true;
+    },
+    [savedCatalog, changeCatalog],
+  );
   const createStore = useCallback(
-    (form: StoreForm) => {
-      const made = createStoreRule(savedCatalog, form);
+    (form: StoreForm, place: PlaceForm) => {
+      const made = createStoreRule(savedCatalog, form, place);
       if (!made) return null;
       setCurrentCatalog(made.catalog);
       changeCatalog(() => made.catalog);
@@ -838,14 +922,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [savedCatalog, changeCatalog],
   );
   const saveItem = useCallback(
-    (slug: string, itemId: string | null, form: ItemForm) => {
-      const saved = saveItemRule(savedCatalog, slug, itemId, form);
-      if (!saved) return null;
+    (slug: string, itemId: string | null, form: ItemForm): PhotoSave => {
+      const saved = saveItemRule(state.catalog, slug, itemId, form);
+      if (!saved) return { ok: false, error: null };
+      if (!catalogFits(state, saved.catalog)) return { ok: false, error: NO_ROOM };
       setCurrentCatalog(saved.catalog);
       changeCatalog(() => saved.catalog);
-      return saved.id;
+      return { ok: true, id: saved.id };
     },
-    [savedCatalog, changeCatalog],
+    [state, changeCatalog],
   );
   const setItemAvailable = useCallback(
     (itemId: string, available: boolean) =>
@@ -907,6 +992,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       catalog,
       setStoreOpen,
       saveStore,
+      saveStoreProfile,
+      saveStorePlace,
+      saveStoreHours,
       createStore,
       saveItem,
       setItemAvailable,
@@ -962,6 +1050,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       catalog,
       setStoreOpen,
       saveStore,
+      saveStoreProfile,
+      saveStorePlace,
+      saveStoreHours,
       createStore,
       saveItem,
       setItemAvailable,

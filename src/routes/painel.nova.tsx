@@ -6,21 +6,27 @@ import { useApp } from "@/components/AppProvider";
 import { categories } from "@/components/categories";
 import { ChoiceChips, MoneyField, TextField } from "@/components/Field";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
+import { PlaceFields } from "@/components/PlaceFields";
 import { PanelSignIn } from "@/components/SignInPrompt";
 import { formatBRL, formatFee } from "@/lib/cart";
 import {
   MAX_MINUTES,
   MIN_MINUTES,
+  checkPlace,
   checkStoreAbout,
   checkStoreDelivery,
+  emptyPlace,
+  storeAddressLine,
+  type PlaceForm,
   type StoreForm,
 } from "@/lib/catalog";
 import { pageHead } from "@/lib/head";
+import { formatPhone } from "@/lib/validation";
 import type { CategoryId } from "@/lib/sample-data";
 
 export const Route = createFileRoute("/painel/nova")({
   head: () =>
-    pageHead("Cadastrar loja | Zupt", "Cadastre uma loja nova no Zupt em 3 passos.", true),
+    pageHead("Cadastrar loja | Zupt", "Cadastre uma loja nova no Zupt em 4 passos.", true),
   component: NewStorePage,
 });
 
@@ -33,18 +39,21 @@ const empty: StoreForm = {
   minimum: "",
 };
 
-const stepTitles = ["Sobre a loja", "Entrega", "Revisar"];
+const stepTitles = ["Sobre a loja", "Endereço e contato", "Entrega", "Revisar"];
+const LAST = stepTitles.length;
 
 function NewStorePage() {
   const { ready, signedIn, createStore } = useApp();
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [form, setForm] = useState<StoreForm>(empty);
+  const [place, setPlace] = useState<PlaceForm>(emptyPlace);
   const [tried, setTried] = useState<number[]>([]);
   const errors = {
     ...(tried.includes(1) ? checkStoreAbout(form) : {}),
-    ...(tried.includes(2) ? checkStoreDelivery(form) : {}),
+    ...(tried.includes(3) ? checkStoreDelivery(form) : {}),
   };
+  const placeErrors = tried.includes(2) ? checkPlace(place) : {};
   const set = <K extends keyof StoreForm>(field: K, value: StoreForm[K]) =>
     setForm((current) => ({ ...current, [field]: value }));
 
@@ -52,11 +61,16 @@ function NewStorePage() {
 
   const next = () => {
     setTried((current) => [...current, step]);
-    const check = step === 1 ? checkStoreAbout(form) : checkStoreDelivery(form);
+    const check =
+      step === 1
+        ? checkStoreAbout(form)
+        : step === 2
+          ? checkPlace(place)
+          : checkStoreDelivery(form);
     if (Object.keys(check).length === 0) setStep(step + 1);
   };
   const create = () => {
-    const slug = createStore(form);
+    const slug = createStore(form, place);
     if (slug) void navigate({ to: "/painel/$slug/itens", params: { slug } });
   };
   const category = categories.find((item) => item.id === form.category);
@@ -66,7 +80,7 @@ function NewStorePage() {
     <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-40">
       <ScreenHeader
         title="Cadastrar loja"
-        subtitle={`Passo ${step} de 3 · ${stepTitles[step - 1]}`}
+        subtitle={`Passo ${step} de ${LAST} · ${stepTitles[step - 1]}`}
       >
         {step === 1 ? (
           <Link to="/painel" aria-label="Voltar" className={backButtonClass}>
@@ -84,10 +98,15 @@ function NewStorePage() {
         )}
       </ScreenHeader>
 
-      <div aria-hidden className="mx-5 grid grid-cols-3 gap-1.5">
-        {[1, 2, 3].map((n) => (
-          <span key={n} className={`h-1.5 rounded-full ${n <= step ? "bg-primary" : "bg-muted"}`} />
-        ))}
+      <div aria-hidden className="mx-5 grid grid-cols-4 gap-1.5">
+        {stepTitles
+          .map((_, index) => index + 1)
+          .map((n) => (
+            <span
+              key={n}
+              className={`h-1.5 rounded-full ${n <= step ? "bg-primary" : "bg-muted"}`}
+            />
+          ))}
       </div>
 
       <main className="space-y-5 px-5 pt-5">
@@ -123,6 +142,14 @@ function NewStorePage() {
         )}
 
         {step === 2 && (
+          <PlaceFields
+            form={place}
+            errors={placeErrors}
+            onChange={(field, value) => setPlace((current) => ({ ...current, [field]: value }))}
+          />
+        )}
+
+        {step === 3 && (
           <>
             <TextField
               label="Tempo médio de entrega (min)"
@@ -151,20 +178,26 @@ function NewStorePage() {
           </>
         )}
 
-        {step === 3 && (
+        {step === LAST && (
           <>
             <dl className="divide-y divide-border rounded-3xl bg-background px-[18px]">
               {[
                 ["Nome", form.name.trim()],
                 ["Tipo", category?.name ?? ""],
                 ["Especialidade", form.kind.trim()],
+                ["Endereço", storeAddressLine(place) ?? ""],
+                ["Celular", formatPhone(place.phone)],
                 ["Tempo médio", `${form.minutes} min`],
                 ["Taxa de entrega", formatFee(Number.parseInt(form.delivery || "0", 10))],
                 ["Pedido mínimo", minimum > 0 ? formatBRL(minimum) : "Livre"],
               ].map(([label, value]) => (
                 <div key={label} className="flex justify-between gap-3 py-3 text-base">
                   <dt className="text-muted-foreground">{label}</dt>
-                  <dd className="min-w-0 truncate text-right font-bold">{value}</dd>
+                  <dd
+                    className={`min-w-0 text-right font-bold ${label === "Endereço" ? "" : "truncate"}`}
+                  >
+                    {value}
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -179,10 +212,10 @@ function NewStorePage() {
       <div className="fixed bottom-0 left-1/2 z-20 w-full max-w-[480px] -translate-x-1/2 space-y-2 border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <button
           type="button"
-          onClick={step === 3 ? create : next}
+          onClick={step === LAST ? create : next}
           className="flex h-[58px] w-full items-center justify-center rounded-full bg-primary text-[17px] font-bold text-primary-foreground"
         >
-          {step === 3 ? "Criar loja" : "Continuar"}
+          {step === LAST ? "Criar loja" : "Continuar"}
         </button>
         {step > 1 && (
           <button

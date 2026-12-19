@@ -10,6 +10,7 @@ import {
 } from "@/components/AppProvider";
 import { MoneyField, TextField, boxClass } from "@/components/Field";
 import { OnOff, StoreNotFound } from "@/components/Panel";
+import { PhotoError, SendPhotoButton } from "@/components/PhotoUpload";
 import { Picture } from "@/components/Picture";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { ScreenNotFound } from "@/components/ScreenMessage";
@@ -99,6 +100,10 @@ function ItemFormScreen({
   const [newSection, setNewSection] = useState(sections.length === 0);
   const [tried, setTried] = useState(false);
   const [askRemove, setAskRemove] = useState(false);
+  const [photoError, setPhotoError] = useState("");
+  // A photo sent from the phone (not one of the examples) shows as its own choice.
+  const sent =
+    form.photo && !photoChoices.some((choice) => choice.url === form.photo) ? form.photo : "";
   const errors = tried ? checkItemForm(form) : {};
   const set = <K extends keyof ItemForm>(field: K, value: ItemForm[K]) =>
     setForm((current) => ({ ...current, [field]: value }));
@@ -124,7 +129,9 @@ function ItemFormScreen({
           event.preventDefault();
           setTried(true);
           if (Object.keys(checkItemForm(form)).length > 0) return;
-          if (saveItem(slug, itemId, form)) back();
+          const saved = saveItem(slug, itemId, form);
+          if (saved.ok) back();
+          else if (saved.error) setPhotoError(saved.error);
         }}
         className="space-y-5 px-5 pt-2"
       >
@@ -225,7 +232,10 @@ function ItemFormScreen({
               role="radio"
               aria-checked={form.photo === ""}
               aria-label="Sem foto"
-              onClick={() => set("photo", "")}
+              onClick={() => {
+                setPhotoError("");
+                set("photo", "");
+              }}
               className={`relative overflow-hidden rounded-[16px] ring-offset-2 ${form.photo === "" ? "ring-[3px] ring-primary" : ""}`}
             >
               <Picture src="" alt="Sem foto" className="aspect-square w-full" />
@@ -233,6 +243,20 @@ function ItemFormScreen({
                 Sem foto
               </span>
             </button>
+            {sent && (
+              <button
+                type="button"
+                role="radio"
+                aria-checked
+                aria-label="Foto enviada do celular"
+                className="relative overflow-hidden rounded-[16px] ring-[3px] ring-primary ring-offset-2"
+              >
+                <img src={sent} alt="" className="aspect-square w-full object-cover" />
+                <span className="absolute top-1 right-1 flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                  <Check className="size-4" strokeWidth={3} />
+                </span>
+              </button>
+            )}
             {photoChoices.map((choice) => {
               const on = form.photo === choice.url;
               return (
@@ -242,7 +266,10 @@ function ItemFormScreen({
                   role="radio"
                   aria-checked={on}
                   aria-label={choice.label}
-                  onClick={() => set("photo", choice.url)}
+                  onClick={() => {
+                    setPhotoError("");
+                    set("photo", choice.url);
+                  }}
                   className={`relative overflow-hidden rounded-[16px] ring-offset-2 ${on ? "ring-[3px] ring-primary" : ""}`}
                 >
                   <img
@@ -260,6 +287,19 @@ function ItemFormScreen({
               );
             })}
           </div>
+        </div>
+
+        <div>
+          <SendPhotoButton
+            kind="item"
+            label="Enviar foto do item do celular"
+            onPhoto={(url) => {
+              setPhotoError("");
+              set("photo", url);
+            }}
+            onError={setPhotoError}
+          />
+          <PhotoError message={photoError} />
         </div>
 
         <div className="flex items-center justify-between gap-3 rounded-3xl bg-background p-4">
