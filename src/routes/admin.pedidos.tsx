@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { AdminGate, AdminNav, EmptyList, FilterChips } from "@/components/Admin";
 import { useApp } from "@/components/AppProvider";
-import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
+import { ScreenHeader } from "@/components/ScreenHeader";
 import { orderFilters, orderWhen, ordersIn } from "@/lib/admin";
 import { formatBRL } from "@/lib/cart";
 import { getStore } from "@/lib/catalog";
@@ -42,11 +42,7 @@ function AdminOrders() {
 
   return (
     <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-28">
-      <ScreenHeader title="Pedidos" subtitle="Painel da Zupt">
-        <Link to="/" aria-label="Voltar às compras" className={backButtonClass}>
-          <BackIcon />
-        </Link>
-      </ScreenHeader>
+      <ScreenHeader title="Pedidos" subtitle="Painel da Zupt" />
 
       <FilterChips
         options={orderFilters.map((one) => ({

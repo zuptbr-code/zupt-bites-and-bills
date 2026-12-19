@@ -25,11 +25,11 @@ export const Route = createFileRoute("/painel/$slug_/pedido/$numero_/conversa")(
 /** Tela 28 — Conversa com o cliente. */
 function StoreChatPage() {
   const { slug, numero } = Route.useLoaderData();
-  const { ready, signedIn, catalog } = useApp();
+  const { ready, storeSignedIn, catalog, panelStore } = useApp();
   const order = useOrder(numero);
   if (!ready) return null;
-  if (!signedIn) return <PanelSignIn back={`/painel/${slug}/pedido/${numero}/conversa`} />;
-  if (!getStore(slug, catalog)) return <StoreNotFound />;
+  if (!storeSignedIn) return <PanelSignIn back={`/painel/${slug}/pedido/${numero}/conversa`} />;
+  if (!panelStore(slug)) return <StoreNotFound />;
   if (!order || order.storeSlug !== slug) {
     return (
       <ScreenNotFound

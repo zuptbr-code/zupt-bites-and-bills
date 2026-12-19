@@ -1,11 +1,12 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ChevronRight, Plus } from "lucide-react";
+import { ChevronRight, Plus, Store as StoreIcon, UserRound } from "lucide-react";
 
 import { StatusChip } from "@/components/Admin";
 import { useApp } from "@/components/AppProvider";
-import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
+import { ScreenHeader } from "@/components/ScreenHeader";
 import { PanelSignIn } from "@/components/SignInPrompt";
 import { pageHead } from "@/lib/head";
+import { storesOfAccount } from "@/lib/account";
 import { newOrdersCount } from "@/lib/orders";
 import { Picture } from "@/components/Picture";
 
@@ -16,25 +17,46 @@ export const Route = createFileRoute("/painel/")({
 });
 
 function StoresPanelPage() {
-  const { ready, orders, signedIn, catalog } = useApp();
+  const { ready, orders, storeSignedIn, storeProfile, catalog } = useApp();
 
-  if (ready && !signedIn) return <PanelSignIn back="/painel" />;
+  if (!ready) return <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card" />;
+  if (!storeSignedIn) return <PanelSignIn back="/painel" />;
+  // Etapa 16: only the stores of the conta de loja.
+  const stores = storesOfAccount(catalog, storeProfile.email);
 
   return (
     <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-10">
-      <ScreenHeader title="Suas lojas" subtitle="Painel da loja">
-        <Link to="/" aria-label="Voltar às compras" className={backButtonClass}>
-          <BackIcon />
-        </Link>
-      </ScreenHeader>
+      <ScreenHeader title="Suas lojas" subtitle="Painel da loja" />
 
       <main className="px-5">
-        <p className="text-base text-muted-foreground">
-          Toque numa loja para ver e atender os pedidos dela.
-        </p>
+        <Link
+          to="/painel/conta"
+          className="mb-4 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-3xl bg-background p-4"
+        >
+          <span className="flex size-11 items-center justify-center rounded-2xl bg-tint-mint text-brand">
+            <UserRound className="size-[22px]" strokeWidth={2} />
+          </span>
+          <span className="min-w-0 leading-snug">
+            <span className="block truncate text-[17px] font-bold">{storeProfile.name}</span>
+            <span className="block truncate text-[15px] text-muted-foreground">Minha conta</span>
+          </span>
+          <ChevronRight className="size-5 text-muted-foreground" strokeWidth={2.25} />
+        </Link>
+        {stores.length === 0 ? (
+          <div className="flex flex-col items-center pt-8 pb-2 text-center">
+            <span className="flex size-[72px] items-center justify-center rounded-full bg-tint-mint text-brand">
+              <StoreIcon className="size-8" strokeWidth={1.75} />
+            </span>
+            <h2 className="mt-5 text-[22px] font-bold">Você ainda não tem loja no Zupt.</h2>
+          </div>
+        ) : (
+          <p className="text-base text-muted-foreground">
+            Toque numa loja para ver e atender os pedidos dela.
+          </p>
+        )}
         <ul className="mt-2 divide-y divide-border">
-          {catalog.stores.map((store) => {
-            const count = ready ? newOrdersCount(orders, store.slug) : 0;
+          {stores.map((store) => {
+            const count = newOrdersCount(orders, store.slug);
             return (
               <li key={store.slug}>
                 <Link

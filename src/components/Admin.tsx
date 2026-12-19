@@ -1,17 +1,9 @@
-import { Link } from "@tanstack/react-router";
-import {
-  ClipboardList,
-  House,
-  MessageCircleWarning,
-  ShieldAlert,
-  Store as StoreIcon,
-} from "lucide-react";
+import { Link, Navigate } from "@tanstack/react-router";
+import { ClipboardList, House, MessageCircleWarning, Store as StoreIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { useApp } from "@/components/AppProvider";
 import { CountBadge } from "@/components/CountBadge";
-import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
-import { SignInPrompt } from "@/components/SignInPrompt";
 import { statusNames, unansweredCount, type StoreStatus } from "@/lib/admin";
 
 const adminTabs = [
@@ -73,38 +65,14 @@ export function AdminNav({ active }: { active: AdminTab }) {
 }
 
 /**
- * Only the owner enters the Painel da Zupt. Signed out: "Entre na sua conta", like the
- * store panel. In another account: "Esta área é só para o dono da Zupt."
+ * Only the owner enters the Painel da Zupt, with its own account (Etapa 16). Outside it, every
+ * screen opens Entrar (dono), which comes back to the screen that was opening.
  */
 export function AdminGate({ back, children }: { back: string; children: ReactNode }) {
-  const { ready, signedIn, isOwner } = useApp();
+  const { ready, isOwner } = useApp();
   if (!ready) return <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card" />;
   if (isOwner) return <>{children}</>;
-  return (
-    <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-10">
-      <ScreenHeader title="Painel da Zupt">
-        <Link to="/" aria-label="Voltar às compras" className={backButtonClass}>
-          <BackIcon />
-        </Link>
-      </ScreenHeader>
-      {signedIn ? (
-        <div className="flex flex-col items-center px-8 pt-16 text-center">
-          <span className="flex size-[72px] items-center justify-center rounded-full bg-tint-mint text-brand">
-            <ShieldAlert className="size-8" strokeWidth={1.75} />
-          </span>
-          <h2 className="mt-5 text-2xl font-bold">Esta área é só para o dono da Zupt.</h2>
-          <Link
-            to="/"
-            className="mt-7 flex h-[58px] w-full items-center justify-center rounded-full bg-primary text-[17px] font-bold text-primary-foreground"
-          >
-            Voltar para o início
-          </Link>
-        </div>
-      ) : (
-        <SignInPrompt text="Entre com a conta do dono da Zupt." back={back} />
-      )}
-    </div>
-  );
+  return <Navigate to="/admin/entrar" search={{ volta: back }} replace />;
 }
 
 /** The store's situation: green for Aprovada, pink for what needs attention (seção 3.1). */

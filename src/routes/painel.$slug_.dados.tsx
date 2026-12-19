@@ -63,12 +63,12 @@ function MenuRow({
 
 function StoreDataPage() {
   const { slug } = Route.useParams();
-  const { ready, signedIn, catalog } = useApp();
+  const { ready, storeSignedIn, catalog, panelStore } = useApp();
   const share = useShareStore();
-  const store = getStore(slug, catalog);
+  const store = panelStore(slug);
 
   if (!ready) return <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card" />;
-  if (!signedIn) return <PanelSignIn back={`/painel/${slug}/dados`} />;
+  if (!storeSignedIn) return <PanelSignIn back={`/painel/${slug}/dados`} />;
   if (!store) return <StoreNotFound />;
 
   const link = storeLink(window.location.origin, store.slug);
@@ -151,18 +151,12 @@ function StoreDataPage() {
           />
         </ul>
 
-        <div className="mt-3 grid grid-cols-2 gap-2 pb-2">
+        <div className="mt-3 pb-2">
           <Link
             to="/painel"
             className="flex h-12 items-center justify-center rounded-full border border-border bg-card text-base font-bold"
           >
             Trocar de loja
-          </Link>
-          <Link
-            to="/"
-            className="flex h-12 items-center justify-center rounded-full border border-border bg-card text-base font-bold"
-          >
-            Voltar às compras
           </Link>
         </div>
       </main>

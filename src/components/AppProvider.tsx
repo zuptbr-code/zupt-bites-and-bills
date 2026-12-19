@@ -49,11 +49,13 @@ import {
   type Rating,
 } from "@/lib/orders";
 import {
+  STORE_ACCOUNT_EMAIL,
   customer,
   sampleAddresses,
   sampleNotices,
   sampleOrders,
   sampleSearches,
+  storeAccount,
   type Address,
   type Notice,
   type Store,
@@ -63,7 +65,7 @@ import {
 import {
   answerNotice as answerNoticeRule,
   answerProblem as answerProblemRule,
-  isOwner as isOwnerRule,
+  isOwnerEmail,
   moveStoreStatus as moveStoreStatusRule,
   newProblem as newProblemRule,
 } from "@/lib/admin";
@@ -92,10 +94,14 @@ import { readWeek, type WeekHours } from "@/lib/hours";
 import { NO_ROOM } from "@/lib/upload";
 import { cleanProfile, type Profile } from "@/lib/validation";
 import {
+  accountsAfterAreas,
   canDeleteAccount,
   emptyProfile,
   ordersAfterDelete,
   profileAfterSignIn,
+  sameEmail,
+  saveStoreAccount as saveStoreAccountRule,
+  storeProfileAfterSignIn,
 } from "@/lib/account";
 import {
   isMessageNotice,
@@ -172,8 +178,22 @@ type AppValue = {
   signedIn: boolean;
   /** Any valid e-mail and password enter: there is no database to check them. */
   signIn: (email: string) => void;
-  /** Signed in with the owner's e-mail: the Perfil shows the Painel da Zupt (Etapa 12). */
+  /** Inside the Painel da Zupt, with its own account (Etapa 16). */
   isOwner: boolean;
+  /** Entrar (dono): only the owner's e-mail enters; false otherwise. */
+  ownerSignIn: (email: string) => boolean;
+  /** Sai só do Painel da Zupt. */
+  ownerSignOut: () => void;
+  /** The conta de loja (Etapa 16): its data stays while signed out, like the app's. */
+  storeProfile: Profile;
+  storeSignedIn: boolean;
+  storeSignIn: (email: string) => void;
+  storeSignUp: (profile: Profile) => void;
+  storeSignOut: () => void;
+  /** Minha conta (loja): changing the e-mail takes the stores along. */
+  saveStoreAccount: (profile: Profile) => void;
+  /** The store, when it belongs to the conta de loja that is signed in (Etapa 16). */
+  panelStore: (slug: string) => Store | undefined;
   signInWithGoogle: () => void;
   signUp: (profile: Profile) => void;
   signOut: () => void;
@@ -241,6 +261,10 @@ type Saved = {
   catalog: Catalog;
   chats: Chats;
   chatSeen: ChatSeen;
+  /** Etapa 16: the conta de loja and the owner's session, apart from the app's account. */
+  storeProfile: Profile;
+  storeSignedIn: boolean;
+  ownerSignedIn: boolean;
 };
 
 function initialState(): Saved {
@@ -261,6 +285,10 @@ function initialState(): Saved {
     catalog: sampleCatalog,
     chats: {},
     chatSeen: {},
+    // The app starts in Marina's account and outside both panels (seção 14.8).
+    storeProfile: storeAccount,
+    storeSignedIn: false,
+    ownerSignedIn: false,
   };
 }
 
@@ -305,6 +333,9 @@ function readStoreProfile(store: Store): Store {
       ? (raw.status as StoreStatus)
       : "aprovada",
     statusReason: typeof raw.statusReason === "string" ? raw.statusReason : "",
+    // Stores made before Etapa 16 go to the example conta de loja: nothing disappears.
+    ownerEmail:
+      typeof raw.ownerEmail === "string" && raw.ownerEmail ? raw.ownerEmail : STORE_ACCOUNT_EMAIL,
   };
 }
 
@@ -422,14 +453,25 @@ function readState(text: string | null): Saved {
 
     const addressId = typeof raw.addressId === "string" ? raw.addressId : null;
 
-    const savedProfile = loose<keyof Profile>(raw.profile);
-    const profile: Profile =
-      savedProfile &&
-      typeof savedProfile.name === "string" &&
-      typeof savedProfile.phone === "string" &&
-      typeof savedProfile.email === "string"
-        ? { name: savedProfile.name, phone: savedProfile.phone, email: savedProfile.email }
-        : start.profile;
+    const readProfile = (value: unknown, fallback: Profile): Profile => {
+      const saved = loose<keyof Profile>(value);
+      return saved &&
+        typeof saved.name === "string" &&
+        typeof saved.phone === "string" &&
+        typeof saved.email === "string"
+        ? { name: saved.name, phone: saved.phone, email: saved.email }
+        : fallback;
+    };
+    // Etapa 16: an owner signed in to the app before goes into the Painel da Zupt.
+    const areas = accountsAfterAreas(
+      readProfile(raw.profile, start.profile),
+      typeof raw.signedIn === "boolean" ? raw.signedIn : start.signedIn,
+      typeof raw.ownerSignedIn === "boolean" ? raw.ownerSignedIn : undefined,
+    );
+    const savedStoreProfile = readProfile(raw.storeProfile, start.storeProfile);
+    const storeProfile = isOwnerEmail(savedStoreProfile.email)
+      ? start.storeProfile
+      : savedStoreProfile;
 
     const savedSplit = loose<"friends" | "units">(raw.split);
     const friends = Array.isArray(savedSplit?.friends)
@@ -498,8 +540,12 @@ function readState(text: string | null): Saved {
         : (addresses[0]?.id ?? null),
       payment,
       recentSearches: strings(raw.recentSearches, start.recentSearches),
-      profile,
-      signedIn: typeof raw.signedIn === "boolean" ? raw.signedIn : start.signedIn,
+      profile: areas.profile,
+      signedIn: areas.signedIn,
+      ownerSignedIn: areas.ownerSignedIn,
+      storeProfile,
+      storeSignedIn:
+        typeof raw.storeSignedIn === "boolean" ? raw.storeSignedIn : start.storeSignedIn,
       favorites: strings(raw.favorites, start.favorites).filter((slug) => getStore(slug)),
     };
   } catch {
@@ -561,6 +607,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     catalog: savedCatalog,
     chats,
     chatSeen,
+    storeProfile,
+    storeSignedIn,
+    ownerSignedIn,
   } = state;
 
   // The ratings the customers send update the store's rating (seção 8).
@@ -942,7 +991,47 @@ export function AppProvider({ children }: { children: ReactNode }) {
     },
     [savedCatalog, changeCatalog],
   );
-  const isOwner = isOwnerRule(signedIn, profile.email);
+  const isOwner = ownerSignedIn;
+  const ownerSignIn = useCallback((email: string) => {
+    if (!isOwnerEmail(email)) return false;
+    setState((current) => ({ ...current, ownerSignedIn: true }));
+    return true;
+  }, []);
+  const ownerSignOut = useCallback(() => {
+    setState((current) => ({ ...current, ownerSignedIn: false }));
+  }, []);
+  const storeSignIn = useCallback((email: string) => {
+    setState((current) => ({
+      ...current,
+      storeSignedIn: true,
+      storeProfile: storeProfileAfterSignIn(current.storeProfile, email),
+    }));
+  }, []);
+  const storeSignUp = useCallback((next: Profile) => {
+    setState((current) => ({
+      ...current,
+      storeSignedIn: true,
+      storeProfile: { ...cleanProfile(next), email: next.email.trim().toLowerCase() },
+    }));
+  }, []);
+  const storeSignOut = useCallback(() => {
+    setState((current) => ({ ...current, storeSignedIn: false }));
+  }, []);
+  const saveStoreAccount = useCallback((next: Profile) => {
+    setState((current) => {
+      const saved = saveStoreAccountRule(current.catalog, current.storeProfile, next);
+      return { ...current, storeProfile: saved.profile, catalog: saved.catalog };
+    });
+  }, []);
+  const panelStore = useCallback(
+    (slug: string) => {
+      const store = getStore(slug, catalog);
+      return storeSignedIn && store && sameEmail(store.ownerEmail, storeProfile.email)
+        ? store
+        : undefined;
+    },
+    [catalog, storeSignedIn, storeProfile.email],
+  );
   const saveStore = useCallback(
     (slug: string, form: StoreForm, couriers: Courier[]) => {
       const next = saveStoreRule(savedCatalog, slug, form, couriers);
@@ -982,13 +1071,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
   const createStore = useCallback(
     (form: StoreForm, place: PlaceForm) => {
-      const made = createStoreRule(savedCatalog, form, place);
+      const made = createStoreRule(savedCatalog, form, place, storeProfile.email);
       if (!made) return null;
       setCurrentCatalog(made.catalog);
       changeCatalog(() => made.catalog);
       return made.slug;
     },
-    [savedCatalog, changeCatalog],
+    [savedCatalog, changeCatalog, storeProfile.email],
   );
   const saveItem = useCallback(
     (slug: string, itemId: string | null, form: ItemForm): PhotoSave => {
@@ -1054,6 +1143,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
       signedIn,
       signIn,
       isOwner,
+      ownerSignIn,
+      ownerSignOut,
+      storeProfile,
+      storeSignedIn,
+      storeSignIn,
+      storeSignUp,
+      storeSignOut,
+      saveStoreAccount,
+      panelStore,
       signInWithGoogle,
       signUp,
       signOut,
@@ -1116,6 +1214,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
       signedIn,
       signIn,
       isOwner,
+      ownerSignIn,
+      ownerSignOut,
+      storeProfile,
+      storeSignedIn,
+      storeSignIn,
+      storeSignUp,
+      storeSignOut,
+      saveStoreAccount,
+      panelStore,
       signInWithGoogle,
       signUp,
       signOut,

@@ -21,12 +21,12 @@ const newItemClass =
 
 function StoreItemsPage() {
   const { slug } = Route.useParams();
-  const { ready, signedIn, catalog, setItemAvailable } = useApp();
-  const store = getStore(slug, catalog);
+  const { ready, storeSignedIn, catalog, setItemAvailable, panelStore } = useApp();
+  const store = panelStore(slug);
   const items = itemsOfStore(slug, catalog);
 
   if (!ready) return <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card" />;
-  if (!signedIn) return <PanelSignIn back={`/painel/${slug}/itens`} />;
+  if (!storeSignedIn) return <PanelSignIn back={`/painel/${slug}/itens`} />;
   if (!store) return <StoreNotFound />;
 
   const sections = [

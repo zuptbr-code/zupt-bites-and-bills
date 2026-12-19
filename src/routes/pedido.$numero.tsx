@@ -306,15 +306,6 @@ function OrderPage() {
         >
           Tive um problema
         </Link>
-
-        <Link
-          to="/painel/$slug/pedido/$numero"
-          params={{ slug: order.storeSlug, numero }}
-          className="mt-8 flex h-[52px] w-full items-center justify-center gap-2.5 rounded-full border border-dashed border-border text-[15px] font-bold text-brand"
-        >
-          <Store className="size-5" strokeWidth={2} />
-          Abrir este pedido no painel da loja
-        </Link>
       </main>
 
       {order.courier && (

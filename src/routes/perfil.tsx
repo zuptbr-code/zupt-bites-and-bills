@@ -9,7 +9,6 @@ import {
   MapPin,
   Pencil,
   RotateCcw,
-  ShieldCheck,
   Store,
   Wallet,
   type LucideIcon,
@@ -78,7 +77,6 @@ function ProfilePage() {
     signOut,
     favorites,
     notify,
-    isOwner,
     catalog,
   } = useApp();
   const { installed, install } = useInstallApp();
@@ -192,24 +190,6 @@ function ProfilePage() {
             </Row>
           )}
         </ul>
-
-        {isOwner && (
-          <Link
-            to="/admin"
-            className="mt-4 grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3.5 rounded-3xl bg-tint-pink p-[18px] text-left"
-          >
-            <span className="flex size-12 items-center justify-center rounded-full bg-card text-secondary-foreground">
-              <ShieldCheck className="size-[22px]" strokeWidth={1.75} />
-            </span>
-            <span className="min-w-0 leading-snug">
-              <span className="block truncate text-[17px] font-bold">Painel da Zupt</span>
-              <span className="block truncate text-[15px] text-secondary-foreground">
-                Lojas, pedidos e problemas
-              </span>
-            </span>
-            <ChevronRight className="size-5 text-secondary-foreground" strokeWidth={2.25} />
-          </Link>
-        )}
 
         <Link
           to="/painel"

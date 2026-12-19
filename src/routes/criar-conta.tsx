@@ -7,7 +7,8 @@ import { AuthScreen, authLink, authMainButton } from "@/components/AuthScreen";
 import { TextField } from "@/components/Field";
 import { LegalLinks } from "@/components/LegalPage";
 import { pageHead } from "@/lib/head";
-import { takesOwnerEmail } from "@/lib/admin";
+import { ACCEPT_ERROR, OWNER_EMAIL_TAKEN } from "@/lib/account";
+import { isOwnerEmail } from "@/lib/admin";
 import { checkPassword, checkProfile, type Profile } from "@/lib/validation";
 
 export const Route = createFileRoute("/criar-conta")({
@@ -15,16 +16,12 @@ export const Route = createFileRoute("/criar-conta")({
   component: SignUpPage,
 });
 
-/** Nobody creates an account with the Zupt owner's e-mail (seção 8, Dono da Zupt). */
+/** The Zupt owner's e-mail belongs only to the Painel da Zupt (Etapa 16). */
 function signUpErrors(form: Profile) {
   const errors = checkProfile(form);
-  if (!errors.email && takesOwnerEmail(form.email)) {
-    errors.email = "Este e-mail já tem conta. Toque em Entrar.";
-  }
+  if (!errors.email && isOwnerEmail(form.email)) errors.email = OWNER_EMAIL_TAKEN;
   return errors;
 }
-
-export const ACCEPT_ERROR = "Marque que você aceita os termos para criar a conta.";
 
 /**
  * What was typed stays while the person reads the Termos de uso or the Política de

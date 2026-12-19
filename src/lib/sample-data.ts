@@ -47,6 +47,8 @@ export type Store = {
   status: StoreStatus;
   /** Why the Zupt did not approve or suspended the store; "" otherwise. */
   statusReason: string;
+  /** The e-mail of the conta de loja the store belongs to (Etapa 16). */
+  ownerEmail: string;
 };
 
 export type MenuItem = {
@@ -67,6 +69,9 @@ export type MenuItem = {
 
 const closed = { open: false, from: "", to: "" };
 const from = (open: string, close: string) => ({ open: true, from: open, to: close });
+
+// EXEMPLO: the e-mail of the example conta de loja, owner of the three example stores.
+export const STORE_ACCOUNT_EMAIL = "loja@exemplo.com";
 
 export const stores: Store[] = [
   {
@@ -96,6 +101,7 @@ export const stores: Store[] = [
     hours: [closed, ...Array.from({ length: 6 }, () => from("18:00", "23:30"))],
     status: "aprovada",
     statusReason: "",
+    ownerEmail: STORE_ACCOUNT_EMAIL,
   },
   {
     slug: "cantina-da-nona",
@@ -124,6 +130,7 @@ export const stores: Store[] = [
     hours: Array.from({ length: 7 }, () => from("11:00", "23:00")),
     status: "aprovada",
     statusReason: "",
+    ownerEmail: STORE_ACCOUNT_EMAIL,
   },
   {
     slug: "mercado-sol",
@@ -152,6 +159,7 @@ export const stores: Store[] = [
     hours: [...Array.from({ length: 6 }, () => from("07:00", "21:00")), from("08:00", "13:00")],
     status: "aprovada",
     statusReason: "",
+    ownerEmail: STORE_ACCOUNT_EMAIL,
   },
 ];
 
@@ -297,6 +305,13 @@ export const sampleCouriers: Record<string, Courier[]> = {
   "brasa-do-bairro": [{ name: "Rafael", phone: "(35) 99812-3401" }],
   "cantina-da-nona": [{ name: "Júlia", phone: "(35) 99734-2210" }],
   "mercado-sol": [{ name: "Carlos", phone: "(35) 99655-7788" }],
+};
+
+// EXEMPLO: the conta de loja of the example stores (Etapa 16, seção 14.8).
+export const storeAccount: Profile = {
+  name: "Paulo",
+  phone: "(35) 98888-0000",
+  email: STORE_ACCOUNT_EMAIL,
 };
 
 // EXEMPLO: the example account the app starts in (also used by "Entrar com Google").

@@ -5,7 +5,7 @@ import { z } from "zod";
 import { AdminGate, AdminNav, EmptyList, FilterChips, StatusChip } from "@/components/Admin";
 import { useApp } from "@/components/AppProvider";
 import { Picture } from "@/components/Picture";
-import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
+import { ScreenHeader } from "@/components/ScreenHeader";
 import { storeFilters, storesIn } from "@/lib/admin";
 import { pageHead } from "@/lib/head";
 import { salesOf } from "@/lib/sales";
@@ -40,11 +40,7 @@ function AdminStores() {
 
   return (
     <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-28">
-      <ScreenHeader title="Lojas" subtitle="Painel da Zupt">
-        <Link to="/" aria-label="Voltar às compras" className={backButtonClass}>
-          <BackIcon />
-        </Link>
-      </ScreenHeader>
+      <ScreenHeader title="Lojas" subtitle="Painel da Zupt" />
 
       <FilterChips
         options={storeFilters.map((one) => ({

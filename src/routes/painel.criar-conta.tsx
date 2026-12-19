@@ -1,0 +1,158 @@
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Lock, Mail, Phone, User } from "lucide-react";
+import { useState } from "react";
+
+import { useApp } from "@/components/AppProvider";
+import { AuthScreen, authLink, authMainButton } from "@/components/AuthScreen";
+import { TextField } from "@/components/Field";
+import { LegalLinks } from "@/components/LegalPage";
+import { ACCEPT_ERROR, storeAccountErrors } from "@/lib/account";
+import { pageHead } from "@/lib/head";
+import { checkPassword, type Profile } from "@/lib/validation";
+
+export const Route = createFileRoute("/painel/criar-conta")({
+  head: () =>
+    pageHead("Criar conta de loja | Zupt", "Crie a sua conta de loja e venda no Zupt.", true),
+  component: StoreSignUpPage,
+});
+
+/**
+ * What was typed stays while the person reads the Termos de uso or the Política de
+ * privacidade and comes back (only in this open page; the password is never kept).
+ */
+let draft: { form: Profile; accepted: boolean } = {
+  form: { name: "", phone: "", email: "" },
+  accepted: false,
+};
+
+/**
+ * Tela 47 — Criar conta de loja (Etapa 16): the same checks as the app's Criar conta, plus
+ * the owner's e-mail and an e-mail that already has a conta de loja (seção 14.8).
+ */
+function StoreSignUpPage() {
+  const navigate = useNavigate();
+  const { storeSignUp, catalog } = useApp();
+  const [form, setFormState] = useState<Profile>(draft.form);
+  const [accepted, setAcceptedState] = useState(draft.accepted);
+  const [password, setPassword] = useState("");
+  const [tried, setTried] = useState(false);
+  const errors = tried ? storeAccountErrors(form, catalog) : {};
+  const passwordError = tried ? (checkPassword(password) ?? undefined) : undefined;
+  const acceptError = tried && !accepted ? ACCEPT_ERROR : undefined;
+  const setForm = (update: (current: Profile) => Profile) =>
+    setFormState((current) => {
+      const next = update(current);
+      draft = { ...draft, form: next };
+      return next;
+    });
+  const setAccepted = (value: boolean) => {
+    draft = { ...draft, accepted: value };
+    setAcceptedState(value);
+  };
+  const change = (field: keyof Profile) => (event: { target: { value: string } }) =>
+    setForm((current) => ({ ...current, [field]: event.target.value }));
+
+  return (
+    <AuthScreen
+      title="Crie a sua conta de loja"
+      subtitle="Depois, cadastre a sua loja."
+      footer={
+        <p>
+          Já tem conta de loja?{" "}
+          <Link to="/painel/entrar" className={authLink}>
+            Entrar
+          </Link>
+        </p>
+      }
+    >
+      <form
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          setTried(true);
+          if (
+            Object.keys(storeAccountErrors(form, catalog)).length > 0 ||
+            checkPassword(password) ||
+            !accepted
+          ) {
+            return;
+          }
+          draft = { form: { name: "", phone: "", email: "" }, accepted: false };
+          storeSignUp(form);
+          void navigate({ to: "/painel" });
+        }}
+        className="space-y-5"
+      >
+        <TextField
+          label="Nome"
+          icon={User}
+          type="text"
+          autoComplete="off"
+          placeholder="Seu nome"
+          value={form.name}
+          onChange={change("name")}
+          error={errors.name}
+        />
+        <TextField
+          label="Celular"
+          icon={Phone}
+          type="tel"
+          inputMode="numeric"
+          autoComplete="off"
+          placeholder="(00) 00000-0000"
+          value={form.phone}
+          onChange={change("phone")}
+          error={errors.phone}
+        />
+        <TextField
+          label="E-mail"
+          icon={Mail}
+          type="email"
+          autoComplete="off"
+          placeholder="seu@email.com"
+          value={form.email}
+          onChange={change("email")}
+          error={errors.email}
+        />
+        <TextField
+          label="Senha"
+          icon={Lock}
+          type="password"
+          autoComplete="off"
+          placeholder="Crie uma senha"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          error={passwordError}
+        />
+        <div>
+          <div className="flex items-start gap-3">
+            <input
+              id="aceite"
+              type="checkbox"
+              checked={accepted}
+              aria-invalid={acceptError ? true : undefined}
+              aria-describedby={acceptError ? "aceite-erro" : undefined}
+              onChange={(event) => setAccepted(event.target.checked)}
+              className="mt-0.5 size-6 shrink-0 accent-brand"
+            />
+            <label htmlFor="aceite" className="text-base leading-snug">
+              Li e aceito os <LegalLinks from="criar-conta-loja" className={authLink} />
+            </label>
+          </div>
+          {acceptError && (
+            <p
+              id="aceite-erro"
+              role="alert"
+              className="mt-1.5 text-sm font-semibold text-secondary-foreground"
+            >
+              {acceptError}
+            </p>
+          )}
+        </div>
+        <button type="submit" className={authMainButton}>
+          Criar conta de loja
+        </button>
+      </form>
+    </AuthScreen>
+  );
+}

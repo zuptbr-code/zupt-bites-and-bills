@@ -256,6 +256,8 @@ function storeInfo(store: Store, items: number, couriers: number): [string, stri
     ["Tipo", kind ?? MISSING],
     ["Endereço", storeAddressLine(store.address) ?? MISSING],
     ["Celular", store.phone || MISSING],
+    // Etapa 16: the conta de loja the store belongs to.
+    ["Conta de loja", store.ownerEmail],
     ["Horário", store.hours ? null : MISSING],
     ["Tempo médio", `${store.minutes} min`],
     ["Taxa de entrega", formatFee(store.deliveryCents)],

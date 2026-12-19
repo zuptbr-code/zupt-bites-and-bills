@@ -1,7 +1,5 @@
-import { Link } from "@tanstack/react-router";
+import { Link, Navigate } from "@tanstack/react-router";
 import { UserRound } from "lucide-react";
-
-import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 
 /** Shown in place of a screen that needs the account (fonte da verdade, F5). */
 export function SignInPrompt({
@@ -40,16 +38,10 @@ export function SignInPrompt({
   );
 }
 
-/** The store panel while signed out: the same message, with the way back to shopping. */
+/**
+ * The store panel outside the conta de loja: opens Entrar (loja), which comes back to the
+ * screen that was opening (Etapa 16).
+ */
 export function PanelSignIn({ back }: { back: string }) {
-  return (
-    <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-10">
-      <ScreenHeader title="Painel da loja">
-        <Link to="/" aria-label="Voltar às compras" className={backButtonClass}>
-          <BackIcon />
-        </Link>
-      </ScreenHeader>
-      <SignInPrompt text="Entre para cuidar das suas lojas e atender os pedidos." back={back} />
-    </div>
-  );
+  return <Navigate to="/painel/entrar" search={{ volta: back }} replace />;
 }

@@ -19,11 +19,11 @@ export const Route = createFileRoute("/painel/$slug_/vendas")({
 /** Tela 32 — Vendas: only delivered orders count (fonte da verdade, seção 8). */
 function SalesPage() {
   const { slug } = Route.useParams();
-  const { ready, signedIn, catalog, orders } = useApp();
-  const store = getStore(slug, catalog);
+  const { ready, storeSignedIn, catalog, orders, panelStore } = useApp();
+  const store = panelStore(slug);
 
   if (!ready) return <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card" />;
-  if (!signedIn) return <PanelSignIn back={`/painel/${slug}/vendas`} />;
+  if (!storeSignedIn) return <PanelSignIn back={`/painel/${slug}/vendas`} />;
   if (!store) return <StoreNotFound />;
 
   const sales = salesOf(orders, slug);

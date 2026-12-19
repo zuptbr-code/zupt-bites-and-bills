@@ -50,12 +50,12 @@ const NEW = "novo";
 
 function StoreItemPage() {
   const { slug, item: itemId } = Route.useParams();
-  const { ready, signedIn, catalog } = useApp();
-  const store = getStore(slug, catalog);
+  const { ready, storeSignedIn, catalog, panelStore } = useApp();
+  const store = panelStore(slug);
   const item = itemId === NEW ? undefined : getItem(itemId, catalog);
 
   if (!ready) return <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card" />;
-  if (!signedIn) return <PanelSignIn back={`/painel/${slug}/itens/${itemId}`} />;
+  if (!storeSignedIn) return <PanelSignIn back={`/painel/${slug}/itens/${itemId}`} />;
   if (!store) return <StoreNotFound />;
   if (itemId !== NEW && (!item || item.removed || item.storeSlug !== slug)) {
     return <ScreenNotFound title="Item não encontrado" text="Este item não está na loja." />;

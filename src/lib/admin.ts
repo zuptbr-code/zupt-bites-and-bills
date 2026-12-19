@@ -18,15 +18,14 @@ export type { StoreStatus } from "./sample-data";
 
 export const OWNER_EMAIL = "dono@exemplo.com";
 
-/** The owner is told apart only by the e-mail; signing out closes the Painel da Zupt. */
-export function isOwner(signedIn: boolean, email: string) {
-  return signedIn && email.trim().toLowerCase() === OWNER_EMAIL;
+/** The owner's e-mail, whatever the spaces and capital letters (Etapa 16). */
+export function isOwnerEmail(email: string) {
+  return email.trim().toLowerCase() === OWNER_EMAIL;
 }
 
-/** Nobody else can take the owner's e-mail. "start" is the e-mail the account had before. */
-export function takesOwnerEmail(email: string, start = "") {
-  const isOwnerEmail = (text: string) => text.trim().toLowerCase() === OWNER_EMAIL;
-  return isOwnerEmail(email) && !isOwnerEmail(start);
+/** The owner is told apart only by the e-mail; signing out closes the Painel da Zupt. */
+export function isOwner(signedIn: boolean, email: string) {
+  return signedIn && isOwnerEmail(email);
 }
 
 export const statusNames: Record<StoreStatus, string> = {

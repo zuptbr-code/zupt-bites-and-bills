@@ -25,7 +25,7 @@ import {
   problemsIn,
   storeFilters,
   storesIn,
-  takesOwnerEmail,
+  isOwnerEmail,
   unansweredCount,
 } from "@/lib/admin";
 import {
@@ -85,7 +85,7 @@ describe("situação da loja (fonte da verdade, seção 8)", () => {
   });
 
   it("loja nova espera; o dono aprova; ela abre quando quiser", () => {
-    const made = createStore(sampleCatalog, pizzaria, lugar)!;
+    const made = createStore(sampleCatalog, pizzaria, lugar, "loja@exemplo.com")!;
     expect(getStore(made.slug, made.catalog)?.status).toBe("aguardando");
     expect(moveStoreStatus(made.catalog, made.slug, "aprovada", "loja")).toBeNull();
     const approved = moveStoreStatus(made.catalog, made.slug, "aprovada", "dono")!;
@@ -94,7 +94,7 @@ describe("situação da loja (fonte da verdade, seção 8)", () => {
   });
 
   it("não aprovar guarda o motivo; a loja pede nova análise", () => {
-    const made = createStore(sampleCatalog, pizzaria, lugar)!;
+    const made = createStore(sampleCatalog, pizzaria, lugar, "loja@exemplo.com")!;
     const refused = moveStoreStatus(
       made.catalog,
       made.slug,
@@ -134,7 +134,7 @@ describe("situação da loja (fonte da verdade, seção 8)", () => {
 
   it("filtros contam as lojas de cada situação, começando em Todas", () => {
     expect(storeFilters[0].id).toBe("todas");
-    const made = createStore(sampleCatalog, pizzaria, lugar)!;
+    const made = createStore(sampleCatalog, pizzaria, lugar, "loja@exemplo.com")!;
     expect(storesIn(made.catalog, "todas")).toHaveLength(4);
     expect(storesIn(made.catalog, "aguardando").map((s) => s.slug)).toEqual([made.slug]);
     expect(storesIn(made.catalog, "aprovada")).toHaveLength(3);
@@ -151,10 +151,8 @@ describe("dono da Zupt (fonte da verdade, seção 8)", () => {
   });
 
   it("ninguém pega o e-mail do dono", () => {
-    expect(takesOwnerEmail("dono@exemplo.com")).toBe(true);
-    expect(takesOwnerEmail("dono@exemplo.com", "marina@exemplo.com")).toBe(true);
-    expect(takesOwnerEmail("dono@exemplo.com", "dono@exemplo.com")).toBe(false);
-    expect(takesOwnerEmail("marina@exemplo.com")).toBe(false);
+    expect(isOwnerEmail(" Dono@Exemplo.com ")).toBe(true);
+    expect(isOwnerEmail("marina@exemplo.com")).toBe(false);
   });
 
   it("os números do Início batem com Vendas, loja por loja", () => {
@@ -172,7 +170,7 @@ describe("dono da Zupt (fonte da verdade, seção 8)", () => {
   });
 
   it("conta os itens da loja", () => {
-    const made = createStore(sampleCatalog, pizzaria, lugar)!;
+    const made = createStore(sampleCatalog, pizzaria, lugar, "loja@exemplo.com")!;
     expect(itemCount(made.catalog, made.slug)).toBe(0);
     const saved = saveItem(made.catalog, made.slug, null, {
       name: "Pizza calabresa",

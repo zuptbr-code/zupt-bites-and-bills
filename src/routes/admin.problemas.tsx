@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { AdminGate, AdminNav, EmptyList, FilterChips } from "@/components/Admin";
 import { useApp } from "@/components/AppProvider";
-import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
+import { ScreenHeader } from "@/components/ScreenHeader";
 import { problemDate, problemFilters, problemsIn } from "@/lib/admin";
 import { getStore } from "@/lib/catalog";
 import { pageHead } from "@/lib/head";
@@ -37,11 +37,7 @@ function AdminProblems() {
 
   return (
     <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-28">
-      <ScreenHeader title="Problemas" subtitle="Painel da Zupt">
-        <Link to="/" aria-label="Voltar às compras" className={backButtonClass}>
-          <BackIcon />
-        </Link>
-      </ScreenHeader>
+      <ScreenHeader title="Problemas" subtitle="Painel da Zupt" />
 
       <FilterChips
         options={problemFilters.map((one) => ({

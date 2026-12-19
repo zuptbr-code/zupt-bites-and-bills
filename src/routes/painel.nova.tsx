@@ -43,7 +43,7 @@ const stepTitles = ["Sobre a loja", "Endereço e contato", "Entrega", "Revisar"]
 const LAST = stepTitles.length;
 
 function NewStorePage() {
-  const { ready, signedIn, createStore } = useApp();
+  const { ready, storeSignedIn, createStore } = useApp();
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [form, setForm] = useState<StoreForm>(empty);
@@ -57,7 +57,7 @@ function NewStorePage() {
   const set = <K extends keyof StoreForm>(field: K, value: StoreForm[K]) =>
     setForm((current) => ({ ...current, [field]: value }));
 
-  if (ready && !signedIn) return <PanelSignIn back="/painel/nova" />;
+  if (ready && !storeSignedIn) return <PanelSignIn back="/painel/nova" />;
 
   const next = () => {
     setTried((current) => [...current, step]);

@@ -39,12 +39,12 @@ const emptyText: Record<PanelTabId, string> = {
 function StoreOrdersPage() {
   const { slug } = Route.useLoaderData();
   const { aba } = Route.useSearch();
-  const { ready, orders, signedIn, catalog, unseenMessages } = useApp();
-  const store = getStore(slug, catalog);
+  const { ready, orders, storeSignedIn, catalog, unseenMessages, panelStore } = useApp();
+  const store = panelStore(slug);
   const tab: PanelTabId = panelTabs.find((item) => item.id === aba)?.id ?? "novos";
   const list = ready ? ordersInTab(orders, slug, tab) : [];
 
-  if (ready && !signedIn) return <PanelSignIn back={`/painel/${slug}`} />;
+  if (ready && !storeSignedIn) return <PanelSignIn back={`/painel/${slug}`} />;
   if (ready && !store) return <StoreNotFound />;
 
   return (

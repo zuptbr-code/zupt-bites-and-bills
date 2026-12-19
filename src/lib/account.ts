@@ -1,13 +1,18 @@
 // "Excluir minha conta" (fonte da verdade, seção 8; LGPD and the Google app store ask for it).
 // There is no database: the account is what this device keeps.
+import { isOwnerEmail } from "./admin";
+import type { Catalog } from "./catalog";
 import { isActive, type Order } from "./orders";
-import { customer } from "./sample-data";
-import type { Profile } from "./validation";
+import { STORE_ACCOUNT_EMAIL, customer, storeAccount, type Store } from "./sample-data";
+import { checkEmail, checkProfile, cleanProfile, type Profile } from "./validation";
 
 export const DELETE_BLOCKED =
   "Você tem um pedido em andamento. Espere ele terminar para excluir a conta.";
 
 export const DELETED_NAME = "Cliente";
+
+/** Criar conta and Criar conta de loja need the Termos de uso accepted (seção 8). */
+export const ACCEPT_ERROR = "Marque que você aceita os termos para criar a conta.";
 
 /** The orders the person sees in Pedidos: not the ones of a deleted account. */
 export function myOrders(orders: Order[]) {
@@ -45,4 +50,112 @@ export function isDeletedProfile(profile: Profile) {
 export function profileAfterSignIn(current: Profile, email: string): Profile {
   const base = isDeletedProfile(current) ? customer : current;
   return { ...base, email: email.trim().toLowerCase() };
+}
+
+// Etapa 16 (seção 14.8): three separate accounts on the device. The customer's account is the
+// one above; the conta de loja opens the Painel da loja; only the owner's e-mail opens the
+// Painel da Zupt. Signing in or out of one never touches the others.
+
+/** The owner's e-mail belongs only to the Painel da Zupt. */
+export const OWNER_EMAIL_TAKEN = "Este e-mail é do Painel da Zupt.";
+export const NOT_OWNER = "Este e-mail não tem acesso ao Painel da Zupt.";
+export const STORE_EMAIL_TAKEN_SIGN_UP = "Este e-mail já tem conta. Toque em Entrar.";
+export const STORE_EMAIL_TAKEN = "Este e-mail já tem conta.";
+
+export function sameEmail(a: string, b: string) {
+  return a.trim().toLowerCase() === b.trim().toLowerCase();
+}
+
+/** Entrar of the app or of the Painel da loja: the e-mail, then the owner's e-mail rule. */
+export function signInEmailError(email: string) {
+  return checkEmail(email) ?? (isOwnerEmail(email) ? OWNER_EMAIL_TAKEN : null);
+}
+
+/** Entrar (dono): a valid e-mail that is the owner's. */
+export function ownerEmailError(email: string) {
+  return checkEmail(email) ?? (isOwnerEmail(email) ? null : NOT_OWNER);
+}
+
+/** The stores of a conta de loja (by e-mail). */
+export function storesOfAccount(catalog: Catalog, email: string): Store[] {
+  return catalog.stores.filter((store) => sameEmail(store.ownerEmail, email));
+}
+
+/** Whether an e-mail already has a conta de loja: the example one, or one with a store. */
+export function hasStoreAccount(catalog: Catalog, email: string) {
+  return sameEmail(email, STORE_ACCOUNT_EMAIL) || storesOfAccount(catalog, email).length > 0;
+}
+
+/**
+ * The fields of Criar conta de loja (start "") and Minha conta (start = the account's e-mail):
+ * the customer's checks, then the owner's e-mail and an e-mail of another conta de loja.
+ */
+export function storeAccountErrors(form: Profile, catalog: Catalog, start = "") {
+  const errors = checkProfile(form);
+  if (!errors.email) {
+    if (isOwnerEmail(form.email)) errors.email = OWNER_EMAIL_TAKEN;
+    else if (!sameEmail(form.email, start) && hasStoreAccount(catalog, form.email)) {
+      errors.email = start ? STORE_EMAIL_TAKEN : STORE_EMAIL_TAKEN_SIGN_UP;
+    }
+  }
+  return errors;
+}
+
+/**
+ * Entrar (loja): the same account comes back with its data; another e-mail uses the example
+ * conta de loja's data with the typed e-mail, like the app's Entrar.
+ */
+export function storeProfileAfterSignIn(current: Profile, email: string): Profile {
+  const base = sameEmail(current.email, email) ? current : storeAccount;
+  return { ...base, email: email.trim().toLowerCase() };
+}
+
+/** Saves Minha conta: changing the e-mail takes the stores along. */
+export function saveStoreAccount(
+  catalog: Catalog,
+  current: Profile,
+  next: Profile,
+): { catalog: Catalog; profile: Profile } {
+  const profile = { ...cleanProfile(next), email: next.email.trim().toLowerCase() };
+  return {
+    profile,
+    catalog: {
+      ...catalog,
+      stores: catalog.stores.map((store) =>
+        sameEmail(store.ownerEmail, current.email)
+          ? { ...store, ownerEmail: profile.email }
+          : store,
+      ),
+    },
+  };
+}
+
+/**
+ * Who used the app before Etapa 16: an owner signed in to the app goes into the Painel da
+ * Zupt, and the app goes back to the example account (Marina). The owner's e-mail never
+ * stays in the app's account.
+ */
+export function accountsAfterAreas(
+  profile: Profile,
+  signedIn: boolean,
+  ownerSignedIn: boolean | undefined,
+): { profile: Profile; signedIn: boolean; ownerSignedIn: boolean } {
+  if (!isOwnerEmail(profile.email)) {
+    return { profile, signedIn, ownerSignedIn: ownerSignedIn ?? false };
+  }
+  return {
+    profile: customer,
+    signedIn: ownerSignedIn === undefined ? true : signedIn,
+    ownerSignedIn: ownerSignedIn ?? signedIn,
+  };
+}
+
+/**
+ * Where Entrar (loja) or Entrar (dono) goes after signing in: the screen that was opening,
+ * only inside its own area ("/painel" or "/admin"), never the sign-in screen itself.
+ */
+export function panelReturn(path: string | undefined, area: "/painel" | "/admin") {
+  if (!path || path.startsWith("//")) return area;
+  const inside = path === area || path.startsWith(`${area}/`) || path.startsWith(`${area}?`);
+  return inside && !path.startsWith(`${area}/entrar`) ? path : area;
 }

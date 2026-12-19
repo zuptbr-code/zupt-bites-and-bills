@@ -23,7 +23,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 13    | Painel da Zupt: pedidos e problemas | feita e publicada em 19/12/2026 |
 | 14    | Conta e privacidade                 | feita e publicada em 19/12/2026 |
 | 15    | Revisão final 2                     | feita e publicada em 19/12/2026 |
-| 16    | Três áreas separadas                | a fazer                         |
+| 16    | Três áreas separadas                | feita e publicada em 19/12/2026 |
 | 17    | Datas e pedidos de exemplo          | a fazer                         |
 | 18    | Painel da Zupt no computador        | a fazer                         |
 | 19    | Financeiro do dono                  | a fazer                         |
@@ -333,16 +333,16 @@ Antes de cada uma, ler a seção 14 da fonte da verdade (que manda a partir da E
 
 ## Etapa 16 — Três áreas separadas
 
-- [ ] 16.1 Contas separadas no aparelho (cliente, loja e dono): entrar ou sair de uma não mexe nas outras; o app começa na conta da Marina e fora da conta nos dois painéis
-- [ ] 16.2 Entrar (loja) com o quadro "Para testar" e "Ir para o app de compras"; Criar conta de loja com o aceite dos termos; Esqueci a senha volta para o Entrar (loja)
-- [ ] 16.3 Minha conta (loja): nome, celular e e-mail com conferência; trocar o e-mail leva as lojas; Sair da conta de loja; "Ir para o app de compras"
-- [ ] 16.4 Lojas com dono: Suas lojas mostra só as lojas da conta (sem nenhuma, "Você ainda não tem loja no Zupt." com Cadastrar loja); loja de outra conta mostra "Loja não encontrada"; a loja cadastrada fica com quem cadastrou; as lojas de antes ficam com loja@exemplo.com
-- [ ] 16.5 Entrar (dono): só dono@exemplo.com; outro e-mail mostra "Este e-mail não tem acesso ao Painel da Zupt."; fora da conta, toda tela do Painel da Zupt abre o Entrar (dono) e depois volta para ela; "Sair do Painel da Zupt" no Início do dono
-- [ ] 16.6 App do cliente: Perfil sem "Painel da Zupt"; "Quero vender no Zupt" abre o Painel da loja (ou o Entrar da loja); e-mail do dono no Entrar, no Criar conta e no Editar perfil mostra "Este e-mail é do Painel da Zupt."; Excluir minha conta em toda conta de cliente
-- [ ] 16.7 Saem o "Voltar às compras" (telas 24, 31, 40, 41, 43 e 45) e o "Abrir este pedido no painel da loja" (acompanhamento)
-- [ ] 16.8 Política de privacidade com "Das contas de loja: nome, celular e e-mail do lojista."; e-mail da conta de loja na Loja (lado do dono)
-- [ ] 16.9 Quem já usava o app: a conta do dono passa para o Painel da Zupt e o app volta para a Marina; Recomeçar volta as três áreas ao começo e deixa quem tocou na sua área
-- [ ] Testes e build passando; telas conferidas no celular (360 e 320 px) e no computador (1366 e 1920 px)
+- [x] 16.1 Contas separadas no aparelho (cliente, loja e dono): entrar ou sair de uma não mexe nas outras; o app começa na conta da Marina e fora da conta nos dois painéis
+- [x] 16.2 Entrar (loja) com o quadro "Para testar" e "Ir para o app de compras"; Criar conta de loja com o aceite dos termos; Esqueci a senha volta para o Entrar (loja)
+- [x] 16.3 Minha conta (loja): nome, celular e e-mail com conferência; trocar o e-mail leva as lojas; Sair da conta de loja; "Ir para o app de compras"
+- [x] 16.4 Lojas com dono: Suas lojas mostra só as lojas da conta (sem nenhuma, "Você ainda não tem loja no Zupt." com Cadastrar loja); loja de outra conta mostra "Loja não encontrada"; a loja cadastrada fica com quem cadastrou; as lojas de antes ficam com loja@exemplo.com
+- [x] 16.5 Entrar (dono): só dono@exemplo.com; outro e-mail mostra "Este e-mail não tem acesso ao Painel da Zupt."; fora da conta, toda tela do Painel da Zupt abre o Entrar (dono) e depois volta para ela; "Sair do Painel da Zupt" no Início do dono
+- [x] 16.6 App do cliente: Perfil sem "Painel da Zupt"; "Quero vender no Zupt" abre o Painel da loja (ou o Entrar da loja); e-mail do dono no Entrar, no Criar conta e no Editar perfil mostra "Este e-mail é do Painel da Zupt."; Excluir minha conta em toda conta de cliente
+- [x] 16.7 Saem o "Voltar às compras" (telas 24, 31, 40, 41, 43 e 45) e o "Abrir este pedido no painel da loja" (acompanhamento)
+- [x] 16.8 Política de privacidade com "Das contas de loja: nome, celular e e-mail do lojista."; e-mail da conta de loja na Loja (lado do dono)
+- [x] 16.9 Quem já usava o app: a conta do dono passa para o Painel da Zupt e o app volta para a Marina; Recomeçar volta as três áreas ao começo e deixa quem tocou na sua área
+- [x] Testes e build passando; telas conferidas no celular (360 e 320 px) e no computador (1366 e 1920 px)
 
 **Como testar:**
 
@@ -505,7 +505,7 @@ A partir da Etapa 9, também (conferido por último na Etapa 9, em 19/12/2026):
 
 A partir da Etapa 16, também (versão 4 da fonte da verdade):
 
-- [ ] As três áreas separadas: entrar ou sair de uma não mexe nas outras (F14)
+- [x] As três áreas separadas: entrar ou sair de uma não mexe nas outras (F14)
 - [ ] A largura máxima de 480 px vale para o app do cliente e para os painéis no celular; no computador, os painéis seguem a seção 14.4 da fonte da verdade
 
 ## Pendências do dono
@@ -710,3 +710,20 @@ A partir da Etapa 16, também (versão 4 da fonte da verdade):
   - análise: o Painel da Zupt e o Painel da loja abriam pelo Perfil do cliente, com a mesma conta e o mesmo tamanho de celular (por isso o painel do dono parecia estar dentro do app do cliente); o Painel da Zupt ficava estreito no computador; o financeiro era só a comissão somada; o pedido guardava o dia sem o ano; havia só 4 pedidos de exemplo; a loja não imprimia, não ouvia pedido novo e não escolhia as formas de pagamento;
   - o plano separa as três áreas (app do cliente, Painel da loja e Painel da Zupt), cada uma com a sua conta, o seu Entrar e o seu Sair; põe os dois painéis no computador com menu lateral e tabelas; dá ao pedido o dia completo e traz pedidos de exemplo de outros clientes; cria o financeiro do dono (resumo, comissões por mês e lançamentos de entradas e saídas, com planilha), o financeiro da loja (com Pagar com Pix e Avisar que paguei), as formas de pagamento da loja, o som de pedido novo e a impressora térmica;
   - continua sem banco de dados: tudo fica no aparelho. A impressora é conferida pelo Claude numa impressora simulada; o teste de verdade é do dono, com a impressora da loja.
+- 19/12/2026 — Etapa 16 (Três áreas separadas) feita na branch `etapa-16` e publicada na `main`:
+  - três contas guardadas no aparelho, separadas: a do cliente (começa na Marina), a conta de loja (começa fora; de exemplo, Paulo, `loja@exemplo.com`, dona das três lojas) e a do dono (começa fora; só `dono@exemplo.com`). Entrar ou sair de uma não mexe nas outras;
+  - telas novas: 46 Entrar (loja) `/painel/entrar`, 47 Criar conta de loja `/painel/criar-conta`, 48 Minha conta (loja) `/painel/conta` e 49 Entrar (dono) `/admin/entrar`, com o quadro "Para testar" e "Ir para o app de compras" (46 e 48);
+  - fora da conta, toda tela do Painel da loja abre o Entrar (loja) e toda tela do Painel da Zupt abre o Entrar (dono); entrando, volta para a tela que estava abrindo (só dentro da mesma área);
+  - Suas lojas mostra "Minha conta" no topo e só as lojas da conta (sem nenhuma, "Você ainda não tem loja no Zupt." com Cadastrar loja); loja de outra conta, aberta pelo endereço, mostra "Loja não encontrada"; a loja cadastrada fica com quem cadastrou; trocar o e-mail em Minha conta leva as lojas; a Loja (lado do dono) mostra a "Conta de loja";
+  - o e-mail do dono no Entrar, no Criar conta e no Editar perfil do app (e no Entrar, no Criar conta de loja e em Minha conta) mostra "Este e-mail é do Painel da Zupt."; outro e-mail no Entrar (dono), "Este e-mail não tem acesso ao Painel da Zupt.";
+  - saíram o "Voltar às compras" (telas 24, 31, 40, 41, 43 e 45), o "Painel da Zupt" do Perfil e o "Abrir este pedido no painel da loja" do acompanhamento; entrou "Sair do Painel da Zupt" no fim do Início do dono; Excluir minha conta aparece em toda conta de cliente; a Política de privacidade ganhou "Das contas de loja: nome, celular e e-mail do lojista.";
+  - quem estava na conta do dono antes desta etapa continua dentro do Painel da Zupt, e o app volta para a Marina; as lojas guardadas antes ficam com `loja@exemplo.com`; Recomeçar (no Perfil) deixa o app na Marina e os dois painéis fora da conta;
+  - 150 testes automáticos passando (regras novas das três contas, e o teste das telas agora abre as 49 telas); build passando; lint sem erros nos arquivos da etapa;
+  - roteiro novo da etapa no navegador (360 px, 320 px, 1366 px e 1920 px), com F14 e F15 de ponta a ponta: 73 de 73 conferências;
+  - o roteiro da revisão final (F1 a F13 e as 49 telas em 360 px, 320 px e como app instalado) continua passando (107 de 107), entrando nos painéis pelo Entrar novo; os roteiros das Etapas 2 a 7 e 10 a 14 continuam passando (29, 44, 39, 52, 39, 124, 96, 51, 68, 56 e 49), com os dois painéis já dentro da conta e sem as conferências do que saiu nesta etapa (o painel que pedia a conta do cliente, o "Voltar às compras", o atalho do acompanhamento e o "Painel da Zupt" do Perfil); o do app instalável também (13).
+- Decisões da Etapa 16 (dentro do que o plano pede):
+  - Entrar (loja) com o mesmo e-mail da conta de loja que já estava no aparelho volta com os dados dela (nome e celular); com outro e-mail, usa os dados da conta de exemplo com o e-mail digitado;
+  - em Minha conta, o e-mail de outra conta de loja mostra "Este e-mail já tem conta." (sem o "Toque em Entrar", porque ali a pessoa já está dentro);
+  - os endereços `/painel/entrar`, `/painel/criar-conta` e `/painel/conta` ficam reservados: nenhuma loja nova recebe esses nomes;
+  - Esqueci a senha aberto pelo Entrar (loja) leva `?de=loja` no endereço, para voltar para o Entrar (loja); os Termos e a Política abertos no Criar conta de loja levam `?de=criar-conta-loja`.
+- Para os roteiros de teste: os painéis agora pedem o Entrar de cada um (`/painel/entrar` com `loja@exemplo.com` e `/admin/entrar` com `dono@exemplo.com`); o Perfil não tem mais o "Painel da Zupt".

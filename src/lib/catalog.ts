@@ -292,7 +292,7 @@ export function slugify(text: string) {
 }
 
 /** Addresses the store panel already uses, so no store can take them. */
-const reservedSlugs = ["nova"];
+const reservedSlugs = ["nova", "entrar", "criar-conta", "conta"];
 
 function uniqueId(base: string, taken: string[], fallback: string) {
   const start = base || fallback;
@@ -393,6 +393,8 @@ export function createStore(
   catalog: Catalog,
   form: StoreForm,
   place: PlaceForm,
+  /** The conta de loja that registers the store keeps it (Etapa 16). */
+  ownerEmail: string,
 ): { catalog: Catalog; slug: string } | null {
   if (Object.keys(checkStoreForm(form)).length > 0) return null;
   if (Object.keys(checkPlace(place)).length > 0) return null;
@@ -417,6 +419,7 @@ export function createStore(
     // Etapa 12: a new store waits for the Zupt's approval.
     status: "aguardando",
     statusReason: "",
+    ownerEmail: ownerEmail.trim().toLowerCase(),
   };
   return {
     catalog: {

@@ -1,10 +1,10 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
-import { ChevronRight, Clock, MessageCircleWarning } from "lucide-react";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { ChevronRight, Clock, LogOut, MessageCircleWarning } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { AdminGate, AdminNav } from "@/components/Admin";
 import { useApp } from "@/components/AppProvider";
-import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
+import { ScreenHeader } from "@/components/ScreenHeader";
 import { ownerSummary, unansweredCount } from "@/lib/admin";
 import { formatBRL } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
@@ -25,7 +25,8 @@ function AdminHomePage() {
 }
 
 function AdminHome() {
-  const { catalog, orders } = useApp();
+  const { catalog, orders, ownerSignOut } = useApp();
+  const navigate = useNavigate();
   const summary = ownerSummary(catalog, orders);
   const unanswered = unansweredCount(orders);
   const rows: [string, string][] = [
@@ -37,11 +38,7 @@ function AdminHome() {
 
   return (
     <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-28">
-      <ScreenHeader title="Painel da Zupt" subtitle="Lojas, pedidos e problemas">
-        <Link to="/" aria-label="Voltar às compras" className={backButtonClass}>
-          <BackIcon />
-        </Link>
-      </ScreenHeader>
+      <ScreenHeader title="Painel da Zupt" subtitle="Lojas, pedidos e problemas" />
 
       <main className="space-y-4 px-5">
         <section aria-label="Resumo" className="rounded-3xl bg-tint-mint p-[18px]">
@@ -84,6 +81,19 @@ function AdminHome() {
                 : `${unanswered} problemas esperando`
           }
         />
+
+        {/* Etapa 16: sai só do Painel da Zupt; na Etapa 18 vai para o pé do menu. */}
+        <button
+          type="button"
+          onClick={() => {
+            // Leave first, so the screen does not ask to sign in again on the way out.
+            void navigate({ to: "/admin/entrar" }).then(ownerSignOut);
+          }}
+          className="mt-1 flex h-12 w-fit items-center gap-3 text-base font-semibold text-muted-foreground"
+        >
+          <LogOut className="size-5" strokeWidth={2} />
+          Sair do Painel da Zupt
+        </button>
       </main>
 
       <AdminNav active="inicio" />

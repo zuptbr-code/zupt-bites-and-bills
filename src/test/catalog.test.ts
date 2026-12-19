@@ -66,7 +66,7 @@ const calabresa: ItemForm = {
 
 describe("lojas e itens (seção 8 e F6)", () => {
   it("loja nova começa fechada, sem itens e sem aparecer para o cliente", () => {
-    const made = createStore(sampleCatalog, pizzaria, lugar);
+    const made = createStore(sampleCatalog, pizzaria, lugar, "loja@exemplo.com");
     expect(made?.slug).toBe("pizzaria-do-ze");
     const store = made && getStore(made.slug, made.catalog);
     expect(store).toMatchObject({
@@ -83,7 +83,7 @@ describe("lojas e itens (seção 8 e F6)", () => {
   });
 
   it("com um item e aprovada, a loja aparece; a seção nova entra na loja", () => {
-    const made = createStore(sampleCatalog, pizzaria, lugar)!;
+    const made = createStore(sampleCatalog, pizzaria, lugar, "loja@exemplo.com")!;
     expect(getStore(made.slug, made.catalog)).toMatchObject({ status: "aguardando", open: false });
     const saved = saveItem(made.catalog, made.slug, null, calabresa)!;
     // Esperando a aprovação: com item, ainda não aparece e não abre (Etapa 12).
@@ -116,10 +116,12 @@ describe("lojas e itens (seção 8 e F6)", () => {
   });
 
   it("endereços não se repetem e 'nova' fica reservado", () => {
-    const one = createStore(sampleCatalog, pizzaria, lugar)!;
-    const two = createStore(one.catalog, pizzaria, lugar)!;
+    const one = createStore(sampleCatalog, pizzaria, lugar, "loja@exemplo.com")!;
+    const two = createStore(one.catalog, pizzaria, lugar, "loja@exemplo.com")!;
     expect(two.slug).toBe("pizzaria-do-ze-2");
-    expect(createStore(sampleCatalog, { ...pizzaria, name: "Nova" }, lugar)?.slug).toBe("nova-2");
+    expect(
+      createStore(sampleCatalog, { ...pizzaria, name: "Nova" }, lugar, "loja@exemplo.com")?.slug,
+    ).toBe("nova-2");
     expect(slugify("Pão & Café da Vó")).toBe("pao-cafe-da-vo");
   });
 
@@ -214,12 +216,14 @@ describe("perfil, endereço e contato da loja (seção 8, Etapa 10)", () => {
   });
 
   it("loja nova: sem logo, capa, horário e sobre, com o endereço e o celular do cadastro", () => {
-    const made = createStore(sampleCatalog, pizzaria, lugar)!;
+    const made = createStore(sampleCatalog, pizzaria, lugar, "loja@exemplo.com")!;
     const store = getStore(made.slug, made.catalog)!;
     expect(store).toMatchObject({ photo: "", cover: "", hours: null, about: "" });
     expect(store.phone).toBe("(35) 99999-0000");
     expect(storeAddressLine(store.address)).toBe("Rua Nova, 12, Centro, Pouso Alegre");
-    expect(createStore(sampleCatalog, pizzaria, { ...lugar, street: " " })).toBeNull();
+    expect(
+      createStore(sampleCatalog, pizzaria, { ...lugar, street: " " }, "loja@exemplo.com"),
+    ).toBeNull();
   });
 
   it("perfil: guarda logo, capa, nome e sobre; o link não muda com o nome", () => {

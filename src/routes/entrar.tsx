@@ -8,7 +8,8 @@ import { AuthScreen, authLink, authMainButton } from "@/components/AuthScreen";
 import { TextField } from "@/components/Field";
 import { LegalLinks } from "@/components/LegalPage";
 import { pageHead } from "@/lib/head";
-import { checkEmail, checkPassword, safeReturn } from "@/lib/validation";
+import { signInEmailError } from "@/lib/account";
+import { checkPassword, safeReturn } from "@/lib/validation";
 
 export const Route = createFileRoute("/entrar")({
   // "?conta=excluida": opened right after "Excluir minha conta" (seção 8).
@@ -29,7 +30,8 @@ function SignInPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [tried, setTried] = useState(false);
-  const emailError = tried ? (checkEmail(email) ?? undefined) : undefined;
+  // The owner's e-mail belongs only to the Painel da Zupt (Etapa 16).
+  const emailError = tried ? (signInEmailError(email) ?? undefined) : undefined;
   const passwordError = tried ? (checkPassword(password) ?? undefined) : undefined;
   const goOn = () => router.history.push(safeReturn(volta));
 
@@ -59,7 +61,7 @@ function SignInPage() {
         onSubmit={(event) => {
           event.preventDefault();
           setTried(true);
-          if (checkEmail(email) || checkPassword(password)) return;
+          if (signInEmailError(email) || checkPassword(password)) return;
           signIn(email);
           goOn();
         }}

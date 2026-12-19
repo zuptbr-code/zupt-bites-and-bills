@@ -70,7 +70,7 @@ const confirmButton = `${appMainButtonClass} w-full disabled:bg-muted disabled:t
 
 function StoreOrderPage() {
   const { slug, numero } = Route.useLoaderData();
-  const { ready, moveOrder, signedIn, catalog, unseenMessages } = useApp();
+  const { ready, moveOrder, storeSignedIn, catalog, unseenMessages, panelStore } = useApp();
   const order = useOrder(numero);
   const unseen = unseenMessages(numero, "loja");
   const couriers = couriersOf(slug, catalog);
@@ -82,8 +82,8 @@ function StoreOrderPage() {
   const [codeError, setCodeError] = useState(false);
 
   if (!ready) return null;
-  if (!signedIn) return <PanelSignIn back={`/painel/${slug}/pedido/${numero}`} />;
-  if (!getStore(slug, catalog)) return <StoreNotFound />;
+  if (!storeSignedIn) return <PanelSignIn back={`/painel/${slug}/pedido/${numero}`} />;
+  if (!panelStore(slug)) return <StoreNotFound />;
   if (!order || order.storeSlug !== slug) {
     return (
       <ScreenNotFound

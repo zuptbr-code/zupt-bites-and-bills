@@ -20,6 +20,7 @@ const sections = [
     text: [
       "Seu nome, celular, e-mail, endereços de entrega, pedidos, mensagens com a loja, avaliações e relatos (com a foto, se você mandar).",
       "Das lojas: nome, endereço, celular, horário, fotos e o nome e o celular dos entregadores.",
+      "Das contas de loja: nome, celular e e-mail do lojista.",
     ],
   },
   {

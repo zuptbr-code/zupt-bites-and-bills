@@ -1,6 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { Mail, MailCheck } from "lucide-react";
 import { useState } from "react";
+import { z } from "zod";
 
 import { AuthScreen, authLink, authMainButton } from "@/components/AuthScreen";
 import { TextField } from "@/components/Field";
@@ -8,12 +9,16 @@ import { pageHead } from "@/lib/head";
 import { checkEmail } from "@/lib/validation";
 
 export const Route = createFileRoute("/esqueci-senha")({
+  // "?de=loja": opened by Entrar (loja), so its links go back there (Etapa 16).
+  validateSearch: z.object({ de: z.enum(["loja"]).optional().catch(undefined) }),
   head: () => pageHead("Esqueci a senha | Zupt", "Recupere o acesso à sua conta do Zupt."),
   component: ForgotPage,
 });
 
 // Simulated: no e-mail is really sent (fonte da verdade, seção 11).
 function ForgotPage() {
+  const { de } = Route.useSearch();
+  const signInPage = de === "loja" ? "/painel/entrar" : "/entrar";
   const [email, setEmail] = useState("");
   const [tried, setTried] = useState(false);
   const [sent, setSent] = useState(false);
@@ -26,7 +31,7 @@ function ForgotPage() {
       footer={
         <>
           Lembrou a senha?{" "}
-          <Link to="/entrar" className={authLink}>
+          <Link to={signInPage} className={authLink}>
             Entrar
           </Link>
         </>
@@ -40,7 +45,7 @@ function ForgotPage() {
           <p className="mt-5 text-[17px] leading-snug">
             Se houver uma conta com esse e-mail, você vai receber um link para criar uma nova senha.
           </p>
-          <Link to="/entrar" className={`mt-7 ${authMainButton}`}>
+          <Link to={signInPage} className={`mt-7 ${authMainButton}`}>
             Voltar para entrar
           </Link>
         </div>

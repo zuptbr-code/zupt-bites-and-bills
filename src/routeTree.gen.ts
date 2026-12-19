@@ -25,6 +25,7 @@ import { Route as RacharRouteImport } from './routes/rachar'
 import { Route as SacolaRouteImport } from './routes/sacola'
 import { Route as TermosRouteImport } from './routes/termos'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminEntrarRouteImport } from './routes/admin.entrar'
 import { Route as AdminLojasRouteImport } from './routes/admin.lojas'
 import { Route as AdminPedidosRouteImport } from './routes/admin.pedidos'
 import { Route as AdminProblemasRouteImport } from './routes/admin.problemas'
@@ -33,6 +34,9 @@ import { Route as EnderecosIdRouteImport } from './routes/enderecos.$id'
 import { Route as LojaSlugRouteImport } from './routes/loja.$slug'
 import { Route as PainelIndexRouteImport } from './routes/painel.index'
 import { Route as PainelSlugRouteImport } from './routes/painel.$slug'
+import { Route as PainelContaRouteImport } from './routes/painel.conta'
+import { Route as PainelCriarContaRouteImport } from './routes/painel.criar-conta'
+import { Route as PainelEntrarRouteImport } from './routes/painel.entrar'
 import { Route as PainelNovaRouteImport } from './routes/painel.nova'
 import { Route as PedidoNumeroRouteImport } from './routes/pedido.$numero'
 import { Route as PerfilEditarRouteImport } from './routes/perfil_.editar'
@@ -135,6 +139,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/admin/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminEntrarRoute = AdminEntrarRouteImport.update({
+  id: '/admin/entrar',
+  path: '/admin/entrar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminLojasRoute = AdminLojasRouteImport.update({
   id: '/admin/lojas',
   path: '/admin/lojas',
@@ -173,6 +182,21 @@ const PainelIndexRoute = PainelIndexRouteImport.update({
 const PainelSlugRoute = PainelSlugRouteImport.update({
   id: '/painel/$slug',
   path: '/painel/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PainelContaRoute = PainelContaRouteImport.update({
+  id: '/painel/conta',
+  path: '/painel/conta',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PainelCriarContaRoute = PainelCriarContaRouteImport.update({
+  id: '/painel/criar-conta',
+  path: '/painel/criar-conta',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PainelEntrarRoute = PainelEntrarRouteImport.update({
+  id: '/painel/entrar',
+  path: '/painel/entrar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PainelNovaRoute = PainelNovaRouteImport.update({
@@ -298,12 +322,16 @@ export interface FileRoutesByFullPath {
   '/rachar': typeof RacharRoute
   '/sacola': typeof SacolaRoute
   '/termos': typeof TermosRoute
+  '/admin/entrar': typeof AdminEntrarRoute
   '/admin/lojas': typeof AdminLojasRoute
   '/admin/pedidos': typeof AdminPedidosRoute
   '/admin/problemas': typeof AdminProblemasRoute
   '/enderecos/$id': typeof EnderecosIdRoute
   '/loja/$slug': typeof LojaSlugRoute
   '/painel/$slug': typeof PainelSlugRoute
+  '/painel/conta': typeof PainelContaRoute
+  '/painel/criar-conta': typeof PainelCriarContaRoute
+  '/painel/entrar': typeof PainelEntrarRoute
   '/painel/nova': typeof PainelNovaRoute
   '/pedido/$numero': typeof PedidoNumeroRoute
   '/perfil/editar': typeof PerfilEditarRoute
@@ -345,12 +373,16 @@ export interface FileRoutesByTo {
   '/rachar': typeof RacharRoute
   '/sacola': typeof SacolaRoute
   '/termos': typeof TermosRoute
+  '/admin/entrar': typeof AdminEntrarRoute
   '/admin/lojas': typeof AdminLojasRoute
   '/admin/pedidos': typeof AdminPedidosRoute
   '/admin/problemas': typeof AdminProblemasRoute
   '/enderecos/$id': typeof EnderecosIdRoute
   '/loja/$slug': typeof LojaSlugRoute
   '/painel/$slug': typeof PainelSlugRoute
+  '/painel/conta': typeof PainelContaRoute
+  '/painel/criar-conta': typeof PainelCriarContaRoute
+  '/painel/entrar': typeof PainelEntrarRoute
   '/painel/nova': typeof PainelNovaRoute
   '/pedido/$numero': typeof PedidoNumeroRoute
   '/perfil/editar': typeof PerfilEditarRoute
@@ -393,12 +425,16 @@ export interface FileRoutesById {
   '/rachar': typeof RacharRoute
   '/sacola': typeof SacolaRoute
   '/termos': typeof TermosRoute
+  '/admin/entrar': typeof AdminEntrarRoute
   '/admin/lojas': typeof AdminLojasRoute
   '/admin/pedidos': typeof AdminPedidosRoute
   '/admin/problemas': typeof AdminProblemasRoute
   '/enderecos/$id': typeof EnderecosIdRoute
   '/loja/$slug': typeof LojaSlugRoute
   '/painel/$slug': typeof PainelSlugRoute
+  '/painel/conta': typeof PainelContaRoute
+  '/painel/criar-conta': typeof PainelCriarContaRoute
+  '/painel/entrar': typeof PainelEntrarRoute
   '/painel/nova': typeof PainelNovaRoute
   '/pedido/$numero': typeof PedidoNumeroRoute
   '/perfil_/editar': typeof PerfilEditarRoute
@@ -442,12 +478,16 @@ export interface FileRouteTypes {
     | '/rachar'
     | '/sacola'
     | '/termos'
+    | '/admin/entrar'
     | '/admin/lojas'
     | '/admin/pedidos'
     | '/admin/problemas'
     | '/enderecos/$id'
     | '/loja/$slug'
     | '/painel/$slug'
+    | '/painel/conta'
+    | '/painel/criar-conta'
+    | '/painel/entrar'
     | '/painel/nova'
     | '/pedido/$numero'
     | '/perfil/editar'
@@ -489,12 +529,16 @@ export interface FileRouteTypes {
     | '/rachar'
     | '/sacola'
     | '/termos'
+    | '/admin/entrar'
     | '/admin/lojas'
     | '/admin/pedidos'
     | '/admin/problemas'
     | '/enderecos/$id'
     | '/loja/$slug'
     | '/painel/$slug'
+    | '/painel/conta'
+    | '/painel/criar-conta'
+    | '/painel/entrar'
     | '/painel/nova'
     | '/pedido/$numero'
     | '/perfil/editar'
@@ -536,12 +580,16 @@ export interface FileRouteTypes {
     | '/rachar'
     | '/sacola'
     | '/termos'
+    | '/admin/entrar'
     | '/admin/lojas'
     | '/admin/pedidos'
     | '/admin/problemas'
     | '/enderecos/$id'
     | '/loja/$slug'
     | '/painel/$slug'
+    | '/painel/conta'
+    | '/painel/criar-conta'
+    | '/painel/entrar'
     | '/painel/nova'
     | '/pedido/$numero'
     | '/perfil_/editar'
@@ -584,12 +632,16 @@ export interface RootRouteChildren {
   RacharRoute: typeof RacharRoute
   SacolaRoute: typeof SacolaRoute
   TermosRoute: typeof TermosRoute
+  AdminEntrarRoute: typeof AdminEntrarRoute
   AdminLojasRoute: typeof AdminLojasRoute
   AdminPedidosRoute: typeof AdminPedidosRoute
   AdminProblemasRoute: typeof AdminProblemasRoute
   EnderecosIdRoute: typeof EnderecosIdRoute
   LojaSlugRoute: typeof LojaSlugRoute
   PainelSlugRoute: typeof PainelSlugRoute
+  PainelContaRoute: typeof PainelContaRoute
+  PainelCriarContaRoute: typeof PainelCriarContaRoute
+  PainelEntrarRoute: typeof PainelEntrarRoute
   PainelNovaRoute: typeof PainelNovaRoute
   PedidoNumeroRoute: typeof PedidoNumeroRoute
   PerfilEditarRoute: typeof PerfilEditarRoute
@@ -730,6 +782,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/entrar': {
+      id: '/admin/entrar'
+      path: '/admin/entrar'
+      fullPath: '/admin/entrar'
+      preLoaderRoute: typeof AdminEntrarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/lojas': {
       id: '/admin/lojas'
       path: '/admin/lojas'
@@ -784,6 +843,27 @@ declare module '@tanstack/react-router' {
       path: '/painel/$slug'
       fullPath: '/painel/$slug'
       preLoaderRoute: typeof PainelSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/painel/conta': {
+      id: '/painel/conta'
+      path: '/painel/conta'
+      fullPath: '/painel/conta'
+      preLoaderRoute: typeof PainelContaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/painel/criar-conta': {
+      id: '/painel/criar-conta'
+      path: '/painel/criar-conta'
+      fullPath: '/painel/criar-conta'
+      preLoaderRoute: typeof PainelCriarContaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/painel/entrar': {
+      id: '/painel/entrar'
+      path: '/painel/entrar'
+      fullPath: '/painel/entrar'
+      preLoaderRoute: typeof PainelEntrarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/painel/nova': {
@@ -952,12 +1032,16 @@ const rootRouteChildren: RootRouteChildren = {
   RacharRoute: RacharRoute,
   SacolaRoute: SacolaRoute,
   TermosRoute: TermosRoute,
+  AdminEntrarRoute: AdminEntrarRoute,
   AdminLojasRoute: AdminLojasRoute,
   AdminPedidosRoute: AdminPedidosRoute,
   AdminProblemasRoute: AdminProblemasRoute,
   EnderecosIdRoute: EnderecosIdRoute,
   LojaSlugRoute: LojaSlugRoute,
   PainelSlugRoute: PainelSlugRoute,
+  PainelContaRoute: PainelContaRoute,
+  PainelCriarContaRoute: PainelCriarContaRoute,
+  PainelEntrarRoute: PainelEntrarRoute,
   PainelNovaRoute: PainelNovaRoute,
   PedidoNumeroRoute: PedidoNumeroRoute,
   PerfilEditarRoute: PerfilEditarRoute,

@@ -8,7 +8,10 @@ export function BackIcon() {
   return <ArrowLeft className="size-5" strokeWidth={2.25} />;
 }
 
-/** Back button, title and optional phrase. `children` is the back link. */
+/**
+ * Back button, title and optional phrase. `children` is the back link; the first screen of a
+ * panel has none (Etapa 16).
+ */
 export function ScreenHeader({
   title,
   subtitle,
@@ -16,7 +19,7 @@ export function ScreenHeader({
 }: {
   title: string;
   subtitle?: string | undefined;
-  children: ReactNode;
+  children?: ReactNode;
 }) {
   return (
     <header className="flex items-center gap-3 px-5 pt-[18px] pb-3">

@@ -1,5 +1,7 @@
-import type { ReactNode } from "react";
+import { Eye, EyeOff, Lock } from "lucide-react";
+import { useState, type ReactNode } from "react";
 
+import { TextField } from "@/components/Field";
 import { ZuptLogo } from "@/components/ZuptLogo";
 
 export const authMainButton =
@@ -16,7 +18,8 @@ export function AuthScreen({
   title: string;
   subtitle: string;
   children: ReactNode;
-  footer: ReactNode;
+  /** Entrar (dono) has no footer (Etapa 16). */
+  footer?: ReactNode;
 }) {
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col bg-brand">
@@ -37,8 +40,59 @@ export function AuthScreen({
       </header>
       <main className="relative -mt-7 flex flex-1 flex-col rounded-t-[28px] bg-card px-6 pt-7 pb-8">
         {children}
-        <p className="mt-auto pt-10 text-center text-base text-muted-foreground">{footer}</p>
+        {footer ? (
+          <div className="mt-auto space-y-2 pt-10 text-center text-base text-muted-foreground">
+            {footer}
+          </div>
+        ) : null}
       </main>
     </div>
+  );
+}
+
+/** The password with the eye that shows it, as in the app's Entrar (screens 46 and 49). */
+export function PasswordInput({
+  value,
+  onChange,
+  error,
+  placeholder = "Digite a senha",
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  error: string | undefined;
+  placeholder?: string;
+}) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <TextField
+      label="Senha"
+      icon={Lock}
+      type={visible ? "text" : "password"}
+      autoComplete="off"
+      placeholder={placeholder}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      error={error}
+      trailing={
+        <button
+          type="button"
+          aria-label={visible ? "Esconder a senha" : "Mostrar a senha"}
+          aria-pressed={visible}
+          onClick={() => setVisible((current) => !current)}
+          className="-mr-3 flex size-11 shrink-0 items-center justify-center text-brand"
+        >
+          {visible ? <EyeOff className="size-[22px]" /> : <Eye className="size-[22px]" />}
+        </button>
+      }
+    />
+  );
+}
+
+/** "Para testar: …": the test account of the panel (seção 14.7, screens 46 and 49). */
+export function TestHint({ email }: { email: string }) {
+  return (
+    <p className="mb-5 rounded-3xl bg-background p-[18px] text-[15px] leading-snug">
+      <span className="font-bold">Para testar:</span> {email} e qualquer senha com 6 letras ou mais.
+    </p>
   );
 }

@@ -16,8 +16,8 @@ import { TextField } from "@/components/Field";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { SignInPrompt } from "@/components/SignInPrompt";
 import { pageHead } from "@/lib/head";
-import { DELETE_BLOCKED, canDeleteAccount } from "@/lib/account";
-import { takesOwnerEmail } from "@/lib/admin";
+import { DELETE_BLOCKED, OWNER_EMAIL_TAKEN, canDeleteAccount } from "@/lib/account";
+import { isOwnerEmail } from "@/lib/admin";
 import { checkProfile, type Profile } from "@/lib/validation";
 
 export const Route = createFileRoute("/perfil_/editar")({
@@ -47,12 +47,10 @@ function EditProfilePage() {
   );
 }
 
-/** Nobody else takes the Zupt owner's e-mail (seção 8, Dono da Zupt). */
-function profileErrors(form: Profile, startEmail: string) {
+/** The Zupt owner's e-mail belongs only to the Painel da Zupt (Etapa 16). */
+function profileErrors(form: Profile) {
   const errors = checkProfile(form);
-  if (!errors.email && takesOwnerEmail(form.email, startEmail)) {
-    errors.email = "Este e-mail já tem conta.";
-  }
+  if (!errors.email && isOwnerEmail(form.email)) errors.email = OWNER_EMAIL_TAKEN;
   return errors;
 }
 
@@ -61,7 +59,7 @@ function ProfileForm({ start }: { start: Profile }) {
   const navigate = useNavigate();
   const [form, setForm] = useState<Profile>(start);
   const [tried, setTried] = useState(false);
-  const errors = tried ? profileErrors(form, start.email) : {};
+  const errors = tried ? profileErrors(form) : {};
   const change = (field: keyof Profile) => (event: { target: { value: string } }) =>
     setForm((current) => ({ ...current, [field]: event.target.value }));
 
@@ -73,7 +71,7 @@ function ProfileForm({ start }: { start: Profile }) {
         onSubmit={(event) => {
           event.preventDefault();
           setTried(true);
-          if (Object.keys(profileErrors(form, start.email)).length > 0) return;
+          if (Object.keys(profileErrors(form)).length > 0) return;
           saveProfile(form);
           void navigate({ to: "/perfil" });
         }}
@@ -128,15 +126,14 @@ function ProfileForm({ start }: { start: Profile }) {
 }
 
 /**
- * "Excluir minha conta" (seção 8, LGPD): at the end of the screen, never for the owner. With
- * an order on its way it does not delete; otherwise it asks first.
+ * "Excluir minha conta" (seção 8, LGPD): at the end of the screen, in every customer account
+ * (Etapa 16). With an order on its way it does not delete; otherwise it asks first.
  */
 function DeleteAccount() {
-  const { isOwner, orders, deleteAccount } = useApp();
+  const { orders, deleteAccount } = useApp();
   const navigate = useNavigate();
   const [blocked, setBlocked] = useState(false);
   const [asking, setAsking] = useState(false);
-  if (isOwner) return null;
 
   return (
     <div className="px-5 pt-10">
