@@ -336,7 +336,7 @@ function AdminCommissions() {
                   {title(ask.closing)}
                   {ask.closing.received &&
                     `, recebida em ${fullDate(ask.closing.received.day)} (${wayName[ask.closing.received.way]})`}
-                  . Ela volta a ficar sem pagar.
+                  . Ela volta a ficar sem pagar e sai dos Lançamentos.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">

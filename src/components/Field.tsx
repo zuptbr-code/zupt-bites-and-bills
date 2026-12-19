@@ -51,12 +51,15 @@ export function MoneyField({
   onDigits,
   hint,
   error,
+  maxDigits = 7,
 }: {
   label: string;
   digits: string;
   onDigits: (digits: string) => void;
   hint?: string;
   error?: string | undefined;
+  /** How many digits fit (7 is up to R$ 99.999,99). */
+  maxDigits?: number;
 }) {
   const id = useId();
   const cents = Number.parseInt(digits || "0", 10);
@@ -73,7 +76,7 @@ export function MoneyField({
         placeholder="R$ 0,00"
         aria-invalid={error ? true : undefined}
         value={cents > 0 ? formatBRL(cents) : ""}
-        onChange={(event) => onDigits(event.target.value.replace(/\D/g, "").slice(0, 7))}
+        onChange={(event) => onDigits(event.target.value.replace(/\D/g, "").slice(0, maxDigits))}
         className={`mt-2 block h-[58px] w-full px-5 text-base ${boxClass}`}
       />
       {error ? (

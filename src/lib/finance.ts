@@ -2,7 +2,7 @@
 // "Financeiro"). Money in integer cents; orders count by the full day they were placed.
 import type { Catalog } from "./catalog";
 import { addDays, dayKey, dayOfNextMonth, monthLabel } from "./dates";
-import { paymentLabel } from "./cart";
+import { formatBRL, paymentLabel } from "./cart";
 import { statusName, type Order } from "./orders";
 import { ZUPT_PERCENT } from "./sales";
 import { closingKey, type Store } from "./sample-data";
@@ -573,4 +573,185 @@ export function closingsCsv(list: Closing[]) {
       closingStatusText(closing),
     ]),
   ]);
+}
+
+// ---- Etapa 21: Lançamentos (tela 53), seção 14.8 ----
+
+export const DESCRIPTION_LENGTH = 60;
+/** R$ 100.000,00, the largest value of an entry. */
+export const MAX_ENTRY_CENTS = 10_000_000;
+
+export type EntryKind = "entrada" | "saida";
+
+/** The categories of each kind. Comissões is only for the automatic entries. */
+export const entryCategories = {
+  saida: ["Marketing", "Pessoal", "Tecnologia", "Impostos", "Aluguel", "Outras despesas"],
+  entrada: ["Outras receitas"],
+} as const satisfies Record<EntryKind, readonly string[]>;
+
+export const COMMISSION_CATEGORY = "Comissões";
+
+/** An entry made by hand (Nova entrada / Nova saída); "day" is "2026-12-19". */
+export type ManualEntry = {
+  id: string;
+  kind: EntryKind;
+  description: string;
+  cents: number;
+  day: string;
+  category: string;
+};
+
+/** A line of Lançamentos: the ones made by hand and the received commissions (automatic). */
+export type LedgerEntry = ManualEntry & { auto: boolean };
+
+/** What the Nova entrada / Nova saída window holds; "digits" is "2890" for R$ 28,90. */
+export type EntryForm = {
+  kind: EntryKind;
+  description: string;
+  digits: string;
+  day: string;
+  category: string;
+};
+
+/** Salvar: the messages of each field; empty when everything is right. */
+export function checkEntry(form: EntryForm, now: Date) {
+  const errors: Partial<Record<"description" | "value" | "day" | "category", string>> = {};
+  const description = form.description.trim();
+  const cents = Number.parseInt(form.digits || "0", 10);
+  if (!description) errors.description = "Escreva a descrição.";
+  else if (description.length > DESCRIPTION_LENGTH) {
+    errors.description = `A descrição pode ter até ${DESCRIPTION_LENGTH} letras.`;
+  }
+  if (!(cents > 0)) errors.value = "Digite um valor maior que zero.";
+  else if (cents > MAX_ENTRY_CENTS) errors.value = "O valor pode ser de até R$ 100.000,00.";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(form.day) || form.day > dayKey(now)) {
+    errors.day = "Escolha um dia até hoje.";
+  }
+  if (!(entryCategories[form.kind] as readonly string[]).includes(form.category)) {
+    errors.category = "Escolha uma categoria.";
+  }
+  return errors;
+}
+
+/** The entry as it is kept, or null when a field is wrong. */
+export function newEntry(form: EntryForm, id: string, now: Date): ManualEntry | null {
+  if (Object.keys(checkEntry(form, now)).length > 0) return null;
+  return {
+    id,
+    kind: form.kind,
+    description: form.description.trim(),
+    cents: Number.parseInt(form.digits, 10),
+    day: form.day,
+    category: form.category,
+  };
+}
+
+/** Every entry: the ones made by hand and each received commission, newest day first. */
+export function ledgerEntries(manual: ManualEntry[], list: Closing[]): LedgerEntry[] {
+  const auto = commissionEntries(list).map((entry): LedgerEntry => ({
+    ...entry,
+    category: COMMISSION_CATEGORY,
+    auto: true,
+  }));
+  return [...manual.map((entry) => ({ ...entry, auto: false })), ...auto].sort(
+    (a, b) => b.day.localeCompare(a.day) || a.description.localeCompare(b.description),
+  );
+}
+
+/** The entries of one month ("2026-12"). */
+export function entriesOfMonth(entries: LedgerEntry[], month: string) {
+  return entries.filter((entry) => entry.day.startsWith(month));
+}
+
+/** Entradas, Saídas and Saldo (entradas − saídas) of a list. */
+export function ledgerNumbers(entries: LedgerEntry[]) {
+  const sum = (kind: EntryKind) =>
+    entries.filter((entry) => entry.kind === kind).reduce((total, entry) => total + entry.cents, 0);
+  const inCents = sum("entrada");
+  const outCents = sum("saida");
+  return { inCents, outCents, balanceCents: inCents - outCents };
+}
+
+export const ledgerFilters = [
+  { id: "todos", name: "Todos" },
+  { id: "entradas", name: "Entradas" },
+  { id: "saidas", name: "Saídas" },
+] as const;
+
+export type LedgerFilterId = (typeof ledgerFilters)[number]["id"];
+
+export function filterEntries(entries: LedgerEntry[], filter: LedgerFilterId) {
+  if (filter === "todos") return entries;
+  const kind: EntryKind = filter === "entradas" ? "entrada" : "saida";
+  return entries.filter((entry) => entry.kind === kind);
+}
+
+/** "2026-12" plus or minus some months ("2026-12" and 1 give "2027-01"). */
+export function addMonths(month: string, count: number) {
+  const [year = 0, number = 1] = month.split("-").map(Number);
+  return dayKey(new Date(year, number - 1 + count, 1)).slice(0, 7);
+}
+
+const shortMonths = [
+  "jan",
+  "fev",
+  "mar",
+  "abr",
+  "mai",
+  "jun",
+  "jul",
+  "ago",
+  "set",
+  "out",
+  "nov",
+  "dez",
+];
+
+export type LedgerPoint = {
+  key: string;
+  label: string;
+  short: string;
+  inCents: number;
+  outCents: number;
+};
+
+/** Entradas e saídas of the 6 months up to the chosen one, oldest first (tela 53). */
+export function ledgerSeries(entries: LedgerEntry[], month: string): LedgerPoint[] {
+  return Array.from({ length: 6 }, (_, index) => {
+    const key = addMonths(month, index - 5);
+    const numbers = ledgerNumbers(entriesOfMonth(entries, key));
+    return {
+      key,
+      label: closingMonth(key),
+      short: shortMonths[Number(key.slice(5)) - 1] ?? key,
+      inCents: numbers.inCents,
+      outCents: numbers.outCents,
+    };
+  });
+}
+
+export const entryKindName: Record<EntryKind, string> = { entrada: "Entrada", saida: "Saída" };
+
+/** The Lançamentos spreadsheet: the columns of the table; a saída is a negative value. */
+export function entriesCsv(entries: LedgerEntry[]) {
+  return toCsv([
+    ["Dia", "Descrição", "Categoria", "Tipo", "Valor"],
+    ...entries.map((entry) => [
+      fullDate(entry.day),
+      entry.description,
+      entry.category,
+      entryKindName[entry.kind],
+      `${entry.kind === "saida" ? "-" : ""}${csvMoney(entry.cents)}`,
+    ]),
+  ]);
+}
+
+/** "zupt-lancamentos-2026-12.csv": the name of the file, with the month it shows. */
+export function entriesCsvName(month: string) {
+  return `zupt-lancamentos-${month}.csv`;
+}
+
+/** "−R$ 489,90": money that can be below zero (the Saldo); a saída shows with "−" too. */
+export function signedBRL(cents: number) {
+  return cents < 0 ? `−${formatBRL(-cents)}` : formatBRL(cents);
 }

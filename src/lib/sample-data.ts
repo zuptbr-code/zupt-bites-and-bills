@@ -2,7 +2,7 @@
 // It stands in for the real data until the app has a database.
 import { addDays, addMinutes, dateLabel, dayKey, dayOfNextMonth, shortDate } from "./dates";
 import { dayIndex, type WeekHours } from "./hours";
-import type { CommissionRecords, OwnerSettings } from "./finance";
+import type { CommissionRecords, ManualEntry, OwnerSettings } from "./finance";
 import type { Courier, Order } from "./orders";
 import type { Profile } from "./validation";
 import { photos } from "./photos";
@@ -675,6 +675,29 @@ export function sampleCommissionsFor(orders: Order[], today: Date): CommissionRe
     }
   }
   return records;
+}
+
+/**
+ * EXEMPLO: the owner's expenses (Lançamentos, seção 14.8), in each of the 3 months before the
+ * one the examples start in.
+ */
+export function sampleEntriesFor(today: Date): ManualEntry[] {
+  const expenses = [
+    { name: "Anúncios nas redes sociais", cents: 15000, category: "Marketing", date: 3 },
+    { name: "Hospedagem do app", cents: 8990, category: "Tecnologia", date: 5 },
+    { name: "Contador", cents: 25000, category: "Outras despesas", date: 10 },
+  ];
+  return [1, 2, 3].flatMap((back) => {
+    const month = dayKey(new Date(today.getFullYear(), today.getMonth() - back, 1)).slice(0, 7);
+    return expenses.map((one, index) => ({
+      id: `exemplo-${month}-${index + 1}`,
+      kind: "saida" as const,
+      description: one.name,
+      cents: one.cents,
+      day: `${month}-${String(one.date).padStart(2, "0")}`,
+      category: one.category,
+    }));
+  });
 }
 
 export type Address = {

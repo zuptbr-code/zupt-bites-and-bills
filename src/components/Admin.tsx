@@ -30,6 +30,7 @@ import {
   informedClosings,
   type ChartPoint,
   type ClosingStatus,
+  type LedgerPoint,
 } from "@/lib/finance";
 import { ZuptLogo } from "@/components/ZuptLogo";
 import { orderWhen, statusNames, unansweredCount, type StoreStatus } from "@/lib/admin";
@@ -44,10 +45,11 @@ const adminTabs = [
 ] as const;
 
 // Each option enters with its screen (seção 14.7, never "Em breve"): Resumo in Etapa 19,
-// Comissões and Configurações in Etapa 20.
+// Comissões and Configurações in Etapa 20, Lançamentos in Etapa 21.
 const financeTabs = [
   { id: "financeiro", to: "/admin/financeiro", name: "Resumo" },
   { id: "comissoes", to: "/admin/financeiro/comissoes", name: "Comissões" },
+  { id: "lancamentos", to: "/admin/financeiro/lancamentos", name: "Lançamentos" },
 ] as const;
 
 const settingsTab = {
@@ -354,6 +356,79 @@ export function SalesChart({ points }: { points: ChartPoint[] }) {
       >
         <span>{first?.short}</span>
         {last && last !== first && <span>{last.short}</span>}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Entradas e saídas of 6 months (tela 53): two bars a month, Entradas in `brand` and Saídas in
+ * `primary`, with the legend on top. Passing the mouse, tapping or reaching a month with the
+ * keyboard shows the month with both values.
+ */
+export function LedgerChart({ points }: { points: LedgerPoint[] }) {
+  const [picked, setPicked] = useState<number | null>(null);
+  const max = Math.max(1, ...points.flatMap((one) => [one.inCents, one.outCents]));
+  const height = (cents: number) => (cents > 0 ? `${Math.max(2, (cents / max) * 100)}%` : "0");
+  const align = (index: number) =>
+    index < 2 ? "left-0" : index > points.length - 3 ? "right-0" : "left-1/2 -translate-x-1/2";
+  return (
+    <div>
+      <ul aria-label="Legenda" className="flex gap-5 text-[15px]">
+        <li className="flex items-center gap-2">
+          <span aria-hidden className="size-3 rounded-[3px] bg-brand" />
+          Entradas
+        </li>
+        <li className="flex items-center gap-2">
+          <span aria-hidden className="size-3 rounded-[3px] bg-primary" />
+          Saídas
+        </li>
+      </ul>
+      <div className="pt-[4.5rem]">
+        <div
+          className="flex h-44 items-end gap-3 border-b border-border lg:h-56 lg:gap-6"
+          onMouseLeave={() => setPicked(null)}
+        >
+          {points.map((one, index) => (
+            <div key={one.key} className="relative flex h-full min-w-0 flex-1 items-end">
+              {picked === index && (
+                <div
+                  role="status"
+                  className={`pointer-events-none absolute -top-[4.5rem] z-10 rounded-xl bg-foreground px-3 py-1.5 text-sm whitespace-nowrap text-card ${align(index)}`}
+                >
+                  <span className="block">{one.label}</span>
+                  <span className="block font-bold">Entradas {formatBRL(one.inCents)}</span>
+                  <span className="block font-bold">Saídas {formatBRL(one.outCents)}</span>
+                </div>
+              )}
+              <button
+                type="button"
+                aria-label={`${one.label}: entradas ${formatBRL(one.inCents)}, saídas ${formatBRL(one.outCents)}`}
+                onMouseEnter={() => setPicked(index)}
+                onFocus={() => setPicked(index)}
+                onBlur={() => setPicked(null)}
+                onClick={() => setPicked(index)}
+                className={`flex h-full w-full items-end justify-center gap-[2px] rounded-t-md ${picked === index ? "bg-background" : ""}`}
+              >
+                <span
+                  className="block w-full max-w-8 rounded-t-[4px] bg-brand"
+                  style={{ height: height(one.inCents) }}
+                />
+                <span
+                  className="block w-full max-w-8 rounded-t-[4px] bg-primary"
+                  style={{ height: height(one.outCents) }}
+                />
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div aria-hidden className="mt-2 flex gap-3 text-sm text-muted-foreground lg:gap-6">
+        {points.map((one) => (
+          <span key={one.key} className="min-w-0 flex-1 text-center">
+            {one.short}
+          </span>
+        ))}
       </div>
     </div>
   );

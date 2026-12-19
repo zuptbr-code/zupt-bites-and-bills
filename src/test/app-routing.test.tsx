@@ -151,7 +151,19 @@ describe("App routing", () => {
     expect(match("/admin/configuracoes")?.routeId).toBe("/admin/configuracoes");
   });
 
-  it("opens every one of the 52 screens of the plan so far (seções 5 and 14)", () => {
+  it("matches Lançamentos of Etapa 21, with the month in the address", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const match = (search?: Record<string, string>) =>
+      router.matchRoutes("/admin/financeiro/lancamentos", search).at(-1);
+    expect(match()?.routeId).toBe("/admin/financeiro_/lancamentos");
+    expect(match({ mes: "2026-11", filtro: "saidas" })?.search).toEqual({
+      mes: "2026-11",
+      filtro: "saidas",
+    });
+    expect(match({ mes: "2026-13", filtro: "nada" })?.search).toEqual({});
+  });
+
+  it("opens every one of the 53 screens of the plan so far (seções 5 and 14)", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     const screens = [
       "/",
@@ -206,10 +218,11 @@ describe("App routing", () => {
       "/admin/financeiro",
       "/admin/financeiro/comissoes",
       "/admin/configuracoes",
+      "/admin/financeiro/lancamentos",
     ];
-    expect(screens).toHaveLength(52);
+    expect(screens).toHaveLength(53);
     const ids = screens.map((path) => router.matchRoutes(path).at(-1)?.routeId);
     expect(ids.filter((id) => !id || id === "__root__")).toEqual([]);
-    expect(new Set(ids).size).toBe(52);
+    expect(new Set(ids).size).toBe(53);
   });
 });

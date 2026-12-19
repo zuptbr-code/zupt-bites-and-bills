@@ -55,6 +55,7 @@ import {
   sampleAddresses,
   sampleNoticesFor,
   sampleCommissionsFor,
+  sampleEntriesFor,
   sampleOrdersFor,
   sampleOwnerSettings,
   sampleSearches,
@@ -125,12 +126,18 @@ import {
   closings as closingsRule,
   commissionWays,
   dueDays,
+  entryCategories,
+  ledgerEntries,
+  newEntry,
   receiveClosing,
   undoReceipt,
   type Closing,
   type CommissionRecord,
   type CommissionRecords,
   type CommissionWay,
+  type EntryForm,
+  type LedgerEntry,
+  type ManualEntry,
   type OwnerSettings,
 } from "@/lib/finance";
 
@@ -265,6 +272,12 @@ type AppValue = {
   ownerSettings: OwnerSettings;
   /** Salvar: false when a field is wrong. */
   saveOwnerSettings: (form: OwnerSettings) => boolean;
+  /** Lançamentos (Etapa 21): the ones made by hand and the received commissions. */
+  entries: LedgerEntry[];
+  /** Nova entrada / Nova saída: false when a field is wrong. */
+  addEntry: (form: EntryForm) => boolean;
+  /** Apagar: only an entry made by hand; false otherwise. */
+  removeEntry: (id: string) => boolean;
 };
 
 const AppContext = createContext<AppValue | null>(null);
@@ -297,6 +310,8 @@ type Saved = {
   /** Etapa 20: what happened to each commission closing, and the owner's settings. */
   commissions: CommissionRecords;
   ownerSettings: OwnerSettings;
+  /** Etapa 21: the entries the owner made by hand (the commissions come from the closings). */
+  entries: ManualEntry[];
 };
 
 function initialState(): Saved {
@@ -327,7 +342,28 @@ function initialState(): Saved {
     ownerSignedIn: false,
     commissions: sampleCommissionsFor(orders, today),
     ownerSettings: sampleOwnerSettings,
+    entries: sampleEntriesFor(today),
   };
+}
+
+/** The saved entries made by hand; the damaged ones are left out. */
+function readEntries(value: unknown): ManualEntry[] | null {
+  if (!Array.isArray(value)) return null;
+  return value.filter((one): one is ManualEntry => {
+    const entry = loose<keyof ManualEntry>(one);
+    return (
+      entry !== null &&
+      typeof entry.id === "string" &&
+      (entry.kind === "entrada" || entry.kind === "saida") &&
+      typeof entry.description === "string" &&
+      typeof entry.cents === "number" &&
+      Number.isInteger(entry.cents) &&
+      entry.cents > 0 &&
+      typeof entry.day === "string" &&
+      /^\d{4}-\d{2}-\d{2}$/.test(entry.day) &&
+      (entryCategories[entry.kind] as readonly unknown[]).includes(entry.category)
+    );
+  });
 }
 
 const wayIds: string[] = commissionWays.map((way) => way.id);
@@ -634,6 +670,8 @@ function readState(text: string | null): Saved {
       // Etapa 20: who used the app before gets the example closings of the orders it has.
       commissions: readCommissions(raw.commissions) ?? sampleCommissionsFor(orders, new Date()),
       ownerSettings: readOwnerSettings(raw.ownerSettings) ?? start.ownerSettings,
+      // Etapa 21: who used the app before gets the example expenses.
+      entries: readEntries(raw.entries) ?? start.entries,
     };
   } catch {
     return start;
@@ -699,6 +737,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     ownerSignedIn,
     commissions,
     ownerSettings,
+    entries: manualEntries,
   } = state;
 
   // The ratings the customers send update the store's rating (seção 8).
@@ -1223,6 +1262,26 @@ export function AppProvider({ children }: { children: ReactNode }) {
     },
     [closings, commissions],
   );
+  const entries = useMemo(() => ledgerEntries(manualEntries, closings), [manualEntries, closings]);
+  const addEntry = useCallback((form: EntryForm) => {
+    const id = `lanc-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+    const entry = newEntry(form, id, new Date());
+    if (!entry) return false;
+    setState((current) => ({ ...current, entries: [...current.entries, entry] }));
+    return true;
+  }, []);
+  // The received commission leaves only through Desfazer recebimento (tela 53).
+  const removeEntry = useCallback(
+    (id: string) => {
+      if (!manualEntries.some((entry) => entry.id === id)) return false;
+      setState((current) => ({
+        ...current,
+        entries: current.entries.filter((entry) => entry.id !== id),
+      }));
+      return true;
+    },
+    [manualEntries],
+  );
   const saveOwnerSettings = useCallback((form: OwnerSettings) => {
     if (Object.keys(checkSettings(form)).length > 0) return false;
     setState((current) => ({ ...current, ownerSettings: cleanSettings(form) }));
@@ -1308,6 +1367,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       undoCommission,
       ownerSettings,
       saveOwnerSettings,
+      entries,
+      addEntry,
+      removeEntry,
     }),
     [
       ready,
@@ -1384,6 +1446,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       undoCommission,
       ownerSettings,
       saveOwnerSettings,
+      entries,
+      addEntry,
+      removeEntry,
     ],
   );
 

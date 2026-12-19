@@ -415,11 +415,11 @@ Antes de cada uma, ler a seção 14 da fonte da verdade (que manda a partir da E
 
 ## Etapa 21 — Lançamentos
 
-- [ ] 21.1 Lançamentos: mês, Entradas, Saídas e Saldo; gráfico dos últimos 6 meses; filtros; tabela
-- [ ] 21.2 Nova entrada e Nova saída (descrição, valor, dia e categoria, com as mensagens); Apagar só nos lançamentos feitos à mão
-- [ ] 21.3 A comissão recebida entra sozinha como entrada (e sai no Desfazer recebimento)
-- [ ] 21.4 Lançamentos de exemplo nos 3 meses anteriores; Baixar planilha
-- [ ] Testes e build passando; telas conferidas no computador e no celular
+- [x] 21.1 Lançamentos: mês, Entradas, Saídas e Saldo; gráfico dos últimos 6 meses; filtros; tabela
+- [x] 21.2 Nova entrada e Nova saída (descrição, valor, dia e categoria, com as mensagens); Apagar só nos lançamentos feitos à mão
+- [x] 21.3 A comissão recebida entra sozinha como entrada (e sai no Desfazer recebimento)
+- [x] 21.4 Lançamentos de exemplo nos 3 meses anteriores; Baixar planilha
+- [x] Testes e build passando; telas conferidas no computador e no celular
 
 **Como testar:**
 
@@ -801,3 +801,22 @@ A partir da Etapa 16, também (versão 4 da fonte da verdade):
   - quem já usava o app ganha os fechamentos de exemplo dos pedidos que tem e as configurações de exemplo;
   - em Loja (lado do dono), sem fechamento aparece "Nenhum fechamento aqui."; a tabela ocupa a largura toda, abaixo das duas colunas;
   - a janela Recomeçar das Configurações explica que as três áreas voltam ao exemplo e que o dono continua no Painel da Zupt; o Recomeçar do Perfil continua igual.
+- 19/12/2026 — Etapa 21 (Lançamentos) feita na branch `etapa-21` e publicada na `main`:
+  - tela nova Lançamentos (`/admin/financeiro/lancamentos`), dentro de Financeiro no menu: Mês (começa no atual; botões Mês anterior e Próximo mês), Entradas, Saídas e Saldo do mês, gráfico das entradas e saídas dos últimos 6 meses, filtros com a contagem (Todos, Entradas e Saídas) e tabela (dia, descrição, categoria, tipo e valor, com "−" nas saídas), em cartões no celular;
+  - Nova entrada e Nova saída: descrição, valor, dia e categoria, com as mensagens; Apagar só nos lançamentos feitos à mão, com a pergunta "Apagar lançamento?"; sem lançamentos: "Nenhum lançamento neste mês.";
+  - a comissão marcada como recebida entra sozinha como entrada (categoria Comissões, no dia em que foi recebida) e sai no Desfazer recebimento; a janela do Desfazer agora avisa que ela sai dos Lançamentos;
+  - lançamentos de exemplo nos 3 meses antes do atual ("Anúncios nas redes sociais", "Hospedagem do app" e "Contador"); Baixar planilha (`zupt-lancamentos-AAAA-MM.csv`);
+  - regras novas em `src/lib/finance.ts` (conferência do lançamento, mês, números, filtros, gráfico e planilha), com testes;
+  - 225 testes automáticos passando; build passando; lint sem erros nos arquivos da etapa;
+  - roteiro novo da etapa no navegador (1366 px, 1920 px, 360 px e 320 px): todas as conferências passando, sem rolar para o lado;
+  - os roteiros das etapas anteriores continuam passando; o que mudou de propósito: o menu do dono tem Lançamentos dentro de Financeiro.
+- Decisões da Etapa 21 (dentro do que o plano pede):
+  - o mês muda pelos botões Mês anterior e Próximo mês; não passa do mês atual; o mês escolhido e o filtro ficam no endereço;
+  - o gráfico mostra sempre os 6 meses até o mês atual (os "últimos 6 meses"), qualquer que seja o mês escolhido; Entradas em verde Zupt e Saídas em rosa, com a legenda em cima; passando o mouse ou tocando num mês aparecem os dois valores;
+  - na Nova saída a categoria começa em "Outras despesas"; na Nova entrada, a única categoria é "Outras receitas"; o dia começa em hoje;
+  - o campo do valor aceita até 8 números (até R$ 999.999,99), para a mensagem "O valor pode ser de até R$ 100.000,00." aparecer; a descrição já não deixa passar de 60 letras;
+  - salvando um lançamento num dia de outro mês, a tela vai para aquele mês, para ele aparecer; se o filtro escondia o lançamento, volta para Todos;
+  - Baixar planilha leva as linhas da tabela (o mês inteiro em Todos; só as entradas ou só as saídas com o filtro); na planilha a saída tem o valor negativo (-250,00), para somar certo;
+  - o Saldo abaixo de zero aparece com "−" (por exemplo, −R$ 270,88);
+  - no celular, Nova entrada, Nova saída e Baixar planilha ficam um embaixo do outro, para os nomes caberem inteiros;
+  - quem já usava o app ganha os lançamentos de exemplo; os exemplos podem ser apagados (não são automáticos).
