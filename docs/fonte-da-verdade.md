@@ -1,11 +1,13 @@
 # Zupt — Fonte da verdade
 
 > **Este arquivo manda.** Tudo o que o app vai ter está escrito aqui. O que não está aqui **não é feito**.
-> Versão 3 — 19/12/2026. Só muda com aprovação expressa do dono (veja a seção 13).
+> Versão 4 — 19/12/2026. Só muda com aprovação expressa do dono (veja a seção 13).
 
 Acompanhe o andamento em [`docs/checklist.md`](checklist.md).
 
 **Antes de cada etapa**, leia a linha dela na seção 9 e tudo o que a tabela "O que consultar" (seção 9) manda ler: as telas da seção 5, os botões da seção 7 e as regras da seção 8. O que não estiver escrito ali não é feito.
+
+**A partir da Etapa 16 (versão 4)**, a linha da etapa e a tabela "O que consultar" estão na seção 14.9, e a seção 14 manda onde muda alguma coisa das seções 1 a 12 (a lista está em 14.11).
 
 ---
 
@@ -20,7 +22,7 @@ Acompanhe o andamento em [`docs/checklist.md`](checklist.md).
 7. **Dados de exemplo só em `src/lib/sample-data.ts`; fotos só em `src/lib/photos.ts`** (regras do `AGENTS.md`).
 8. **Uma etapa por vez, na ordem da seção 9.** Cada etapa termina com testes e build passando, checklist marcado, merge na `main` e o "pode seguir" do dono antes da próxima.
 9. **O projeto é sincronizado com o Lovable.** Nunca reescrever o histórico (nada de force push). A `main` sempre funcionando.
-10. **Celular primeiro.** Largura máxima de 480 px, botões com pelo menos 44 px, uma ação principal por tela, textos curtos em português simples.
+10. **Celular primeiro.** Largura máxima de 480 px, botões com pelo menos 44 px, uma ação principal por tela, textos curtos em português simples. A partir da versão 4, a largura de 480 px vale para o app do cliente (e para os painéis no celular); no computador, o Painel da loja e o Painel da Zupt usam a tela toda, como na seção 14.4.
 11. **A mesma palavra sempre com o mesmo sentido** (seção 4).
 
 ---
@@ -29,11 +31,11 @@ Acompanhe o andamento em [`docs/checklist.md`](checklist.md).
 
 App de pedidos para **comida (restaurantes), mercado, farmácia e pet**, com o recurso **Rache a conta**: cada amigo escolhe e paga a sua parte no Pix.
 
-O sistema tem **três lados no mesmo app**:
+O sistema tem **três lados**. A partir da Etapa 16 (seção 14.2), são **três áreas separadas**, cada uma com a sua conta, o seu Entrar e o seu Sair:
 
-- **Cliente** — escolhe a loja, monta a sacola, faz o pedido, acompanha, avalia. Cada loja tem a sua página, como um site próprio, com um link para compartilhar (Etapa 11).
-- **Loja** (restaurante, mercado, farmácia ou pet) — recebe o pedido, aceita, prepara, envia e confirma a entrega; cuida dos itens, do perfil da loja (logo, capa, endereço, horário), da entrega e vê as vendas.
-- **Dono da Zupt** — no **Painel da Zupt** (Etapas 12 e 13): aprova, suspende e acompanha as lojas, vê todos os pedidos e a comissão, e responde aos problemas relatados pelos clientes.
+- **Cliente** (app do cliente) — escolhe a loja, monta a sacola, faz o pedido, acompanha, avalia. Cada loja tem a sua página, como um site próprio, com um link para compartilhar (Etapa 11).
+- **Loja** (restaurante, mercado, farmácia ou pet), no **Painel da loja** — recebe o pedido, aceita, prepara, envia e confirma a entrega; cuida dos itens, do perfil da loja (logo, capa, endereço, horário), da entrega e vê as vendas. Na versão 4: conta de loja própria, painel no computador, formas de pagamento aceitas, som de pedido novo, financeiro da loja e impressora térmica (Etapas 16 e 22 a 24).
+- **Dono da Zupt** — no **Painel da Zupt** (Etapas 12 e 13): aprova, suspende e acompanha as lojas, vê todos os pedidos e a comissão, e responde aos problemas relatados pelos clientes. Na versão 4: entra só pelo endereço `/admin`, usa o painel no computador em tela cheia e cuida do financeiro (comissões das lojas, entradas e saídas) (Etapas 16 e 18 a 21).
 
 Regras do negócio (já estão no código e continuam valendo):
 
@@ -42,11 +44,11 @@ Regras do negócio (já estão no código e continuam valendo):
 - A **Zupt fica com 8% dos itens**, a **loja com o resto** e o **entregador com a taxa de entrega**.
 - A sacola tem **uma loja por vez**; trocar de loja pede confirmação.
 
-No protótipo, **a mesma pessoa testa os três lados**: compra como cliente, administra as lojas pelo **Painel da loja** e, entrando com o e-mail do dono (`dono@exemplo.com`), usa o **Painel da Zupt**.
+No protótipo, **a mesma pessoa testa os três lados**: compra como cliente, administra as lojas pelo **Painel da loja** e, entrando com o e-mail do dono (`dono@exemplo.com`), usa o **Painel da Zupt**. A partir da Etapa 16, faz isso no mesmo aparelho e ao mesmo tempo, sem misturar as contas: o app na conta da Marina, o Painel da loja com `loja@exemplo.com` e o Painel da Zupt, pelo endereço `/admin`, com `dono@exemplo.com`.
 
 **Limites do protótipo (somem quando houver banco de dados):**
 
-- Qualquer conta abre o painel de qualquer loja, para dar para testar os dois lados. Com banco, cada lojista verá só as suas lojas.
+- Qualquer conta abre o painel de qualquer loja, para dar para testar os dois lados. Com banco, cada lojista verá só as suas lojas. A partir da Etapa 16, cada conta de loja já vê só as suas lojas, mas as contas e as lojas ficam só no aparelho.
 - Tudo fica guardado só no aparelho. Por isso, o link de uma loja criada no app só funciona no aparelho onde ela foi criada (as lojas de exemplo existem em todos), e o Painel da Zupt mostra só o que foi feito naquele aparelho.
 
 ---
@@ -990,6 +992,8 @@ Se um teste falhar ou algo não bater com este arquivo, **não fazer o merge**.
 | 14    | 1, 13, 14, 16, 17, 18, 20, 27, 28, 34, 35, 44                             | Termos de uso e Política de privacidade; Aceite dos termos; Excluir minha conta                | F5, F13          |
 | 15    | Todas (1 a 45)                                                            | Todas                                                                                          | F1 a F13         |
 
+**Etapas 16 a 25 (versão 4):** a tabela das etapas e a tabela "O que consultar" delas estão na seção 14.9. O ciclo é o mesmo desta seção.
+
 ---
 
 ## 10. Testes
@@ -1011,7 +1015,7 @@ Se um teste falhar ou algo não bater com este arquivo, **não fazer o merge**.
 ## 11. Fora do escopo (não será feito)
 
 - Banco de dados, login real, pagamento real, e-mail ou SMS de verdade.
-- Mapa ou GPS do entregador; notificações push.
+- Mapa ou GPS do entregador; notificações push (também o aviso de pedido novo com o painel fechado ou a tela do celular apagada).
 - App separado do entregador.
 - Fotos guardadas na internet (sem banco, as fotos enviadas pelas lojas ficam só no aparelho).
 - Endereço próprio (domínio) para cada loja: o link é do Zupt (`/loja/nome-da-loja`).
@@ -1019,6 +1023,8 @@ Se um teste falhar ou algo não bater com este arquivo, **não fazer o merge**.
 - Cadastro de clientes e de entregadores no Painel da Zupt (só com banco de dados).
 - Cupons, fidelidade, chat com o suporte, outros idiomas, modo escuro.
 - Lojas de exemplo de Farmácia e Pet (as categorias ficam com a mensagem de vazio até alguém cadastrar uma loja).
+- Cobrança da comissão de verdade (Pix automático, boleto ou nota fiscal): na versão 4, a loja paga fora do app e o dono marca como recebida (seção 14.8).
+- Impressão pela internet, sem um aparelho da loja ligado na impressora.
 
 ## 12. Ideias para depois (NÃO fazer agora)
 
@@ -1027,16 +1033,520 @@ Qualquer ideia que surgir durante as etapas é anotada aqui e só vira trabalho 
 - QR code da loja, para imprimir no balcão ou em panfletos.
 - Abrir e fechar a loja sozinha pelo horário.
 - Comissão diferente por loja (hoje é 8% para todas).
-- Vendas por período (hoje, semana, mês) no Painel da loja e no Painel da Zupt.
 - Renomear e mudar a ordem das seções do cardápio.
 - CNPJ e dados bancários da loja no cadastro.
 - Lista de clientes e de entregadores no Painel da Zupt (com banco de dados).
 - Endereço próprio (domínio) para a loja, como `brasadobairro.com.br` (precisa de servidor).
+- App instalável separado para o Painel da loja (com ícone próprio e a tela deitada no tablet).
+- Excluir conta de loja (com banco de dados: decidir o que acontece com as lojas e os pedidos).
+- Relatório mensal do financeiro em PDF.
 
 ## 13. Registro de mudanças deste arquivo
 
-| Versão | Data       | O que mudou                                                                                                                                                                                                                                                                                | Aprovado por                |
-| ------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------- |
-| 1      | 18/12/2026 | Criação do plano completo                                                                                                                                                                                                                                                                  | Dono (pedido de 18/12/2026) |
-| 2      | 19/12/2026 | Etapa 8: app instalável (PWA) em tela inteira, com "Baixar o app" no Perfil                                                                                                                                                                                                                | Dono (pedido de 19/12/2026) |
-| 3      | 19/12/2026 | Plano das Etapas 9 a 15 (45 telas): dados guardados no aparelho, mensagens novas, perfil da loja (logo, capa, endereço, horário), a loja como site próprio com link, Painel da Zupt (lojas, pedidos e problemas), termos, privacidade e excluir conta; seção 3.1 (desenho das telas novas) | Dono (pedido de 19/12/2026) |
+| Versão | Data       | O que mudou                                                                                                                                                                                                                                                                                                                                               | Aprovado por                |
+| ------ | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| 1      | 18/12/2026 | Criação do plano completo                                                                                                                                                                                                                                                                                                                                 | Dono (pedido de 18/12/2026) |
+| 2      | 19/12/2026 | Etapa 8: app instalável (PWA) em tela inteira, com "Baixar o app" no Perfil                                                                                                                                                                                                                                                                               | Dono (pedido de 19/12/2026) |
+| 3      | 19/12/2026 | Plano das Etapas 9 a 15 (45 telas): dados guardados no aparelho, mensagens novas, perfil da loja (logo, capa, endereço, horário), a loja como site próprio com link, Painel da Zupt (lojas, pedidos e problemas), termos, privacidade e excluir conta; seção 3.1 (desenho das telas novas)                                                                | Dono (pedido de 19/12/2026) |
+| 4      | 19/12/2026 | Plano das Etapas 16 a 25 (55 telas), na seção 14: três áreas separadas (app do cliente, Painel da loja e Painel da Zupt), cada uma com a sua conta; painéis no computador; datas completas e pedidos de exemplo; financeiro do dono, comissões e lançamentos; Painel da loja com formas de pagamento, som de pedido novo e financeiro; impressora térmica | Dono (pedido de 19/12/2026) |
+
+---
+
+## 14. Versão 4 — três áreas separadas, financeiro e impressora (Etapas 16 a 25)
+
+Pedido do dono em 19/12/2026: "Tem que ser tudo separado, painel do dono, aplicativo do cliente, que é o cliente final, o painel também que é do […] dono da loja"; o painel do dono "tem que abrir no computador normal, como se fosse um painel administrativo mesmo, com as opções"; um "controle financeiro bem elaborado"; a loja conectar "aquelas impressoras térmicas lá para tirar pedido"; e o painel do lojista "das configurações, tudo certinho, mais bem elaborada". O dono pediu o plano feito "como dono".
+
+**A partir da Etapa 16, esta seção manda.** Onde ela muda alguma coisa das seções 1 a 12, vale o que está aqui (a lista do que muda está em 14.11). O que não está aqui nem nas seções anteriores **não é feito**.
+
+### 14.1 O que a análise achou (versão 3, em 19/12/2026)
+
+1. **As três áreas estão misturadas.** O Painel da Zupt e o Painel da loja abrem pelo Perfil do cliente, usam a mesma conta e o mesmo tamanho de celular. Para ser dono, a pessoa sai da conta de cliente e entra com outro e-mail, mas o app continua mostrando o Início das compras, o nome "Marina" e a barra do cliente. Por isso parece que o painel do dono está dentro do app do cliente.
+2. **Uma conta só para tudo.** Entrar como dono tira a pessoa da conta de cliente, e qualquer conta abre o painel de qualquer loja.
+3. **Atalhos que misturam as áreas:** "Voltar às compras" nos dois painéis e "Abrir este pedido no painel da loja" no acompanhamento do cliente.
+4. **Painel da Zupt em tamanho de celular.** No computador, fica uma faixa estreita no meio da tela, sem menu de opções, com listas no lugar de tabelas.
+5. **Financeiro fraco.** O dono vê só a comissão somada de sempre: sem período (hoje, mês), sem divisão por loja ou por forma de pagamento, sem controle de quem já pagou a comissão e sem despesas. A loja vê só o total de Vendas.
+6. **O pedido guarda o dia só como texto** ("12 de dezembro", sem o ano). Assim não dá para somar por mês nem por período.
+7. **Poucos pedidos de exemplo** (só os 4 da Marina): os números e gráficos do financeiro ficariam quase vazios.
+8. **A loja não imprime o pedido**, não ouve quando chega pedido novo e não escolhe as formas de pagamento que aceita.
+
+### 14.2 As três áreas
+
+| Área           | Quem usa                       | Por onde entra                                                       | Conta de teste                          | Tela                                          |
+| -------------- | ------------------------------ | -------------------------------------------------------------------- | --------------------------------------- | --------------------------------------------- |
+| App do cliente | Quem compra (cliente final)    | `/` (o app que já existe)                                            | marina@exemplo.com (o app já abre nela) | Celular (até 480 px), como hoje               |
+| Painel da loja | O dono da loja (lojista)       | `/painel` (no app: Perfil → Quero vender no Zupt)                    | loja@exemplo.com                        | Celular e computador                          |
+| Painel da Zupt | O dono da Zupt (administração) | `/admin`, só pelo endereço (o app do cliente não mostra esse acesso) | dono@exemplo.com                        | Computador em tela cheia; funciona no celular |
+
+- Cada área tem **a sua conta, o seu Entrar e o seu Sair**. Entrar ou sair de uma não mexe nas outras: no mesmo aparelho dá para estar como Marina no app, como lojista no Painel da loja e como dono no Painel da Zupt, ao mesmo tempo (para testar os três lados).
+- Cada área tem **a sua moldura**: o app do cliente continua igual; o Painel da loja e o Painel da Zupt ganham menu lateral no computador (14.4), com o nome da área no topo ("Painel da loja" ou "Painel da Zupt") e o nome de quem entrou.
+- Nenhuma área tem atalho para dentro da outra, a não ser:
+  - **Quero vender no Zupt**, no Perfil do app, que abre o Painel da loja; e, na volta, **Ir para o app de compras**, no Entrar (loja) e em Minha conta (loja), que abre o Início do app;
+  - a **prévia** da página da loja ("Ver minha loja" e "Ver a loja"), que já existe.
+- O Painel da Zupt não tem atalho para as outras áreas, e nenhuma delas tem atalho para ele.
+- Senha: como hoje, qualquer senha com 6 letras ou mais (não há banco para conferir).
+
+### 14.3 Mapa das telas da versão 4 (lista fechada: 55 telas)
+
+As 45 telas da seção 5 continuam, com as mudanças desta seção. Entram 10 telas novas:
+
+| #   | Tela                       | Endereço                        | Área           | Etapa |
+| --- | -------------------------- | ------------------------------- | -------------- | ----- |
+| 46  | Entrar (loja)              | `/painel/entrar`                | Painel da loja | 16    |
+| 47  | Criar conta de loja        | `/painel/criar-conta`           | Painel da loja | 16    |
+| 48  | Minha conta (loja)         | `/painel/conta`                 | Painel da loja | 16    |
+| 49  | Entrar (dono)              | `/admin/entrar`                 | Painel da Zupt | 16    |
+| 50  | Financeiro (resumo)        | `/admin/financeiro`             | Painel da Zupt | 19    |
+| 51  | Comissões                  | `/admin/financeiro/comissoes`   | Painel da Zupt | 20    |
+| 52  | Configurações (dono)       | `/admin/configuracoes`          | Painel da Zupt | 20    |
+| 53  | Lançamentos                | `/admin/financeiro/lancamentos` | Painel da Zupt | 21    |
+| 54  | Formas de pagamento (loja) | `/painel/:loja/pagamentos`      | Painel da loja | 22    |
+| 55  | Impressora                 | `/painel/:loja/impressora`      | Painel da loja | 24    |
+
+Telas que mudam de nome (o endereço continua o mesmo):
+
+- 31 Dados da loja → **Configurações da loja** (Etapa 22).
+- 32 Vendas → **Financeiro da loja** (Etapa 23).
+- 40 Início do dono → **Visão geral** (Etapa 18).
+
+Telas que mudam (os botões estão em 14.7):
+
+- Etapa 16: 9, 14, 17, 18, 19, 20, 24, 25, 31, 35 e 40. Todas as telas do Painel da loja e do Painel da Zupt passam a pedir a conta da sua área, e o "Voltar às compras" sai das telas 24, 31, 40, 41, 43 e 45.
+- Etapa 17: 1 e 13 (só os pedidos do cliente) e 26 (Concluídos só de hoje).
+- Etapa 18: 40 a 45.
+- Etapa 20: 34, 40 e 42.
+- Etapa 22: 5, 6, 26, 27, 31 e a moldura de todas as telas do Painel da loja.
+- Etapa 23: 32. Etapa 24: 27 e 31.
+
+### 14.4 Desenho no computador
+
+- **Computador = tela com 1024 px de largura ou mais.** Abaixo disso, vale o desenho de celular.
+- **App do cliente: não muda.** No computador continua a coluna de celular no meio da tela.
+- **Painel da loja e Painel da Zupt no computador:**
+  - **Menu lateral fixo** à esquerda, com 256 px e fundo `brand` (verde Zupt): no topo, o logo `ZuptLogo` e o nome da área; no meio, as opções com ícone e nome (a opção aberta fica com fundo `brand-soft`; as bolinhas de número são `primary`, como hoje); no pé, o nome de quem entrou e **Sair**.
+  - **Área da tela** com fundo `background`: o título da tela no topo e o conteúdo em cartões `card` arredondados, usando a largura da tela (até 1280 px).
+  - **Tabelas** no lugar das listas: cabeçalho em `muted-foreground`, linhas separadas por `border`; tocar ou clicar em qualquer ponto da linha abre o detalhe. Busca e filtros ficam em cima da tabela.
+  - **Telas de detalhe** (Loja e Pedido) em duas colunas: informações à esquerda; valores e botões à direita.
+  - **Números em destaque**: cartões lado a lado, com o nome em cima (texto pequeno `muted-foreground`) e o número grande embaixo.
+  - **Gráficos de barras**: barras em `brand`; quando há duas séries (entradas e saídas), as saídas em `sun`. Passando o mouse ou tocando numa barra, aparecem o dia e o valor.
+  - Janelas, campos, botões e etiquetas: os mesmos que já existem (`appDialogClass`, `Field`, `appMainButtonClass` e as etiquetas da seção 3.1).
+- **No celular:**
+  - Painel da loja: barra de baixo, como hoje, com Pedidos, Itens, Financeiro e Configurações.
+  - Painel da Zupt: barra no topo com o título da tela e o botão **Menu**, que abre o mesmo menu lateral por cima da tela; as tabelas viram as listas de cartões que já existem.
+- **Cores, fonte e logo**: só os tokens de sempre (regra de ouro 3). Nenhuma cor nova.
+
+### 14.5 Palavras novas (versão 4)
+
+| Palavra             | Significado                                                                                       |
+| ------------------- | ------------------------------------------------------------------------------------------------- |
+| Conta de loja       | A conta do lojista, usada só no Painel da loja                                                    |
+| Visão geral         | A primeira tela do Painel da Zupt                                                                 |
+| Financeiro          | As telas de dinheiro (do dono ou da loja)                                                         |
+| Período             | Os dias que os números somam: Hoje, 7 dias, 30 dias, Este mês, Mês passado ou as datas escolhidas |
+| Ticket médio        | Vendido em itens dividido pelo número de pedidos entregues                                        |
+| Fechamento          | A comissão de um mês de uma loja                                                                  |
+| Em aberto           | Comissão do mês que ainda está correndo                                                           |
+| A pagar             | Comissão de um mês que já acabou, antes do vencimento                                             |
+| Vencida             | Comissão que não foi paga até o vencimento                                                        |
+| Paga                | Comissão que o dono marcou como recebida                                                          |
+| Pagamento informado | A loja avisou que pagou a comissão; falta o dono conferir                                         |
+| Lançamento          | Uma entrada ou uma saída de dinheiro da Zupt                                                      |
+| Entrada / Saída     | Dinheiro que entra na Zupt / que sai da Zupt                                                      |
+| Saldo               | Entradas menos saídas                                                                             |
+| Planilha            | O arquivo com a tabela, para abrir no Excel ou no Google Planilhas                                |
+| Comanda             | O papel do pedido que sai da impressora (não confundir com cupom de desconto, fora do escopo)     |
+| Impressora térmica  | A impressora de comanda da loja (papel de 58 ou 80 mm)                                            |
+
+### 14.6 Fluxos novos
+
+**F14 — Três áreas (Etapa 16).** App: Perfil → Quero vender no Zupt → Entrar (loja) com `loja@exemplo.com` → Suas lojas. No endereço `/admin` → Entrar (dono) com `dono@exemplo.com` → Início do dono (Visão geral, a partir da Etapa 18). De volta ao app (Minha conta → Ir para o app de compras), continua na conta da Marina. Sair do Painel da loja não sai do app nem do Painel da Zupt.
+
+**F15 — Lojista novo (Etapa 16).** Entrar (loja) → Criar conta de loja (com o aceite dos termos) → Suas lojas vazia → Cadastrar loja → a loja é da conta nova; a conta `loja@exemplo.com` não a vê.
+
+**F16 — Dono no computador (Etapa 18).** Visão geral → Precisa da sua atenção → Lojas (tabela, busca e filtros) → Loja (duas colunas) → Pedidos (tabela, filtros, loja e período) → Pedido → Problemas → Responder.
+
+**F17 — Financeiro do dono (Etapa 19).** Financeiro → escolher o período → números, gráfico, por loja e por forma de pagamento → Baixar planilha.
+
+**F18 — Fechar o mês (Etapas 20 e 23).** O mês acaba → o fechamento de cada loja vira "A pagar" → a loja, em Financeiro da loja, vê o valor e a chave Pix da Zupt → paga fora do app → Avisar que paguei → o dono vê "Pagamento informado" em Comissões → Marcar como recebida → fica "Paga" para os dois lados e entra em Lançamentos como entrada.
+
+**F19 — Despesas (Etapa 21).** Lançamentos → Nova saída (descrição, valor, data e categoria) → o saldo do mês muda → Baixar planilha.
+
+**F20 — Loja no computador (Etapa 22).** Painel da loja → Ativar o som → o pedido novo toca e aparece na coluna Novos → abrir → Aceitar → Começar a preparar → Saiu para entrega → Entregador chegou → Confirmar entrega. Configurações da loja → Formas de pagamento → o cliente só vê as formas aceitas.
+
+**F21 — Imprimir (Etapa 24).** Configurações da loja → Impressora → largura do papel → como imprimir → Imprimir teste → ligar "Imprimir ao aceitar o pedido" → no pedido novo, Aceitar já imprime; "Imprimir pedido" imprime de novo quando quiser.
+
+### 14.7 Mapa de botões (telas novas e telas que mudam)
+
+**App do cliente**
+
+| Tela                           | Botão                               | O que faz                                                                                                                                                       | Etapa |
+| ------------------------------ | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| 1 — Início                     | Seu último pedido                   | Conta só os pedidos da conta do cliente (nunca os pedidos de exemplo de outros clientes)                                                                        | 17    |
+| 5 — Sacola                     | Forma não aceita                    | Se a forma escolhida não é aceita pela loja da sacola: "Esta loja não aceita [cartão / dinheiro]. Troque a forma de pagamento." e o Fazer pedido fica desligado | 22    |
+| 6 — Forma de pagamento         | Pix / Cartão / Dinheiro             | Mostra só as formas que a loja da sacola aceita (Pix sempre); com a sacola vazia, mostra as três                                                                | 22    |
+| 9 — Acompanhar pedido          | Abrir este pedido no painel da loja | **Sai**                                                                                                                                                         | 16    |
+| 13 — Pedidos                   | Lista                               | Só os pedidos da conta do cliente                                                                                                                               | 17    |
+| 14 — Perfil                    | Painel da Zupt                      | **Sai.** O Painel da Zupt só abre pelo endereço `/admin`                                                                                                        | 16    |
+| 14 — Perfil                    | Quero vender no Zupt                | Abre o Painel da loja (Suas lojas); fora da conta de loja, abre o Entrar (loja)                                                                                 | 16    |
+| 17 — Entrar / 18 — Criar conta | E-mail do dono                      | "Este e-mail é do Painel da Zupt." (no lugar das mensagens da Etapa 12)                                                                                         | 16    |
+| 19 — Esqueci a senha           | Entrar / Voltar para entrar         | Aberta pelo Entrar (loja), volta para o Entrar (loja)                                                                                                           | 16    |
+| 20 — Editar perfil             | E-mail do dono                      | "Este e-mail é do Painel da Zupt."                                                                                                                              | 16    |
+| 20 — Editar perfil             | Excluir minha conta                 | Aparece em toda conta de cliente (o dono não usa mais a conta do app)                                                                                           | 16    |
+| 34 — Termos de uso             | Tópico 5 (Lojas)                    | Ganha: "A comissão é somada por mês e paga pela loja à Zupt até o vencimento."                                                                                  | 20    |
+| 35 — Política de privacidade   | Tópico 1 (Dados que guardamos)      | Ganha: "Das contas de loja: nome, celular e e-mail do lojista."                                                                                                 | 16    |
+
+**Tela 46 — Entrar (loja) 🆕 (Etapa 16)**
+
+| Botão                    | O que faz                                                                                                        |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| Topo                     | Logo, "Painel da loja" e a frase "Receba pedidos e cuide da sua loja no Zupt."                                   |
+| E-mail / Senha / olho    | Como no Entrar do cliente                                                                                        |
+| Esqueci a senha          | Abre Esqueci a senha, que volta para cá                                                                          |
+| Entrar                   | Confere o e-mail e a senha (as mesmas regras), entra na conta de loja e abre Suas lojas (ou a tela de onde veio) |
+| Criar conta de loja      | Abre a tela 47                                                                                                   |
+| Para testar              | Quadro: "Para testar: loja@exemplo.com e qualquer senha com 6 letras ou mais."                                   |
+| E-mail do dono           | "Este e-mail é do Painel da Zupt."                                                                               |
+| Ir para o app de compras | Link no pé da tela: abre o Início do app do cliente                                                              |
+| Sem                      | Entrar com Google (a conta de loja usa e-mail e senha)                                                           |
+
+**Tela 47 — Criar conta de loja 🆕 (Etapa 16)**
+
+| Botão                                                    | O que faz                                                                                                                |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Nome / Celular / E-mail / Senha                          | As mesmas conferências do Criar conta do cliente                                                                         |
+| Li e aceito os Termos de uso e a Política de privacidade | Caixinha obrigatória, como no Criar conta do cliente; os nomes abrem as telas 34 e 35 e o Voltar delas volta para cá     |
+| Criar conta de loja                                      | Cria a conta de loja, entra e abre Suas lojas (vazia)                                                                    |
+| Entrar                                                   | Abre o Entrar (loja)                                                                                                     |
+| E-mail que já tem loja                                   | "Este e-mail já tem conta. Toque em Entrar." (ex.: loja@exemplo.com); e-mail do dono: "Este e-mail é do Painel da Zupt." |
+
+**Tela 48 — Minha conta (loja) 🆕 (Etapa 16)**
+
+| Botão                    | O que faz                                                                                             |
+| ------------------------ | ----------------------------------------------------------------------------------------------------- |
+| Voltar                   | Volta para a tela de onde veio (Suas lojas, ou a tela do painel em que o menu foi usado), sem guardar |
+| Nome / Celular / E-mail  | Campos com conferência; e-mail do dono ou de outra conta de loja: as mensagens da tela 47             |
+| Salvar                   | Guarda e volta; trocar o e-mail leva as lojas junto                                                   |
+| Sair da conta de loja    | Sai só do Painel da loja e abre o Entrar (loja)                                                       |
+| Ir para o app de compras | Link no pé da tela: abre o Início do app do cliente (a conta de loja continua aberta)                 |
+
+**Tela 49 — Entrar (dono) 🆕 (Etapa 16)**
+
+| Botão                 | O que faz                                                                                                                                                      |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Topo                  | Logo e "Painel da Zupt"                                                                                                                                        |
+| E-mail / Senha / olho | Como no Entrar do cliente                                                                                                                                      |
+| Entrar                | Só o e-mail do dono entra, com qualquer senha válida, e abre a tela 40 (ou a tela de onde veio). Outro e-mail: "Este e-mail não tem acesso ao Painel da Zupt." |
+| Para testar           | Quadro: "Para testar: dono@exemplo.com e qualquer senha com 6 letras ou mais."                                                                                 |
+| Sem                   | Criar conta, Entrar com Google e Esqueci a senha (o Painel da Zupt tem uma conta só)                                                                           |
+
+**Painel da loja — o que muda em todas as telas**
+
+| Item                  | O que faz                                                                                                                                                                                                                                                        | Etapa  |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Fora da conta de loja | Toda tela do Painel da loja abre o Entrar (loja); entrando, volta para a tela que estava abrindo                                                                                                                                                                 | 16     |
+| Loja de outra conta   | Aberta pelo endereço, mostra "Loja não encontrada"                                                                                                                                                                                                               | 16     |
+| Voltar às compras     | **Sai** das telas 24 (seta do topo) e 31 (link no fim)                                                                                                                                                                                                           | 16     |
+| Menu no computador    | Menu lateral (14.4): logo e "Painel da loja"; a loja aberta (logo e nome) com "Trocar de loja" (abre Suas lojas); o botão Aberta / Fechada; Pedidos (bolinha), Itens, Financeiro e Configurações; "Ver minha loja"; no pé, o nome da conta, "Minha conta" e Sair | 22     |
+| Barra no celular      | Pedidos (bolinha), Itens, Financeiro e Configurações                                                                                                                                                                                                             | 22     |
+| Vendas → Financeiro   | Na Etapa 22, a opção do menu e da barra ainda se chama Vendas (abre a tela 32 como ela é); na Etapa 23, com a tela nova, passa a se chamar Financeiro                                                                                                            | 22, 23 |
+| Faixa da situação     | A mesma que já existe, no topo da área da tela                                                                                                                                                                                                                   | 22     |
+
+| Tela                       | Botão                     | O que faz                                                                                                                                                                                                                               | Etapa |
+| -------------------------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| 24 — Suas lojas            | Lista                     | Só as lojas da conta de loja; sem nenhuma: "Você ainda não tem loja no Zupt." com o botão Cadastrar loja                                                                                                                                | 16    |
+| 24 — Suas lojas            | Minha conta               | No topo, com o nome da conta: abre a tela 48                                                                                                                                                                                            | 16    |
+| 25 — Cadastrar loja        | Enviar para aprovação     | A loja nova fica com a conta de loja que cadastrou                                                                                                                                                                                      | 16    |
+| 26 — Pedidos da loja       | Concluídos                | Só os pedidos concluídos hoje (entregues, recusados e cancelados); sem nenhum: "Nenhum pedido concluído hoje." Os entregues de outros dias ficam em Vendas (Financeiro da loja, a partir da Etapa 23)                                   | 17    |
+| 26 — Pedidos da loja       | Quadro (computador)       | As 4 abas viram 4 colunas lado a lado (Novos, Em preparo, Na rua e Concluídos), cada uma com a contagem e os cartões                                                                                                                    | 22    |
+| 26 — Pedidos da loja       | Cartão do pedido          | Número, cliente, hora em que chegou, resumo dos itens, total, forma de pagamento e "Nova mensagem"; abre o Pedido                                                                                                                       | 22    |
+| 26 — Pedidos da loja       | Ativar o som              | Faixa "Toque para ativar o som de pedido novo", enquanto o som está ligado e ainda não houve nenhum toque no painel nesta abertura (o navegador só deixa tocar depois de um toque); qualquer toque no painel ativa o som e a faixa some | 22    |
+| 26 — Pedidos da loja       | Silenciar                 | Com pedido tocando: para o som até chegar outro pedido novo                                                                                                                                                                             | 22    |
+| 27 — Pedido (lado da loja) | Duas colunas (computador) | À esquerda: itens e observações, cliente e endereço, conversa, avaliação e problema. À direita: etapa, botões das mudanças, Cobrar na entrega e entregador                                                                              | 22    |
+| 27 — Pedido (lado da loja) | Imprimir pedido           | Imprime a comanda do pedido (em qualquer etapa), pelo jeito escolhido na tela Impressora; sem impressora configurada, usa a janela de impressão                                                                                         | 24    |
+| 27 — Pedido (lado da loja) | Aceitar                   | Com "Imprimir ao aceitar o pedido" ligado, também imprime                                                                                                                                                                               | 24    |
+| 31 — Configurações da loja | Formas de pagamento       | Abre a tela 54 (texto da linha: as formas aceitas, ex.: "Pix, cartão e dinheiro")                                                                                                                                                       | 22    |
+| 31 — Configurações da loja | Som de pedido novo        | Interruptor (ligado no começo)                                                                                                                                                                                                          | 22    |
+| 31 — Configurações da loja | Impressora                | Abre a tela 55 (texto da linha: "Não configurada" ou, por exemplo, "58 mm, janela de impressão")                                                                                                                                        | 24    |
+| 31 — Configurações da loja | O resto                   | Aberta / Fechada, cartão da loja, Ver minha loja, Compartilhar, Perfil da loja, Endereço e contato, Horário, Entrega e entregadores, faixa da situação, Pedir nova análise e Trocar de loja continuam iguais                            | 22    |
+| 32 — Financeiro da loja    | (a tela toda)             | Veja abaixo                                                                                                                                                                                                                             | 23    |
+
+**Tela 32 — Financeiro da loja (antes Vendas) (Etapa 23)**
+
+| Botão                           | O que faz                                                                                                                                                              |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Período                         | Hoje, 7 dias, 30 dias, Este mês (começa nele) e Mês passado                                                                                                            |
+| Números                         | Vendido em itens, Comissão da Zupt (8%), Fica com a loja, Taxas de entrega (do entregador), Pedidos entregues e Ticket médio                                           |
+| Gráfico                         | Vendido em itens por dia do período                                                                                                                                    |
+| Recebido por forma de pagamento | Pix, Cartão e Dinheiro (o que foi cobrado na entrega) e Pix dos amigos (conta rachada)                                                                                 |
+| Por entregador                  | Entregas e taxas de entrega de cada entregador no período                                                                                                              |
+| Pedidos entregues               | A lista que já existe, só com os pedidos do período; um pedido abre o Pedido (lado da loja)                                                                            |
+| Comissão da Zupt                | Os fechamentos da loja (mês, valor, vencimento e situação)                                                                                                             |
+| Pagar com Pix                   | Só em A pagar ou Vencida: janela com o valor, a chave Pix e o nome de quem recebe (das Configurações do dono) e "Copiar chave" (mostra "Chave copiada")                |
+| Avisar que paguei               | Só em A pagar ou Vencida, uma vez: pergunta "Avisar a Zupt que você pagou?"; confirmando, o fechamento mostra "Pagamento informado em [dia]" para a loja e para o dono |
+| Sem pedidos no período          | "Nenhum pedido entregue neste período."                                                                                                                                |
+
+**Tela 54 — Formas de pagamento (loja) 🆕 (Etapa 22)**
+
+| Botão    | O que faz                                                                    |
+| -------- | ---------------------------------------------------------------------------- |
+| Voltar   | Volta para Configurações da loja sem guardar                                 |
+| Pix      | Sempre ligado, com a frase "O Pix é sempre aceito: a conta rachada usa Pix." |
+| Cartão   | Interruptor (ligado no começo)                                               |
+| Dinheiro | Interruptor (ligado no começo)                                               |
+| Salvar   | Guarda e volta; o app do cliente já mostra só as formas aceitas              |
+
+**Tela 55 — Impressora 🆕 (Etapa 24)**
+
+| Botão                               | O que faz                                                                                                                                                                                                                                             |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Voltar                              | Volta para Configurações da loja sem guardar                                                                                                                                                                                                          |
+| Largura do papel                    | 58 mm ou 80 mm (começa em 58 mm)                                                                                                                                                                                                                      |
+| Como imprimir                       | "Janela de impressão" (começa nela: funciona com qualquer impressora instalada no computador ou no celular) ou "Ligar direto" (Bluetooth ou cabo USB, sem a janela)                                                                                   |
+| Procurar impressora Bluetooth / USB | Só em "Ligar direto": abre a lista do navegador para escolher a impressora; ligada, mostra o nome dela e "Desligar". Aparelho sem essa opção (iPhone e alguns navegadores): "Este aparelho não liga direto na impressora. Use a janela de impressão." |
+| Vias                                | 1 ou 2 (ex.: uma para a cozinha e uma para o entregador)                                                                                                                                                                                              |
+| Imprimir ao aceitar o pedido        | Interruptor: ao tocar em Aceitar, já imprime (na janela de impressão, a janela abre sozinha)                                                                                                                                                          |
+| Imprimir sem acentos                | Interruptor, para impressora que troca as letras com acento                                                                                                                                                                                           |
+| Imprimir teste                      | Imprime uma comanda de exemplo                                                                                                                                                                                                                        |
+| Salvar                              | Guarda e volta                                                                                                                                                                                                                                        |
+| Ajuda                               | Três frases: no computador, a impressora precisa estar instalada (janela) ou ligada no cabo ou no Bluetooth (direto); no Android, pelo app de impressão da marca da impressora (janela) ou direto; no iPhone, só a janela                             |
+
+**Painel da Zupt — Etapa 16 (antes da moldura nova)**
+
+- Fora da conta do dono, toda tela do Painel da Zupt abre o Entrar (dono); entrando, volta para a tela que estava abrindo. A tela "Esta área é só para o dono da Zupt." sai.
+- O "Voltar às compras" (seta do topo) sai das telas 40, 41, 43 e 45.
+- A tela 40 ganha, no fim, a linha **Sair do Painel da Zupt**, igual ao "Sair da conta" do Perfil: sai só do Painel da Zupt e abre o Entrar (dono). Na Etapa 18, o Sair passa para o pé do menu.
+
+**Painel da Zupt — o que muda em todas as telas (Etapa 18)**
+
+- Menu (14.4): Visão geral, Lojas (bolinha das lojas aguardando aprovação), Pedidos, Problemas (bolinha dos sem resposta), Financeiro (com Resumo, Comissões e Lançamentos dentro; bolinha dos pagamentos informados em Comissões) e Configurações. No pé: "Dono da Zupt" e Sair (sai só do Painel da Zupt e abre o Entrar do dono).
+- Cada opção do menu só entra na etapa em que a tela é feita (nunca "Em breve").
+- "Voltar às compras" e a barra de baixo saem.
+- O dono continua sem mudar a etapa de nenhum pedido.
+
+**Tela 40 — Visão geral (antes Início do dono) (Etapa 18)**
+
+| Botão                          | O que faz                                                                                                                                                                                                                               | Etapa |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| Hoje                           | Cartões: pedidos feitos hoje, vendido hoje em itens e comissão de hoje                                                                                                                                                                  | 18    |
+| Este mês                       | Cartões: comissão do mês (em destaque), vendido em itens, pedidos entregues e ticket médio                                                                                                                                              | 18    |
+| Precisa da sua atenção         | Cartões com o número, que abrem a tela certa: lojas aguardando aprovação (Lojas, no filtro), problemas sem resposta (Problemas) e pedidos em andamento (Pedidos, em Em andamento). Sem nada esperando: "Nada esperando por você agora." | 18    |
+| Precisa da sua atenção (mais)  | Comissões vencidas e pagamentos informados (abrem Comissões no filtro certo)                                                                                                                                                            | 20    |
+| Vendas dos últimos 30 dias     | Gráfico de barras por dia (vendido em itens)                                                                                                                                                                                            | 18    |
+| Últimos pedidos                | Tabela com os 8 mais novos (número, loja, cliente, dia e hora, total e etapa); a linha abre o Pedido; "Ver todos" abre Pedidos                                                                                                          | 18    |
+| Lojas que mais venderam no mês | As 5 primeiras: loja, pedidos entregues e vendido em itens; a linha abre a Loja                                                                                                                                                         | 18    |
+
+**Telas 41 a 45 (Etapa 18)**
+
+| Tela                       | Botão               | O que faz                                                                                                                                                                                                   |
+| -------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 41 — Lojas                 | Busca               | Filtra pelo nome da loja                                                                                                                                                                                    |
+| 41 — Lojas                 | Filtros             | Os que já existem, com a contagem                                                                                                                                                                           |
+| 41 — Lojas                 | Tabela              | Logo e nome, tipo, situação (etiqueta), Aberta ou Fechada, pedidos entregues, vendido em itens e comissão (desde o começo); a linha abre a Loja                                                             |
+| 42 — Loja (lado do dono)   | Duas colunas        | À esquerda, as informações que já existem e o e-mail da conta de loja. À direita, as vendas da loja (Este mês e Desde o começo), Ver a loja, Ligar para a loja e os botões de situação que já existem       |
+| 42 — Loja (lado do dono)   | Pedidos da loja     | Abre Pedidos já filtrado pela loja                                                                                                                                                                          |
+| 42 — Loja (lado do dono)   | Fechamentos da loja | Tabela com mês, valor, vencimento e situação; a linha abre Comissões filtrado pela loja (Etapa 20)                                                                                                          |
+| 43 — Pedidos               | Busca               | Pelo número do pedido, nome da loja ou nome do cliente                                                                                                                                                      |
+| 43 — Pedidos               | Filtros             | Os que já existem, com a contagem; e mais **Loja** (Todas ou uma) e **Período** (Hoje, 7 dias, 30 dias, Este mês, Mês passado e Tudo; começa em Tudo)                                                       |
+| 43 — Pedidos               | Tabela              | Número, dia e hora, loja, cliente, forma de pagamento, total e etapa; a linha abre o Pedido                                                                                                                 |
+| 43 — Pedidos               | Baixar planilha     | Os pedidos da tabela, com a busca e os filtros (Etapa 19)                                                                                                                                                   |
+| 44 — Pedido (lado do dono) | Duas colunas        | À esquerda: etapa e horários, itens, conversa, avaliação e problema. À direita: loja e cliente (com Ligar), valores e divisão, entregador e Responder. O Voltar continua voltando para Pedidos ou Problemas |
+| 45 — Problemas             | Tabela              | Pedido, dia, loja, cliente, motivo e situação; os filtros que já existem; a linha abre o Pedido                                                                                                             |
+
+**Tela 50 — Financeiro (resumo) 🆕 (Etapa 19)**
+
+| Botão                  | O que faz                                                                                                                                                             |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Período                | Hoje, 7 dias, 30 dias, Este mês (começa nele), Mês passado e Escolher datas (De e Até)                                                                                |
+| Números                | Comissão da Zupt (em destaque), Vendido em itens, Pedidos entregues, Ticket médio, Taxas de entrega (das lojas) e Cancelados e recusados (quantos e o valor em itens) |
+| Gráfico                | Vendido em itens por dia do período; com mais de 62 dias, uma barra por mês                                                                                           |
+| Por loja               | Tabela: loja, pedidos entregues, vendido em itens, comissão, ticket médio e parte do total (%); a linha abre a Loja                                                   |
+| Por forma de pagamento | Pix, Cartão e Dinheiro (pedidos e valor cobrado na entrega) e Pix dos amigos (conta rachada)                                                                          |
+| Baixar planilha        | Os pedidos entregues do período                                                                                                                                       |
+| Sem pedidos            | "Nenhum pedido entregue neste período."                                                                                                                               |
+
+**Tela 51 — Comissões 🆕 (Etapa 20)**
+
+| Botão                | O que faz                                                                                                                                         |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Números              | A receber (A pagar e Vencidas), Vencido, Recebido neste mês e Em aberto (o mês atual, ainda somando)                                              |
+| Filtros              | Todas, Em aberto, A pagar, Vencidas e Pagas, com a contagem; e Loja (Todas ou uma)                                                                |
+| Tabela               | Mês, loja, pedidos entregues, vendido em itens, comissão, vencimento e situação (etiqueta, e "Pagamento informado em [dia]" quando a loja avisou) |
+| Marcar como recebida | Só em A pagar ou Vencida: janela "Marcar como recebida?" com o valor, a forma (Pix, Dinheiro ou Transferência) e o dia (hoje); Confirmar → Paga   |
+| Desfazer recebimento | Só em Paga: janela "Desfazer o recebimento?"; confirmando, volta para A pagar ou Vencida e a entrada automática sai de Lançamentos                |
+| Baixar planilha      | Os fechamentos da tabela                                                                                                                          |
+| Lista vazia          | "Nenhum fechamento aqui."                                                                                                                         |
+
+**Tela 52 — Configurações (dono) 🆕 (Etapa 20)**
+
+| Botão                             | O que faz                                                                                                                                              |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Chave Pix da Zupt                 | Texto até 77 letras (obrigatório). Aparece para as lojas em "Pagar com Pix". Mensagens: "Escreva a chave Pix." e "A chave Pix pode ter até 77 letras." |
+| Nome de quem recebe               | Até 60 letras (obrigatório). Mensagens: "Escreva o nome de quem recebe." e "O nome pode ter até 60 letras."                                            |
+| Vencimento das comissões          | Dia do mês, de 1 a 28 (começa no dia 10)                                                                                                               |
+| Salvar                            | Confere, guarda e mostra "Configurações salvas"                                                                                                        |
+| Recomeçar com os dados de exemplo | O mesmo do Perfil do cliente: pergunta "Recomeçar?" e volta tudo ao começo, nas três áreas (regra em 14.8, Contas das três áreas)                      |
+
+**Tela 53 — Lançamentos 🆕 (Etapa 21)**
+
+| Botão                     | O que faz                                                                                                                                  |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Mês                       | Escolhe o mês (começa no atual)                                                                                                            |
+| Números                   | Entradas, Saídas e Saldo do mês                                                                                                            |
+| Gráfico                   | Entradas e saídas dos últimos 6 meses                                                                                                      |
+| Filtros                   | Todos, Entradas e Saídas, com a contagem                                                                                                   |
+| Tabela                    | Dia, descrição, categoria, tipo e valor (saídas com "−")                                                                                   |
+| Nova entrada / Nova saída | Janela com descrição, valor, dia e categoria; Salvar confere e guarda                                                                      |
+| Apagar                    | Só nos lançamentos feitos à mão: pergunta "Apagar lançamento?"; Apagar tira da lista. A comissão recebida sai só pelo Desfazer recebimento |
+| Baixar planilha           | Os lançamentos do mês                                                                                                                      |
+| Lista vazia               | "Nenhum lançamento neste mês."                                                                                                             |
+
+### 14.8 Regras de funcionamento (versão 4, sem banco de dados)
+
+**Contas das três áreas** (Etapa 16, regras em `src/lib/account.ts`, com testes):
+
+- Ficam guardadas no aparelho, separadas: a conta do cliente (a que já existe), a conta de loja e a conta do dono.
+- O app começa dentro da conta de exemplo da Marina (app do cliente), como hoje, e **fora da conta** no Painel da loja e no Painel da Zupt.
+- Conta de loja de exemplo: Paulo, celular (35) 98888-0000, e-mail `loja@exemplo.com`, dona das três lojas de exemplo.
+- Entrar (loja): como no app do cliente, aceita qualquer e-mail e senha válidos e usa os dados da conta de exemplo com o e-mail digitado. As lojas que aparecem são as daquele e-mail: com `loja@exemplo.com`, as três de exemplo; com outro, só as que ele cadastrar.
+- Criar conta de loja: nome, celular, e-mail, senha e o aceite. Com um e-mail que já tem loja: "Este e-mail já tem conta. Toque em Entrar."
+- Painel da Zupt: só o e-mail `dono@exemplo.com` entra. Esse e-mail não entra no app do cliente nem no Painel da loja: "Este e-mail é do Painel da Zupt."
+- Sair: sai só daquela área.
+- Excluir minha conta (cliente): continua igual e passa a aparecer em toda conta de cliente. Não mexe nas lojas: elas são da conta de loja.
+- Recomeçar com os dados de exemplo (no Perfil do app e, a partir da Etapa 20, nas Configurações do dono): volta os dados das três áreas ao começo. Quem tocou continua na área em que estava (no Painel da Zupt, continua dentro como dono); as outras áreas voltam ao começo (o app na conta da Marina; o Painel da loja e o Painel da Zupt fora da conta).
+- Quem já usava o app antes da Etapa 16: quem estava na conta do dono passa a estar dentro do Painel da Zupt, e o app do cliente volta para a conta de exemplo (Marina); o Painel da loja começa fora da conta.
+
+**Lojas com dono** (Etapa 16, regras em `src/lib/catalog.ts`, com testes):
+
+- Cada loja pertence a uma conta de loja, pelo e-mail.
+- O Painel da loja mostra só as lojas da conta. A loja de outra conta, aberta pelo endereço, mostra "Loja não encontrada".
+- Cadastrar loja dá a loja nova à conta que cadastrou. Trocar o e-mail em Minha conta leva as lojas junto.
+- Lojas criadas antes da Etapa 16 ficam com a conta de exemplo (`loja@exemplo.com`): nada some de quem já testou.
+- O Painel da Zupt vê todas as lojas e mostra o e-mail da conta de loja em Loja (lado do dono).
+- Limite do protótipo: sem banco, a conta de loja e as lojas ficam só no aparelho.
+
+**Data completa do pedido** (Etapa 17, regras em `src/lib/orders.ts`, com testes):
+
+- Todo pedido guarda o dia completo (dia, mês e ano) em que foi feito. O app do cliente e o Painel da loja continuam mostrando o dia do jeito que já mostram ("12 de dezembro"; o pedido de exemplo 1042, "Hoje"). As tabelas do Painel da Zupt mostram a data com o ano (19/12/2026).
+- Pedidos guardados antes da Etapa 17: o ano é o do relógio do aparelho, ou o anterior quando aquele mês ainda não chegou; "Hoje" vira o dia da primeira abertura depois da etapa.
+- Os números por período contam o dia em que o pedido foi feito.
+
+**Períodos** (Etapas 18 a 23, regras em `src/lib/finance.ts`, com testes): Hoje; 7 dias (hoje e os 6 dias antes); 30 dias (hoje e os 29 dias antes); Este mês (do dia 1 até hoje); Mês passado (o mês inteiro); Escolher datas (De e Até, com as mensagens "Escolha as duas datas." e "A data De precisa ser antes da Até."); Tudo (só em Pedidos).
+
+**Pedidos de exemplo da operação** (Etapa 17, em `src/lib/sample-data.ts`):
+
+- Os pedidos da Marina continuam (1017, 1024, 1031 e 1042), agora com a data contada a partir do dia em que os dados de exemplo nascem: 1042 hoje, 1031 há 7 dias, 1024 há 11 dias e 1017 há 17 dias (a mesma distância de hoje, 19/12/2026).
+- Entram pedidos de **outros clientes**, de exemplo, dos últimos 90 dias: de 1 a 2 por dia, nas três lojas, só nos dias e horários em que cada loja abre. A maioria entregue; alguns recusados (com motivo) e cancelados; com Pix, cartão e dinheiro; alguns com conta rachada.
+- Hoje, antes do 1042: um pedido entregue no Mercado Sol e um na Cantina da Nona, no fim da manhã (horários em que as duas abrem todos os dias); e, na Cantina da Nona (que abre todos os dias até as 23:00), um em "Preparando" e um em "Aguardando a loja", feitos pouco antes do 1042.
+- Os clientes de exemplo são 12: João Pereira, Beatriz Lima, Rafaela Costa, Pedro Alves, Camila Rocha, Lucas Martins, Juliana Ferreira, Gabriel Santos, Larissa Oliveira, Thiago Ribeiro, Fernanda Gomes e Rodrigo Carvalho, com celulares e endereços de exemplo em Pouso Alegre.
+- São sempre os mesmos (feitos por uma regra fixa) e numerados pela ordem da data e da hora, terminando no 1042. Os da Marina mantêm os seus números; entre eles entram só os números que sobram (por isso, nos últimos 17 dias há pouco mais de 1 pedido por dia). O primeiro pedido feito no app continua sendo o 1043.
+- Sem avaliação, sem problema relatado e sem conversa: a nota das lojas e Sobre a loja não mudam.
+- Aparecem no Painel da loja (da loja de cada pedido) e no Painel da Zupt, **nunca no app do cliente**: Pedidos e "Seu último pedido" mostram só os pedidos da conta do cliente (os da Marina e os feitos no app).
+- "Recomeçar com os dados de exemplo" refaz tudo a partir do dia de hoje.
+
+**Financeiro** (Etapas 19 a 23, regras em `src/lib/finance.ts`, com testes, dinheiro sempre em centavos):
+
+- Contam só os pedidos **entregues**, pelo dia em que foram feitos.
+- Comissão da Zupt = os 8% dos itens de cada pedido (a mesma conta que o app já faz), somados. Fica com a loja = itens − comissão. Taxas de entrega = do entregador da loja.
+- Ticket médio = vendido em itens ÷ pedidos entregues; sem pedido entregue, mostra "—".
+- Cancelados e recusados: quantos e a soma dos itens que deixaram de ser vendidos.
+- Por forma de pagamento: o valor cobrado na entrega em cada forma; na conta rachada, o que os amigos pagaram no Pix aparece separado, como "Pix dos amigos".
+
+**Comissões — fechamentos** (Etapa 20, regras em `src/lib/finance.ts`, com testes):
+
+- Um fechamento por loja e por mês que tem pelo menos um pedido entregue: a soma da comissão dos pedidos entregues daquele mês. O valor vem sempre dos pedidos: um fechamento nunca é editado.
+- Vencimento: o dia escolhido em Configurações (começa no dia 10) do mês seguinte. Mudar o dia vale para os fechamentos que ainda não foram pagos; os pagos guardam o vencimento que tinham.
+- Situação: **Em aberto** (o mês atual), **A pagar** (o mês acabou e o vencimento não passou), **Vencida** (passou do vencimento) e **Paga** (o dono marcou como recebida).
+- Marcar como recebida: com a forma (Pix, Dinheiro ou Transferência), no dia de hoje. Cria uma entrada automática em Lançamentos: "Comissão de [mês] — [loja]", categoria Comissões. Desfazer recebimento volta a situação e tira essa entrada.
+- Avisar que paguei (loja): uma vez por fechamento; marca "Pagamento informado em [dia]" e acende a bolinha de Comissões no Painel da Zupt até o dono marcar como recebida.
+- Exemplo: os fechamentos dos meses antes do mês passado começam Pagos (recebidos por Pix no dia 8 do mês seguinte, com a entrada em Lançamentos). Os do mês passado começam sem pagar (A pagar ou, se hoje já passou do vencimento, Vencida); o do Mercado Sol já com "Pagamento informado" no dia 1 do mês atual.
+- Configurações de exemplo: chave Pix "financeiro@zupt.exemplo", recebedor "Zupt (exemplo)", vencimento no dia 10.
+
+**Lançamentos** (Etapa 21, regras em `src/lib/finance.ts`, com testes):
+
+- Entrada ou saída, com descrição (obrigatória, até 60 letras), valor (maior que zero, até R$ 100.000,00), dia (até hoje) e categoria.
+- Categorias de saída: Marketing, Pessoal, Tecnologia, Impostos, Aluguel e Outras despesas. Categorias de entrada: Outras receitas (feita à mão) e Comissões (só as automáticas).
+- Mensagens: "Escreva a descrição.", "A descrição pode ter até 60 letras.", "Digite um valor maior que zero.", "O valor pode ser de até R$ 100.000,00." e "Escolha um dia até hoje."
+- Saldo do mês = entradas − saídas do mês.
+- Exemplos, em cada um dos 3 meses antes do atual: "Anúncios nas redes sociais" R$ 150,00 (Marketing), "Hospedagem do app" R$ 89,90 (Tecnologia) e "Contador" R$ 250,00 (Outras despesas).
+
+**Planilha** (Etapas 19 a 21): arquivo `.csv` que abre no Excel e no Google Planilhas, com ponto e vírgula entre as colunas, valores com vírgula (1234,56), datas como 19/12/2026 e acentos certos. As colunas são as da tabela na tela. Nomes: `zupt-pedidos-AAAA-MM-DD.csv`, `zupt-comissoes-AAAA-MM-DD.csv` e `zupt-lancamentos-AAAA-MM.csv`. No celular, vai para a pasta de downloads.
+
+**Formas de pagamento da loja** (Etapa 22, regras em `src/lib/catalog.ts` e `src/lib/cart.ts`, com testes):
+
+- O Pix é sempre aceito (a conta rachada usa Pix). A loja liga ou desliga Cartão e Dinheiro; lojas de exemplo e lojas novas começam aceitando as três.
+- App do cliente: Forma de pagamento mostra só as formas que a loja da sacola aceita. Se a forma escolhida não é aceita (por exemplo, depois de trocar de loja), a Sacola mostra "Esta loja não aceita [cartão / dinheiro]. Troque a forma de pagamento." e o Fazer pedido fica desligado.
+- Pedidos já feitos não mudam.
+
+**Som de pedido novo** (Etapa 22):
+
+- Com o Painel da loja aberto (em qualquer tela da loja) e um pedido em "Aguardando a loja", toca um aviso curto a cada 10 segundos até a loja aceitar ou recusar todos. "Silenciar", na tela Pedidos, para o som até chegar outro pedido novo. Com o interruptor "Som de pedido novo" desligado, não toca.
+- O som é feito pelo próprio app (sem arquivo de música). O navegador só deixa tocar depois do primeiro toque na tela: por isso a faixa "Toque para ativar o som de pedido novo" na tela Pedidos. Qualquer toque no painel ativa o som.
+- Com pedidos esperando, o título da aba do navegador ganha na frente o número entre parênteses, por exemplo "(2) Pedidos da loja".
+- Com o celular de tela apagada ou o painel fechado, não toca (isso precisa de notificação push, fora do escopo).
+
+**Impressora térmica** (Etapa 24, regras em `src/lib/print.ts`, com testes):
+
+- **Comanda**: nome da loja; "Pedido 1043"; dia e hora; "ENTREGAR PARA" com nome, celular e endereço; os itens (quantidade, nome, preço e observação); itens, taxa de entrega e total; a forma de pagamento (com troco: "Troco para R$ 50,00: levar R$ 8,30"); na conta rachada, "Já pago no Pix: R$ …"; e, em letras grandes, "COBRAR NA ENTREGA: R$ …" (ou "PAGO" quando não há nada a cobrar). No fim: "Pedido feito pelo Zupt".
+- **A comanda nunca leva o código de entrega**: só o cliente sabe, e é ele que confirma a entrega.
+- Largura: 58 mm = 32 letras por linha; 80 mm = 48 letras. O que não cabe passa para a linha de baixo.
+- **Janela de impressão**: abre a janela de imprimir do navegador com a comanda no tamanho do papel; a pessoa escolhe a impressora térmica e imprime. O navegador sempre mostra essa janela.
+- **Ligar direto**: Bluetooth ou cabo USB, pelo próprio navegador (Chrome ou Edge no computador; Chrome no Android). Imprime sem a janela, com os comandos das impressoras térmicas (ESC/POS), e corta o papel no fim quando a impressora tem corte. O nome da impressora escolhida fica lembrado no aparelho; depois de fechar e abrir o painel, o navegador pode pedir para escolher a impressora de novo: a lista abre no primeiro Imprimir (ou Aceitar com impressão).
+- Imprimir sem acentos: troca "ã" por "a", "ç" por "c" e assim por diante.
+- Vias: imprime 1 ou 2 comandas iguais.
+- Erro (impressora desligada, sem papel, fora do alcance): "Não deu para imprimir. Confira se a impressora está ligada." O pedido continua como estava (aceito, se foi no Aceitar).
+- **Limites (o dono precisa saber)**: nem toda impressora aceita "Ligar direto" pelo navegador (por exemplo, algumas impressoras Bluetooth mais antigas e, no Windows, impressoras USB já instaladas no computador); nesses casos, a janela de impressão funciona. O Claude testa a comanda e os comandos com uma impressora simulada; **o teste de verdade é na impressora da loja**, feito pelo dono.
+
+### 14.9 Etapas 16 a 25 (nesta ordem, uma por vez)
+
+O ciclo de cada etapa é o da seção 9. Nos testes no navegador, além do celular (360 px e 320 px), as telas dos painéis são conferidas no computador (1366 px e 1920 px de largura).
+
+| Etapa | Nome                         | O que entrega                                                                                                                                                                                                                                              |
+| ----- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 16    | Três áreas separadas         | Contas separadas (cliente, loja e dono); Entrar (loja), Criar conta de loja, Minha conta e Entrar (dono); lojas com dono; Perfil sem Painel da Zupt; saem "Voltar às compras" e "Abrir este pedido no painel da loja"; e-mail do dono só no Painel da Zupt |
+| 17    | Datas e pedidos de exemplo   | Data completa em cada pedido; pedidos de outros clientes dos últimos 90 dias; pedidos da Marina contados a partir de hoje; Pedidos e "Seu último pedido" só com os pedidos do cliente                                                                      |
+| 18    | Painel da Zupt no computador | Menu lateral (no celular, botão Menu); Visão geral; Lojas, Pedidos e Problemas em tabela, com busca, filtros, loja e período; Loja e Pedido em duas colunas                                                                                                |
+| 19    | Financeiro do dono           | Tela Financeiro: períodos, números, gráfico, por loja e por forma de pagamento; Baixar planilha (também em Pedidos)                                                                                                                                        |
+| 20    | Comissões                    | Fechamentos por loja e mês, situações, Marcar como recebida e Desfazer; Configurações do dono; fechamentos na Loja (lado do dono); comissões na Visão geral; frase nos Termos                                                                              |
+| 21    | Lançamentos                  | Entradas e saídas, saldo, gráfico de 6 meses, planilha e lançamentos de exemplo                                                                                                                                                                            |
+| 22    | Painel da loja no computador | Moldura nova (menu lateral; barra de baixo no celular); quadro de pedidos; Pedido em duas colunas; Configurações da loja; Formas de pagamento (com o efeito no app do cliente); som de pedido novo                                                         |
+| 23    | Financeiro da loja           | Períodos, números, gráfico, por forma de pagamento, por entregador e comissão da Zupt, com Pagar com Pix e Avisar que paguei                                                                                                                               |
+| 24    | Impressora térmica           | Tela Impressora; comanda de 58 e 80 mm; janela de impressão e ligar direto; Imprimir teste; Imprimir pedido; Imprimir ao aceitar                                                                                                                           |
+| 25    | Revisão final 3              | Todos os fluxos (F1 a F21); todos os botões das 55 telas; nenhum "Em breve"; palavras e cores; celular (360 e 320 px), computador (1366 e 1920 px) e app instalado; testes e build                                                                         |
+
+**O que consultar em cada etapa** (ler tudo antes de começar e conferir tudo no fim):
+
+| Etapa | Telas (seções 5, 7, 14.3 e 14.7)          | Regras (seções 8 e 14.8)                                                 | Fluxos                |
+| ----- | ----------------------------------------- | ------------------------------------------------------------------------ | --------------------- |
+| 16    | 9, 14, 17 a 20, 24 a 32, 34 a 39, 40 a 49 | Contas das três áreas; Lojas com dono; Dono da Zupt; Excluir minha conta | F2, F5, F11, F14, F15 |
+| 17    | 1, 13, 26, 43                             | Data completa do pedido; Pedidos de exemplo da operação; Pedido          | F1, F2                |
+| 18    | 40 a 45, 49                               | Desenho no computador (14.4); Períodos; Situação da loja; Problemas      | F11, F12, F16         |
+| 19    | 40, 43, 50                                | Financeiro; Períodos; Planilha                                           | F17                   |
+| 20    | 34, 40, 42, 51, 52                        | Comissões — fechamentos; Planilha                                        | F18                   |
+| 21    | 53                                        | Lançamentos; Planilha                                                    | F19                   |
+| 22    | 5, 6, 24 a 32, 36 a 39, 46 a 48, 54       | Desenho no computador; Formas de pagamento da loja; Som de pedido novo   | F2, F6, F9, F20       |
+| 23    | 32, 51                                    | Financeiro; Comissões — fechamentos                                      | F18                   |
+| 24    | 27, 31, 55                                | Impressora térmica                                                       | F21                   |
+| 25    | Todas (1 a 55)                            | Todas                                                                    | F1 a F21              |
+
+### 14.10 Testes da versão 4
+
+- **Automáticos** (`bun run test`), além dos que já existem: contas separadas das três áreas; lojista vê só as suas lojas; e-mail do dono; data completa e pedidos antigos; pedidos de exemplo (sempre os mesmos, números, só da loja e do dono); períodos; números do financeiro (por loja, por forma, ticket médio, cancelados); fechamentos e situações; recebimento e desfazer; lançamentos e saldo; planilha; formas de pagamento aceitas; comanda (texto, largura, sem o código de entrega, sem acentos e os comandos da impressora); as 55 telas abrem.
+- **Build** (`bun run build`) sempre passando.
+- **No navegador**: cada tela da etapa no celular (360 px e 320 px) e, nos painéis, no computador (1366 px e 1920 px).
+- **Pelo dono**: o checklist de cada etapa traz o passo a passo "Como testar" (no celular e no computador). A impressora da Etapa 24 é testada pelo dono com a impressora da loja.
+
+### 14.11 O que muda nas seções anteriores
+
+| Onde              | O que muda                                                                                                                                                                                                                                                                                                                                                            |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Seção 1, regra 10 | "Celular primeiro" e a largura de 480 px valem para o app do cliente; o Painel da loja e o Painel da Zupt seguem a seção 14.4                                                                                                                                                                                                                                         |
+| Seção 2           | Três áreas separadas, cada uma com a sua conta (14.2); cada lojista vê só as suas lojas                                                                                                                                                                                                                                                                               |
+| Seções 3 e 3.1    | A largura de celular (480 px) e a barra de baixo do Painel da Zupt valem só no celular; no computador, os dois painéis seguem a seção 14.4. O Painel da Zupt troca a barra de baixo pelo botão Menu                                                                                                                                                                   |
+| Seção 4           | Painel da loja e Painel da Zupt passam a ser áreas separadas do app do cliente, cada uma com a sua conta (14.2); entram as palavras de 14.5                                                                                                                                                                                                                           |
+| Seção 5           | 55 telas (14.3)                                                                                                                                                                                                                                                                                                                                                       |
+| Seção 6           | F2 e F6: o Painel da loja pede a conta de loja; F5: cada área tem o seu Entrar; F8: "Recomeçar" também nas Configurações do dono; F11 e F12: o dono entra pelo `/admin`                                                                                                                                                                                               |
+| Seção 7           | Telas 1, 5, 6, 9, 13, 14, 17 a 20, 24 a 27, 31, 32, 34, 35 e 40 a 45, como em 14.7                                                                                                                                                                                                                                                                                    |
+| Seção 8           | "Onde os dados ficam" (três contas), "Dados de exemplo iniciais" (conta de loja e pedidos de outros clientes), "Pedido" (data completa), "Vendas" (vira Financeiro da loja), "Dono da Zupt" (o Perfil não mostra mais o Painel da Zupt e o e-mail do dono não compra no app), "Excluir minha conta" (aparece em toda conta de cliente; as lojas são da conta de loja) |
+| Seção 9           | As Etapas 16 a 25 e a tabela "O que consultar" delas estão em 14.9                                                                                                                                                                                                                                                                                                    |
+| Seção 10          | Ganha os testes de 14.10 (também no computador: 1366 e 1920 px)                                                                                                                                                                                                                                                                                                       |
+| Seção 11          | Ganha: cobrança da comissão de verdade (Pix automático, boleto ou nota fiscal); aviso de pedido novo com o painel fechado (push); impressão pela internet, sem um aparelho da loja ligado na impressora                                                                                                                                                               |
+| Seção 12          | "Vendas por período (hoje, semana, mês) no Painel da loja e no Painel da Zupt" sai das ideias: entra nas Etapas 19 e 23. Entram três ideias novas (veja a seção 12)                                                                                                                                                                                                   |
