@@ -38,4 +38,15 @@ describe("App routing", () => {
     expect(id("/painel/brasa-do-bairro/itens/novo")).toBe("/painel/$slug_/itens_/$item");
     expect(id("/painel/brasa-do-bairro/dados")).toBe("/painel/$slug_/dados");
   });
+
+  it("matches the conversation and sales screens of Etapa 6", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const id = (path: string) => router.matchRoutes(path).at(-1)?.routeId;
+
+    expect(id("/pedido/1042/conversa")).toBe("/pedido/$numero_/conversa");
+    expect(id("/painel/brasa-do-bairro/pedido/1042/conversa")).toBe(
+      "/painel/$slug_/pedido/$numero_/conversa",
+    );
+    expect(id("/painel/brasa-do-bairro/vendas")).toBe("/painel/$slug_/vendas");
+  });
 });

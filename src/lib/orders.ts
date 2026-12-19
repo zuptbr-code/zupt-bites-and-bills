@@ -71,6 +71,8 @@ export type Order = {
   rating: Rating | null;
   problem: Problem | null;
   split?: OrderSplit;
+  /** Who placed the order, for "Ligar para o cliente". Frozen when the order is placed. */
+  customer?: { name: string; phone: string };
   /** Replaces the list of item names on the orders screen. */
   summary?: string;
   /** Title and photo of the "Seu último pedido" card. */
@@ -167,6 +169,7 @@ export function newOrder(input: {
   now: Date;
   code: string;
   split?: Split;
+  customer?: { name: string; phone: string };
 }): Order | null {
   const totals = cartTotals(input.cart);
   if (!input.cart.storeSlug || totals.count === 0) return null;
@@ -196,6 +199,7 @@ export function newOrder(input: {
     refusalReason: null,
     rating: null,
     problem: null,
+    ...(input.customer ? { customer: input.customer } : {}),
     ...(shares
       ? {
           split: {

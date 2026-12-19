@@ -8,6 +8,7 @@ import {
   appQuietButtonClass,
   useApp,
 } from "@/components/AppProvider";
+import { CallDialog } from "@/components/Chat";
 import { OrderTrack, type OrderStep } from "@/components/OrderTrack";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { useOrder } from "@/components/useOrder";
@@ -62,9 +63,10 @@ const roundButton = "flex size-12 items-center justify-center rounded-full bg-ti
 
 function OrderPage() {
   const { numero } = Route.useLoaderData();
-  const { ready, comingSoon, cancelOrder } = useApp();
+  const { ready, cancelOrder } = useApp();
   const order = useOrder(numero);
   const [askCancel, setAskCancel] = useState(false);
+  const [askCall, setAskCall] = useState(false);
 
   if (!ready) return null;
   if (!order) {
@@ -177,38 +179,50 @@ function OrderPage() {
       </div>
 
       <main className="flex-1 rounded-t-[32px] bg-card px-5 pt-5 pb-8">
-        {courier && (
-          <div className="mb-5 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
+        {/* Before a courier is chosen, the store's row opens the conversation. */}
+        <div className="mb-5 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
+          {courier ? (
             <span
               aria-hidden
               className="flex size-[54px] items-center justify-center rounded-full bg-sun text-xl font-bold"
             >
               {courier.charAt(0)}
             </span>
-            <div className="min-w-0 leading-snug">
-              <h2 className="truncate text-lg font-bold">{courier}</h2>
-              <p className="truncate text-[15px] text-muted-foreground">Entregador da loja</p>
-            </div>
-            <div className="flex gap-3">
+          ) : (
+            <span
+              aria-hidden
+              className="flex size-[54px] items-center justify-center rounded-full bg-tint-pink text-brand"
+            >
+              <Store className="size-6" strokeWidth={2} />
+            </span>
+          )}
+          <div className="min-w-0 leading-snug">
+            <h2 className="truncate text-lg font-bold">{courier ?? storeName}</h2>
+            <p className="truncate text-[15px] text-muted-foreground">
+              {courier ? "Entregador da loja" : "Loja do seu pedido"}
+            </p>
+          </div>
+          <div className="flex gap-3">
+            <Link
+              to="/pedido/$numero/conversa"
+              params={{ numero }}
+              aria-label={`Mandar mensagem para ${storeName}`}
+              className={roundButton}
+            >
+              <MessageCircle className="size-[22px]" strokeWidth={2} />
+            </Link>
+            {order.courier && (
               <button
                 type="button"
-                aria-label={`Mandar mensagem para ${courier}`}
-                onClick={comingSoon}
-                className={roundButton}
-              >
-                <MessageCircle className="size-[22px]" strokeWidth={2} />
-              </button>
-              <button
-                type="button"
-                aria-label={`Ligar para ${courier}`}
-                onClick={comingSoon}
+                aria-label={`Ligar para ${order.courier.name}`}
+                onClick={() => setAskCall(true)}
                 className={roundButton}
               >
                 <Phone className="size-[22px]" strokeWidth={2} />
               </button>
-            </div>
+            )}
           </div>
-        )}
+        </div>
 
         {situation === "entregue" ? (
           <section className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-3xl bg-tint-pink px-[18px] py-5">
@@ -292,6 +306,16 @@ function OrderPage() {
           Abrir este pedido no painel da loja
         </Link>
       </main>
+
+      {order.courier && (
+        <CallDialog
+          open={askCall}
+          onOpenChange={setAskCall}
+          title="Ligar para o entregador"
+          name={order.courier.name}
+          phone={order.courier.phone}
+        />
+      )}
 
       <AlertDialog open={askCancel} onOpenChange={setAskCancel}>
         <AlertDialogContent className={appDialogClass}>

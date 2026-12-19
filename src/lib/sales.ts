@@ -1,0 +1,61 @@
+// Nota da loja e Vendas (fonte da verdade, seção 8). Money in integer cents.
+import type { Catalog } from "./catalog";
+import { byNewest, type Order } from "./orders";
+import type { Store } from "./sample-data";
+
+/** "4,8" becomes 4.8; "Nova" (no reviews yet) becomes 0. */
+function ratingNumber(rating: string) {
+  const value = Number(rating.replace(",", "."));
+  return Number.isFinite(value) ? value : 0;
+}
+
+/** 4.8 becomes "4,8". */
+export function formatRating(value: number) {
+  return value.toFixed(1).replace(".", ",");
+}
+
+/**
+ * The store's rating: the average of the example reviews and the ratings
+ * the customers sent in the app.
+ */
+export function storeRating(
+  store: Pick<Store, "slug" | "rating" | "reviews">,
+  orders: Pick<Order, "storeSlug" | "rating">[],
+) {
+  const stars = orders
+    .filter((order) => order.storeSlug === store.slug && order.rating)
+    .map((order) => order.rating?.stars ?? 0);
+  if (stars.length === 0) return { rating: store.rating, reviews: store.reviews };
+  const reviews = store.reviews + stars.length;
+  const total =
+    ratingNumber(store.rating) * store.reviews + stars.reduce((sum, value) => sum + value, 0);
+  return { rating: formatRating(total / reviews), reviews };
+}
+
+/** The catalog as the screens show it: each store with its rating up to date. */
+export function withRatings(catalog: Catalog, orders: Order[]): Catalog {
+  if (!orders.some((order) => order.rating)) return catalog;
+  return {
+    ...catalog,
+    stores: catalog.stores.map((store) => ({ ...store, ...storeRating(store, orders) })),
+  };
+}
+
+/** The Zupt keeps 8% of the items. */
+export const ZUPT_PERCENT = 8;
+
+/** Vendas: only the store's delivered orders count. Delivery fees go to the courier. */
+export function salesOf(orders: Order[], storeSlug: string) {
+  const delivered = byNewest(
+    orders.filter((order) => order.storeSlug === storeSlug && order.status === "entregue"),
+  );
+  const itemsCents = delivered.reduce((sum, order) => sum + order.itemsCents, 0);
+  const zuptCents = Math.round((itemsCents * ZUPT_PERCENT) / 100);
+  return {
+    orders: delivered,
+    itemsCents,
+    zuptCents,
+    storeCents: itemsCents - zuptCents,
+    deliveryCents: delivered.reduce((sum, order) => sum + order.deliveryCents, 0),
+  };
+}

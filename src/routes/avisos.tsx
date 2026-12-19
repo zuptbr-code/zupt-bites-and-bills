@@ -37,6 +37,13 @@ function NoticeLink({
       </Link>
     );
   }
+  if (notice.opens === "conversa") {
+    return (
+      <Link to="/pedido/$numero/conversa" params={params} onClick={onOpen} className={className}>
+        {children}
+      </Link>
+    );
+  }
   if (notice.opens === "resumo") {
     return (
       <Link to="/pedido/$numero/resumo" params={params} onClick={onOpen} className={className}>

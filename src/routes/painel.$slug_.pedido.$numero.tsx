@@ -1,4 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { MessageCircle, Phone, Star } from "lucide-react";
 import { useState } from "react";
 
 import {
@@ -7,6 +8,7 @@ import {
   appQuietButtonClass,
   useApp,
 } from "@/components/AppProvider";
+import { CallDialog } from "@/components/Chat";
 import { boxClass } from "@/components/Field";
 import { BackIcon, ChoiceDot, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { StoreNotFound } from "@/components/Panel";
@@ -60,6 +62,7 @@ const nextAction: Partial<Record<OrderStatus, { to: OrderStatus; name: string }>
 };
 
 const sectionTitle = "text-[17px] font-bold";
+const roundButton = "flex size-12 items-center justify-center rounded-full bg-tint-mint text-brand";
 const confirmButton = `${appMainButtonClass} w-full disabled:bg-muted disabled:text-muted-foreground`;
 
 function StoreOrderPage() {
@@ -67,7 +70,7 @@ function StoreOrderPage() {
   const { ready, moveOrder, signedIn, catalog } = useApp();
   const order = useOrder(numero);
   const couriers = couriersOf(slug, catalog);
-  const [dialog, setDialog] = useState<"recusar" | "saiu" | "entregue" | null>(null);
+  const [dialog, setDialog] = useState<"recusar" | "saiu" | "entregue" | "ligar" | null>(null);
   const [reason, setReason] = useState<string | null>(null);
   const [otherReason, setOtherReason] = useState("");
   const [courierName, setCourierName] = useState(couriers[0]?.name ?? "");
@@ -97,6 +100,7 @@ function StoreOrderPage() {
     cancelado: "Cancelado pelo cliente antes de a loja aceitar.",
   };
   const refusal = reason === "Outro motivo" ? otherReason.trim() : reason;
+  const customerName = order.customer?.name ?? "Cliente";
 
   const openAction = () => {
     if (!action) return;
@@ -138,6 +142,71 @@ function StoreOrderPage() {
           >
             {finalText[order.status]}
           </p>
+        )}
+
+        <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-3xl bg-background p-[18px]">
+          <div className="min-w-0 leading-snug">
+            <h2 className={`truncate ${sectionTitle}`}>{customerName}</h2>
+            <p className="truncate text-[15px] text-muted-foreground">Cliente do pedido</p>
+          </div>
+          <div className="flex gap-3">
+            <Link
+              to="/painel/$slug/pedido/$numero/conversa"
+              params={{ slug, numero }}
+              aria-label={`Mensagens com ${customerName}`}
+              className={roundButton}
+            >
+              <MessageCircle className="size-[22px]" strokeWidth={2} />
+            </Link>
+            {order.customer && (
+              <button
+                type="button"
+                aria-label="Ligar para o cliente"
+                onClick={() => setDialog("ligar")}
+                className={roundButton}
+              >
+                <Phone className="size-[22px]" strokeWidth={2} />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {order.rating && (
+          <section className="mt-3 rounded-3xl bg-tint-pink p-[18px]">
+            <h2 className={sectionTitle}>Avaliação do cliente</h2>
+            <p
+              className="mt-1 flex items-center gap-1"
+              aria-label={`Nota ${order.rating.stars} de 5`}
+            >
+              {[1, 2, 3, 4, 5].map((value) => (
+                <Star
+                  key={value}
+                  aria-hidden
+                  className={`size-6 ${value <= (order.rating?.stars ?? 0) ? "fill-rating text-rating" : "text-muted-foreground/40"}`}
+                />
+              ))}
+            </p>
+            {order.rating.comment && (
+              <p className="mt-1.5 text-base break-words">“{order.rating.comment}”</p>
+            )}
+          </section>
+        )}
+
+        {order.problem && (
+          <section className="mt-3 rounded-3xl bg-tint-pink p-[18px]">
+            <h2 className={sectionTitle}>Problema relatado</h2>
+            <p className="mt-0.5 text-base font-semibold">{order.problem.reason}</p>
+            {order.problem.text && (
+              <p className="mt-1 text-base break-words">{order.problem.text}</p>
+            )}
+            {order.problem.photo && (
+              <img
+                src={order.problem.photo}
+                alt="Foto enviada pelo cliente"
+                className="mt-3 max-h-56 w-full rounded-[16px] object-cover"
+              />
+            )}
+          </section>
         )}
 
         <h2 className={`mt-5 ${sectionTitle}`}>Itens</h2>
@@ -233,6 +302,16 @@ function StoreOrderPage() {
             </button>
           )}
         </div>
+      )}
+
+      {order.customer && (
+        <CallDialog
+          open={dialog === "ligar"}
+          onOpenChange={(open) => !open && setDialog(null)}
+          title="Ligar para o cliente"
+          name={order.customer.name}
+          phone={order.customer.phone}
+        />
       )}
 
       <AlertDialog open={dialog === "recusar"} onOpenChange={(open) => !open && setDialog(null)}>

@@ -33,11 +33,14 @@ import { Route as PerfilEditarRouteImport } from './routes/perfil_.editar'
 import { Route as LojaSlugItemIdRouteImport } from './routes/loja.$slug_.$itemId'
 import { Route as PainelSlugDadosRouteImport } from './routes/painel.$slug_.dados'
 import { Route as PainelSlugItensRouteImport } from './routes/painel.$slug_.itens'
+import { Route as PainelSlugVendasRouteImport } from './routes/painel.$slug_.vendas'
 import { Route as PedidoNumeroAvaliarRouteImport } from './routes/pedido.$numero_.avaliar'
+import { Route as PedidoNumeroConversaRouteImport } from './routes/pedido.$numero_.conversa'
 import { Route as PedidoNumeroProblemaRouteImport } from './routes/pedido.$numero_.problema'
 import { Route as PedidoNumeroResumoRouteImport } from './routes/pedido.$numero_.resumo'
 import { Route as PainelSlugItensItemRouteImport } from './routes/painel.$slug_.itens_.$item'
 import { Route as PainelSlugPedidoNumeroRouteImport } from './routes/painel.$slug_.pedido.$numero'
+import { Route as PainelSlugPedidoNumeroConversaRouteImport } from './routes/painel.$slug_.pedido.$numero_.conversa'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -159,9 +162,19 @@ const PainelSlugItensRoute = PainelSlugItensRouteImport.update({
   path: '/painel/$slug/itens',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PainelSlugVendasRoute = PainelSlugVendasRouteImport.update({
+  id: '/painel/$slug_/vendas',
+  path: '/painel/$slug/vendas',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PedidoNumeroAvaliarRoute = PedidoNumeroAvaliarRouteImport.update({
   id: '/pedido/$numero_/avaliar',
   path: '/pedido/$numero/avaliar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PedidoNumeroConversaRoute = PedidoNumeroConversaRouteImport.update({
+  id: '/pedido/$numero_/conversa',
+  path: '/pedido/$numero/conversa',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PedidoNumeroProblemaRoute = PedidoNumeroProblemaRouteImport.update({
@@ -184,6 +197,12 @@ const PainelSlugPedidoNumeroRoute = PainelSlugPedidoNumeroRouteImport.update({
   path: '/painel/$slug/pedido/$numero',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PainelSlugPedidoNumeroConversaRoute =
+  PainelSlugPedidoNumeroConversaRouteImport.update({
+    id: '/painel/$slug_/pedido/$numero_/conversa',
+    path: '/painel/$slug/pedido/$numero/conversa',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -210,11 +229,14 @@ export interface FileRoutesByFullPath {
   '/loja/$slug/$itemId': typeof LojaSlugItemIdRoute
   '/painel/$slug/dados': typeof PainelSlugDadosRoute
   '/painel/$slug/itens': typeof PainelSlugItensRoute
+  '/painel/$slug/vendas': typeof PainelSlugVendasRoute
   '/pedido/$numero/avaliar': typeof PedidoNumeroAvaliarRoute
+  '/pedido/$numero/conversa': typeof PedidoNumeroConversaRoute
   '/pedido/$numero/problema': typeof PedidoNumeroProblemaRoute
   '/pedido/$numero/resumo': typeof PedidoNumeroResumoRoute
   '/painel/$slug/itens/$item': typeof PainelSlugItensItemRoute
   '/painel/$slug/pedido/$numero': typeof PainelSlugPedidoNumeroRoute
+  '/painel/$slug/pedido/$numero/conversa': typeof PainelSlugPedidoNumeroConversaRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -241,11 +263,14 @@ export interface FileRoutesByTo {
   '/loja/$slug/$itemId': typeof LojaSlugItemIdRoute
   '/painel/$slug/dados': typeof PainelSlugDadosRoute
   '/painel/$slug/itens': typeof PainelSlugItensRoute
+  '/painel/$slug/vendas': typeof PainelSlugVendasRoute
   '/pedido/$numero/avaliar': typeof PedidoNumeroAvaliarRoute
+  '/pedido/$numero/conversa': typeof PedidoNumeroConversaRoute
   '/pedido/$numero/problema': typeof PedidoNumeroProblemaRoute
   '/pedido/$numero/resumo': typeof PedidoNumeroResumoRoute
   '/painel/$slug/itens/$item': typeof PainelSlugItensItemRoute
   '/painel/$slug/pedido/$numero': typeof PainelSlugPedidoNumeroRoute
+  '/painel/$slug/pedido/$numero/conversa': typeof PainelSlugPedidoNumeroConversaRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -273,11 +298,14 @@ export interface FileRoutesById {
   '/loja/$slug_/$itemId': typeof LojaSlugItemIdRoute
   '/painel/$slug_/dados': typeof PainelSlugDadosRoute
   '/painel/$slug_/itens': typeof PainelSlugItensRoute
+  '/painel/$slug_/vendas': typeof PainelSlugVendasRoute
   '/pedido/$numero_/avaliar': typeof PedidoNumeroAvaliarRoute
+  '/pedido/$numero_/conversa': typeof PedidoNumeroConversaRoute
   '/pedido/$numero_/problema': typeof PedidoNumeroProblemaRoute
   '/pedido/$numero_/resumo': typeof PedidoNumeroResumoRoute
   '/painel/$slug_/itens_/$item': typeof PainelSlugItensItemRoute
   '/painel/$slug_/pedido/$numero': typeof PainelSlugPedidoNumeroRoute
+  '/painel/$slug_/pedido/$numero_/conversa': typeof PainelSlugPedidoNumeroConversaRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -306,11 +334,14 @@ export interface FileRouteTypes {
     | '/loja/$slug/$itemId'
     | '/painel/$slug/dados'
     | '/painel/$slug/itens'
+    | '/painel/$slug/vendas'
     | '/pedido/$numero/avaliar'
+    | '/pedido/$numero/conversa'
     | '/pedido/$numero/problema'
     | '/pedido/$numero/resumo'
     | '/painel/$slug/itens/$item'
     | '/painel/$slug/pedido/$numero'
+    | '/painel/$slug/pedido/$numero/conversa'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -337,11 +368,14 @@ export interface FileRouteTypes {
     | '/loja/$slug/$itemId'
     | '/painel/$slug/dados'
     | '/painel/$slug/itens'
+    | '/painel/$slug/vendas'
     | '/pedido/$numero/avaliar'
+    | '/pedido/$numero/conversa'
     | '/pedido/$numero/problema'
     | '/pedido/$numero/resumo'
     | '/painel/$slug/itens/$item'
     | '/painel/$slug/pedido/$numero'
+    | '/painel/$slug/pedido/$numero/conversa'
   id:
     | '__root__'
     | '/'
@@ -368,11 +402,14 @@ export interface FileRouteTypes {
     | '/loja/$slug_/$itemId'
     | '/painel/$slug_/dados'
     | '/painel/$slug_/itens'
+    | '/painel/$slug_/vendas'
     | '/pedido/$numero_/avaliar'
+    | '/pedido/$numero_/conversa'
     | '/pedido/$numero_/problema'
     | '/pedido/$numero_/resumo'
     | '/painel/$slug_/itens_/$item'
     | '/painel/$slug_/pedido/$numero'
+    | '/painel/$slug_/pedido/$numero_/conversa'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -400,11 +437,14 @@ export interface RootRouteChildren {
   LojaSlugItemIdRoute: typeof LojaSlugItemIdRoute
   PainelSlugDadosRoute: typeof PainelSlugDadosRoute
   PainelSlugItensRoute: typeof PainelSlugItensRoute
+  PainelSlugVendasRoute: typeof PainelSlugVendasRoute
   PedidoNumeroAvaliarRoute: typeof PedidoNumeroAvaliarRoute
+  PedidoNumeroConversaRoute: typeof PedidoNumeroConversaRoute
   PedidoNumeroProblemaRoute: typeof PedidoNumeroProblemaRoute
   PedidoNumeroResumoRoute: typeof PedidoNumeroResumoRoute
   PainelSlugItensItemRoute: typeof PainelSlugItensItemRoute
   PainelSlugPedidoNumeroRoute: typeof PainelSlugPedidoNumeroRoute
+  PainelSlugPedidoNumeroConversaRoute: typeof PainelSlugPedidoNumeroConversaRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -577,11 +617,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PainelSlugItensRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/painel/$slug_/vendas': {
+      id: '/painel/$slug_/vendas'
+      path: '/painel/$slug/vendas'
+      fullPath: '/painel/$slug/vendas'
+      preLoaderRoute: typeof PainelSlugVendasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/pedido/$numero_/avaliar': {
       id: '/pedido/$numero_/avaliar'
       path: '/pedido/$numero/avaliar'
       fullPath: '/pedido/$numero/avaliar'
       preLoaderRoute: typeof PedidoNumeroAvaliarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pedido/$numero_/conversa': {
+      id: '/pedido/$numero_/conversa'
+      path: '/pedido/$numero/conversa'
+      fullPath: '/pedido/$numero/conversa'
+      preLoaderRoute: typeof PedidoNumeroConversaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pedido/$numero_/problema': {
@@ -612,6 +666,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PainelSlugPedidoNumeroRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/painel/$slug_/pedido/$numero_/conversa': {
+      id: '/painel/$slug_/pedido/$numero_/conversa'
+      path: '/painel/$slug/pedido/$numero/conversa'
+      fullPath: '/painel/$slug/pedido/$numero/conversa'
+      preLoaderRoute: typeof PainelSlugPedidoNumeroConversaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -640,11 +701,14 @@ const rootRouteChildren: RootRouteChildren = {
   LojaSlugItemIdRoute: LojaSlugItemIdRoute,
   PainelSlugDadosRoute: PainelSlugDadosRoute,
   PainelSlugItensRoute: PainelSlugItensRoute,
+  PainelSlugVendasRoute: PainelSlugVendasRoute,
   PedidoNumeroAvaliarRoute: PedidoNumeroAvaliarRoute,
+  PedidoNumeroConversaRoute: PedidoNumeroConversaRoute,
   PedidoNumeroProblemaRoute: PedidoNumeroProblemaRoute,
   PedidoNumeroResumoRoute: PedidoNumeroResumoRoute,
   PainelSlugItensItemRoute: PainelSlugItensItemRoute,
   PainelSlugPedidoNumeroRoute: PainelSlugPedidoNumeroRoute,
+  PainelSlugPedidoNumeroConversaRoute: PainelSlugPedidoNumeroConversaRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

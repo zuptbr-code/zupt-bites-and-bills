@@ -35,6 +35,7 @@ import {
   type Split,
 } from "@/lib/cart";
 import {
+  clockTime,
   moveOrder as moveOrderRule,
   newDeliveryCode,
   newOrder,
@@ -73,6 +74,14 @@ import {
   type StoreForm,
 } from "@/lib/catalog";
 import { cleanProfile, type Profile } from "@/lib/validation";
+import {
+  messageNotice,
+  sendMessage as sendMessageRule,
+  type ChatMessage,
+  type Chats,
+  type ChatSide,
+} from "@/lib/chat";
+import { withRatings } from "@/lib/sales";
 
 export type { Rating } from "@/lib/orders";
 
@@ -99,8 +108,11 @@ type AppValue = {
     extra?: { courier?: Courier; reason?: string; code?: string },
   ) => boolean;
   rate: (orderNumber: string, rating: Rating) => void;
+  /** Conversa com a loja / com o cliente, by order number. */
+  chats: Chats;
+  /** Sends a message in the order's conversation; false when it cannot go. */
+  sendMessage: (orderNumber: string, from: ChatSide, text: string) => boolean;
   reportProblem: (orderNumber: string, problem: Problem) => void;
-  comingSoon: () => void;
   notify: (title: string, text: string) => void;
   addresses: Address[];
   address: Address | undefined;
@@ -132,7 +144,7 @@ type AppValue = {
   setFriendUnits: (itemId: string, friendId: string, qty: number) => void;
   setFriendPaid: (friendId: string, paid: boolean) => void;
   clearSplit: () => void;
-  /** Stores, items and couriers as the stores edit them (seção 8, F6). */
+  /** Stores, items and couriers as the stores edit them (seção 8, F6), with each rating up to date. */
   catalog: Catalog;
   setStoreOpen: (slug: string, open: boolean) => void;
   /** Saves "Dados da loja"; false when a field is wrong. */
@@ -172,6 +184,7 @@ type Saved = {
   favorites: string[];
   split: Split;
   catalog: Catalog;
+  chats: Chats;
 };
 
 function initialState(): Saved {
@@ -190,6 +203,7 @@ function initialState(): Saved {
     favorites: [],
     split: noSplit,
     catalog: sampleCatalog,
+    chats: {},
   };
 }
 
@@ -352,8 +366,24 @@ function readState(): Saved {
     }
     const cartSaved = replaceCart(entries);
 
+    const chats: Chats = {};
+    for (const [orderNumber, list] of Object.entries(loose<string>(raw.chats) ?? {})) {
+      if (!Array.isArray(list) || !orders.some((order) => order.number === orderNumber)) continue;
+      chats[orderNumber] = list.filter((value): value is ChatMessage => {
+        const message = loose<keyof ChatMessage>(value);
+        return (
+          message !== null &&
+          typeof message.id === "string" &&
+          (message.from === "cliente" || message.from === "loja") &&
+          typeof message.text === "string" &&
+          typeof message.time === "string"
+        );
+      });
+    }
+
     return {
       catalog,
+      chats,
       split: fitSplit({ friends, units }, cartSaved),
       cart: cartSaved,
       notes,
@@ -375,8 +405,6 @@ function readState(): Saved {
   }
 }
 
-const comingSoonNotice = { title: "Em breve", text: "Estamos preparando esta novidade para você." };
-
 const dialogClass =
   "w-[calc(100%-40px)] max-w-[360px] gap-5 rounded-3xl border-0 bg-card p-6 shadow-none sm:rounded-3xl";
 const mainButtonClass =
@@ -391,7 +419,7 @@ export const appQuietButtonClass = quietButtonClass;
 export function AppProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [state, setState] = useState<Saved>(initialState);
-  const [notice, setNotice] = useState(comingSoonNotice);
+  const [notice, setNotice] = useState({ title: "", text: "" });
   const [noticeOpen, setNoticeOpen] = useState(false);
   const [pending, setPending] = useState<{ entries: CartEntry[]; onDone?: () => void } | null>(
     null,
@@ -410,9 +438,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     signedIn,
     favorites,
     split,
-    catalog,
+    catalog: savedCatalog,
+    chats,
   } = state;
 
+  // The ratings the customers send update the store's rating (seção 8).
+  const catalog = useMemo(() => withRatings(savedCatalog, orders), [savedCatalog, orders]);
   // Every rule in src/lib reads the catalog the screens show.
   setCurrentCatalog(catalog);
 
@@ -504,6 +535,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       now: new Date(),
       code: newDeliveryCode(),
       split,
+      customer: { name: profile.name, phone: profile.phone },
     });
     if (!order) return null;
     setState((current) => ({
@@ -514,7 +546,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       split: noSplit,
     }));
     return order.number;
-  }, [signedIn, cart, notes, address, payment, orders, split, catalog]);
+  }, [signedIn, cart, notes, address, payment, orders, split, catalog, profile]);
 
   const updateOrder = useCallback(
     (orderNumber: string, change: (order: Order) => Order | null) => {
@@ -581,14 +613,35 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [updateOrder],
   );
 
+  const sendMessage = useCallback(
+    (orderNumber: string, from: ChatSide, text: string) => {
+      const order = orders.find((item) => item.number === orderNumber);
+      if (!order) return false;
+      const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      const next = sendMessageRule(chats, order, from, text, clockTime(new Date()), id);
+      const sent = next?.[orderNumber]?.at(-1);
+      if (!next || !sent) return false;
+      // The customer gets a notice when the store writes.
+      const notice =
+        from === "loja"
+          ? messageNotice(orderNumber, getStore(order.storeSlug)?.name ?? "a loja", sent)
+          : null;
+      setState((current) => ({
+        ...current,
+        chats: next,
+        ...(notice
+          ? { notices: [notice, ...current.notices], unread: [notice.id, ...current.unread] }
+          : {}),
+      }));
+      return true;
+    },
+    [orders, chats],
+  );
+
   const notify = useCallback((title: string, text: string) => {
     setNotice({ title, text });
     setNoticeOpen(true);
   }, []);
-  const comingSoon = useCallback(
-    () => notify(comingSoonNotice.title, comingSoonNotice.text),
-    [notify],
-  );
 
   const chooseAddress = useCallback(
     (id: string) => setState((current) => ({ ...current, addressId: id })),
@@ -690,6 +743,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setState((current) => ({ ...current, split: noSplit }));
   }, []);
 
+  // Store changes start from the saved catalog, never from the one with the ratings worked out.
   const changeCatalog = useCallback((change: (current: Catalog) => Catalog) => {
     setState((current) => ({ ...current, catalog: change(current.catalog) }));
   }, []);
@@ -700,32 +754,32 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
   const saveStore = useCallback(
     (slug: string, form: StoreForm, couriers: Courier[]) => {
-      const next = saveStoreRule(catalog, slug, form, couriers);
+      const next = saveStoreRule(savedCatalog, slug, form, couriers);
       if (!next) return false;
       changeCatalog(() => next);
       return true;
     },
-    [catalog, changeCatalog],
+    [savedCatalog, changeCatalog],
   );
   const createStore = useCallback(
     (form: StoreForm) => {
-      const made = createStoreRule(catalog, form);
+      const made = createStoreRule(savedCatalog, form);
       if (!made) return null;
       setCurrentCatalog(made.catalog);
       changeCatalog(() => made.catalog);
       return made.slug;
     },
-    [catalog, changeCatalog],
+    [savedCatalog, changeCatalog],
   );
   const saveItem = useCallback(
     (slug: string, itemId: string | null, form: ItemForm) => {
-      const saved = saveItemRule(catalog, slug, itemId, form);
+      const saved = saveItemRule(savedCatalog, slug, itemId, form);
       if (!saved) return null;
       setCurrentCatalog(saved.catalog);
       changeCatalog(() => saved.catalog);
       return saved.id;
     },
-    [catalog, changeCatalog],
+    [savedCatalog, changeCatalog],
   );
   const setItemAvailable = useCallback(
     (itemId: string, available: boolean) =>
@@ -757,8 +811,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       cancelOrder,
       moveOrder,
       rate,
+      chats,
+      sendMessage,
       reportProblem,
-      comingSoon,
       notify,
       addresses,
       address,
@@ -809,8 +864,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       cancelOrder,
       moveOrder,
       rate,
+      chats,
+      sendMessage,
       reportProblem,
-      comingSoon,
       notify,
       addresses,
       address,

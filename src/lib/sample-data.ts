@@ -236,6 +236,13 @@ export const sampleCouriers: Record<string, Courier[]> = {
   "mercado-sol": [{ name: "Carlos", phone: "(35) 99655-7788" }],
 };
 
+// EXEMPLO: the example account the app starts in (also used by "Entrar com Google").
+export const customer: Profile = {
+  name: "Marina",
+  phone: "(35) 90000-0000",
+  email: "marina@exemplo.com",
+};
+
 // EXEMPLO: the orders the app starts with. 1042 is on its way; the others were delivered.
 export const sampleOrders: Order[] = [
   {
@@ -261,6 +268,7 @@ export const sampleOrders: Order[] = [
     refusalReason: null,
     rating: null,
     problem: null,
+    customer: { name: customer.name, phone: customer.phone },
   },
   {
     number: "1031",
@@ -284,6 +292,7 @@ export const sampleOrders: Order[] = [
     refusalReason: null,
     rating: null,
     problem: null,
+    customer: { name: customer.name, phone: customer.phone },
     cardTitle: "Clássico e batata",
     cardPhoto: photos.hamburguerBatata,
   },
@@ -306,6 +315,7 @@ export const sampleOrders: Order[] = [
     refusalReason: null,
     rating: null,
     problem: null,
+    customer: { name: customer.name, phone: customer.phone },
   },
   {
     number: "1017",
@@ -330,16 +340,10 @@ export const sampleOrders: Order[] = [
     refusalReason: null,
     rating: null,
     problem: null,
+    customer: { name: customer.name, phone: customer.phone },
     summary: "6 itens de mercado",
   },
 ];
-
-// EXEMPLO: the example account the app starts in (also used by "Entrar com Google").
-export const customer: Profile = {
-  name: "Marina",
-  phone: "(35) 90000-0000",
-  email: "marina@exemplo.com",
-};
 
 export type Address = {
   id: string;
@@ -383,7 +387,7 @@ export type Notice = {
   text: string;
   when: string;
   icon: "z" | "star";
-  opens: "pedido" | "avaliar" | "resumo";
+  opens: "pedido" | "avaliar" | "resumo" | "conversa";
   orderNumber: string;
   unread: boolean;
 };

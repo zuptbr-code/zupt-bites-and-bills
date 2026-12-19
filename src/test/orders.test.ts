@@ -253,7 +253,9 @@ describe("pedido com conta rachada", () => {
       now: at("20:05"),
       code: "0457",
       split,
+      customer: { name: "Marina", phone: "(35) 90000-0000" },
     });
+    expect(order?.customer).toEqual({ name: "Marina", phone: "(35) 90000-0000" });
     expect(order?.split).toEqual({
       people: [
         { name: "Você", totalCents: 3785, paid: false },

@@ -13,7 +13,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 3     | Conta e perfil           | feita e publicada em 19/12/2026 |
 | 4     | Rache a conta            | feita e publicada em 19/12/2026 |
 | 5     | Itens e dados da loja    | feita e publicada em 19/12/2026 |
-| 6     | Conversa, notas e vendas | a fazer                         |
+| 6     | Conversa, notas e vendas | feita e publicada em 19/12/2026 |
 | 7     | Revisão final            | a fazer                         |
 
 ---
@@ -155,11 +155,11 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 
 ## Etapa 6 — Conversa, notas e vendas
 
-- [ ] 6.1 Conversa com a loja (cliente) e com o cliente (loja): mensagens prontas, texto livre e somente leitura depois do fim; aviso de mensagem nova para o cliente
-- [ ] 6.2 Ligar: janela com o celular do entregador (cliente) e do cliente (loja), com o botão "Ligar"
-- [ ] 6.3 Avaliação e problema relatado aparecem no Pedido (lado da loja); nota da loja atualizada (com teste)
-- [ ] 6.4 Vendas: resumo (entregues, itens, parte da loja, parte da Zupt 8%, taxas do entregador) e lista; aba Vendas na barra do painel
-- [ ] Testes e build passando; telas conferidas no tamanho de celular
+- [x] 6.1 Conversa com a loja (cliente) e com o cliente (loja): mensagens prontas, texto livre e somente leitura depois do fim; aviso de mensagem nova para o cliente
+- [x] 6.2 Ligar: janela com o celular do entregador (cliente) e do cliente (loja), com o botão "Ligar"
+- [x] 6.3 Avaliação e problema relatado aparecem no Pedido (lado da loja); nota da loja atualizada (com teste)
+- [x] 6.4 Vendas: resumo (entregues, itens, parte da loja, parte da Zupt 8%, taxas do entregador) e lista; aba Vendas na barra do painel
+- [x] Testes e build passando; telas conferidas no tamanho de celular
 
 **Como testar no celular:**
 
@@ -238,3 +238,15 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
   - loja nova sem avaliação mostra "Nova no Zupt, ainda sem avaliações";
   - sem entregador cadastrado, a janela "Quem vai entregar?" manda cadastrar um em Dados da loja.
 - Achado da Etapa 5: o celular do entregador novo aparecia sem a formatação antes de tocar em Salvar; agora já entra formatado.
+- 19/12/2026 — Etapa 6 feita na branch `etapa-6` e publicada na `main`:
+  - 76 testes automáticos passando (entraram os da conversa, da nota da loja, de Vendas, do celular de quem pediu e das rotas novas); build passando; lint sem erros nos arquivos da etapa;
+  - conferência no tamanho de celular: 39 de 39 itens funcionando (conversa dos dois lados, mensagens prontas, texto livre, só leitura depois do fim, aviso "Nova mensagem de [loja]", Ligar dos dois lados, avaliação e problema no painel, nota da loja, Vendas com a aba nova), e nenhuma tela passa da largura num celular de 360 px;
+  - os roteiros das Etapas 2, 3, 4 e 5 rodaram de novo e continuam passando (28, 47, 39 e 51; no da Etapa 5, a barra do painel agora tem também Vendas);
+  - saíram os dois últimos "Em breve" (Mensagem e Ligar) e a janela "Em breve" deixou de existir no código.
+- Decisões da Etapa 6 (dentro do que o plano pede):
+  - a conversa começa vazia (o plano não traz mensagens de exemplo) e fica guardada na aba, como o resto;
+  - enquanto o pedido não tem entregador, a linha do acompanhamento mostra a loja, só com o botão de mensagem; o Ligar aparece quando há entregador (é o celular dele que a janela mostra);
+  - o pedido guarda o nome e o celular de quem pediu, para o "Ligar para o cliente"; os pedidos de exemplo são da Marina;
+  - a nota da loja é a média das avaliações de exemplo com as notas enviadas no app, com uma casa depois da vírgula; o número de avaliações sobe a cada nota;
+  - Vendas calcula os 8% da Zupt sobre o total dos itens e arredonda para o centavo mais próximo; a lista mostra cada pedido entregue com o valor dos itens e a taxa de entrega.
+- Para a Etapa 7: nos pedidos de exemplo já entregues, o Pedido (lado da loja) mostra "Entregue às —.", porque eles não têm horário guardado (vem de antes desta etapa).

@@ -1,16 +1,17 @@
 import { Link } from "@tanstack/react-router";
-import { ClipboardList, Store as StoreIcon, UtensilsCrossed } from "lucide-react";
+import { ClipboardList, Store as StoreIcon, UtensilsCrossed, Wallet } from "lucide-react";
 
 import { useApp } from "@/components/AppProvider";
 import { ScreenNotFound } from "@/components/ScreenMessage";
 import type { Store } from "@/lib/sample-data";
 
-type PanelTab = "pedidos" | "itens" | "dados";
+type PanelTab = "pedidos" | "itens" | "dados" | "vendas";
 
 const panelTabs = [
   { id: "pedidos", to: "/painel/$slug", name: "Pedidos", icon: ClipboardList },
   { id: "itens", to: "/painel/$slug/itens", name: "Itens", icon: UtensilsCrossed },
   { id: "dados", to: "/painel/$slug/dados", name: "Dados", icon: StoreIcon },
+  { id: "vendas", to: "/painel/$slug/vendas", name: "Vendas", icon: Wallet },
 ] as const;
 
 /** The bottom bar of the store panel (fonte da verdade, Tela 26). */
@@ -18,7 +19,7 @@ export function PanelNav({ slug, active }: { slug: string; active: PanelTab }) {
   return (
     <nav
       aria-label="Menu da loja"
-      className="fixed bottom-0 left-1/2 z-20 grid w-full max-w-[480px] -translate-x-1/2 grid-cols-3 border-t border-border bg-card px-2 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]"
+      className="fixed bottom-0 left-1/2 z-20 grid w-full max-w-[480px] -translate-x-1/2 grid-cols-4 border-t border-border bg-card px-2 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]"
     >
       {panelTabs.map(({ id, to, name, icon: Icon }) => {
         const current = id === active;
