@@ -20,8 +20,10 @@ import { Route as FavoritosRouteImport } from './routes/favoritos'
 import { Route as PagamentoRouteImport } from './routes/pagamento'
 import { Route as PedidosRouteImport } from './routes/pedidos'
 import { Route as PerfilRouteImport } from './routes/perfil'
+import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as RacharRouteImport } from './routes/rachar'
 import { Route as SacolaRouteImport } from './routes/sacola'
+import { Route as TermosRouteImport } from './routes/termos'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminLojasRouteImport } from './routes/admin.lojas'
 import { Route as AdminPedidosRouteImport } from './routes/admin.pedidos'
@@ -108,6 +110,11 @@ const PerfilRoute = PerfilRouteImport.update({
   path: '/perfil',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacidadeRoute = PrivacidadeRouteImport.update({
+  id: '/privacidade',
+  path: '/privacidade',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RacharRoute = RacharRouteImport.update({
   id: '/rachar',
   path: '/rachar',
@@ -116,6 +123,11 @@ const RacharRoute = RacharRouteImport.update({
 const SacolaRoute = SacolaRouteImport.update({
   id: '/sacola',
   path: '/sacola',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermosRoute = TermosRouteImport.update({
+  id: '/termos',
+  path: '/termos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -282,8 +294,10 @@ export interface FileRoutesByFullPath {
   '/pagamento': typeof PagamentoRoute
   '/pedidos': typeof PedidosRoute
   '/perfil': typeof PerfilRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/rachar': typeof RacharRoute
   '/sacola': typeof SacolaRoute
+  '/termos': typeof TermosRoute
   '/admin/lojas': typeof AdminLojasRoute
   '/admin/pedidos': typeof AdminPedidosRoute
   '/admin/problemas': typeof AdminProblemasRoute
@@ -327,8 +341,10 @@ export interface FileRoutesByTo {
   '/pagamento': typeof PagamentoRoute
   '/pedidos': typeof PedidosRoute
   '/perfil': typeof PerfilRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/rachar': typeof RacharRoute
   '/sacola': typeof SacolaRoute
+  '/termos': typeof TermosRoute
   '/admin/lojas': typeof AdminLojasRoute
   '/admin/pedidos': typeof AdminPedidosRoute
   '/admin/problemas': typeof AdminProblemasRoute
@@ -373,8 +389,10 @@ export interface FileRoutesById {
   '/pagamento': typeof PagamentoRoute
   '/pedidos': typeof PedidosRoute
   '/perfil': typeof PerfilRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/rachar': typeof RacharRoute
   '/sacola': typeof SacolaRoute
+  '/termos': typeof TermosRoute
   '/admin/lojas': typeof AdminLojasRoute
   '/admin/pedidos': typeof AdminPedidosRoute
   '/admin/problemas': typeof AdminProblemasRoute
@@ -420,8 +438,10 @@ export interface FileRouteTypes {
     | '/pagamento'
     | '/pedidos'
     | '/perfil'
+    | '/privacidade'
     | '/rachar'
     | '/sacola'
+    | '/termos'
     | '/admin/lojas'
     | '/admin/pedidos'
     | '/admin/problemas'
@@ -465,8 +485,10 @@ export interface FileRouteTypes {
     | '/pagamento'
     | '/pedidos'
     | '/perfil'
+    | '/privacidade'
     | '/rachar'
     | '/sacola'
+    | '/termos'
     | '/admin/lojas'
     | '/admin/pedidos'
     | '/admin/problemas'
@@ -510,8 +532,10 @@ export interface FileRouteTypes {
     | '/pagamento'
     | '/pedidos'
     | '/perfil'
+    | '/privacidade'
     | '/rachar'
     | '/sacola'
+    | '/termos'
     | '/admin/lojas'
     | '/admin/pedidos'
     | '/admin/problemas'
@@ -556,8 +580,10 @@ export interface RootRouteChildren {
   PagamentoRoute: typeof PagamentoRoute
   PedidosRoute: typeof PedidosRoute
   PerfilRoute: typeof PerfilRoute
+  PrivacidadeRoute: typeof PrivacidadeRoute
   RacharRoute: typeof RacharRoute
   SacolaRoute: typeof SacolaRoute
+  TermosRoute: typeof TermosRoute
   AdminLojasRoute: typeof AdminLojasRoute
   AdminPedidosRoute: typeof AdminPedidosRoute
   AdminProblemasRoute: typeof AdminProblemasRoute
@@ -669,6 +695,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PerfilRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacidade': {
+      id: '/privacidade'
+      path: '/privacidade'
+      fullPath: '/privacidade'
+      preLoaderRoute: typeof PrivacidadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/rachar': {
       id: '/rachar'
       path: '/rachar'
@@ -681,6 +714,13 @@ declare module '@tanstack/react-router' {
       path: '/sacola'
       fullPath: '/sacola'
       preLoaderRoute: typeof SacolaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/termos': {
+      id: '/termos'
+      path: '/termos'
+      fullPath: '/termos'
+      preLoaderRoute: typeof TermosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -908,8 +948,10 @@ const rootRouteChildren: RootRouteChildren = {
   PagamentoRoute: PagamentoRoute,
   PedidosRoute: PedidosRoute,
   PerfilRoute: PerfilRoute,
+  PrivacidadeRoute: PrivacidadeRoute,
   RacharRoute: RacharRoute,
   SacolaRoute: SacolaRoute,
+  TermosRoute: TermosRoute,
   AdminLojasRoute: AdminLojasRoute,
   AdminPedidosRoute: AdminPedidosRoute,
   AdminProblemasRoute: AdminProblemasRoute,

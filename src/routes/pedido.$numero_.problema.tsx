@@ -7,7 +7,7 @@ import { boxClass } from "@/components/Field";
 import { PhotoError } from "@/components/PhotoUpload";
 import { BackIcon, ChoiceDot, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
-import { useOrder } from "@/components/useOrder";
+import { useMyOrder } from "@/components/useOrder";
 import { pageHead } from "@/lib/head";
 import { isActive } from "@/lib/orders";
 import { deviceStore, roomFor } from "@/lib/storage";
@@ -30,7 +30,7 @@ function ProblemPage() {
   const [photoError, setPhotoError] = useState("");
   const [sent, setSent] = useState(false);
   const { ready, reportProblem } = useApp();
-  const order = useOrder(numero);
+  const order = useMyOrder(numero);
   const inProgress = order ? isActive(order) : false;
 
   if (!ready) return null;

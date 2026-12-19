@@ -21,7 +21,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 11    | A loja como site próprio            | feita e publicada em 19/12/2026 |
 | 12    | Painel da Zupt: lojas               | feita e publicada em 19/12/2026 |
 | 13    | Painel da Zupt: pedidos e problemas | feita e publicada em 19/12/2026 |
-| 14    | Conta e privacidade                 | a fazer                         |
+| 14    | Conta e privacidade                 | feita e publicada em 19/12/2026 |
 | 15    | Revisão final 2                     | a fazer                         |
 
 ---
@@ -296,11 +296,11 @@ Antes de cada uma, ler a linha da etapa e a tabela "O que consultar" na seção 
 
 ## Etapa 14 — Conta e privacidade
 
-- [ ] 14.1 Termos de uso e Política de privacidade com os tópicos da seção 8 e o aviso de texto provisório
-- [ ] 14.2 Criar conta exige a caixinha do aceite; frase do Google no Entrar; links na Ajuda
-- [ ] 14.3 Excluir minha conta: não exclui com pedido em andamento; janela de confirmação; apaga os dados; os pedidos ficam com as lojas como "Cliente", sem celular, e somem de Pedidos; abre Entrar com "Sua conta foi excluída."
-- [ ] 14.4 Depois de excluir: Entrar usa a conta de exemplo; Criar conta cria uma conta nova
-- [ ] Testes e build passando; telas conferidas no tamanho de celular
+- [x] 14.1 Termos de uso e Política de privacidade com os tópicos da seção 8 e o aviso de texto provisório
+- [x] 14.2 Criar conta exige a caixinha do aceite; frase do Google no Entrar; links na Ajuda
+- [x] 14.3 Excluir minha conta: não exclui com pedido em andamento; janela de confirmação; apaga os dados; os pedidos ficam com as lojas como "Cliente", sem celular, e somem de Pedidos; abre Entrar com "Sua conta foi excluída."
+- [x] 14.4 Depois de excluir: Entrar usa a conta de exemplo; Criar conta cria uma conta nova
+- [x] Testes e build passando; telas conferidas no tamanho de celular
 
 **Como testar no celular:**
 
@@ -510,3 +510,19 @@ A partir da Etapa 9, também (conferido por último na Etapa 9, em 19/12/2026):
   - a janela Responder diz "O cliente recebe a resposta pelo sininho. Depois de enviada, ela não muda mais.", e o botão "Enviar resposta" usa a cor principal (não é uma das ações que pedem o vermelho na seção 3);
   - com o relato novo, a resposta antiga deixa de aparecer para o cliente e para a loja (o aviso antigo continua no sininho).
 - Para os roteiros de teste: o da Etapa 12 contava 2 abas na barra do dono; agora conta 4.
+- 19/12/2026 — Etapa 14 feita na branch `etapa-14` e publicada na `main`:
+  - telas novas: Termos de uso (`/termos`) e Política de privacidade (`/privacidade`), com os tópicos da seção 8, o aviso "Texto provisório, para teste. Será revisado por um advogado antes do lançamento." e o contato "(a definir)";
+  - Criar conta: caixinha "Li e aceito os Termos de uso e a Política de privacidade" (os dois abrem as telas); sem ela, "Marque que você aceita os termos para criar a conta."; Entrar: "Ao entrar com o Google, você aceita os Termos de uso e a Política de privacidade"; Ajuda: "Termos e privacidade" com os dois links;
+  - Editar perfil: "Excluir minha conta" (não aparece na conta do dono); com pedido em andamento, "Você tem um pedido em andamento. Espere ele terminar para excluir a conta."; senão, a janela "Excluir sua conta?" com "Excluir conta" em vermelho e "Voltar";
+  - excluir apaga nome, celular, e-mail, endereços, lojas favoritas, sacola, avisos e conta rachada; os pedidos feitos continuam com as lojas e com o dono como "Cliente", sem celular (sem o botão Ligar), e somem de Pedidos; abre Entrar com "Sua conta foi excluída.";
+  - depois de excluir, Entrar volta para a conta de exemplo (com o e-mail digitado) e Criar conta cria uma conta nova;
+  - regras novas com testes em `account.ts` (pode excluir, pedidos depois da exclusão, perfil ao entrar); 141 testes automáticos passando; build passando; lint sem erros nos arquivos da etapa;
+  - conferência no tamanho de celular (360 px e 320 px), fazendo o caminho inteiro (ler os termos, criar conta com e sem a caixinha, tentar excluir com pedido em andamento, excluir, ver o pedido do lado da loja e do dono como "Cliente", entrar e criar conta de novo): 49 de 49 itens funcionando;
+  - os roteiros das Etapas 2 a 7, 10, 11, 12 e 13 e o do app instalável rodaram de novo e continuam passando (28, 47, 39, 52, 39, 123, 96, 51, 78, 59 e 13).
+- Decisões da Etapa 14 (dentro do que o plano pede):
+  - ao abrir os Termos ou a Política em Criar conta, o que já foi digitado (menos a senha) continua lá na volta;
+  - Entrar mostra "Sua conta foi excluída." com `?conta=excluida` no endereço;
+  - Termos e Política levam `?de=` no endereço para o Voltar voltar para Criar conta, Entrar ou Ajuda; abertos direto, o Voltar vai para o Início;
+  - um pedido da conta excluída aberto pelo endereço mostra "Pedido não encontrado" para o cliente;
+  - a conta nova, depois de excluir, começa sem endereços.
+- Para os roteiros de teste: Criar conta agora pede para marcar a caixinha antes do botão final.

@@ -88,6 +88,22 @@ describe("App routing", () => {
     expect(search("/admin/pedidos/1042", { de: "problemas" }).de).toBe("problemas");
   });
 
+  it("matches Termos de uso and Política de privacidade of Etapa 14", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const match = (path: string, search: Record<string, string> = {}) =>
+      router.matchRoutes(path, search).at(-1);
+
+    expect(match("/termos")?.routeId).toBe("/termos");
+    expect(match("/privacidade")?.routeId).toBe("/privacidade");
+    expect((match("/termos", { de: "criar-conta" })?.search as { de?: string }).de).toBe(
+      "criar-conta",
+    );
+    expect((match("/privacidade", { de: "outra" })?.search as { de?: string }).de).toBeUndefined();
+    expect((match("/entrar", { conta: "excluida" })?.search as { conta?: string }).conta).toBe(
+      "excluida",
+    );
+  });
+
   it("matches the store profile screens of Etapa 10", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     const id = (path: string) => router.matchRoutes(path).at(-1)?.routeId;

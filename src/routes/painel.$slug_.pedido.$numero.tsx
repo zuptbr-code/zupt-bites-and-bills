@@ -166,7 +166,7 @@ function StoreOrderPage() {
               <MessageCircle className="size-[22px]" strokeWidth={2} />
               <CountBadge count={unseen} />
             </Link>
-            {order.customer && (
+            {order.customer?.phone && (
               <button
                 type="button"
                 aria-label="Ligar para o cliente"
@@ -313,7 +313,7 @@ function StoreOrderPage() {
         </div>
       )}
 
-      {order.customer && (
+      {order.customer?.phone && (
         <CallDialog
           open={dialog === "ligar"}
           onOpenChange={(open) => !open && setDialog(null)}

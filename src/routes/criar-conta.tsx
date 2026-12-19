@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useApp } from "@/components/AppProvider";
 import { AuthScreen, authLink, authMainButton } from "@/components/AuthScreen";
 import { TextField } from "@/components/Field";
+import { LegalLinks } from "@/components/LegalPage";
 import { pageHead } from "@/lib/head";
 import { takesOwnerEmail } from "@/lib/admin";
 import { checkPassword, checkProfile, type Profile } from "@/lib/validation";
@@ -23,15 +24,38 @@ function signUpErrors(form: Profile) {
   return errors;
 }
 
-// Simulated: the account only lives in this tab, there is no database (seção 8).
+export const ACCEPT_ERROR = "Marque que você aceita os termos para criar a conta.";
+
+/**
+ * What was typed stays while the person reads the Termos de uso or the Política de
+ * privacidade and comes back (only in this open page; the password is never kept).
+ */
+let draft: { form: Profile; accepted: boolean } = {
+  form: { name: "", phone: "", email: "" },
+  accepted: false,
+};
+
+// Simulated: the account only lives on this device, there is no database (seção 8).
 function SignUpPage() {
   const navigate = useNavigate();
   const { signUp } = useApp();
-  const [form, setForm] = useState<Profile>({ name: "", phone: "", email: "" });
+  const [form, setFormState] = useState<Profile>(draft.form);
+  const [accepted, setAcceptedState] = useState(draft.accepted);
   const [password, setPassword] = useState("");
   const [tried, setTried] = useState(false);
   const errors = tried ? signUpErrors(form) : {};
   const passwordError = tried ? (checkPassword(password) ?? undefined) : undefined;
+  const acceptError = tried && !accepted ? ACCEPT_ERROR : undefined;
+  const setForm = (update: (current: Profile) => Profile) =>
+    setFormState((current) => {
+      const next = update(current);
+      draft = { ...draft, form: next };
+      return next;
+    });
+  const setAccepted = (value: boolean) => {
+    draft = { ...draft, accepted: value };
+    setAcceptedState(value);
+  };
   const change = (field: keyof Profile) => (event: { target: { value: string } }) =>
     setForm((current) => ({ ...current, [field]: event.target.value }));
 
@@ -53,7 +77,10 @@ function SignUpPage() {
         onSubmit={(event) => {
           event.preventDefault();
           setTried(true);
-          if (Object.keys(signUpErrors(form)).length > 0 || checkPassword(password)) return;
+          if (Object.keys(signUpErrors(form)).length > 0 || checkPassword(password) || !accepted) {
+            return;
+          }
+          draft = { form: { name: "", phone: "", email: "" }, accepted: false };
           signUp(form);
           void navigate({ to: "/" });
         }}
@@ -100,6 +127,31 @@ function SignUpPage() {
           onChange={(event) => setPassword(event.target.value)}
           error={passwordError}
         />
+        <div>
+          <div className="flex items-start gap-3">
+            <input
+              id="aceite"
+              type="checkbox"
+              checked={accepted}
+              aria-invalid={acceptError ? true : undefined}
+              aria-describedby={acceptError ? "aceite-erro" : undefined}
+              onChange={(event) => setAccepted(event.target.checked)}
+              className="mt-0.5 size-6 shrink-0 accent-brand"
+            />
+            <label htmlFor="aceite" className="text-base leading-snug">
+              Li e aceito os <LegalLinks from="criar-conta" className={authLink} />
+            </label>
+          </div>
+          {acceptError && (
+            <p
+              id="aceite-erro"
+              role="alert"
+              className="mt-1.5 text-sm font-semibold text-secondary-foreground"
+            >
+              {acceptError}
+            </p>
+          )}
+        </div>
         <button type="submit" className={authMainButton}>
           Criar conta
         </button>

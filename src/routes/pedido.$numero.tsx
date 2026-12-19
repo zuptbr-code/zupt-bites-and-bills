@@ -12,7 +12,7 @@ import { CallDialog } from "@/components/Chat";
 import { CountBadge } from "@/components/CountBadge";
 import { OrderTrack, type OrderStep } from "@/components/OrderTrack";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
-import { useOrder } from "@/components/useOrder";
+import { useMyOrder } from "@/components/useOrder";
 import { ZuptAnswer } from "@/components/ZuptAnswer";
 import {
   AlertDialog,
@@ -67,7 +67,7 @@ const roundButton = "flex size-12 items-center justify-center rounded-full bg-ti
 function OrderPage() {
   const { numero } = Route.useLoaderData();
   const { ready, cancelOrder, unseenMessages } = useApp();
-  const order = useOrder(numero);
+  const order = useMyOrder(numero);
   const unseen = unseenMessages(numero, "cliente");
   const [askCancel, setAskCancel] = useState(false);
   const [askCall, setAskCall] = useState(false);

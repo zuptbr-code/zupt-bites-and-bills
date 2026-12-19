@@ -66,6 +66,22 @@ function HelpPage() {
             </AccordionItem>
           ))}
         </Accordion>
+        <nav aria-label="Termos e privacidade" className="mt-8 flex flex-col gap-1">
+          <Link
+            to="/termos"
+            search={{ de: "ajuda" }}
+            className="flex h-11 items-center text-base font-bold text-secondary-foreground"
+          >
+            Termos de uso
+          </Link>
+          <Link
+            to="/privacidade"
+            search={{ de: "ajuda" }}
+            className="flex h-11 items-center text-base font-bold text-secondary-foreground"
+          >
+            Política de privacidade
+          </Link>
+        </nav>
       </main>
     </div>
   );

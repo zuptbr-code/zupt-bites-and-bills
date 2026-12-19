@@ -2,11 +2,21 @@ import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Mail, Phone, User } from "lucide-react";
 import { useState } from "react";
 
-import { useApp } from "@/components/AppProvider";
+import { appDialogClass, appQuietButtonClass, useApp } from "@/components/AppProvider";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { TextField } from "@/components/Field";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { SignInPrompt } from "@/components/SignInPrompt";
 import { pageHead } from "@/lib/head";
+import { DELETE_BLOCKED, canDeleteAccount } from "@/lib/account";
 import { takesOwnerEmail } from "@/lib/admin";
 import { checkProfile, type Profile } from "@/lib/validation";
 
@@ -102,6 +112,8 @@ function ProfileForm({ start }: { start: Profile }) {
         />
       </form>
 
+      <DeleteAccount />
+
       <div className="fixed bottom-0 left-1/2 z-20 w-full max-w-[480px] -translate-x-1/2 border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <button
           type="submit"
@@ -112,5 +124,68 @@ function ProfileForm({ start }: { start: Profile }) {
         </button>
       </div>
     </>
+  );
+}
+
+/**
+ * "Excluir minha conta" (seção 8, LGPD): at the end of the screen, never for the owner. With
+ * an order on its way it does not delete; otherwise it asks first.
+ */
+function DeleteAccount() {
+  const { isOwner, orders, deleteAccount } = useApp();
+  const navigate = useNavigate();
+  const [blocked, setBlocked] = useState(false);
+  const [asking, setAsking] = useState(false);
+  if (isOwner) return null;
+
+  return (
+    <div className="px-5 pt-10">
+      <button
+        type="button"
+        onClick={() => {
+          if (!canDeleteAccount(orders)) return setBlocked(true);
+          setBlocked(false);
+          setAsking(true);
+        }}
+        className="flex h-[52px] w-full items-center justify-center rounded-full border-2 border-border bg-card text-[17px] font-semibold text-destructive"
+      >
+        Excluir minha conta
+      </button>
+      {blocked && (
+        <p role="alert" className="mt-2 text-sm font-semibold text-secondary-foreground">
+          {DELETE_BLOCKED}
+        </p>
+      )}
+
+      <AlertDialog open={asking} onOpenChange={setAsking}>
+        <AlertDialogContent className={appDialogClass}>
+          <AlertDialogHeader className="space-y-2 text-left">
+            <AlertDialogTitle className="text-[22px] font-bold">
+              Excluir sua conta?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-base text-muted-foreground">
+              Seus dados, endereços e lojas favoritas serão apagados. Os pedidos que você já fez
+              continuam com as lojas, sem o seu nome e o seu celular. Isso não tem volta.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
+            <button
+              type="button"
+              onClick={() => {
+                if (!deleteAccount()) {
+                  setAsking(false);
+                  return setBlocked(true);
+                }
+                void navigate({ to: "/entrar", search: { conta: "excluida" } });
+              }}
+              className="h-12 rounded-full bg-destructive text-base font-bold text-destructive-foreground"
+            >
+              Excluir conta
+            </button>
+            <AlertDialogCancel className={appQuietButtonClass}>Voltar</AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
   );
 }

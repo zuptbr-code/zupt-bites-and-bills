@@ -6,18 +6,23 @@ import { z } from "zod";
 import { useApp } from "@/components/AppProvider";
 import { AuthScreen, authLink, authMainButton } from "@/components/AuthScreen";
 import { TextField } from "@/components/Field";
+import { LegalLinks } from "@/components/LegalPage";
 import { pageHead } from "@/lib/head";
 import { checkEmail, checkPassword, safeReturn } from "@/lib/validation";
 
 export const Route = createFileRoute("/entrar")({
-  validateSearch: z.object({ volta: z.string().optional() }),
+  // "?conta=excluida": opened right after "Excluir minha conta" (seção 8).
+  validateSearch: z.object({
+    volta: z.string().optional(),
+    conta: z.enum(["excluida"]).optional().catch(undefined),
+  }),
   head: () => pageHead("Entrar | Zupt", "Entre na sua conta do Zupt para pedir."),
   component: SignInPage,
 });
 
 // Simulated: any valid e-mail and password enter, because there is no database (seção 8).
 function SignInPage() {
-  const { volta } = Route.useSearch();
+  const { volta, conta } = Route.useSearch();
   const router = useRouter();
   const { signIn, signInWithGoogle } = useApp();
   const [visible, setVisible] = useState(false);
@@ -41,6 +46,14 @@ function SignInPage() {
         </>
       }
     >
+      {conta === "excluida" && (
+        <p
+          role="status"
+          className="mb-5 rounded-3xl bg-tint-mint p-[18px] text-base font-semibold text-brand"
+        >
+          Sua conta foi excluída.
+        </p>
+      )}
       <form
         noValidate
         onSubmit={(event) => {
@@ -127,6 +140,9 @@ function SignInPage() {
           </svg>
           Entrar com Google
         </button>
+        <p className="-mt-2 text-center text-sm leading-snug text-muted-foreground">
+          Ao entrar com o Google, você aceita os <LegalLinks from="entrar" className={authLink} />
+        </p>
       </form>
     </AuthScreen>
   );

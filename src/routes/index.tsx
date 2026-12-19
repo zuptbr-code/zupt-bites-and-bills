@@ -11,6 +11,7 @@ import { ZuptLogo } from "@/components/ZuptLogo";
 import { addressLine } from "@/lib/addresses";
 import { formatBRL } from "@/lib/cart";
 import { photos } from "@/lib/photos";
+import { myOrders } from "@/lib/account";
 import { lastDelivered, orderTitle } from "@/lib/orders";
 import type { CategoryId } from "@/lib/sample-data";
 import { getItem, getStore, itemsOfStore, visibleStores } from "@/lib/catalog";
@@ -43,7 +44,7 @@ function Index() {
   const navigate = Route.useNavigate();
   const goTo = useNavigate();
   const { add, address, unread, orders, catalog } = useApp();
-  const lastOrder = lastDelivered(orders);
+  const lastOrder = lastDelivered(myOrders(orders));
   const lastPhoto = lastOrder
     ? (lastOrder.cardPhoto ?? getItem(lastOrder.lines[0]?.itemId ?? "")?.photo)
     : undefined;

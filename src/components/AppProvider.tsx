@@ -92,6 +92,12 @@ import { readWeek, type WeekHours } from "@/lib/hours";
 import { NO_ROOM } from "@/lib/upload";
 import { cleanProfile, type Profile } from "@/lib/validation";
 import {
+  canDeleteAccount,
+  emptyProfile,
+  ordersAfterDelete,
+  profileAfterSignIn,
+} from "@/lib/account";
+import {
   isMessageNotice,
   markSeen,
   messageNotice,
@@ -171,6 +177,11 @@ type AppValue = {
   signInWithGoogle: () => void;
   signUp: (profile: Profile) => void;
   signOut: () => void;
+  /**
+   * "Excluir minha conta" (Etapa 14): false with an order on its way. Erases the account's
+   * data on the device, keeps the orders with the stores as "Cliente" and signs out.
+   */
+  deleteAccount: () => boolean;
   saveProfile: (profile: Profile) => void;
   /** Conta rachada: friends, who has which units, and what each one pays (seção 8). */
   split: Split;
@@ -842,7 +853,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setState((current) => ({
       ...current,
       signedIn: true,
-      profile: { ...current.profile, email: email.trim().toLowerCase() },
+      profile: profileAfterSignIn(current.profile, email),
     }));
   }, []);
   const signInWithGoogle = useCallback(() => {
@@ -854,6 +865,24 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(() => {
     setState((current) => ({ ...current, signedIn: false }));
   }, []);
+  const deleteAccount = useCallback(() => {
+    if (!canDeleteAccount(orders)) return false;
+    setState((current) => ({
+      ...current,
+      signedIn: false,
+      profile: emptyProfile,
+      addresses: [],
+      addressId: null,
+      favorites: [],
+      cart: emptyCart,
+      notes: {},
+      split: noSplit,
+      notices: [],
+      unread: [],
+      orders: ordersAfterDelete(current.orders),
+    }));
+    return true;
+  }, [orders]);
   const saveProfile = useCallback((next: Profile) => {
     setState((current) => ({ ...current, profile: cleanProfile(next) }));
   }, []);
@@ -1028,6 +1057,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       signInWithGoogle,
       signUp,
       signOut,
+      deleteAccount,
       saveProfile,
       favorites,
       toggleFavorite,
@@ -1089,6 +1119,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       signInWithGoogle,
       signUp,
       signOut,
+      deleteAccount,
       saveProfile,
       favorites,
       toggleFavorite,

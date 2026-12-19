@@ -6,6 +6,7 @@ import { SignInPrompt } from "@/components/SignInPrompt";
 import { ZMark } from "@/components/ZMark";
 import { formatBRL } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
+import { myOrders } from "@/lib/account";
 import { byNewest, isActive, statusName, type Order } from "@/lib/orders";
 import { getItem, getStore } from "@/lib/catalog";
 import { Picture } from "@/components/Picture";
@@ -39,7 +40,8 @@ function progressText(order: Order): [string, string] {
 function OrdersPage() {
   const { ready, orders, add, signedIn } = useApp();
   const navigate = useNavigate();
-  const sorted = byNewest(orders);
+  // The orders of a deleted account are gone from here (seção 8, Excluir minha conta).
+  const sorted = byNewest(myOrders(orders));
   const active = sorted.filter(isActive);
   const previous = sorted.filter((order) => !isActive(order));
 

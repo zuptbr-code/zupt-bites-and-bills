@@ -6,7 +6,7 @@ import { useApp } from "@/components/AppProvider";
 import { boxClass } from "@/components/Field";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
-import { useOrder } from "@/components/useOrder";
+import { useMyOrder } from "@/components/useOrder";
 import { pageHead } from "@/lib/head";
 import { getStore } from "@/lib/catalog";
 
@@ -22,7 +22,7 @@ const starNames = ["Muito ruim", "Ruim", "Regular", "Bom", "Excelente"];
 function RateOrderPage() {
   const { numero } = Route.useLoaderData();
   const { ready, rate } = useApp();
-  const order = useOrder(numero);
+  const order = useMyOrder(numero);
   const [stars, setStars] = useState(0);
   const [comment, setComment] = useState("");
   const saved = order?.rating ?? null;

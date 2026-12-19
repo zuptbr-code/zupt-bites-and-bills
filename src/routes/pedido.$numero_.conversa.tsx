@@ -4,7 +4,7 @@ import { useApp } from "@/components/AppProvider";
 import { ChatScreen } from "@/components/Chat";
 import { BackIcon, backButtonClass } from "@/components/ScreenHeader";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
-import { useOrder } from "@/components/useOrder";
+import { useMyOrder } from "@/components/useOrder";
 import { getStore } from "@/lib/catalog";
 import { pageHead } from "@/lib/head";
 
@@ -24,7 +24,7 @@ export const Route = createFileRoute("/pedido/$numero_/conversa")({
 function CustomerChatPage() {
   const { numero } = Route.useLoaderData();
   const { ready } = useApp();
-  const order = useOrder(numero);
+  const order = useMyOrder(numero);
   if (!ready) return null;
   if (!order) {
     return (

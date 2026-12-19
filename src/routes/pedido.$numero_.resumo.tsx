@@ -6,7 +6,7 @@ import { ZuptAnswer } from "@/components/ZuptAnswer";
 import { SplitSummary } from "@/components/SplitSummary";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
-import { useOrder } from "@/components/useOrder";
+import { useMyOrder } from "@/components/useOrder";
 import { formatBRL, formatFee } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
 import { isActive, statusName } from "@/lib/orders";
@@ -34,7 +34,7 @@ function OrderSummaryPage() {
   const { numero } = Route.useLoaderData();
   const { ready, add } = useApp();
   const navigate = useNavigate();
-  const order = useOrder(numero);
+  const order = useMyOrder(numero);
   if (!ready) return null;
   if (!order) {
     return (

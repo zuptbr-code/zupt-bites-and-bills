@@ -83,6 +83,11 @@ export type Order = {
   split?: OrderSplit;
   /** Who placed the order, for "Ligar para o cliente". Frozen when the order is placed. */
   customer?: { name: string; phone: string };
+  /**
+   * The account that placed it was deleted (Etapa 14): the customer is "Cliente" with no
+   * phone, and the order leaves Pedidos, but the store and the Zupt still see it.
+   */
+  deletedAccount?: true;
   /** Replaces the list of item names on the orders screen. */
   summary?: string;
   /** Title and photo of the "Seu último pedido" card. */
