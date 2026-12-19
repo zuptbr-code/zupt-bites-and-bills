@@ -1,12 +1,12 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
 
 import { useApp } from "@/components/AppProvider";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { PanelSignIn } from "@/components/SignInPrompt";
 import { pageHead } from "@/lib/head";
 import { newOrdersCount } from "@/lib/orders";
-import { stores } from "@/lib/sample-data";
+import { Picture } from "@/components/Picture";
 
 export const Route = createFileRoute("/painel/")({
   head: () =>
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/painel/")({
 });
 
 function StoresPanelPage() {
-  const { ready, orders, signedIn } = useApp();
+  const { ready, orders, signedIn, catalog } = useApp();
 
   if (ready && !signedIn) return <PanelSignIn back="/painel" />;
 
@@ -32,7 +32,7 @@ function StoresPanelPage() {
           Toque numa loja para ver e atender os pedidos dela.
         </p>
         <ul className="mt-2 divide-y divide-border">
-          {stores.map((store) => {
+          {catalog.stores.map((store) => {
             const count = ready ? newOrdersCount(orders, store.slug) : 0;
             return (
               <li key={store.slug}>
@@ -41,7 +41,7 @@ function StoresPanelPage() {
                   params={{ slug: store.slug }}
                   className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 py-3.5"
                 >
-                  <img
+                  <Picture
                     src={store.photo}
                     alt={store.alt}
                     width={72}
@@ -57,6 +57,7 @@ function StoresPanelPage() {
                         : count === 1
                           ? "1 pedido novo"
                           : `${count} pedidos novos`}
+                      {!store.open && " · Fechada"}
                     </span>
                   </span>
                   <span className="flex items-center gap-2">
@@ -75,6 +76,13 @@ function StoresPanelPage() {
             );
           })}
         </ul>
+        <Link
+          to="/painel/nova"
+          className="mt-4 flex h-[58px] w-full items-center justify-center gap-2 rounded-full border-2 border-dashed border-border text-[17px] font-bold text-secondary-foreground"
+        >
+          <Plus className="size-5" strokeWidth={2.5} />
+          Cadastrar loja
+        </Link>
       </main>
     </div>
   );

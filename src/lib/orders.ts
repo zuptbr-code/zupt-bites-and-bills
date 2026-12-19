@@ -9,7 +9,8 @@ import {
   type Payment,
   type Split,
 } from "./cart";
-import { getItem, type Notice, type OrderLine } from "./sample-data";
+import { type Notice, type OrderLine } from "./sample-data";
+import { getItem } from "./catalog";
 
 export const orderStatuses = [
   "aguardando",

@@ -1,5 +1,6 @@
 // Search rules shared by the start and search screens.
-import { menuItems, stores, type CategoryId, type Store } from "./sample-data";
+import { itemsOfStore, visibleStores } from "./catalog";
+import type { CategoryId, Store } from "./sample-data";
 
 /** Compares text without caring about accents or capital letters. */
 export function plain(text: string) {
@@ -24,7 +25,7 @@ export const storeFilters: { id: string; name: string; test: (store: Store) => b
 export function searchCatalog(query: { term: string; filters: string[]; category?: CategoryId }) {
   const term = plain(query.term.trim());
   const tests = storeFilters.filter((filter) => query.filters.includes(filter.id));
-  const allowed = stores.filter(
+  const allowed = visibleStores().filter(
     (store) =>
       (!query.category || store.category === query.category) &&
       tests.every((filter) => filter.test(store)),
@@ -32,18 +33,16 @@ export function searchCatalog(query: { term: string; filters: string[]; category
   if (!term) return { stores: allowed, items: [] };
   return {
     stores: allowed.filter((store) => plain(`${store.name} ${store.kind}`).includes(term)),
-    items: menuItems.filter(
-      (item) =>
-        allowed.some((store) => store.slug === item.storeSlug) &&
-        plain(`${item.name} ${item.description}`).includes(term),
-    ),
+    items: allowed
+      .flatMap((store) => itemsOfStore(store.slug))
+      .filter((item) => plain(`${item.name} ${item.description}`).includes(term)),
   };
 }
 
 /** The items of one store whose name or description has the typed text. */
 export function searchStore(storeSlug: string, term: string) {
   const text = plain(term.trim());
-  const items = menuItems.filter((item) => item.storeSlug === storeSlug);
+  const items = itemsOfStore(storeSlug);
   return text
     ? items.filter((item) => plain(`${item.name} ${item.description}`).includes(text))
     : items;

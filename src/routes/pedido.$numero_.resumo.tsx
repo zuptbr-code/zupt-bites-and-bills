@@ -9,7 +9,8 @@ import { useOrder } from "@/components/useOrder";
 import { formatBRL, formatFee } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
 import { isActive, statusName } from "@/lib/orders";
-import { getItem, getStore } from "@/lib/sample-data";
+import { getItem, getStore } from "@/lib/catalog";
+import { Picture } from "@/components/Picture";
 
 export const Route = createFileRoute("/pedido/$numero_/resumo")({
   loader: ({ params }) => ({ numero: params.numero }),
@@ -70,7 +71,7 @@ function OrderSummaryPage() {
                 key={line.itemId}
                 className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-3"
               >
-                <img
+                <Picture
                   src={item.photo}
                   alt={item.alt}
                   width={62}

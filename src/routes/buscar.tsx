@@ -10,8 +10,9 @@ import { categories } from "@/components/categories";
 import { StoreRow } from "@/components/StoreRow";
 import { formatBRL } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
-import { getStore } from "@/lib/sample-data";
+import { canOrderItem, getStore } from "@/lib/catalog";
 import { searchCatalog, storeFilters } from "@/lib/search";
+import { Picture } from "@/components/Picture";
 
 export const Route = createFileRoute("/buscar")({
   validateSearch: z.object({
@@ -21,7 +22,10 @@ export const Route = createFileRoute("/buscar")({
     todas: z.string().optional(),
   }),
   head: () =>
-    pageHead("Buscar | Zupt", "Busque lojas e itens perto de você e filtre por tempo, entrega e nota."),
+    pageHead(
+      "Buscar | Zupt",
+      "Busque lojas e itens perto de você e filtre por tempo, entrega e nota.",
+    ),
   component: SearchPage,
 });
 
@@ -142,7 +146,10 @@ function SearchPage() {
                         onClick={() => changeText(term)}
                         className="flex h-[52px] w-full items-center gap-3 text-left text-base"
                       >
-                        <History className="size-5 shrink-0 text-muted-foreground" strokeWidth={2} />
+                        <History
+                          className="size-5 shrink-0 text-muted-foreground"
+                          strokeWidth={2}
+                        />
                         <span className="min-w-0 truncate">{term}</span>
                       </button>
                     </li>
@@ -236,7 +243,7 @@ function SearchPage() {
                       onClick={remember}
                       className="flex min-w-0 flex-1 items-center gap-3.5"
                     >
-                      <img
+                      <Picture
                         src={item.photo}
                         alt={item.alt}
                         width={76}
@@ -251,6 +258,12 @@ function SearchPage() {
                         </span>
                         <span className="mt-0.5 block text-base font-bold">
                           {formatBRL(item.priceCents)}
+                          {!item.available && (
+                            <span className="font-semibold text-muted-foreground">
+                              {" "}
+                              · Indisponível
+                            </span>
+                          )}
                         </span>
                       </span>
                     </Link>
@@ -261,8 +274,9 @@ function SearchPage() {
                           ? `Adicionar mais um ${item.name}, ${qty} na sacola`
                           : `Adicionar ${item.name}`
                       }
+                      disabled={!canOrderItem(item)}
                       onClick={() => add([{ itemId: item.id, qty: 1 }])}
-                      className={`flex size-11 shrink-0 items-center justify-center rounded-full text-base font-bold ${qty > 0 ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}
+                      className={`flex size-11 shrink-0 items-center justify-center rounded-full text-base font-bold disabled:opacity-40 ${qty > 0 ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}
                     >
                       {qty > 0 ? qty : <Plus className="size-5" strokeWidth={2.5} />}
                     </button>

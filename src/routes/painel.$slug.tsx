@@ -1,26 +1,24 @@
-import { Link, createFileRoute, notFound } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 import { z } from "zod";
 
 import { useApp } from "@/components/AppProvider";
+import { OpenSwitch, PanelNav, StoreNotFound } from "@/components/Panel";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { PanelSignIn } from "@/components/SignInPrompt";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { formatBRL } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
 import { ordersInTab, panelTabs, statusName, type PanelTabId } from "@/lib/orders";
-import { getStore } from "@/lib/sample-data";
+import { getStore } from "@/lib/catalog";
 
 export const Route = createFileRoute("/painel/$slug")({
   validateSearch: z.object({ aba: z.string().optional() }),
-  loader: ({ params }) => {
-    const store = getStore(params.slug);
-    if (!store) throw notFound();
-    return { slug: store.slug, name: store.name };
-  },
+  // The store is looked up on the screen: stores made in this tab only exist there.
+  loader: ({ params }) => ({ slug: params.slug, name: getStore(params.slug)?.name }),
   head: ({ loaderData }) =>
     pageHead(
-      loaderData ? `Pedidos da ${loaderData.name} | Zupt` : "Pedidos da loja | Zupt",
+      loaderData?.name ? `Pedidos da ${loaderData.name} | Zupt` : "Pedidos da loja | Zupt",
       "Os pedidos da loja no Zupt: novos, em preparo, na rua e concluídos.",
       true,
     ),
@@ -39,21 +37,29 @@ const emptyText: Record<PanelTabId, string> = {
 };
 
 function StoreOrdersPage() {
-  const { slug, name } = Route.useLoaderData();
+  const { slug } = Route.useLoaderData();
   const { aba } = Route.useSearch();
-  const { ready, orders, signedIn } = useApp();
+  const { ready, orders, signedIn, catalog } = useApp();
+  const store = getStore(slug, catalog);
   const tab: PanelTabId = panelTabs.find((item) => item.id === aba)?.id ?? "novos";
   const list = ready ? ordersInTab(orders, slug, tab) : [];
 
   if (ready && !signedIn) return <PanelSignIn back={`/painel/${slug}`} />;
+  if (ready && !store) return <StoreNotFound />;
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-10">
-      <ScreenHeader title={name} subtitle="Pedidos da loja">
+    <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-28">
+      <ScreenHeader title={store?.name ?? ""} subtitle="Pedidos da loja">
         <Link to="/painel" aria-label="Trocar de loja" className={backButtonClass}>
           <BackIcon />
         </Link>
       </ScreenHeader>
+
+      {store && (
+        <div className="px-5 pb-3">
+          <OpenSwitch store={store} />
+        </div>
+      )}
 
       <nav
         aria-label="Situação dos pedidos"
@@ -117,6 +123,8 @@ function StoreOrdersPage() {
           ))}
         </ul>
       </main>
+
+      <PanelNav slug={slug} active="pedidos" />
     </div>
   );
 }

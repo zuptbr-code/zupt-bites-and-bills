@@ -8,7 +8,7 @@ import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHead
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { useOrder } from "@/components/useOrder";
 import { pageHead } from "@/lib/head";
-import { getStore } from "@/lib/sample-data";
+import { getStore } from "@/lib/catalog";
 
 export const Route = createFileRoute("/pedido/$numero_/avaliar")({
   loader: ({ params }) => ({ numero: params.numero }),

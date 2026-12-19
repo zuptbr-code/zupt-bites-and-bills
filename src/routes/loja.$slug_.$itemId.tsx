@@ -1,4 +1,4 @@
-import { Link, createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Minus, Plus } from "lucide-react";
 import { useState } from "react";
 
@@ -7,14 +7,16 @@ import { boxClass } from "@/components/Field";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { formatBRL, itemTotalCents } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
-import { getItem, getStore } from "@/lib/sample-data";
+import { canOrderItem, getItem, getStore } from "@/lib/catalog";
+import type { MenuItem, Store } from "@/lib/sample-data";
+import { Picture } from "@/components/Picture";
 
 export const Route = createFileRoute("/loja/$slug_/$itemId")({
+  // Looked up on the screen too: items made in this tab only exist there.
   loader: ({ params }) => {
     const store = getStore(params.slug);
     const item = getItem(params.itemId);
-    if (!store || !item || item.storeSlug !== store.slug) throw notFound();
-    return { store, item };
+    return store && item && item.storeSlug === store.slug ? { store, item } : null;
   },
   head: ({ loaderData }) =>
     loaderData
@@ -30,11 +32,27 @@ export const Route = createFileRoute("/loja/$slug_/$itemId")({
   errorComponent: ScreenError,
 });
 
-const stepButton = "flex size-12 shrink-0 items-center justify-center rounded-full bg-tint-mint text-brand";
+const stepButton =
+  "flex size-12 shrink-0 items-center justify-center rounded-full bg-tint-mint text-brand";
 
 function ItemPage() {
-  const { store, item } = Route.useLoaderData();
-  const { notes, add, setNote } = useApp();
+  const { slug, itemId } = Route.useParams();
+  const { ready, catalog } = useApp();
+  const store = getStore(slug, catalog);
+  const item = getItem(itemId, catalog);
+  if (!store || !item || item.removed || item.storeSlug !== store.slug) {
+    return ready ? (
+      <ScreenNotFound title="Item não encontrado" text="Este item não está no cardápio da loja." />
+    ) : (
+      <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card" />
+    );
+  }
+  return <ItemScreen key={item.id} store={store} item={item} />;
+}
+
+function ItemScreen({ store, item }: { store: Store; item: MenuItem }) {
+  const { notes, add, setNote, catalog } = useApp();
+  const orderable = canOrderItem(item, catalog);
   const navigate = useNavigate();
   const [qty, setQty] = useState(1);
   const [note, setNoteText] = useState(notes[item.id] ?? "");
@@ -42,7 +60,7 @@ function ItemPage() {
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col bg-card pb-24">
       <div className="relative">
-        <img
+        <Picture
           src={item.photo}
           alt={item.alt}
           fetchPriority="high"
@@ -79,6 +97,13 @@ function ItemPage() {
         <p id="observacao-limite" className="mt-2 text-sm text-muted-foreground">
           Até {NOTE_LENGTH} letras
         </p>
+        {!orderable && (
+          <p role="status" className="mt-4 rounded-3xl bg-background p-4 text-[15px] font-semibold">
+            {item.available
+              ? "A loja está fechada agora. Volte mais tarde para pedir."
+              : "Este item está indisponível agora."}
+          </p>
+        )}
       </main>
 
       <div className="fixed bottom-0 left-1/2 z-20 flex w-full max-w-[480px] -translate-x-1/2 items-center gap-3 border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
@@ -92,7 +117,11 @@ function ItemPage() {
           >
             <Minus className="size-5" strokeWidth={2.5} />
           </button>
-          <span aria-live="polite" aria-label={`Quantidade: ${qty}`} className="w-9 text-center text-lg font-bold">
+          <span
+            aria-live="polite"
+            aria-label={`Quantidade: ${qty}`}
+            className="w-9 text-center text-lg font-bold"
+          >
             {qty}
           </span>
           <button
@@ -106,15 +135,16 @@ function ItemPage() {
         </div>
         <button
           type="button"
+          disabled={!orderable}
           onClick={() =>
             add([{ itemId: item.id, qty }], () => {
               setNote(item.id, note);
               void navigate({ to: "/loja/$slug", params: { slug: store.slug } });
             })
           }
-          className="flex h-[58px] min-w-0 flex-1 items-center justify-between gap-2 rounded-full bg-primary px-5 text-[17px] font-bold whitespace-nowrap text-primary-foreground"
+          className="flex h-[58px] min-w-0 flex-1 items-center justify-between gap-2 rounded-full bg-primary px-5 text-[17px] font-bold whitespace-nowrap text-primary-foreground disabled:bg-muted disabled:text-muted-foreground"
         >
-          <span>Adicionar</span>
+          <span>{orderable ? "Adicionar" : item.available ? "Loja fechada" : "Indisponível"}</span>
           <span>{formatBRL(itemTotalCents(item.id, qty))}</span>
         </button>
       </div>

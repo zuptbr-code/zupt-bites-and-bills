@@ -28,4 +28,14 @@ describe("App routing", () => {
 
     expect(router.matchRoutes("/rachar").at(-1)?.routeId).toBe("/rachar");
   });
+
+  it("matches the store panel screens of Etapa 5", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const id = (path: string) => router.matchRoutes(path).at(-1)?.routeId;
+
+    expect(id("/painel/nova")).toBe("/painel/nova");
+    expect(id("/painel/brasa-do-bairro/itens")).toBe("/painel/$slug_/itens");
+    expect(id("/painel/brasa-do-bairro/itens/novo")).toBe("/painel/$slug_/itens_/$item");
+    expect(id("/painel/brasa-do-bairro/dados")).toBe("/painel/$slug_/dados");
+  });
 });

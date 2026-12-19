@@ -1,5 +1,6 @@
 // Cart and money rules. All amounts are integer cents.
-import { getItem, getStore, type MenuItem } from "./sample-data";
+import { type MenuItem } from "./sample-data";
+import { getItem, getStore } from "./catalog";
 
 /** Zupt keeps this share of the items; the store keeps the rest. */
 export const ZUPT_SHARE_PERCENT = 8;

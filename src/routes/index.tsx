@@ -12,8 +12,10 @@ import { addressLine } from "@/lib/addresses";
 import { formatBRL } from "@/lib/cart";
 import { photos } from "@/lib/photos";
 import { lastDelivered, orderTitle } from "@/lib/orders";
-import { getItem, getStore, menuItems, stores, type CategoryId } from "@/lib/sample-data";
+import type { CategoryId } from "@/lib/sample-data";
+import { getItem, getStore, itemsOfStore, visibleStores } from "@/lib/catalog";
 import { plain } from "@/lib/search";
+import { Picture } from "@/components/Picture";
 
 const description =
   "Peça comida, mercado, farmácia e itens para pet perto de você, e rache a conta com os amigos no Pix.";
@@ -40,7 +42,7 @@ function Index() {
   const { q, categoria } = Route.useSearch();
   const navigate = Route.useNavigate();
   const goTo = useNavigate();
-  const { add, address, unread, orders } = useApp();
+  const { add, address, unread, orders, catalog } = useApp();
   const lastOrder = lastDelivered(orders);
   const lastPhoto = lastOrder
     ? (lastOrder.cardPhoto ?? getItem(lastOrder.lines[0]?.itemId ?? "")?.photo)
@@ -51,16 +53,16 @@ function Index() {
   const term = plain(text.trim());
   const searching = term.length > 0;
 
-  const inCategory = stores.filter((store) => !category || store.category === category.id);
+  const inCategory = visibleStores(catalog).filter(
+    (store) => !category || store.category === category.id,
+  );
   const foundStores = inCategory.filter(
     (store) => !searching || plain(`${store.name} ${store.kind}`).includes(term),
   );
   const foundItems = searching
-    ? menuItems.filter(
-        (item) =>
-          inCategory.some((store) => store.slug === item.storeSlug) &&
-          plain(`${item.name} ${item.description}`).includes(term),
-      )
+    ? inCategory
+        .flatMap((store) => itemsOfStore(store.slug, catalog))
+        .filter((item) => plain(`${item.name} ${item.description}`).includes(term))
     : [];
 
   const changeText = (value: string) => {
@@ -177,7 +179,7 @@ function Index() {
                 className="mt-5 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-[22px] bg-card p-3"
               >
                 <div className="size-[62px] overflow-hidden rounded-[18px]">
-                  <img
+                  <Picture
                     src={lastPhoto}
                     alt={orderTitle(lastOrder)}
                     width={62}
@@ -279,7 +281,7 @@ function Index() {
                       params={{ slug: item.storeSlug, itemId: item.id }}
                       className="flex items-center gap-4 py-3"
                     >
-                      <img
+                      <Picture
                         src={item.photo}
                         alt={item.alt}
                         width={62}
@@ -291,6 +293,7 @@ function Index() {
                         <h3 className="truncate text-base font-bold">{item.name}</h3>
                         <p className="truncate text-sm text-muted-foreground">
                           {getStore(item.storeSlug)?.name}
+                          {!item.available && " · Indisponível"}
                         </p>
                       </div>
                       <span className="shrink-0 text-base font-bold">

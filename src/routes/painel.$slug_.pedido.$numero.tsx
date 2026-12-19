@@ -1,4 +1,4 @@
-import { Link, createFileRoute, notFound } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
 import {
@@ -9,6 +9,7 @@ import {
 } from "@/components/AppProvider";
 import { boxClass } from "@/components/Field";
 import { BackIcon, ChoiceDot, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
+import { StoreNotFound } from "@/components/Panel";
 import { PanelSignIn } from "@/components/SignInPrompt";
 import { SplitSummary } from "@/components/SplitSummary";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
@@ -31,14 +32,11 @@ import {
   tabOf,
   type OrderStatus,
 } from "@/lib/orders";
-import { getItem, getStore, sampleCouriers } from "@/lib/sample-data";
+import { couriersOf, getItem, getStore } from "@/lib/catalog";
 
 export const Route = createFileRoute("/painel/$slug_/pedido/$numero")({
-  loader: ({ params }) => {
-    const store = getStore(params.slug);
-    if (!store) throw notFound();
-    return { slug: store.slug, numero: params.numero };
-  },
+  // The store is looked up on the screen: stores made in this tab only exist there.
+  loader: ({ params }) => ({ slug: params.slug, numero: params.numero }),
   head: ({ loaderData }) =>
     pageHead(
       loaderData ? `Pedido ${loaderData.numero} na loja | Zupt` : "Pedido na loja | Zupt",
@@ -66,9 +64,9 @@ const confirmButton = `${appMainButtonClass} w-full disabled:bg-muted disabled:t
 
 function StoreOrderPage() {
   const { slug, numero } = Route.useLoaderData();
-  const { ready, moveOrder, signedIn } = useApp();
+  const { ready, moveOrder, signedIn, catalog } = useApp();
   const order = useOrder(numero);
-  const couriers = sampleCouriers[slug] ?? [];
+  const couriers = couriersOf(slug, catalog);
   const [dialog, setDialog] = useState<"recusar" | "saiu" | "entregue" | null>(null);
   const [reason, setReason] = useState<string | null>(null);
   const [otherReason, setOtherReason] = useState("");
@@ -78,6 +76,7 @@ function StoreOrderPage() {
 
   if (!ready) return null;
   if (!signedIn) return <PanelSignIn back={`/painel/${slug}/pedido/${numero}`} />;
+  if (!getStore(slug, catalog)) return <StoreNotFound />;
   if (!order || order.storeSlug !== slug) {
     return (
       <ScreenNotFound
@@ -101,7 +100,10 @@ function StoreOrderPage() {
 
   const openAction = () => {
     if (!action) return;
-    if (action.to === "saiu") return setDialog("saiu");
+    if (action.to === "saiu") {
+      setCourierName(couriers[0]?.name ?? "");
+      return setDialog("saiu");
+    }
     if (action.to === "entregue") {
       setCode("");
       setCodeError(false);
@@ -293,6 +295,19 @@ function StoreOrderPage() {
               O cliente vê o nome do entregador.
             </AlertDialogDescription>
           </AlertDialogHeader>
+          {couriers.length === 0 && (
+            <p className="text-base">
+              Esta loja ainda não tem entregador.{" "}
+              <Link
+                to="/painel/$slug/dados"
+                params={{ slug }}
+                className="font-bold text-secondary-foreground"
+              >
+                Cadastre um em Dados da loja
+              </Link>
+              .
+            </p>
+          )}
           <div role="radiogroup" aria-label="Entregador" className="space-y-2">
             {couriers.map((courier) => (
               <button

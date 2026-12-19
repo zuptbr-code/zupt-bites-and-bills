@@ -13,7 +13,8 @@ import {
 import { useApp } from "@/components/AppProvider";
 import { addressLine } from "@/lib/addresses";
 import { changeCents, formatBRL, formatFee, paymentLabel } from "@/lib/cart";
-import { getStore } from "@/lib/sample-data";
+import { canOrderItem, getStore } from "@/lib/catalog";
+import { Picture } from "@/components/Picture";
 
 export const Route = createFileRoute("/sacola")({
   head: () => ({
@@ -91,6 +92,10 @@ function BagPage() {
   }
 
   const belowMinimum = totals.missingForMinimumCents > 0;
+  // A closed store or a paused item stops the order, with the reason on screen (seção 8).
+  const closed = !store.open;
+  const blocked = lines.filter((line) => !canOrderItem(line.item));
+  const blockedNames = blocked.map((line) => line.item.name);
   const splitting = split.friends.length > 0;
   // With the bill split, only what is left is paid when the order arrives (seção 8).
   const atDelivery = bill.atDeliveryCents;
@@ -133,7 +138,7 @@ function BagPage() {
               key={item.id}
               className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-3"
             >
-              <img
+              <Picture
                 src={item.photo}
                 alt={item.alt}
                 width={62}
@@ -142,7 +147,12 @@ function BagPage() {
               />
               <div className="min-w-0">
                 <h2 className="truncate text-[17px] font-bold">{item.name}</h2>
-                <p className="text-[15px] text-muted-foreground">{formatBRL(totalCents)}</p>
+                <p className="text-[15px] text-muted-foreground">
+                  {formatBRL(totalCents)}
+                  {!closed && !canOrderItem(item) && (
+                    <span className="font-semibold text-secondary-foreground"> · Indisponível</span>
+                  )}
+                </p>
                 {notes[item.id] && (
                   <p className="line-clamp-2 text-sm break-words text-muted-foreground">
                     Obs.: {notes[item.id]}
@@ -310,20 +320,38 @@ function BagPage() {
       </main>
 
       <div className="fixed bottom-0 left-1/2 z-20 w-full max-w-[480px] -translate-x-1/2 border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        {belowMinimum && (
+        {closed && (
+          <p
+            role="status"
+            className="mb-2 text-center text-sm font-semibold text-secondary-foreground"
+          >
+            {store.name} está fechada agora. Volte mais tarde para pedir.
+          </p>
+        )}
+        {!closed && blocked.length > 0 && (
+          <p
+            role="status"
+            className="mb-2 text-center text-sm font-semibold text-secondary-foreground"
+          >
+            {blockedNames.join(", ")}{" "}
+            {blocked.length === 1 ? "está indisponível" : "estão indisponíveis"}. Tire da sacola
+            para pedir.
+          </p>
+        )}
+        {!closed && blocked.length === 0 && belowMinimum && (
           <p role="status" className="mb-2 text-center text-sm text-muted-foreground">
             Faltam {formatBRL(totals.missingForMinimumCents)} para o pedido mínimo de{" "}
             {formatBRL(totals.minOrderCents)}.
           </p>
         )}
-        {!belowMinimum && !address && (
+        {!closed && blocked.length === 0 && !belowMinimum && !address && (
           <p role="status" className="mb-2 text-center text-sm text-muted-foreground">
             Escolha o endereço de entrega para fazer o pedido.
           </p>
         )}
         <button
           type="button"
-          disabled={belowMinimum || !address}
+          disabled={closed || blocked.length > 0 || belowMinimum || !address}
           onClick={() => {
             // Out of the account: sign in first, then come back to the bag (seção 7, Tela 5).
             if (!signedIn) {

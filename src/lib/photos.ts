@@ -33,3 +33,20 @@ export const photos = {
   queijoMinas: queijoMinas.url,
   leite: leite.url,
 } as const;
+
+/** The example photos a store can pick for an item (fonte da verdade, Tela 30). */
+export const photoChoices: { url: string; label: string }[] = [
+  { url: photos.hamburguer, label: "Hambúrguer" },
+  { url: photos.hamburguerDuplo, label: "Hambúrguer duplo" },
+  { url: photos.hamburguerBatata, label: "Hambúrguer com batata" },
+  { url: photos.batataRustica, label: "Batata" },
+  { url: photos.guarana, label: "Refrigerante" },
+  { url: photos.massa, label: "Massa" },
+  { url: photos.lasanha, label: "Lasanha" },
+  { url: photos.nhoque, label: "Nhoque" },
+  { url: photos.tiramisu, label: "Sobremesa" },
+  { url: photos.cesta, label: "Cesta de mercado" },
+  { url: photos.paoCaseiro, label: "Pão" },
+  { url: photos.queijoMinas, label: "Queijo" },
+  { url: photos.leite, label: "Leite" },
+];

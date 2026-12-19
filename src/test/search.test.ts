@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { itemsOfStore } from "@/lib/sample-data";
+import { itemsOfStore } from "@/lib/catalog";
 import { searchStore } from "@/lib/search";
 
 describe("Buscar na loja", () => {

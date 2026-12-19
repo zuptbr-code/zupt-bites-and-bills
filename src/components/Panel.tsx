@@ -1,0 +1,101 @@
+import { Link } from "@tanstack/react-router";
+import { ClipboardList, Store as StoreIcon, UtensilsCrossed } from "lucide-react";
+
+import { useApp } from "@/components/AppProvider";
+import { ScreenNotFound } from "@/components/ScreenMessage";
+import type { Store } from "@/lib/sample-data";
+
+type PanelTab = "pedidos" | "itens" | "dados";
+
+const panelTabs = [
+  { id: "pedidos", to: "/painel/$slug", name: "Pedidos", icon: ClipboardList },
+  { id: "itens", to: "/painel/$slug/itens", name: "Itens", icon: UtensilsCrossed },
+  { id: "dados", to: "/painel/$slug/dados", name: "Dados", icon: StoreIcon },
+] as const;
+
+/** The bottom bar of the store panel (fonte da verdade, Tela 26). */
+export function PanelNav({ slug, active }: { slug: string; active: PanelTab }) {
+  return (
+    <nav
+      aria-label="Menu da loja"
+      className="fixed bottom-0 left-1/2 z-20 grid w-full max-w-[480px] -translate-x-1/2 grid-cols-3 border-t border-border bg-card px-2 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]"
+    >
+      {panelTabs.map(({ id, to, name, icon: Icon }) => {
+        const current = id === active;
+        return (
+          <Link
+            key={id}
+            to={to}
+            params={{ slug }}
+            {...(current ? { "aria-current": "page" as const } : {})}
+            className={`flex flex-col items-center gap-1 text-xs ${current ? "font-bold text-foreground" : "font-medium text-muted-foreground"}`}
+          >
+            <span
+              className={`flex h-[30px] w-14 items-center justify-center rounded-full ${current ? "bg-tint-mint text-brand" : ""}`}
+            >
+              <Icon className="size-[22px]" strokeWidth={2} />
+            </span>
+            {name}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+/** An on/off switch big enough for a thumb. */
+export function OnOff({
+  on,
+  label,
+  onChange,
+}: {
+  on: boolean;
+  label: string;
+  onChange: (on: boolean) => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      aria-label={label}
+      onClick={() => onChange(!on)}
+      className={`relative h-8 w-[52px] shrink-0 rounded-full transition-colors ${on ? "bg-brand" : "bg-muted-foreground/35"}`}
+    >
+      <span
+        aria-hidden
+        className={`absolute top-1 left-1 size-6 rounded-full bg-card transition-transform ${on ? "translate-x-5" : ""}`}
+      />
+    </button>
+  );
+}
+
+/** "Loja aberta" / "Loja fechada" with the switch that turns orders on or off. */
+export function OpenSwitch({ store }: { store: Store }) {
+  const { setStoreOpen } = useApp();
+  return (
+    <div
+      className={`flex items-center justify-between gap-3 rounded-3xl p-4 ${store.open ? "bg-tint-mint" : "bg-background"}`}
+    >
+      <span className="min-w-0 leading-snug">
+        <span className="block text-[17px] font-bold">
+          {store.open ? "Loja aberta" : "Loja fechada"}
+        </span>
+        <span className="block text-[15px] text-muted-foreground">
+          {store.open ? "Recebendo pedidos" : "Os clientes não conseguem pedir"}
+        </span>
+      </span>
+      <OnOff
+        on={store.open}
+        label="Receber pedidos"
+        onChange={(open) => setStoreOpen(store.slug, open)}
+      />
+    </div>
+  );
+}
+
+export function StoreNotFound() {
+  return (
+    <ScreenNotFound title="Loja não encontrada" text="Não achamos uma loja com esse endereço." />
+  );
+}

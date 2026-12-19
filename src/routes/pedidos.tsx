@@ -7,7 +7,8 @@ import { ZMark } from "@/components/ZMark";
 import { formatBRL } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
 import { byNewest, isActive, statusName, type Order } from "@/lib/orders";
-import { getItem, getStore } from "@/lib/sample-data";
+import { getItem, getStore } from "@/lib/catalog";
+import { Picture } from "@/components/Picture";
 
 export const Route = createFileRoute("/pedidos")({
   head: () =>
@@ -108,7 +109,7 @@ function OrdersPage() {
                   params={{ numero: order.number }}
                   className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-3.5"
                 >
-                  <img
+                  <Picture
                     src={store?.photo}
                     alt={store?.alt ?? ""}
                     width={64}

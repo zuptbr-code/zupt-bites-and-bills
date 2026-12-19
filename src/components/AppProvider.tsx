@@ -49,8 +49,6 @@ import {
 } from "@/lib/orders";
 import {
   customer,
-  getItem,
-  getStore,
   sampleAddresses,
   sampleNotices,
   sampleOrders,
@@ -58,6 +56,22 @@ import {
   type Address,
   type Notice,
 } from "@/lib/sample-data";
+import {
+  canOrderItem,
+  createStore as createStoreRule,
+  getItem,
+  getStore,
+  removeItem as removeItemRule,
+  sampleCatalog,
+  saveItem as saveItemRule,
+  saveStore as saveStoreRule,
+  setCurrentCatalog,
+  setItemAvailable as setItemAvailableRule,
+  setStoreOpen as setStoreOpenRule,
+  type Catalog,
+  type ItemForm,
+  type StoreForm,
+} from "@/lib/catalog";
 import { cleanProfile, type Profile } from "@/lib/validation";
 
 export type { Rating } from "@/lib/orders";
@@ -118,6 +132,17 @@ type AppValue = {
   setFriendUnits: (itemId: string, friendId: string, qty: number) => void;
   setFriendPaid: (friendId: string, paid: boolean) => void;
   clearSplit: () => void;
+  /** Stores, items and couriers as the stores edit them (seção 8, F6). */
+  catalog: Catalog;
+  setStoreOpen: (slug: string, open: boolean) => void;
+  /** Saves "Dados da loja"; false when a field is wrong. */
+  saveStore: (slug: string, form: StoreForm, couriers: Courier[]) => boolean;
+  /** Creates a store (closed, no items) and returns its address, or null. */
+  createStore: (form: StoreForm) => string | null;
+  /** Creates (itemId null) or changes an item; returns its id, or null. */
+  saveItem: (slug: string, itemId: string | null, form: ItemForm) => string | null;
+  setItemAvailable: (itemId: string, available: boolean) => void;
+  removeItem: (itemId: string) => void;
   /** Slugs of the stores marked with the heart. */
   favorites: string[];
   toggleFavorite: (storeSlug: string) => void;
@@ -146,6 +171,7 @@ type Saved = {
   signedIn: boolean;
   favorites: string[];
   split: Split;
+  catalog: Catalog;
 };
 
 function initialState(): Saved {
@@ -163,6 +189,7 @@ function initialState(): Saved {
     signedIn: true,
     favorites: [],
     split: noSplit,
+    catalog: sampleCatalog,
   };
 }
 
@@ -180,6 +207,41 @@ function strings(value: unknown, fallback: string[]) {
     : fallback;
 }
 
+/** The saved catalog, or null when it is missing or damaged. */
+function readCatalog(value: unknown): Catalog | null {
+  const raw = loose<keyof Catalog>(value);
+  if (!raw || !Array.isArray(raw.stores) || !Array.isArray(raw.items)) return null;
+  const storesOk = raw.stores.every((one) => {
+    const store = loose<"slug" | "name" | "sections" | "open" | "minutes">(one);
+    return (
+      store !== null &&
+      typeof store.slug === "string" &&
+      typeof store.name === "string" &&
+      Array.isArray(store.sections) &&
+      typeof store.open === "boolean" &&
+      typeof store.minutes === "number"
+    );
+  });
+  const itemsOk = raw.items.every((one) => {
+    const item = loose<"id" | "storeSlug" | "name" | "priceCents" | "available">(one);
+    return (
+      item !== null &&
+      typeof item.id === "string" &&
+      typeof item.storeSlug === "string" &&
+      typeof item.name === "string" &&
+      typeof item.priceCents === "number" &&
+      typeof item.available === "boolean"
+    );
+  });
+  const couriers = loose<string>(raw.couriers);
+  if (!storesOk || !itemsOk || !couriers) return null;
+  return {
+    stores: raw.stores as Catalog["stores"],
+    items: raw.items as Catalog["items"],
+    couriers: couriers as Catalog["couriers"],
+  };
+}
+
 /** Reads what this tab saved; anything damaged falls back to the examples. */
 function readState(): Saved {
   const start = initialState();
@@ -187,10 +249,20 @@ function readState(): Saved {
     const raw = loose<keyof Saved | "v">(JSON.parse(sessionStorage.getItem(STATE_KEY) ?? "null"));
     if (!raw || raw.v !== STATE_VERSION) return start;
 
+    // The catalog comes first: the bag and the orders are checked against it.
+    const catalog = readCatalog(raw.catalog) ?? start.catalog;
+    setCurrentCatalog(catalog);
+
     const entries: CartEntry[] = [];
     const items = loose<string>(loose<"items">(raw.cart)?.items);
     for (const [itemId, qty] of Object.entries(items ?? {})) {
-      if (typeof qty === "number" && Number.isInteger(qty) && qty > 0 && getItem(itemId)) {
+      if (
+        typeof qty === "number" &&
+        Number.isInteger(qty) &&
+        qty > 0 &&
+        getItem(itemId) &&
+        !getItem(itemId)?.removed
+      ) {
         entries.push({ itemId, qty });
       }
     }
@@ -281,6 +353,7 @@ function readState(): Saved {
     const cartSaved = replaceCart(entries);
 
     return {
+      catalog,
       split: fitSplit({ friends, units }, cartSaved),
       cart: cartSaved,
       notes,
@@ -337,7 +410,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     signedIn,
     favorites,
     split,
+    catalog,
   } = state;
+
+  // Every rule in src/lib reads the catalog the screens show.
+  setCurrentCatalog(catalog);
 
   // Read after the first render so the server and the browser draw the same page.
   useEffect(() => {
@@ -367,7 +444,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const add = useCallback(
-    (entries: CartEntry[], onDone?: () => void) => {
+    (all: CartEntry[], onDone?: () => void) => {
+      // Items the store deleted cannot come back (for example with "Repetir").
+      const entries = all.filter((entry) => {
+        const item = getItem(entry.itemId);
+        return item !== undefined && !item.removed;
+      });
+      if (entries.length === 0) return;
       const result = addToCart(cart, entries);
       if (result.ok) {
         setCart(() => result.cart);
@@ -406,7 +489,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       !cart.storeSlug ||
       totals.count === 0 ||
       totals.missingForMinimumCents > 0 ||
-      !address
+      !address ||
+      !getStore(cart.storeSlug, catalog)?.open ||
+      cartLines(cart).some((line) => !canOrderItem(line.item, catalog))
     ) {
       return null;
     }
@@ -429,7 +514,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       split: noSplit,
     }));
     return order.number;
-  }, [signedIn, cart, notes, address, payment, orders, split]);
+  }, [signedIn, cart, notes, address, payment, orders, split, catalog]);
 
   const updateOrder = useCallback(
     (orderNumber: string, change: (order: Order) => Order | null) => {
@@ -605,6 +690,53 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setState((current) => ({ ...current, split: noSplit }));
   }, []);
 
+  const changeCatalog = useCallback((change: (current: Catalog) => Catalog) => {
+    setState((current) => ({ ...current, catalog: change(current.catalog) }));
+  }, []);
+  const setStoreOpen = useCallback(
+    (slug: string, open: boolean) =>
+      changeCatalog((current) => setStoreOpenRule(current, slug, open)),
+    [changeCatalog],
+  );
+  const saveStore = useCallback(
+    (slug: string, form: StoreForm, couriers: Courier[]) => {
+      const next = saveStoreRule(catalog, slug, form, couriers);
+      if (!next) return false;
+      changeCatalog(() => next);
+      return true;
+    },
+    [catalog, changeCatalog],
+  );
+  const createStore = useCallback(
+    (form: StoreForm) => {
+      const made = createStoreRule(catalog, form);
+      if (!made) return null;
+      setCurrentCatalog(made.catalog);
+      changeCatalog(() => made.catalog);
+      return made.slug;
+    },
+    [catalog, changeCatalog],
+  );
+  const saveItem = useCallback(
+    (slug: string, itemId: string | null, form: ItemForm) => {
+      const saved = saveItemRule(catalog, slug, itemId, form);
+      if (!saved) return null;
+      setCurrentCatalog(saved.catalog);
+      changeCatalog(() => saved.catalog);
+      return saved.id;
+    },
+    [catalog, changeCatalog],
+  );
+  const setItemAvailable = useCallback(
+    (itemId: string, available: boolean) =>
+      changeCatalog((current) => setItemAvailableRule(current, itemId, available)),
+    [changeCatalog],
+  );
+  const removeItem = useCallback(
+    (itemId: string) => changeCatalog((current) => removeItemRule(current, itemId)),
+    [changeCatalog],
+  );
+
   const resetDemo = useCallback(() => {
     setPending(null);
     setState(initialState());
@@ -649,6 +781,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       saveProfile,
       favorites,
       toggleFavorite,
+      catalog,
+      setStoreOpen,
+      saveStore,
+      createStore,
+      saveItem,
+      setItemAvailable,
+      removeItem,
       split,
       shares: splitShares(cart, split),
       addFriend,
@@ -694,6 +833,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       saveProfile,
       favorites,
       toggleFavorite,
+      catalog,
+      setStoreOpen,
+      saveStore,
+      createStore,
+      saveItem,
+      setItemAvailable,
+      removeItem,
       split,
       addFriend,
       removeFriend,

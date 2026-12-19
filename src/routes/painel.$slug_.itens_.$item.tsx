@@ -1,0 +1,322 @@
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Check, Trash2 } from "lucide-react";
+import { useState } from "react";
+
+import {
+  appDialogClass,
+  appMainButtonClass,
+  appQuietButtonClass,
+  useApp,
+} from "@/components/AppProvider";
+import { MoneyField, TextField, boxClass } from "@/components/Field";
+import { OnOff, StoreNotFound } from "@/components/Panel";
+import { Picture } from "@/components/Picture";
+import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
+import { ScreenNotFound } from "@/components/ScreenMessage";
+import { PanelSignIn } from "@/components/SignInPrompt";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
+  DESCRIPTION_LENGTH,
+  checkItemForm,
+  getItem,
+  getStore,
+  itemFormOf,
+  type ItemForm,
+} from "@/lib/catalog";
+import { pageHead } from "@/lib/head";
+import { photoChoices } from "@/lib/photos";
+
+export const Route = createFileRoute("/painel/$slug_/itens_/$item")({
+  head: ({ params }) =>
+    pageHead(
+      params.item === "novo" ? "Novo item | Zupt" : "Editar item | Zupt",
+      "Os dados de um item da loja.",
+      true,
+    ),
+  component: StoreItemPage,
+});
+
+const NEW = "novo";
+
+function StoreItemPage() {
+  const { slug, item: itemId } = Route.useParams();
+  const { ready, signedIn, catalog } = useApp();
+  const store = getStore(slug, catalog);
+  const item = itemId === NEW ? undefined : getItem(itemId, catalog);
+
+  if (!ready) return <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card" />;
+  if (!signedIn) return <PanelSignIn back={`/painel/${slug}/itens/${itemId}`} />;
+  if (!store) return <StoreNotFound />;
+  if (itemId !== NEW && (!item || item.removed || item.storeSlug !== slug)) {
+    return <ScreenNotFound title="Item não encontrado" text="Este item não está na loja." />;
+  }
+
+  const start: ItemForm = item
+    ? itemFormOf(item)
+    : {
+        name: "",
+        description: "",
+        price: "",
+        section: store.sections[0] ?? "",
+        photo: "",
+        available: true,
+      };
+
+  return (
+    <ItemFormScreen
+      key={itemId}
+      slug={slug}
+      itemId={item ? item.id : null}
+      start={start}
+      sections={store.sections}
+    />
+  );
+}
+
+function ItemFormScreen({
+  slug,
+  itemId,
+  start,
+  sections,
+}: {
+  slug: string;
+  itemId: string | null;
+  start: ItemForm;
+  sections: string[];
+}) {
+  const { saveItem, removeItem } = useApp();
+  const navigate = useNavigate();
+  const [form, setForm] = useState<ItemForm>(start);
+  const [newSection, setNewSection] = useState(sections.length === 0);
+  const [tried, setTried] = useState(false);
+  const [askRemove, setAskRemove] = useState(false);
+  const errors = tried ? checkItemForm(form) : {};
+  const set = <K extends keyof ItemForm>(field: K, value: ItemForm[K]) =>
+    setForm((current) => ({ ...current, [field]: value }));
+  const back = () => void navigate({ to: "/painel/$slug/itens", params: { slug } });
+
+  return (
+    <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-32">
+      <ScreenHeader title={itemId ? "Editar item" : "Novo item"}>
+        <Link
+          to="/painel/$slug/itens"
+          params={{ slug }}
+          aria-label="Voltar"
+          className={backButtonClass}
+        >
+          <BackIcon />
+        </Link>
+      </ScreenHeader>
+
+      <form
+        id="item-da-loja"
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          setTried(true);
+          if (Object.keys(checkItemForm(form)).length > 0) return;
+          if (saveItem(slug, itemId, form)) back();
+        }}
+        className="space-y-5 px-5 pt-2"
+      >
+        <TextField
+          label="Nome"
+          type="text"
+          autoComplete="off"
+          placeholder="Ex.: X-Salada"
+          value={form.name}
+          onChange={(event) => set("name", event.target.value)}
+          error={errors.name}
+        />
+
+        <div>
+          <label htmlFor="descricao" className="block text-[15px] font-bold">
+            Descrição
+          </label>
+          <textarea
+            id="descricao"
+            rows={2}
+            maxLength={DESCRIPTION_LENGTH}
+            placeholder="O que vem no item"
+            value={form.description}
+            onChange={(event) => set("description", event.target.value)}
+            className={`mt-2 block h-[84px] w-full resize-none px-5 py-4 ${boxClass}`}
+          />
+          <p className="mt-1.5 text-sm text-muted-foreground">
+            {form.description.length} de {DESCRIPTION_LENGTH} letras
+          </p>
+        </div>
+
+        <MoneyField
+          label="Preço"
+          digits={form.price}
+          onDigits={(digits) => set("price", digits)}
+          error={errors.price}
+        />
+
+        <div role="radiogroup" aria-label="Seção">
+          <p className="text-[15px] font-bold">Seção</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {sections.map((section) => {
+              const on = !newSection && form.section === section;
+              return (
+                <button
+                  key={section}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => {
+                    setNewSection(false);
+                    set("section", section);
+                  }}
+                  className={`h-11 rounded-full border-2 px-4 text-base font-semibold ${on ? "border-primary bg-tint-pink text-foreground" : "border-border bg-card text-muted-foreground"}`}
+                >
+                  {section}
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              role="radio"
+              aria-checked={newSection}
+              onClick={() => {
+                setNewSection(true);
+                set("section", "");
+              }}
+              className={`h-11 rounded-full border-2 px-4 text-base font-semibold ${newSection ? "border-primary bg-tint-pink text-foreground" : "border-dashed border-border bg-card text-muted-foreground"}`}
+            >
+              Nova seção
+            </button>
+          </div>
+          {newSection && (
+            <div className="mt-3">
+              <TextField
+                label="Nome da seção"
+                type="text"
+                autoComplete="off"
+                placeholder="Ex.: Lanches"
+                value={form.section}
+                onChange={(event) => set("section", event.target.value)}
+                error={errors.section}
+              />
+            </div>
+          )}
+          {!newSection && errors.section && (
+            <p role="alert" className="mt-1.5 text-sm font-semibold text-secondary-foreground">
+              {errors.section}
+            </p>
+          )}
+        </div>
+
+        <div role="radiogroup" aria-label="Foto">
+          <p className="text-[15px] font-bold">Foto</p>
+          <div className="mt-2 grid grid-cols-4 gap-2">
+            <button
+              type="button"
+              role="radio"
+              aria-checked={form.photo === ""}
+              aria-label="Sem foto"
+              onClick={() => set("photo", "")}
+              className={`relative overflow-hidden rounded-[16px] ring-offset-2 ${form.photo === "" ? "ring-[3px] ring-primary" : ""}`}
+            >
+              <Picture src="" alt="Sem foto" className="aspect-square w-full" />
+              <span className="absolute inset-x-0 bottom-1 text-center text-xs font-bold text-brand">
+                Sem foto
+              </span>
+            </button>
+            {photoChoices.map((choice) => {
+              const on = form.photo === choice.url;
+              return (
+                <button
+                  key={choice.url}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  aria-label={choice.label}
+                  onClick={() => set("photo", choice.url)}
+                  className={`relative overflow-hidden rounded-[16px] ring-offset-2 ${on ? "ring-[3px] ring-primary" : ""}`}
+                >
+                  <img
+                    src={choice.url}
+                    alt=""
+                    loading="lazy"
+                    className="aspect-square w-full object-cover"
+                  />
+                  {on && (
+                    <span className="absolute top-1 right-1 flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                      <Check className="size-4" strokeWidth={3} />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-3 rounded-3xl bg-background p-4">
+          <span className="min-w-0 leading-snug">
+            <span className="block text-[17px] font-bold">Disponível</span>
+            <span className="block text-[15px] text-muted-foreground">
+              {form.available ? "Os clientes podem pedir" : "Aparece como Indisponível"}
+            </span>
+          </span>
+          <OnOff on={form.available} label="Disponível" onChange={(on) => set("available", on)} />
+        </div>
+
+        {itemId && (
+          <button
+            type="button"
+            onClick={() => setAskRemove(true)}
+            className="flex h-12 w-fit items-center gap-2.5 text-base font-semibold text-destructive"
+          >
+            <Trash2 className="size-5" strokeWidth={2} />
+            Apagar item
+          </button>
+        )}
+      </form>
+
+      <div className="fixed bottom-0 left-1/2 z-20 w-full max-w-[480px] -translate-x-1/2 border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <button
+          type="submit"
+          form="item-da-loja"
+          className="flex h-[58px] w-full items-center justify-center rounded-full bg-primary text-[17px] font-bold text-primary-foreground"
+        >
+          Salvar item
+        </button>
+      </div>
+
+      <AlertDialog open={askRemove} onOpenChange={setAskRemove}>
+        <AlertDialogContent className={appDialogClass}>
+          <AlertDialogHeader className="space-y-2 text-left">
+            <AlertDialogTitle className="text-[22px] font-bold">Apagar item?</AlertDialogTitle>
+            <AlertDialogDescription className="text-base text-muted-foreground">
+              O item sai da loja. Os pedidos já feitos não mudam.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
+            <AlertDialogAction
+              className={appMainButtonClass}
+              onClick={() => {
+                if (!itemId) return;
+                removeItem(itemId);
+                back();
+              }}
+            >
+              Apagar
+            </AlertDialogAction>
+            <AlertDialogCancel className={appQuietButtonClass}>Voltar</AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}

@@ -16,10 +16,13 @@ export type Store = {
   minutes: number;
   deliveryCents: number;
   minOrderCents: number;
+  /** "" when the store has no photo: the Z drawing is shown instead. */
   photo: string;
   cover: string;
   alt: string;
   sections: string[];
+  /** A closed store shows "Fechada" and takes no orders. */
+  open: boolean;
 };
 
 export type MenuItem = {
@@ -29,8 +32,13 @@ export type MenuItem = {
   name: string;
   description: string;
   priceCents: number;
+  /** "" when the item has no photo. */
   photo: string;
   alt: string;
+  /** A paused item shows "Indisponível" and cannot be added. */
+  available: boolean;
+  /** Deleted by the store: hidden everywhere, kept only so past orders still read. */
+  removed?: boolean;
 };
 
 export const stores: Store[] = [
@@ -48,6 +56,7 @@ export const stores: Store[] = [
     cover: photos.capaHamburguer,
     alt: "Hambúrguer artesanal",
     sections: ["Burgers", "Porções", "Bebidas"],
+    open: true,
   },
   {
     slug: "cantina-da-nona",
@@ -63,6 +72,7 @@ export const stores: Store[] = [
     cover: photos.massa,
     alt: "Prato de massa com molho de tomate e manjericão",
     sections: ["Massas", "Sobremesas"],
+    open: true,
   },
   {
     slug: "mercado-sol",
@@ -78,6 +88,7 @@ export const stores: Store[] = [
     cover: photos.cesta,
     alt: "Cesta com pão, frutas e verduras",
     sections: ["Hortifruti", "Padaria", "Laticínios"],
+    open: true,
   },
 ];
 
@@ -91,6 +102,7 @@ export const menuItems: MenuItem[] = [
     priceCents: 2890,
     photo: photos.hamburguer,
     alt: "Hambúrguer artesanal",
+    available: true,
   },
   {
     id: "brasa-duplo",
@@ -101,6 +113,7 @@ export const menuItems: MenuItem[] = [
     priceCents: 3690,
     photo: photos.hamburguerDuplo,
     alt: "Hambúrguer duplo com bacon",
+    available: true,
   },
   {
     id: "batata-rustica",
@@ -111,6 +124,7 @@ export const menuItems: MenuItem[] = [
     priceCents: 1600,
     photo: photos.batataRustica,
     alt: "Batata rústica com alecrim",
+    available: true,
   },
   {
     id: "guarana-lata",
@@ -121,6 +135,7 @@ export const menuItems: MenuItem[] = [
     priceCents: 650,
     photo: photos.guarana,
     alt: "Copo de guaraná com gelo",
+    available: true,
   },
   {
     id: "espaguete-ao-sugo",
@@ -131,6 +146,7 @@ export const menuItems: MenuItem[] = [
     priceCents: 3490,
     photo: photos.massa,
     alt: "Espaguete com molho de tomate e manjericão",
+    available: true,
   },
   {
     id: "lasanha-da-casa",
@@ -141,6 +157,7 @@ export const menuItems: MenuItem[] = [
     priceCents: 3900,
     photo: photos.lasanha,
     alt: "Fatia de lasanha com molho de carne",
+    available: true,
   },
   {
     id: "nhoque-ao-pesto",
@@ -151,6 +168,7 @@ export const menuItems: MenuItem[] = [
     priceCents: 3690,
     photo: photos.nhoque,
     alt: "Nhoque com pesto de manjericão",
+    available: true,
   },
   {
     id: "tiramisu",
@@ -161,6 +179,7 @@ export const menuItems: MenuItem[] = [
     priceCents: 1890,
     photo: photos.tiramisu,
     alt: "Fatia de tiramisù com cacau",
+    available: true,
   },
   {
     id: "cesta-da-semana",
@@ -171,6 +190,7 @@ export const menuItems: MenuItem[] = [
     priceCents: 5990,
     photo: photos.cesta,
     alt: "Cesta com frutas e verduras",
+    available: true,
   },
   {
     id: "pao-caseiro",
@@ -181,6 +201,7 @@ export const menuItems: MenuItem[] = [
     priceCents: 1490,
     photo: photos.paoCaseiro,
     alt: "Pão caseiro fatiado",
+    available: true,
   },
   {
     id: "queijo-minas",
@@ -191,6 +212,7 @@ export const menuItems: MenuItem[] = [
     priceCents: 2990,
     photo: photos.queijoMinas,
     alt: "Queijo minas frescal numa tábua",
+    available: true,
   },
   {
     id: "leite-integral",
@@ -201,6 +223,7 @@ export const menuItems: MenuItem[] = [
     priceCents: 660,
     photo: photos.leite,
     alt: "Garrafa e copo de leite",
+    available: true,
   },
 ];
 
@@ -426,15 +449,3 @@ export const sampleNotices: Notice[] = [
 
 // EXEMPLO: what the search screen shows before anything is typed.
 export const sampleSearches = ["Hambúrguer", "Lasanha", "Pão caseiro"];
-
-export function getStore(slug: string) {
-  return stores.find((store) => store.slug === slug);
-}
-
-export function getItem(id: string) {
-  return menuItems.find((item) => item.id === id);
-}
-
-export function itemsOfStore(slug: string) {
-  return menuItems.filter((item) => item.storeSlug === slug);
-}

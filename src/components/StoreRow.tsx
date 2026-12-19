@@ -3,6 +3,7 @@ import { Bike, Clock, Star } from "lucide-react";
 
 import { formatFee } from "@/lib/cart";
 import type { Store } from "@/lib/sample-data";
+import { Picture } from "@/components/Picture";
 
 export function StoreRow({ store, onOpen }: { store: Store; onOpen?: () => void }) {
   return (
@@ -12,7 +13,7 @@ export function StoreRow({ store, onOpen }: { store: Store; onOpen?: () => void 
       {...(onOpen ? { onClick: onOpen } : {})}
       className="flex items-center gap-4 py-3.5"
     >
-      <img
+      <Picture
         src={store.photo}
         alt={store.alt}
         width={90}
@@ -22,7 +23,12 @@ export function StoreRow({ store, onOpen }: { store: Store; onOpen?: () => void 
       />
       <div className="min-w-0">
         <h3 className="truncate text-lg font-bold">{store.name}</h3>
-        <p className="text-[15px] text-muted-foreground">{store.kind}</p>
+        <p className="text-[15px] text-muted-foreground">
+          {store.kind}
+          {!store.open && (
+            <span className="font-semibold text-secondary-foreground"> · Fechada</span>
+          )}
+        </p>
         <div className="mt-1.5 flex items-center gap-3.5 text-sm text-muted-foreground">
           <span className="flex items-center gap-1 font-bold text-foreground">
             <Star className="size-4 fill-rating text-rating" />

@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { formatBRL } from "@/lib/cart";
 import type { OrderStatus } from "@/lib/orders";
-import { getStore } from "@/lib/sample-data";
+import { getStore } from "@/lib/catalog";
 
 export const Route = createFileRoute("/pedido/$numero")({
   loader: ({ params }) => ({ numero: params.numero }),

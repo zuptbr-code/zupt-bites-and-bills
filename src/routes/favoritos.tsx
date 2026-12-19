@@ -5,7 +5,8 @@ import { useApp } from "@/components/AppProvider";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { StoreRow } from "@/components/StoreRow";
 import { pageHead } from "@/lib/head";
-import { getStore, type Store } from "@/lib/sample-data";
+import { type Store } from "@/lib/sample-data";
+import { getStore } from "@/lib/catalog";
 
 export const Route = createFileRoute("/favoritos")({
   head: () => pageHead("Lojas favoritas | Zupt", "As lojas que você guardou com o coração.", true),
@@ -13,8 +14,10 @@ export const Route = createFileRoute("/favoritos")({
 });
 
 function FavoritesPage() {
-  const { ready, favorites, toggleFavorite } = useApp();
-  const list = favorites.map(getStore).filter((store): store is Store => store !== undefined);
+  const { ready, favorites, toggleFavorite, catalog } = useApp();
+  const list = favorites
+    .map((slug) => getStore(slug, catalog))
+    .filter((store): store is Store => store !== undefined);
 
   return (
     <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-10">

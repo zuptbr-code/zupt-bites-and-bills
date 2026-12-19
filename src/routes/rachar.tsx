@@ -33,7 +33,7 @@ import {
   yourUnits,
 } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
-import { getStore } from "@/lib/sample-data";
+import { getStore } from "@/lib/catalog";
 
 export const Route = createFileRoute("/rachar")({
   validateSearch: z.object({ de: z.string().optional() }),

@@ -12,7 +12,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 2     | Painel da loja: pedidos  | feita e publicada em 19/12/2026 |
 | 3     | Conta e perfil           | feita e publicada em 19/12/2026 |
 | 4     | Rache a conta            | feita e publicada em 19/12/2026 |
-| 5     | Itens e dados da loja    | a fazer                         |
+| 5     | Itens e dados da loja    | feita e publicada em 19/12/2026 |
 | 6     | Conversa, notas e vendas | a fazer                         |
 | 7     | Revisão final            | a fazer                         |
 
@@ -134,18 +134,18 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 
 ## Etapa 5 — Itens e dados da loja
 
-- [ ] 5.1 Barra inferior do painel: Pedidos, Itens e Dados
-- [ ] 5.2 Itens da loja: lista por seção, interruptor Disponível, Novo item e lista vazia
-- [ ] 5.3 Item da loja: nome, descrição, preço, seção, foto de exemplo ou "Sem foto", Disponível, Salvar e Apagar (com confirmação)
-- [ ] 5.4 Dados da loja: Aberta/Fechada, dados de entrega, entregadores (adicionar e remover), Salvar, Trocar de loja e Voltar às compras
-- [ ] 5.5 Cadastrar loja em 3 passos; a loja nova começa fechada e sem itens
-- [ ] 5.6 No app do cliente:
+- [x] 5.1 Barra inferior do painel: Pedidos, Itens e Dados
+- [x] 5.2 Itens da loja: lista por seção, interruptor Disponível, Novo item e lista vazia
+- [x] 5.3 Item da loja: nome, descrição, preço, seção, foto de exemplo ou "Sem foto", Disponível, Salvar e Apagar (com confirmação)
+- [x] 5.4 Dados da loja: Aberta/Fechada, dados de entrega, entregadores (adicionar e remover), Salvar, Trocar de loja e Voltar às compras
+- [x] 5.5 Cadastrar loja em 3 passos; a loja nova começa fechada e sem itens
+- [x] 5.6 No app do cliente:
   - loja fechada mostra "Fechada" e não deixa pedir;
   - item pausado mostra "Indisponível";
   - itens novos aparecem;
   - loja sem foto usa o desenho do Z;
   - loja nova só aparece com pelo menos um item.
-- [ ] Testes e build passando; telas conferidas no tamanho de celular
+- [x] Testes e build passando; telas conferidas no tamanho de celular
 
 **Como testar no celular:**
 
@@ -226,3 +226,15 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
   - se a parte de um amigo muda depois de ele pagar o Pix, o Pix deixa de valer e a parte dele volta para o que você paga na entrega;
   - os amigos ficam na conta até o pedido ser feito (assim dá para convidar pelo Início antes de montar a sacola); depois do pedido, a conta rachada recomeça.
 - Achado da Etapa 4: no Pedido (lado da loja), "Cobrar na entrega" aparecia duas vezes; o cartão da conta rachada passou a mostrar "Já pago no Pix".
+- 19/12/2026 — Etapa 5 feita na branch `etapa-5` e publicada na `main`:
+  - 63 testes automáticos passando (entraram os das lojas e itens: loja nova, itens, pausar, apagar, dados, entregadores e conferência dos campos); build passando; lint sem erros nos arquivos da etapa;
+  - conferência no tamanho de celular: 51 de 51 itens funcionando (barra do painel, itens, novo item, apagar, pausar, abrir e fechar a loja, dados, entregadores, cadastrar loja em 3 passos e o efeito de cada um no app do cliente);
+  - os roteiros das Etapas 2, 3 e 4 rodaram de novo e continuam passando (28, 47 e 39).
+- Decisões da Etapa 5 (dentro do que o plano pede):
+  - lojas, itens e entregadores passaram a ficar guardados na aba, como o resto (`src/lib/catalog.ts`); os exemplos continuam em `sample-data.ts`;
+  - item apagado sai de todas as listas, mas continua guardado por dentro para os pedidos antigos mostrarem o nome;
+  - seção sem itens não aparece na loja do cliente;
+  - o endereço "nova" fica reservado para a tela Cadastrar loja;
+  - loja nova sem avaliação mostra "Nova no Zupt, ainda sem avaliações";
+  - sem entregador cadastrado, a janela "Quem vai entregar?" manda cadastrar um em Dados da loja.
+- Achado da Etapa 5: o celular do entregador novo aparecia sem a formatação antes de tocar em Salvar; agora já entra formatado.

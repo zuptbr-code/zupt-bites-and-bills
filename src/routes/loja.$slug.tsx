@@ -1,21 +1,20 @@
-import { Link, createFileRoute, notFound } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowLeft, Bike, Clock, Heart, Plus, Search, ShoppingBag, Star, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { useApp } from "@/components/AppProvider";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { formatBRL, formatFee } from "@/lib/cart";
-import { getStore, itemsOfStore, type MenuItem } from "@/lib/sample-data";
+import { type MenuItem, type Store } from "@/lib/sample-data";
+import { canOrderItem, getStore, itemsOfStore, sectionsWithItems } from "@/lib/catalog";
 import { searchStore } from "@/lib/search";
+import { Picture } from "@/components/Picture";
 
 export const Route = createFileRoute("/loja/$slug")({
-  loader: ({ params }) => {
-    const store = getStore(params.slug);
-    if (!store) throw notFound();
-    return { store };
-  },
+  // The store is looked up on the screen too: stores made in this tab only exist there.
+  loader: ({ params }) => ({ store: getStore(params.slug) }),
   head: ({ loaderData }) => {
-    if (!loaderData)
+    if (!loaderData?.store)
       return { meta: [{ title: "Loja | Zupt" }, { name: "robots", content: "noindex" }] };
     const { store } = loaderData;
     const title = `${store.name} | Zupt`;
@@ -41,10 +40,25 @@ export const Route = createFileRoute("/loja/$slug")({
 const roundButton = "flex size-11 items-center justify-center rounded-full bg-card text-brand";
 
 function StorePage() {
-  const { store } = Route.useLoaderData();
-  const { cart, totals, add, favorites, toggleFavorite } = useApp();
-  const items = itemsOfStore(store.slug);
-  const tabs = ["Mais pedidos", ...store.sections];
+  const { slug } = Route.useParams();
+  const { ready, catalog } = useApp();
+  const store = getStore(slug, catalog);
+  // A store only shows to customers once it has at least one item (seção 8).
+  if (!store || itemsOfStore(slug, catalog).length === 0) {
+    return ready ? (
+      <ScreenNotFound title="Loja não encontrada" text="Esta loja não está no Zupt." />
+    ) : (
+      <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card" />
+    );
+  }
+  return <StoreScreen store={store} />;
+}
+
+function StoreScreen({ store }: { store: Store }) {
+  const { cart, totals, add, favorites, toggleFavorite, catalog } = useApp();
+  const items = itemsOfStore(store.slug, catalog);
+  const sections = sectionsWithItems(store.slug, catalog);
+  const tabs = ["Mais pedidos", ...sections];
   const tabCount = tabs.length;
 
   const favorite = favorites.includes(store.slug);
@@ -84,6 +98,7 @@ function StorePage() {
 
   const renderItem = (item: MenuItem) => {
     const qty = cart.items[item.id] ?? 0;
+    const orderable = canOrderItem(item, catalog);
     return (
       <li key={item.id} className="relative py-5">
         <Link
@@ -96,27 +111,35 @@ function StorePage() {
             <span className="mt-1 block text-[15px] leading-snug text-muted-foreground">
               {item.description}
             </span>
-            <span className="mt-2 block text-[17px] font-bold">{formatBRL(item.priceCents)}</span>
+            <span className="mt-2 block text-[17px] font-bold">
+              {formatBRL(item.priceCents)}
+              {!item.available && (
+                <span className="ml-2 inline-flex h-7 items-center rounded-full bg-background px-3 align-middle text-sm font-semibold text-muted-foreground">
+                  Indisponível
+                </span>
+              )}
+            </span>
           </span>
-          <img
+          <Picture
             src={item.photo}
             alt={item.alt}
             width={112}
             height={112}
             loading="lazy"
-            className="size-28 shrink-0 rounded-3xl object-cover"
+            className={`size-28 shrink-0 rounded-3xl object-cover ${item.available ? "" : "opacity-50"}`}
           />
         </Link>
-        <div className="absolute right-0 bottom-5">
+        <div className={`absolute right-0 bottom-5 ${item.available ? "" : "hidden"}`}>
           <button
             type="button"
+            disabled={!orderable}
             aria-label={
               qty > 0
                 ? `Adicionar mais um ${item.name}, ${qty} na sacola`
                 : `Adicionar ${item.name}`
             }
             onClick={() => add([{ itemId: item.id, qty: 1 }])}
-            className={`absolute -right-1 -bottom-1 flex size-11 items-center justify-center rounded-full text-base font-bold ring-[3px] ring-card ${qty > 0 ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}
+            className={`absolute -right-1 -bottom-1 flex size-11 items-center justify-center rounded-full text-base font-bold ring-[3px] ring-card disabled:opacity-40 ${qty > 0 ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}
           >
             {qty > 0 ? qty : <Plus className="size-5" strokeWidth={2.5} />}
           </button>
@@ -128,7 +151,7 @@ function StorePage() {
   return (
     <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-28">
       <div className="relative">
-        <img
+        <Picture
           src={store.cover}
           alt={store.alt}
           fetchPriority="high"
@@ -174,15 +197,32 @@ function StorePage() {
       <main className="relative -mt-5 rounded-t-[28px] bg-card px-5 pt-6">
         <div className="flex items-start justify-between gap-3">
           <h1 className="min-w-0 text-[28px] leading-tight font-bold">{store.name}</h1>
-          <span className="flex h-8 shrink-0 items-center rounded-full bg-tint-mint px-3.5 text-sm font-semibold text-brand">
-            Aberta
-          </span>
+          {store.open ? (
+            <span className="flex h-8 shrink-0 items-center rounded-full bg-tint-mint px-3.5 text-sm font-semibold text-brand">
+              Aberta
+            </span>
+          ) : (
+            <span className="flex h-8 shrink-0 items-center rounded-full bg-tint-pink px-3.5 text-sm font-semibold text-secondary-foreground">
+              Fechada
+            </span>
+          )}
         </div>
         <p className="mt-1.5 flex items-center gap-1.5 text-[15px] text-muted-foreground">
-          <Star className="size-4 fill-rating text-rating" />
-          <span className="font-bold text-foreground">{store.rating}</span>
-          {store.reviews} avaliações
+          {store.reviews > 0 ? (
+            <>
+              <Star className="size-4 fill-rating text-rating" />
+              <span className="font-bold text-foreground">{store.rating}</span>
+              {store.reviews} avaliações
+            </>
+          ) : (
+            "Nova no Zupt, ainda sem avaliações"
+          )}
         </p>
+        {!store.open && (
+          <p role="status" className="mt-3 rounded-3xl bg-background p-4 text-[15px]">
+            A loja está fechada agora. Dá para olhar o cardápio, mas não dá para pedir.
+          </p>
+        )}
 
         <dl className="mt-4 grid grid-cols-3 gap-2 border-y border-border py-4">
           <div>
@@ -271,7 +311,7 @@ function StorePage() {
               <ul className="divide-y divide-border">{items.map(renderItem)}</ul>
             </section>
 
-            {store.sections.map((section, index) => (
+            {sections.map((section, index) => (
               <section
                 key={section}
                 id={`secao-${index + 1}`}
