@@ -10,8 +10,12 @@ import {
   newDeliveryCode,
   newOrder,
   nextOrderNumber,
+  newOrdersCount,
   noticesFor,
   orderStatuses,
+  ordersInTab,
+  refusalReasons,
+  tabOf,
   orderTitle,
   storeMoves,
   type Order,
@@ -179,5 +183,48 @@ describe("notices and the last order", () => {
         ],
       }),
     ).toBe("Pão caseiro e mais 2 itens");
+  });
+});
+
+describe("store panel (fonte da verdade, telas 24 a 27)", () => {
+  it("puts each step in its tab", () => {
+    expect(orderStatuses.map((status) => `${status}:${tabOf(status)}`)).toEqual([
+      "aguardando:novos",
+      "aceito:preparo",
+      "preparando:preparo",
+      "saiu:rua",
+      "chegou:rua",
+      "entregue:concluidos",
+      "recusado:concluidos",
+      "cancelado:concluidos",
+    ]);
+  });
+
+  it("lists one store's orders per tab, newest first", () => {
+    const novo = placed();
+    const orders = [...sampleOrders, novo, { ...novo, number: "1044" }];
+    expect(ordersInTab(orders, "brasa-do-bairro", "novos").map((o) => o.number)).toEqual([
+      "1044",
+      "1043",
+    ]);
+    expect(ordersInTab(orders, "brasa-do-bairro", "rua").map((o) => o.number)).toEqual(["1042"]);
+    expect(ordersInTab(orders, "brasa-do-bairro", "concluidos").map((o) => o.number)).toEqual([
+      "1031",
+    ]);
+    expect(ordersInTab(orders, "cantina-da-nona", "novos")).toEqual([]);
+  });
+
+  it("counts the new orders of each store", () => {
+    expect(newOrdersCount([...sampleOrders, placed()], "brasa-do-bairro")).toBe(1);
+    expect(newOrdersCount(sampleOrders, "mercado-sol")).toBe(0);
+  });
+
+  it("offers the refusal reasons of the plan", () => {
+    expect(refusalReasons).toEqual([
+      "Sem um dos itens",
+      "Loja cheia agora",
+      "Fora da área de entrega",
+      "Outro motivo",
+    ]);
   });
 });

@@ -1,0 +1,356 @@
+import { Link, createFileRoute, notFound } from "@tanstack/react-router";
+import { useState } from "react";
+
+import {
+  appDialogClass,
+  appMainButtonClass,
+  appQuietButtonClass,
+  useApp,
+} from "@/components/AppProvider";
+import { boxClass } from "@/components/Field";
+import { BackIcon, ChoiceDot, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
+import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
+import { useOrder } from "@/components/useOrder";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { changeCents, formatBRL, formatFee, paymentLabel } from "@/lib/cart";
+import { pageHead } from "@/lib/head";
+import { refusalReasons, statusName, tabOf, type OrderStatus } from "@/lib/orders";
+import { getItem, getStore, sampleCouriers } from "@/lib/sample-data";
+
+export const Route = createFileRoute("/painel/$slug_/pedido/$numero")({
+  loader: ({ params }) => {
+    const store = getStore(params.slug);
+    if (!store) throw notFound();
+    return { slug: store.slug, numero: params.numero };
+  },
+  head: ({ loaderData }) =>
+    pageHead(
+      loaderData ? `Pedido ${loaderData.numero} na loja | Zupt` : "Pedido na loja | Zupt",
+      "Atenda o pedido: aceite, prepare, envie e confirme a entrega.",
+      true,
+    ),
+  component: StoreOrderPage,
+  notFoundComponent: () => (
+    <ScreenNotFound title="Loja não encontrada" text="Não achamos uma loja com esse endereço." />
+  ),
+  errorComponent: ScreenError,
+});
+
+/** The store's next button for each step (fonte da verdade, tela 27). */
+const nextAction: Partial<Record<OrderStatus, { to: OrderStatus; name: string }>> = {
+  aguardando: { to: "aceito", name: "Aceitar" },
+  aceito: { to: "preparando", name: "Começar a preparar" },
+  preparando: { to: "saiu", name: "Saiu para entrega" },
+  saiu: { to: "chegou", name: "Entregador chegou" },
+  chegou: { to: "entregue", name: "Confirmar entrega" },
+};
+
+const sectionTitle = "text-[17px] font-bold";
+const confirmButton = `${appMainButtonClass} w-full disabled:bg-muted disabled:text-muted-foreground`;
+
+function StoreOrderPage() {
+  const { slug, numero } = Route.useLoaderData();
+  const { ready, moveOrder } = useApp();
+  const order = useOrder(numero);
+  const couriers = sampleCouriers[slug] ?? [];
+  const [dialog, setDialog] = useState<"recusar" | "saiu" | "entregue" | null>(null);
+  const [reason, setReason] = useState<string | null>(null);
+  const [otherReason, setOtherReason] = useState("");
+  const [courierName, setCourierName] = useState(couriers[0]?.name ?? "");
+  const [code, setCode] = useState("");
+  const [codeError, setCodeError] = useState(false);
+
+  if (!ready) return null;
+  if (!order || order.storeSlug !== slug) {
+    return (
+      <ScreenNotFound
+        title="Pedido não encontrado"
+        text="Esta loja não tem um pedido com esse número."
+      />
+    );
+  }
+
+  const action = nextAction[order.status];
+  const change =
+    order.payment.method === "dinheiro" && order.payment.cashCents
+      ? changeCents(order.totalCents, order.payment.cashCents)
+      : null;
+  const finalText: Partial<Record<OrderStatus, string>> = {
+    entregue: `Entregue às ${order.times.entregue ?? "—"}.`,
+    recusado: `Recusado: ${order.refusalReason ?? ""}`,
+    cancelado: "Cancelado pelo cliente antes de a loja aceitar.",
+  };
+  const refusal = reason === "Outro motivo" ? otherReason.trim() : reason;
+
+  const openAction = () => {
+    if (!action) return;
+    if (action.to === "saiu") return setDialog("saiu");
+    if (action.to === "entregue") {
+      setCode("");
+      setCodeError(false);
+      return setDialog("entregue");
+    }
+    moveOrder(numero, action.to);
+  };
+
+  return (
+    <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-36">
+      <ScreenHeader title={`Pedido ${numero}`} subtitle={statusName[order.status]}>
+        <Link
+          to="/painel/$slug"
+          params={{ slug }}
+          search={{ aba: tabOf(order.status) }}
+          aria-label="Voltar"
+          className={backButtonClass}
+        >
+          <BackIcon />
+        </Link>
+      </ScreenHeader>
+
+      <main className="px-5">
+        <p className="mt-1 flex h-9 w-fit items-center rounded-full bg-tint-mint px-3.5 text-sm font-semibold text-brand">
+          Feito às {order.times.aguardando ?? order.date}
+        </p>
+
+        {finalText[order.status] && (
+          <p
+            role="status"
+            className="mt-4 rounded-3xl bg-tint-pink p-[18px] text-base font-semibold"
+          >
+            {finalText[order.status]}
+          </p>
+        )}
+
+        <h2 className={`mt-5 ${sectionTitle}`}>Itens</h2>
+        <ul className="mt-1 divide-y divide-border border-b border-border">
+          {order.lines.map((line) => {
+            const item = getItem(line.itemId);
+            return (
+              <li key={line.itemId} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 py-3">
+                <div className="min-w-0 leading-snug">
+                  <p className="text-[17px] font-bold">
+                    {line.qty} {item?.name ?? "Item"}
+                  </p>
+                  {line.note && (
+                    <p className="text-sm break-words text-muted-foreground">Obs.: {line.note}</p>
+                  )}
+                </div>
+                <p className="text-base font-bold">
+                  {formatBRL((line.unitCents ?? item?.priceCents ?? 0) * line.qty)}
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+        <dl className="mt-3 space-y-1.5">
+          <div className="flex justify-between text-base text-muted-foreground">
+            <dt>Itens</dt>
+            <dd>{formatBRL(order.itemsCents)}</dd>
+          </div>
+          <div className="flex justify-between text-base text-muted-foreground">
+            <dt>Entrega</dt>
+            <dd>{formatFee(order.deliveryCents)}</dd>
+          </div>
+          <div className="flex justify-between pt-1 text-[21px] font-bold">
+            <dt>Total</dt>
+            <dd>{formatBRL(order.totalCents)}</dd>
+          </div>
+        </dl>
+
+        <section className="mt-5 rounded-3xl bg-background p-[18px]">
+          <h2 className={sectionTitle}>Entregar em</h2>
+          <p className="mt-0.5 text-base">{order.address}</p>
+          {order.courier && (
+            <p className="mt-2 text-[15px] text-muted-foreground">
+              Entregador: {order.courier.name}, {order.courier.phone}
+            </p>
+          )}
+        </section>
+
+        <section className="mt-3 rounded-3xl bg-background p-[18px]">
+          <h2 className={sectionTitle}>Cobrar na entrega</h2>
+          <p className="mt-0.5 text-[21px] font-bold">{formatBRL(order.totalCents)}</p>
+          <p className="text-base">{paymentLabel[order.payment.method]}</p>
+          {order.payment.method === "dinheiro" && (
+            <p className="mt-1 text-[15px] text-muted-foreground">
+              {order.payment.cashCents && change !== null
+                ? `Levar troco de ${formatBRL(change)} para uma nota de ${formatBRL(order.payment.cashCents)}.`
+                : "Sem troco."}
+            </p>
+          )}
+        </section>
+      </main>
+
+      {action && (
+        <div className="fixed bottom-0 left-1/2 z-20 w-full max-w-[480px] -translate-x-1/2 space-y-2 border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <button
+            type="button"
+            onClick={openAction}
+            className="flex h-[58px] w-full items-center justify-center rounded-full bg-primary text-[17px] font-bold text-primary-foreground"
+          >
+            {action.name}
+          </button>
+          {order.status === "aguardando" && (
+            <button
+              type="button"
+              onClick={() => {
+                setReason(null);
+                setOtherReason("");
+                setDialog("recusar");
+              }}
+              className="flex h-[52px] w-full items-center justify-center rounded-full border-2 border-border bg-card text-[17px] font-semibold text-destructive"
+            >
+              Recusar
+            </button>
+          )}
+        </div>
+      )}
+
+      <AlertDialog open={dialog === "recusar"} onOpenChange={(open) => !open && setDialog(null)}>
+        <AlertDialogContent className={appDialogClass}>
+          <AlertDialogHeader className="space-y-2 text-left">
+            <AlertDialogTitle className="text-[22px] font-bold">Recusar o pedido?</AlertDialogTitle>
+            <AlertDialogDescription className="text-base text-muted-foreground">
+              O cliente vai ver o motivo.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div role="radiogroup" aria-label="Motivo" className="space-y-2">
+            {refusalReasons.map((name) => (
+              <button
+                key={name}
+                type="button"
+                role="radio"
+                aria-checked={reason === name}
+                onClick={() => setReason(name)}
+                className="flex h-12 w-full items-center gap-3 text-left text-base font-semibold"
+              >
+                <ChoiceDot chosen={reason === name} />
+                {name}
+              </button>
+            ))}
+            {reason === "Outro motivo" && (
+              <input
+                type="text"
+                aria-label="Escreva o motivo"
+                placeholder="Escreva o motivo"
+                maxLength={120}
+                value={otherReason}
+                onChange={(event) => setOtherReason(event.target.value)}
+                className={`h-12 w-full px-4 ${boxClass}`}
+              />
+            )}
+          </div>
+          <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
+            <button
+              type="button"
+              disabled={!refusal}
+              onClick={() => {
+                if (refusal && moveOrder(numero, "recusado", { reason: refusal })) setDialog(null);
+              }}
+              className={confirmButton}
+            >
+              Confirmar
+            </button>
+            <AlertDialogCancel className={appQuietButtonClass}>Voltar</AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={dialog === "saiu"} onOpenChange={(open) => !open && setDialog(null)}>
+        <AlertDialogContent className={appDialogClass}>
+          <AlertDialogHeader className="space-y-2 text-left">
+            <AlertDialogTitle className="text-[22px] font-bold">
+              Quem vai entregar?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-base text-muted-foreground">
+              O cliente vê o nome do entregador.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div role="radiogroup" aria-label="Entregador" className="space-y-2">
+            {couriers.map((courier) => (
+              <button
+                key={courier.name}
+                type="button"
+                role="radio"
+                aria-checked={courierName === courier.name}
+                onClick={() => setCourierName(courier.name)}
+                className="flex h-12 w-full items-center gap-3 text-left text-base font-semibold"
+              >
+                <ChoiceDot chosen={courierName === courier.name} />
+                {courier.name}
+              </button>
+            ))}
+          </div>
+          <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
+            <button
+              type="button"
+              disabled={!couriers.some((courier) => courier.name === courierName)}
+              onClick={() => {
+                const courier = couriers.find((item) => item.name === courierName);
+                if (courier && moveOrder(numero, "saiu", { courier })) setDialog(null);
+              }}
+              className={confirmButton}
+            >
+              Confirmar
+            </button>
+            <AlertDialogCancel className={appQuietButtonClass}>Voltar</AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={dialog === "entregue"} onOpenChange={(open) => !open && setDialog(null)}>
+        <AlertDialogContent className={appDialogClass}>
+          <AlertDialogHeader className="space-y-2 text-left">
+            <AlertDialogTitle className="text-[22px] font-bold">Código de entrega</AlertDialogTitle>
+            <AlertDialogDescription className="text-base text-muted-foreground">
+              Digite os 4 números que o cliente disser.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div>
+            <input
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              aria-label="Código de entrega"
+              aria-invalid={codeError || undefined}
+              maxLength={4}
+              value={code}
+              onChange={(event) => {
+                setCode(event.target.value.replace(/\D/g, "").slice(0, 4));
+                setCodeError(false);
+              }}
+              className={`h-14 w-full px-4 text-center text-[28px] font-extrabold tracking-[0.3em] ${boxClass}`}
+            />
+            {codeError && (
+              <p role="alert" className="mt-2 text-sm font-semibold text-destructive">
+                O código não confere.
+              </p>
+            )}
+          </div>
+          <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
+            <button
+              type="button"
+              disabled={code.length !== 4}
+              onClick={() => {
+                if (moveOrder(numero, "entregue", { code })) setDialog(null);
+                else setCodeError(true);
+              }}
+              className={confirmButton}
+            >
+              Confirmar
+            </button>
+            <AlertDialogCancel className={appQuietButtonClass}>Voltar</AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}

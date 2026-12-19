@@ -269,3 +269,40 @@ export function orderTitle(order: Pick<Order, "lines" | "cardTitle">) {
 export function byNewest(orders: Order[]) {
   return [...orders].sort((a, b) => Number(b.number) - Number(a.number));
 }
+
+/** The tabs of the store's order list (fonte da verdade, tela 26). */
+export const panelTabs = [
+  { id: "novos", name: "Novos", statuses: ["aguardando"] },
+  { id: "preparo", name: "Em preparo", statuses: ["aceito", "preparando"] },
+  { id: "rua", name: "Na rua", statuses: ["saiu", "chegou"] },
+  { id: "concluidos", name: "Concluídos", statuses: ["entregue", "recusado", "cancelado"] },
+] as const satisfies readonly { id: string; name: string; statuses: readonly OrderStatus[] }[];
+export type PanelTabId = (typeof panelTabs)[number]["id"];
+
+export function tabOf(status: OrderStatus): PanelTabId {
+  return (
+    panelTabs.find((tab) => (tab.statuses as readonly OrderStatus[]).includes(status))?.id ??
+    "concluidos"
+  );
+}
+
+/** One store's orders in a tab, newest first. */
+export function ordersInTab(orders: Order[], storeSlug: string, tab: PanelTabId) {
+  return byNewest(
+    orders.filter((order) => order.storeSlug === storeSlug && tabOf(order.status) === tab),
+  );
+}
+
+/** How many orders are waiting for this store to accept. */
+export function newOrdersCount(orders: Order[], storeSlug: string) {
+  return orders.filter((order) => order.storeSlug === storeSlug && order.status === "aguardando")
+    .length;
+}
+
+/** Why a store can refuse an order. "Outro motivo" needs a written reason. */
+export const refusalReasons = [
+  "Sem um dos itens",
+  "Loja cheia agora",
+  "Fora da área de entrega",
+  "Outro motivo",
+] as const;

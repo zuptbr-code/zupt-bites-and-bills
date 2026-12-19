@@ -310,9 +310,6 @@ export const sampleOrders: Order[] = [
   },
 ];
 
-/** What the test frame uses when the store refuses an order (until the store panel exists). */
-export const sampleRefusalReason = "A loja está sem um dos itens do pedido.";
-
 // EXEMPLO: the customer shown on the profile screen.
 export const customer = { name: "Marina", phone: "(35) 90000-0000" };
 

@@ -1,5 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowLeft, ChevronRight, MessageCircle, Phone, Sandwich, Star } from "lucide-react";
+import { ArrowLeft, ChevronRight, MessageCircle, Phone, Sandwich, Star, Store } from "lucide-react";
 import { useState } from "react";
 
 import {
@@ -22,8 +22,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { formatBRL } from "@/lib/cart";
-import { storeMoves, type Order, type OrderStatus } from "@/lib/orders";
-import { getStore, sampleCouriers, sampleRefusalReason } from "@/lib/sample-data";
+import type { OrderStatus } from "@/lib/orders";
+import { getStore } from "@/lib/sample-data";
 
 export const Route = createFileRoute("/pedido/$numero")({
   loader: ({ params }) => ({ numero: params.numero }),
@@ -57,51 +57,6 @@ const trackSteps: Record<OrderStatus, OrderStep> = {
   recusado: "aceito",
   cancelado: "aguardando",
 };
-
-// The store's buttons, used by the test frame until the store panel exists (Etapa 2).
-const storeActionNames: Partial<Record<OrderStatus, string>> = {
-  aceito: "Aceitar",
-  recusado: "Recusar",
-  preparando: "Começar a preparar",
-  saiu: "Saiu para entrega",
-  chegou: "Entregador chegou",
-  entregue: "Confirmar entrega",
-};
-
-function TestFrame({ order }: { order: Order }) {
-  const { moveOrder } = useApp();
-  const next = storeMoves(order.status);
-  if (next.length === 0) return null;
-  const act = (to: OrderStatus) => {
-    const courier = sampleCouriers[order.storeSlug]?.[0];
-    moveOrder(order.number, to, {
-      ...(courier ? { courier } : {}),
-      reason: sampleRefusalReason,
-      code: order.deliveryCode,
-    });
-  };
-  return (
-    <section
-      aria-label="Teste das etapas do pedido"
-      className="mt-8 rounded-3xl border border-dashed border-border p-4"
-    >
-      <h2 className="text-[15px] font-bold">Só para teste</h2>
-      <p className="text-sm text-muted-foreground">Faça o papel da loja e avance o pedido.</p>
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        {next.map((to) => (
-          <button
-            key={to}
-            type="button"
-            onClick={() => act(to)}
-            className="flex h-11 items-center justify-center rounded-full bg-tint-mint text-[15px] font-bold text-brand"
-          >
-            {storeActionNames[to]}
-          </button>
-        ))}
-      </div>
-    </section>
-  );
-}
 
 const roundButton = "flex size-12 items-center justify-center rounded-full bg-tint-mint text-brand";
 
@@ -328,7 +283,14 @@ function OrderPage() {
           Tive um problema
         </Link>
 
-        <TestFrame order={order} />
+        <Link
+          to="/painel/$slug/pedido/$numero"
+          params={{ slug: order.storeSlug, numero }}
+          className="mt-8 flex h-[52px] w-full items-center justify-center gap-2.5 rounded-full border border-dashed border-border text-[15px] font-bold text-brand"
+        >
+          <Store className="size-5" strokeWidth={2} />
+          Abrir este pedido no painel da loja
+        </Link>
       </main>
 
       <AlertDialog open={askCancel} onOpenChange={setAskCancel}>

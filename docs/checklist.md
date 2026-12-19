@@ -9,7 +9,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | ----- | ------------------------ | ------------------------------- |
 | 0     | Fonte da verdade         | feita e publicada em 18/12/2026 |
 | 1     | Pedido de verdade        | feita e publicada em 18/12/2026 |
-| 2     | Painel da loja: pedidos  | a fazer                         |
+| 2     | Painel da loja: pedidos  | feita e publicada em 19/12/2026 |
 | 3     | Conta e perfil           | a fazer                         |
 | 4     | Rache a conta            | a fazer                         |
 | 5     | Itens e dados da loja    | a fazer                         |
@@ -77,13 +77,13 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 
 ## Etapa 2 — Painel da loja: pedidos
 
-- [ ] 2.1 Perfil → "Quero vender no Zupt" abre Suas lojas (as três lojas de exemplo, com quantos pedidos novos cada uma tem) e "Voltar às compras"
-- [ ] 2.2 Pedidos da loja com as abas Novos, Em preparo, Na rua e Concluídos (com contagem) e "Trocar de loja"
-- [ ] 2.3 Pedido (lado da loja): itens com observações, endereço, forma de pagamento, troco e valor a cobrar
-- [ ] 2.4 Ações: Aceitar; Recusar (com motivo); Começar a preparar; Saiu para entrega (escolhe o entregador); Entregador chegou; Confirmar entrega com o código (código errado mostra "O código não confere.")
-- [ ] 2.5 Cada ação aparece na hora no app do cliente (acompanhamento, Pedidos, avisos)
-- [ ] 2.6 Sai o quadro "Só para teste"; entra "Abrir este pedido no painel da loja" no acompanhamento
-- [ ] Testes e build passando; telas conferidas no tamanho de celular
+- [x] 2.1 Perfil → "Quero vender no Zupt" abre Suas lojas (as três lojas de exemplo, com quantos pedidos novos cada uma tem) e "Voltar às compras"
+- [x] 2.2 Pedidos da loja com as abas Novos, Em preparo, Na rua e Concluídos (com contagem) e "Trocar de loja"
+- [x] 2.3 Pedido (lado da loja): itens com observações, endereço, forma de pagamento, troco e valor a cobrar
+- [x] 2.4 Ações: Aceitar; Recusar (com motivo); Começar a preparar; Saiu para entrega (escolhe o entregador); Entregador chegou; Confirmar entrega com o código (código errado mostra "O código não confere.")
+- [x] 2.5 Cada ação aparece na hora no app do cliente (acompanhamento, Pedidos, avisos)
+- [x] 2.6 Sai o quadro "Só para teste"; entra "Abrir este pedido no painel da loja" no acompanhamento
+- [x] Testes e build passando; telas conferidas no tamanho de celular
 
 **Como testar no celular:**
 
@@ -205,3 +205,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
   - as fotos de exemplo só abrem dentro do Lovable, não no teste local;
   - o lint (`bun run lint`) já falhava antes desta etapa, em arquivos que ela não toca; nos arquivos da etapa há zero erros.
 - 18/12/2026 — Acesso de escrita liberado pelo dono; Etapas 0 e 1 publicadas na `main`.
+- 19/12/2026 — Etapa 2 feita na branch `etapa-2` e publicada na `main`:
+  - 30 testes automáticos passando (entraram os das abas do painel, da contagem de pedidos novos e dos motivos de recusa); build passando; lint sem erros nos arquivos da etapa;
+  - conferência no tamanho de celular, fazendo o papel do cliente e da loja: 28 de 28 itens funcionando.
+- Achado da Etapa 2: as abas do painel não cabiam num celular pequeno ("Concluídos" ficava cortado); foram reorganizadas em 4 colunas, que cabem a partir de 360 px.
