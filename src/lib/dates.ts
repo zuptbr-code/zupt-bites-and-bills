@@ -62,3 +62,15 @@ export function dayFromLabel(label: string, now: Date) {
   const year = month > now.getMonth() ? now.getFullYear() - 1 : now.getFullYear();
   return `${year}-${two(month + 1)}-${two(Number(match[1]))}`;
 }
+
+/** "2026-11" becomes "novembro de 2026": the month of a commission closing (Etapa 20). */
+export function monthLabel(month: string) {
+  const [year, number = 0] = month.split("-").map(Number);
+  return `${months[number - 1] ?? month} de ${year}`;
+}
+
+/** The given day of the month after ("2026-11" and 10 give "2026-12-10"). */
+export function dayOfNextMonth(month: string, day: number) {
+  const [year = 0, number = 1] = month.split("-").map(Number);
+  return dayKey(new Date(year, number, day));
+}

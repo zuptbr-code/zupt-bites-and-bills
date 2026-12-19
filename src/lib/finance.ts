@@ -1,11 +1,11 @@
 // Períodos e números do Painel da Zupt (fonte da verdade, seção 14.8: "Períodos" and
 // "Financeiro"). Money in integer cents; orders count by the full day they were placed.
 import type { Catalog } from "./catalog";
-import { addDays, dayKey } from "./dates";
+import { addDays, dayKey, dayOfNextMonth, monthLabel } from "./dates";
 import { paymentLabel } from "./cart";
 import { statusName, type Order } from "./orders";
 import { ZUPT_PERCENT } from "./sales";
-import type { Store } from "./sample-data";
+import { closingKey, type Store } from "./sample-data";
 
 /** The periods of Pedidos (tela 43). "Tudo" is only there; it starts there too. */
 export const periods = [
@@ -309,4 +309,268 @@ export function ordersCsv(orders: Order[], catalog: Catalog) {
 /** "zupt-pedidos-2026-12-19.csv": the name of the file, with the day it was made. */
 export function csvName(kind: "pedidos" | "comissoes", now: Date) {
   return `zupt-${kind}-${dayKey(now)}.csv`;
+}
+
+// ---- Etapa 20: Comissões (tela 51) and Configurações do dono (tela 52), seção 14.8 ----
+
+/** How the owner received a commission. */
+export const commissionWays = [
+  { id: "pix", name: "Pix" },
+  { id: "dinheiro", name: "Dinheiro" },
+  { id: "transferencia", name: "Transferência" },
+] as const;
+
+export type CommissionWay = (typeof commissionWays)[number]["id"];
+
+/** Marcar como recebida: the way, the day it was received and the due date it had then. */
+export type Receipt = { way: CommissionWay; day: string; due: string };
+
+/** What happened to one closing: received by the owner, and the day the store told it paid. */
+export type CommissionRecord = { received?: Receipt; informed?: string };
+
+/** By closing ("mercado-sol:2026-11"). The value always comes from the orders. */
+export type CommissionRecords = Record<string, CommissionRecord>;
+
+/** Configurações do dono (tela 52). */
+export type OwnerSettings = { pixKey: string; receiver: string; dueDay: number };
+
+export const PIX_KEY_LENGTH = 77;
+export const RECEIVER_LENGTH = 60;
+
+/** The due day goes from 1 to 28, so every month has it. */
+export const dueDays = Array.from({ length: 28 }, (_, index) => index + 1);
+
+/** Salvar (tela 52): the messages of each field; empty when everything is right. */
+export function checkSettings(form: { pixKey: string; receiver: string; dueDay: number }) {
+  const errors: Partial<Record<"pixKey" | "receiver" | "dueDay", string>> = {};
+  const pixKey = form.pixKey.trim();
+  const receiver = form.receiver.trim();
+  if (!pixKey) errors.pixKey = "Escreva a chave Pix.";
+  else if (pixKey.length > PIX_KEY_LENGTH) {
+    errors.pixKey = `A chave Pix pode ter até ${PIX_KEY_LENGTH} letras.`;
+  }
+  if (!receiver) errors.receiver = "Escreva o nome de quem recebe.";
+  else if (receiver.length > RECEIVER_LENGTH) {
+    errors.receiver = `O nome pode ter até ${RECEIVER_LENGTH} letras.`;
+  }
+  if (!dueDays.includes(form.dueDay)) errors.dueDay = "Escolha um dia de 1 a 28.";
+  return errors;
+}
+
+/** The settings as they are kept: no spaces around the texts. */
+export function cleanSettings(form: OwnerSettings): OwnerSettings {
+  return { pixKey: form.pixKey.trim(), receiver: form.receiver.trim(), dueDay: form.dueDay };
+}
+
+export const closingStatuses = [
+  { id: "em-aberto", name: "Em aberto" },
+  { id: "a-pagar", name: "A pagar" },
+  { id: "vencida", name: "Vencida" },
+  { id: "paga", name: "Paga" },
+] as const;
+
+export type ClosingStatus = (typeof closingStatuses)[number]["id"];
+
+export const closingStatusName = Object.fromEntries(
+  closingStatuses.map((one) => [one.id, one.name]),
+) as Record<ClosingStatus, string>;
+
+export type Closing = {
+  key: string;
+  storeSlug: string;
+  storeName: string;
+  /** "2026-11" */
+  month: string;
+  delivered: number;
+  itemsCents: number;
+  commissionCents: number;
+  /** "2026-12-10" */
+  due: string;
+  status: ClosingStatus;
+  received?: Receipt;
+  /** The day the store told it paid ("Pagamento informado em [dia]"). */
+  informed?: string;
+};
+
+/**
+ * The closings: one per store and month with at least one delivered order, summing each
+ * order's commission. Due on the chosen day of the month after; a paid one keeps the due date
+ * it had. Em aberto (this month), A pagar (month over, due date not passed), Vencida, Paga.
+ * Newest month first, then by the store's name.
+ */
+export function closings(
+  orders: Order[],
+  catalog: Catalog,
+  records: CommissionRecords,
+  settings: OwnerSettings,
+  now: Date,
+): Closing[] {
+  const today = dayKey(now);
+  const thisMonth = today.slice(0, 7);
+  const names = new Map(catalog.stores.map((store) => [store.slug, store.name]));
+  const groups = new Map<string, Order[]>();
+  for (const order of orders) {
+    if (order.status !== "entregue") continue;
+    const key = closingKey(order.storeSlug, order.day.slice(0, 7));
+    groups.set(key, [...(groups.get(key) ?? []), order]);
+  }
+  return [...groups.entries()]
+    .map(([key, list]): Closing => {
+      const first = list[0]!;
+      const month = first.day.slice(0, 7);
+      const record = month < thisMonth ? records[key] : undefined;
+      const totals = salesTotals(list);
+      const due = record?.received?.due ?? dayOfNextMonth(month, settings.dueDay);
+      const status: ClosingStatus = record?.received
+        ? "paga"
+        : month >= thisMonth
+          ? "em-aberto"
+          : today <= due
+            ? "a-pagar"
+            : "vencida";
+      return {
+        key,
+        storeSlug: first.storeSlug,
+        storeName: names.get(first.storeSlug) ?? "Loja",
+        month,
+        delivered: totals.delivered,
+        itemsCents: totals.itemsCents,
+        commissionCents: totals.zuptCents,
+        due,
+        status,
+        ...(record?.received ? { received: record.received } : {}),
+        ...(record?.informed ? { informed: record.informed } : {}),
+      };
+    })
+    .sort((a, b) => b.month.localeCompare(a.month) || a.storeName.localeCompare(b.storeName));
+}
+
+/** Marcar como recebida: only A pagar or Vencida; the day is today. Null when it cannot. */
+export function receiveClosing(
+  records: CommissionRecords,
+  closing: Closing,
+  way: CommissionWay,
+  now: Date,
+): CommissionRecords | null {
+  if (closing.status !== "a-pagar" && closing.status !== "vencida") return null;
+  return {
+    ...records,
+    [closing.key]: {
+      ...records[closing.key],
+      received: { way, day: dayKey(now), due: closing.due },
+    },
+  };
+}
+
+/** Desfazer recebimento: only Paga; it goes back to A pagar or Vencida. Null when it cannot. */
+export function undoReceipt(
+  records: CommissionRecords,
+  closing: Closing,
+): CommissionRecords | null {
+  const record = records[closing.key];
+  if (closing.status !== "paga" || !record?.received) return null;
+  const { received: _received, ...rest } = record;
+  const next = { ...records };
+  if (rest.informed) next[closing.key] = rest;
+  else delete next[closing.key];
+  return next;
+}
+
+/** Pagamentos informados: told by the store and not received yet (the dot of Comissões). */
+export function informedClosings(list: Closing[]) {
+  return list.filter((closing) => closing.informed && closing.status !== "paga");
+}
+
+/** The filters of Comissões, with the situations they show. */
+export const closingFilters = [
+  { id: "todas", name: "Todas" },
+  { id: "em-aberto", name: "Em aberto" },
+  { id: "a-pagar", name: "A pagar" },
+  { id: "vencidas", name: "Vencidas" },
+  { id: "pagas", name: "Pagas" },
+] as const;
+
+export type ClosingFilterId = (typeof closingFilters)[number]["id"];
+
+const filterStatus: Record<Exclude<ClosingFilterId, "todas">, ClosingStatus> = {
+  "em-aberto": "em-aberto",
+  "a-pagar": "a-pagar",
+  vencidas: "vencida",
+  pagas: "paga",
+};
+
+export function filterClosings(list: Closing[], filter: ClosingFilterId) {
+  return filter === "todas"
+    ? list
+    : list.filter((closing) => closing.status === filterStatus[filter]);
+}
+
+/** The filter that shows a situation ("vencida" is in Vencidas). */
+export function filterOf(status: ClosingStatus): ClosingFilterId {
+  const found = closingFilters.find((one) => one.id !== "todas" && filterStatus[one.id] === status);
+  return found?.id ?? "todas";
+}
+
+/**
+ * Números de Comissões: A receber (A pagar and Vencidas), Vencido, Recebido neste mês (by the
+ * day it was received) and Em aberto (this month, still adding up).
+ */
+export function closingNumbers(list: Closing[], now: Date) {
+  const thisMonth = dayKey(now).slice(0, 7);
+  const sum = (pick: (closing: Closing) => boolean) =>
+    list.filter(pick).reduce((total, closing) => total + closing.commissionCents, 0);
+  return {
+    toReceiveCents: sum((c) => c.status === "a-pagar" || c.status === "vencida"),
+    overdueCents: sum((c) => c.status === "vencida"),
+    receivedCents: sum((c) => c.received?.day.startsWith(thisMonth) ?? false),
+    openCents: sum((c) => c.status === "em-aberto"),
+  };
+}
+
+/** "Vencida · Pagamento informado em 01/12/2026": the situation with the store's warning. */
+export function closingStatusText(closing: Closing) {
+  const name = closingStatusName[closing.status];
+  return closing.informed && closing.status !== "paga"
+    ? `${name} · Pagamento informado em ${fullDate(closing.informed)}`
+    : name;
+}
+
+/** "Novembro de 2026": the month, as the tables show it. */
+export function closingMonth(month: string) {
+  const label = monthLabel(month);
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
+/**
+ * The automatic entries of Lançamentos (Etapa 21): each received commission is an entry on
+ * the day it was received, "Comissão de [mês] — [loja]", category Comissões. Desfazer
+ * recebimento takes the entry out with the receipt.
+ */
+export function commissionEntries(list: Closing[]) {
+  return list
+    .filter((closing) => closing.received)
+    .map((closing) => ({
+      id: `comissao:${closing.key}`,
+      day: closing.received!.day,
+      description: `Comissão de ${monthLabel(closing.month)} — ${closing.storeName}`,
+      category: "Comissões",
+      kind: "entrada" as const,
+      cents: closing.commissionCents,
+    }));
+}
+
+/** The commissions spreadsheet: the columns of the Comissões table. */
+export function closingsCsv(list: Closing[]) {
+  return toCsv([
+    ["Mês", "Loja", "Pedidos entregues", "Vendido em itens", "Comissão", "Vencimento", "Situação"],
+    ...list.map((closing) => [
+      closingMonth(closing.month),
+      closing.storeName,
+      String(closing.delivered),
+      csvMoney(closing.itemsCents),
+      csvMoney(closing.commissionCents),
+      fullDate(closing.due),
+      closingStatusText(closing),
+    ]),
+  ]);
 }

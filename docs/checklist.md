@@ -399,13 +399,13 @@ Antes de cada uma, ler a seção 14 da fonte da verdade (que manda a partir da E
 
 ## Etapa 20 — Comissões
 
-- [ ] 20.1 Fechamentos por loja e por mês, com as situações Em aberto, A pagar, Vencida e Paga (e "Pagamento informado")
-- [ ] 20.2 Comissões: números, filtros, Loja e tabela; Marcar como recebida (forma e dia) e Desfazer recebimento; Baixar planilha
-- [ ] 20.3 Configurações do dono: chave Pix, nome de quem recebe e vencimento (com as mensagens) e Recomeçar com os dados de exemplo
-- [ ] 20.4 Fechamentos na Loja (lado do dono); comissões vencidas e pagamentos informados em "Precisa da sua atenção"; bolinha em Comissões
-- [ ] 20.5 Termos de uso: "A comissão é somada por mês e paga pela loja à Zupt até o vencimento."
-- [ ] 20.6 Fechamentos de exemplo (Pagos; A pagar ou Vencida; o do Mercado Sol com "Pagamento informado")
-- [ ] Testes e build passando; telas conferidas no computador e no celular
+- [x] 20.1 Fechamentos por loja e por mês, com as situações Em aberto, A pagar, Vencida e Paga (e "Pagamento informado")
+- [x] 20.2 Comissões: números, filtros, Loja e tabela; Marcar como recebida (forma e dia) e Desfazer recebimento; Baixar planilha
+- [x] 20.3 Configurações do dono: chave Pix, nome de quem recebe e vencimento (com as mensagens) e Recomeçar com os dados de exemplo
+- [x] 20.4 Fechamentos na Loja (lado do dono); comissões vencidas e pagamentos informados em "Precisa da sua atenção"; bolinha em Comissões
+- [x] 20.5 Termos de uso: "A comissão é somada por mês e paga pela loja à Zupt até o vencimento."
+- [x] 20.6 Fechamentos de exemplo (Pagos; A pagar ou Vencida; o do Mercado Sol com "Pagamento informado")
+- [x] Testes e build passando; telas conferidas no computador e no celular
 
 **Como testar:**
 
@@ -776,3 +776,28 @@ A partir da Etapa 16, também (versão 4 da fonte da verdade):
   - a planilha do Financeiro tem as mesmas colunas da tabela de Pedidos; a hora aparece junto com o dia quando o pedido tem a hora;
   - no celular, a fileira de períodos (e as outras fileiras de filtros) rola sozinha até a opção escolhida, para ela ficar à vista;
   - no menu, só a tela aberta fica marcada como a atual (antes, para quem usa leitor de tela, a Visão geral também era anunciada como atual nas outras telas).
+- 19/12/2026 — Etapa 20 (Comissões) feita na branch `etapa-20` e publicada na `main`:
+  - fechamentos: um por loja e por mês com pedido entregue (a soma da comissão de cada pedido), com vencimento no dia escolhido do mês seguinte e as situações Em aberto, A pagar, Vencida e Paga; quando a loja avisou, aparece "Pagamento informado em [dia]";
+  - tela nova Comissões (`/admin/financeiro/comissoes`): números (A receber, Vencido, Recebido neste mês e Em aberto), Loja, filtros com a contagem (Todas, Em aberto, A pagar, Vencidas e Pagas), tabela no computador e cartões no celular, Marcar como recebida (forma Pix, Dinheiro ou Transferência, no dia de hoje), Desfazer recebimento e Baixar planilha (`zupt-comissoes-AAAA-MM-DD.csv`); sem nada: "Nenhum fechamento aqui.";
+  - tela nova Configurações (`/admin/configuracoes`): chave Pix da Zupt, nome de quem recebe e vencimento das comissões (dia 1 a 28), com as mensagens; Salvar mostra "Configurações salvas"; Recomeçar com os dados de exemplo volta as três áreas ao começo e o dono continua no Painel da Zupt;
+  - menu do dono: Financeiro com Resumo e Comissões dentro (bolinha dos pagamentos informados em Comissões) e Configurações;
+  - Visão geral: cartões "Comissões vencidas" e "Pagamentos informados" em "Precisa da sua atenção"; Loja (lado do dono): "Fechamentos da loja" (a linha abre Comissões já filtrado pela loja);
+  - Termos de uso, tópico Lojas: "A comissão é somada por mês e paga pela loja à Zupt até o vencimento.";
+  - fechamentos de exemplo: os meses antes do mês passado Pagos (Pix no dia 8 do mês seguinte); os do mês passado sem pagar (hoje, 19/12, já Vencidos); o do Mercado Sol com "Pagamento informado" no dia 1; configurações de exemplo "financeiro@zupt.exemplo", "Zupt (exemplo)" e dia 10;
+  - regras novas em `src/lib/finance.ts` (fechamentos, situações, receber e desfazer, números, filtros, planilha, configurações e as entradas automáticas que a tela Lançamentos vai mostrar na Etapa 21), com testes;
+  - 211 testes automáticos passando; build passando; lint sem erros nos arquivos da etapa;
+  - roteiro novo da etapa no navegador (1366 px, 1920 px, 360 px e 320 px): 86 de 86 conferências, sem rolar para o lado em nenhuma tela;
+  - os roteiros das etapas anteriores continuam passando; o que mudou de propósito: o menu do dono tem Resumo, Comissões e Configurações (o Financeiro virou o grupo de Resumo e Comissões).
+- Decisões da Etapa 20 (dentro do que o plano pede):
+  - Financeiro aparece no menu como o nome do grupo, com Resumo e Comissões logo abaixo (sempre à vista); Lançamentos entra na Etapa 21;
+  - os números de Comissões seguem a Loja escolhida (Todas = todas as lojas), como as contagens dos filtros;
+  - "Recebido neste mês" soma as comissões recebidas no mês de hoje (pelo dia em que o dono marcou como recebida);
+  - o dia do vencimento é o próprio dia: no dia 10 ainda está A pagar; no dia 11 fica Vencida;
+  - na janela Marcar como recebida, a forma começa em Pix e o dia é sempre hoje (só mostrado); depois de Confirmar ou Desfazer aparece um aviso curto ("Comissão recebida" ou "Recebimento desfeito"), porque a linha sai do filtro em que estava;
+  - Desfazer recebimento mantém o "Pagamento informado" da loja, se houver: a bolinha volta a acender até o dono marcar de novo;
+  - a entrada automática de Lançamentos sai dos próprios recebimentos (aparece e some junto com eles); a tela Lançamentos é da Etapa 21;
+  - o cartão "Pagamentos informados" abre Comissões no filtro da situação deles (hoje, Vencidas); se estiverem em situações diferentes, abre em Todas;
+  - os campos de Configurações já não deixam passar de 77 e de 60 letras (como os outros campos do app); a regra das mensagens também confere;
+  - quem já usava o app ganha os fechamentos de exemplo dos pedidos que tem e as configurações de exemplo;
+  - em Loja (lado do dono), sem fechamento aparece "Nenhum fechamento aqui."; a tabela ocupa a largura toda, abaixo das duas colunas;
+  - a janela Recomeçar das Configurações explica que as três áreas voltam ao exemplo e que o dono continua no Painel da Zupt; o Recomeçar do Perfil continua igual.

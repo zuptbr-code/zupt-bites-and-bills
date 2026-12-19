@@ -1,7 +1,8 @@
 // EXEMPLO: every store, menu item and order in this file is sample data.
 // It stands in for the real data until the app has a database.
-import { addDays, addMinutes, dateLabel, dayKey, shortDate } from "./dates";
+import { addDays, addMinutes, dateLabel, dayKey, dayOfNextMonth, shortDate } from "./dates";
 import { dayIndex, type WeekHours } from "./hours";
+import type { CommissionRecords, OwnerSettings } from "./finance";
 import type { Courier, Order } from "./orders";
 import type { Profile } from "./validation";
 import { photos } from "./photos";
@@ -634,6 +635,46 @@ export function sampleOrdersFor(today: Date): Order[] {
     return plannedOrder(plan, String(number), today, random);
   });
   return [...hers, ...others].sort((a, b) => Number(b.number) - Number(a.number));
+}
+
+/** One closing per store and month (Etapa 20): "mercado-sol:2026-11". */
+export function closingKey(storeSlug: string, month: string) {
+  return `${storeSlug}:${month}`;
+}
+
+/** EXEMPLO: the owner's settings (tela 52, seção 14.8). */
+export const sampleOwnerSettings: OwnerSettings = {
+  pixKey: "financeiro@zupt.exemplo",
+  receiver: "Zupt (exemplo)",
+  dueDay: 10,
+};
+
+/**
+ * EXEMPLO: what happened to the closings of the example orders (seção 14.8). The months before
+ * last month were received by Pix on day 8 of the month after; last month's are not paid yet,
+ * and Mercado Sol told on day 1 of this month that it paid.
+ */
+export function sampleCommissionsFor(orders: Order[], today: Date): CommissionRecords {
+  const lastMonth = dayKey(new Date(today.getFullYear(), today.getMonth() - 1, 1)).slice(0, 7);
+  const records: CommissionRecords = {};
+  for (const order of orders) {
+    if (order.status !== "entregue") continue;
+    const month = order.day.slice(0, 7);
+    const key = closingKey(order.storeSlug, month);
+    if (records[key]) continue;
+    if (month < lastMonth) {
+      records[key] = {
+        received: {
+          way: "pix",
+          day: dayOfNextMonth(month, 8),
+          due: dayOfNextMonth(month, sampleOwnerSettings.dueDay),
+        },
+      };
+    } else if (month === lastMonth && order.storeSlug === "mercado-sol") {
+      records[key] = { informed: dayKey(new Date(today.getFullYear(), today.getMonth(), 1)) };
+    }
+  }
+  return records;
 }
 
 export type Address = {

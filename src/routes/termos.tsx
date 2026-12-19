@@ -41,6 +41,7 @@ const sections = [
     text: [
       "Cada loja responde pelos itens, preços, preparo, entrega e pelas informações da sua página.",
       "A Zupt fica com 8% do valor dos itens de cada pedido entregue. A taxa de entrega é do entregador.",
+      "A comissão é somada por mês e paga pela loja à Zupt até o vencimento.",
       "A Zupt aprova, não aprova ou suspende lojas, sempre com motivo.",
     ],
   },

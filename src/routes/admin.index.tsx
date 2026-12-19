@@ -1,5 +1,12 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ChevronRight, ClipboardList, Clock, MessageCircleWarning } from "lucide-react";
+import {
+  CalendarClock,
+  ChevronRight,
+  ClipboardList,
+  Clock,
+  HandCoins,
+  MessageCircleWarning,
+} from "lucide-react";
 import type { ReactNode } from "react";
 
 import {
@@ -17,7 +24,16 @@ import { Picture } from "@/components/Picture";
 import { ownerSummary, unansweredCount } from "@/lib/admin";
 import { formatBRL } from "@/lib/cart";
 import { getStore } from "@/lib/catalog";
-import { dailySales, orderDateTime, ordersInPeriod, salesTotals, topStores } from "@/lib/finance";
+import {
+  dailySales,
+  filterOf,
+  informedClosings,
+  orderDateTime,
+  ordersInPeriod,
+  salesTotals,
+  topStores,
+  type ClosingFilterId,
+} from "@/lib/finance";
 import { pageHead } from "@/lib/head";
 import { byNewest } from "@/lib/orders";
 
@@ -40,7 +56,7 @@ const count = (value: number, one: string, many: string) =>
   value === 1 ? `1 ${one}` : `${value} ${many}`;
 
 function AdminHome() {
-  const { catalog, orders } = useApp();
+  const { catalog, orders, closings } = useApp();
   const navigate = useNavigate();
   const now = new Date();
   const summary = ownerSummary(catalog, orders);
@@ -51,6 +67,13 @@ function AdminHome() {
   const latest = byNewest(orders).slice(0, 8);
   const top = topStores(orders, catalog, now);
   const storeName = (slug: string) => getStore(slug, catalog)?.name ?? "Loja";
+  // Etapa 20: overdue commissions and the payments the stores told about.
+  const overdue = closings.filter((closing) => closing.status === "vencida").length;
+  const informed = informedClosings(closings);
+  // The payments told about open in their situation's filter (all of them in one), or Todas.
+  const informedFilters = new Set(informed.map((closing) => filterOf(closing.status)));
+  const informedFilter: ClosingFilterId =
+    informedFilters.size === 1 ? [...informedFilters][0]! : "todas";
 
   const attention = [
     summary.waiting > 0 && (
@@ -82,6 +105,28 @@ function AdminHome() {
         title="Pedidos em andamento"
         count={summary.inProgress}
         text={count(summary.inProgress, "pedido em andamento", "pedidos em andamento")}
+      />
+    ),
+    overdue > 0 && (
+      <AttentionCard
+        key="vencidas"
+        to="/admin/financeiro/comissoes"
+        search={{ filtro: "vencidas" }}
+        icon={<CalendarClock className="size-6" strokeWidth={2} />}
+        title="Comissões vencidas"
+        count={overdue}
+        text={count(overdue, "comissão esperando", "comissões esperando")}
+      />
+    ),
+    informed.length > 0 && (
+      <AttentionCard
+        key="informados"
+        to="/admin/financeiro/comissoes"
+        {...(informedFilter !== "todas" ? { search: { filtro: informedFilter } } : {})}
+        icon={<HandCoins className="size-6" strokeWidth={2} />}
+        title="Pagamentos informados"
+        count={informed.length}
+        text={count(informed.length, "pagamento esperando", "pagamentos esperando")}
       />
     ),
   ].filter(Boolean);
@@ -238,8 +283,8 @@ function AttentionCard({
   count,
   text,
 }: {
-  to: "/admin/lojas" | "/admin/problemas" | "/admin/pedidos";
-  search?: { filtro: "aguardando" };
+  to: "/admin/lojas" | "/admin/problemas" | "/admin/pedidos" | "/admin/financeiro/comissoes";
+  search?: { filtro: "aguardando" } | { filtro: ClosingFilterId };
   icon: ReactNode;
   title: string;
   count: number;

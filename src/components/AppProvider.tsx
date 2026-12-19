@@ -54,7 +54,9 @@ import {
   customer,
   sampleAddresses,
   sampleNoticesFor,
+  sampleCommissionsFor,
   sampleOrdersFor,
+  sampleOwnerSettings,
   sampleSearches,
   storeAccount,
   type Address,
@@ -117,6 +119,20 @@ import {
 } from "@/lib/chat";
 import { STATE_KEY, deviceStore, loadSaved, saveSaved, tabStore } from "@/lib/storage";
 import { withRatings } from "@/lib/sales";
+import {
+  cleanSettings,
+  checkSettings,
+  closings as closingsRule,
+  commissionWays,
+  dueDays,
+  receiveClosing,
+  undoReceipt,
+  type Closing,
+  type CommissionRecord,
+  type CommissionRecords,
+  type CommissionWay,
+  type OwnerSettings,
+} from "@/lib/finance";
 
 export type { Rating } from "@/lib/orders";
 
@@ -237,6 +253,18 @@ type AppValue = {
   toggleFavorite: (storeSlug: string) => void;
   /** Puts every example back, as when the app was first opened. */
   resetDemo: () => void;
+  /** The same from the Configurações do dono: the owner stays inside the Painel da Zupt. */
+  ownerResetDemo: () => void;
+  /** Comissões (Etapa 20): the closings of every store and month, newest first. */
+  closings: Closing[];
+  /** Marcar como recebida, today; false when the closing cannot be received. */
+  receiveCommission: (key: string, way: CommissionWay) => boolean;
+  /** Desfazer recebimento; false when the closing is not paid. */
+  undoCommission: (key: string) => boolean;
+  /** Configurações do dono (tela 52). */
+  ownerSettings: OwnerSettings;
+  /** Salvar: false when a field is wrong. */
+  saveOwnerSettings: (form: OwnerSettings) => boolean;
 };
 
 const AppContext = createContext<AppValue | null>(null);
@@ -266,16 +294,20 @@ type Saved = {
   storeProfile: Profile;
   storeSignedIn: boolean;
   ownerSignedIn: boolean;
+  /** Etapa 20: what happened to each commission closing, and the owner's settings. */
+  commissions: CommissionRecords;
+  ownerSettings: OwnerSettings;
 };
 
 function initialState(): Saved {
   // The example orders are made from today (seção 14.8), also when "Recomeçar" is tapped.
   const today = new Date();
   const notices = sampleNoticesFor(today);
+  const orders = sampleOrdersFor(today);
   return {
     cart: emptyCart,
     notes: {},
-    orders: sampleOrdersFor(today),
+    orders,
     notices,
     unread: notices.filter((item) => item.unread).map((item) => item.id),
     addresses: sampleAddresses,
@@ -293,7 +325,53 @@ function initialState(): Saved {
     storeProfile: storeAccount,
     storeSignedIn: false,
     ownerSignedIn: false,
+    commissions: sampleCommissionsFor(orders, today),
+    ownerSettings: sampleOwnerSettings,
   };
+}
+
+const wayIds: string[] = commissionWays.map((way) => way.id);
+
+/** The saved closings' records; the damaged ones are left out. */
+function readCommissions(value: unknown): CommissionRecords | null {
+  const raw = loose<string>(value);
+  if (!raw) return null;
+  const records: CommissionRecords = {};
+  for (const [key, one] of Object.entries(raw)) {
+    const record = loose<keyof CommissionRecord>(one);
+    if (!record) continue;
+    const received = loose<"way" | "day" | "due">(record.received);
+    const kept: CommissionRecord = {};
+    if (
+      received &&
+      wayIds.includes(received.way as string) &&
+      typeof received.day === "string" &&
+      typeof received.due === "string"
+    ) {
+      kept.received = {
+        way: received.way as CommissionWay,
+        day: received.day,
+        due: received.due,
+      };
+    }
+    if (typeof record.informed === "string") kept.informed = record.informed;
+    if (kept.received || kept.informed) records[key] = kept;
+  }
+  return records;
+}
+
+function readOwnerSettings(value: unknown): OwnerSettings | null {
+  const raw = loose<keyof OwnerSettings>(value);
+  if (
+    !raw ||
+    typeof raw.pixKey !== "string" ||
+    typeof raw.receiver !== "string" ||
+    typeof raw.dueDay !== "number" ||
+    !dueDays.includes(raw.dueDay)
+  ) {
+    return null;
+  }
+  return { pixKey: raw.pixKey, receiver: raw.receiver, dueDay: raw.dueDay };
 }
 
 const paymentMethods: PaymentMethod[] = ["pix", "cartao", "dinheiro"];
@@ -553,6 +631,9 @@ function readState(text: string | null): Saved {
       storeSignedIn:
         typeof raw.storeSignedIn === "boolean" ? raw.storeSignedIn : start.storeSignedIn,
       favorites: strings(raw.favorites, start.favorites).filter((slug) => getStore(slug)),
+      // Etapa 20: who used the app before gets the example closings of the orders it has.
+      commissions: readCommissions(raw.commissions) ?? sampleCommissionsFor(orders, new Date()),
+      ownerSettings: readOwnerSettings(raw.ownerSettings) ?? start.ownerSettings,
     };
   } catch {
     return start;
@@ -616,6 +697,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     storeProfile,
     storeSignedIn,
     ownerSignedIn,
+    commissions,
+    ownerSettings,
   } = state;
 
   // The ratings the customers send update the store's rating (seção 8).
@@ -1110,6 +1193,41 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setPending(null);
     setState(initialState());
   }, []);
+  // Who tapped stays in the area it was in; the other areas start over (seção 14.8).
+  const ownerResetDemo = useCallback(() => {
+    setPending(null);
+    setState({ ...initialState(), ownerSignedIn: true });
+  }, []);
+
+  const closings = useMemo(
+    () => closingsRule(orders, catalog, commissions, ownerSettings, new Date()),
+    [orders, catalog, commissions, ownerSettings],
+  );
+  const receiveCommission = useCallback(
+    (key: string, way: CommissionWay) => {
+      const closing = closings.find((one) => one.key === key);
+      const next = closing && receiveClosing(commissions, closing, way, new Date());
+      if (!next) return false;
+      setState((current) => ({ ...current, commissions: next }));
+      return true;
+    },
+    [closings, commissions],
+  );
+  const undoCommission = useCallback(
+    (key: string) => {
+      const closing = closings.find((one) => one.key === key);
+      const next = closing && undoReceipt(commissions, closing);
+      if (!next) return false;
+      setState((current) => ({ ...current, commissions: next }));
+      return true;
+    },
+    [closings, commissions],
+  );
+  const saveOwnerSettings = useCallback((form: OwnerSettings) => {
+    if (Object.keys(checkSettings(form)).length > 0) return false;
+    setState((current) => ({ ...current, ownerSettings: cleanSettings(form) }));
+    return true;
+  }, []);
 
   const value = useMemo<AppValue>(
     () => ({
@@ -1184,6 +1302,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setFriendPaid,
       clearSplit,
       resetDemo,
+      ownerResetDemo,
+      closings,
+      receiveCommission,
+      undoCommission,
+      ownerSettings,
+      saveOwnerSettings,
     }),
     [
       ready,
@@ -1254,6 +1378,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setFriendPaid,
       clearSplit,
       resetDemo,
+      ownerResetDemo,
+      closings,
+      receiveCommission,
+      undoCommission,
+      ownerSettings,
+      saveOwnerSettings,
     ],
   );
 

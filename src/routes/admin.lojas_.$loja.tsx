@@ -1,8 +1,15 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
-import { ClipboardList, Eye, Phone, Store as StoreIcon } from "lucide-react";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { ChevronRight, ClipboardList, Eye, Phone, Store as StoreIcon } from "lucide-react";
 import { useState } from "react";
 
-import { AdminGate, AdminLayout, PanelCard, StatusChip } from "@/components/Admin";
+import {
+  AdminGate,
+  AdminLayout,
+  AdminTable,
+  ClosingChip,
+  PanelCard,
+  StatusChip,
+} from "@/components/Admin";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -21,7 +28,7 @@ import { BackIcon, backButtonClass } from "@/components/ScreenHeader";
 import { REASON_LENGTH, checkReason, itemCount } from "@/lib/admin";
 import { formatBRL, formatFee } from "@/lib/cart";
 import { couriersOf, getStore, storeAddressLine } from "@/lib/catalog";
-import { ordersInPeriod, salesTotals } from "@/lib/finance";
+import { closingMonth, fullDate, ordersInPeriod, salesTotals } from "@/lib/finance";
 import { pageHead } from "@/lib/head";
 import { dayNames, dayText } from "@/lib/hours";
 import { PREVIEW_FROM_ADMIN } from "@/lib/preview";
@@ -59,7 +66,8 @@ const asks: Record<Ask, { title: string; text: string }> = {
 };
 
 function AdminStore({ slug }: { slug: string }) {
-  const { catalog, orders, moveStoreStatus } = useApp();
+  const { catalog, orders, closings, moveStoreStatus } = useApp();
+  const navigate = useNavigate();
   const store = getStore(slug, catalog);
   const [calling, setCalling] = useState(false);
   const [ask, setAsk] = useState<Ask | null>(null);
@@ -89,6 +97,7 @@ function AdminStore({ slug }: { slug: string }) {
     ["Este mês", salesTotals(ordersInPeriod(storeOrders, "este-mes", new Date()))],
     ["Desde o começo", salesTotals(storeOrders)],
   ];
+  const storeClosings = closings.filter((closing) => closing.storeSlug === slug);
   const info = storeInfo(store, itemCount(catalog, slug), couriersOf(slug, catalog).length);
   const mainButton =
     "flex h-[58px] w-full items-center justify-center rounded-full bg-primary text-[17px] font-bold text-primary-foreground";
@@ -237,6 +246,75 @@ function AdminStore({ slug }: { slug: string }) {
             )}
           </div>
         </PanelCard>
+
+        {/* Etapa 20: the store's closings; a row opens Comissões filtered by the store. */}
+        <div className="lg:col-span-2">
+          <PanelCard title="Fechamentos da loja">
+            {storeClosings.length === 0 ? (
+              <p className="text-base text-muted-foreground">Nenhum fechamento aqui.</p>
+            ) : (
+              <>
+                <AdminTable
+                  label="Fechamentos da loja"
+                  rows={storeClosings}
+                  rowKey={(closing) => closing.key}
+                  open={() =>
+                    void navigate({ to: "/admin/financeiro/comissoes", search: { loja: slug } })
+                  }
+                  columns={[
+                    {
+                      name: "Mês",
+                      cell: (closing) => (
+                        <Link
+                          to="/admin/financeiro/comissoes"
+                          search={{ loja: slug }}
+                          className="font-bold"
+                        >
+                          {closingMonth(closing.month)}
+                        </Link>
+                      ),
+                    },
+                    {
+                      name: "Valor",
+                      end: true,
+                      cell: (closing) => formatBRL(closing.commissionCents),
+                    },
+                    { name: "Vencimento", cell: (closing) => fullDate(closing.due) },
+                    {
+                      name: "Situação",
+                      cell: (closing) => <ClosingChip status={closing.status} />,
+                    },
+                  ]}
+                />
+                <ul className="divide-y divide-border lg:hidden">
+                  {storeClosings.map((closing) => (
+                    <li key={closing.key}>
+                      <Link
+                        to="/admin/financeiro/comissoes"
+                        search={{ loja: slug }}
+                        className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-3"
+                      >
+                        <span className="min-w-0 leading-snug">
+                          <span className="block text-[17px] font-bold">
+                            {closingMonth(closing.month)}
+                          </span>
+                          <span className="block text-[15px] text-muted-foreground">
+                            {formatBRL(closing.commissionCents)} · Vencimento{" "}
+                            {fullDate(closing.due)}
+                          </span>
+                          <span className="mt-1.5 block">
+                            <ClosingChip status={closing.status} />
+                          </span>
+                        </span>
+                        <ChevronRight className="size-5 text-muted-foreground" strokeWidth={2.25} />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </PanelCard>
+        </div>
       </main>
 
       {store.phone && (

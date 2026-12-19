@@ -8,16 +8,29 @@ import {
   LogOut,
   Menu,
   MessageCircleWarning,
+  Settings,
   Store as StoreIcon,
   Wallet,
   X,
 } from "lucide-react";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type MouseEvent as ReactMouseEvent,
+  type ReactNode,
+} from "react";
 
 import { useApp } from "@/components/AppProvider";
 import { boxClass } from "@/components/Field";
 import { formatBRL } from "@/lib/cart";
-import type { ChartPoint } from "@/lib/finance";
+import {
+  closingStatusName,
+  informedClosings,
+  type ChartPoint,
+  type ClosingStatus,
+} from "@/lib/finance";
 import { ZuptLogo } from "@/components/ZuptLogo";
 import { orderWhen, statusNames, unansweredCount, type StoreStatus } from "@/lib/admin";
 import { getStore } from "@/lib/catalog";
@@ -28,11 +41,24 @@ const adminTabs = [
   { id: "lojas", to: "/admin/lojas", name: "Lojas", icon: StoreIcon },
   { id: "pedidos", to: "/admin/pedidos", name: "Pedidos", icon: ClipboardList },
   { id: "problemas", to: "/admin/problemas", name: "Problemas", icon: MessageCircleWarning },
-  // Etapa 19: each option enters with its screen (seção 14.7, never "Em breve").
-  { id: "financeiro", to: "/admin/financeiro", name: "Financeiro", icon: Wallet },
 ] as const;
 
-export type AdminTab = (typeof adminTabs)[number]["id"];
+// Each option enters with its screen (seção 14.7, never "Em breve"): Resumo in Etapa 19,
+// Comissões and Configurações in Etapa 20.
+const financeTabs = [
+  { id: "financeiro", to: "/admin/financeiro", name: "Resumo" },
+  { id: "comissoes", to: "/admin/financeiro/comissoes", name: "Comissões" },
+] as const;
+
+const settingsTab = {
+  id: "configuracoes",
+  to: "/admin/configuracoes",
+  name: "Configurações",
+  icon: Settings,
+} as const;
+
+export type AdminTab =
+  (typeof adminTabs)[number]["id"] | (typeof financeTabs)[number]["id"] | typeof settingsTab.id;
 
 /**
  * The menu of the Painel da Zupt (seção 14.4): logo and area name on top, the options with
@@ -41,10 +67,12 @@ export type AdminTab = (typeof adminTabs)[number]["id"];
  * opens over the screen from the Menu button.
  */
 function AdminMenu({ active, onPick }: { active: AdminTab; onPick?: () => void }) {
-  const { catalog, orders, ownerSignOut } = useApp();
+  const { catalog, orders, closings, ownerSignOut } = useApp();
   const navigate = useNavigate();
+  const financeId = useId();
   const waiting = catalog.stores.filter((store) => store.status === "aguardando").length;
   const unanswered = unansweredCount(orders);
+  const informed = informedClosings(closings).length;
   const badge: Partial<Record<AdminTab, { count: number; label: string }>> = {
     lojas: {
       count: waiting,
@@ -55,6 +83,42 @@ function AdminMenu({ active, onPick }: { active: AdminTab; onPick?: () => void }
       count: unanswered,
       label: unanswered === 1 ? "1 problema sem resposta" : `${unanswered} problemas sem resposta`,
     },
+    comissoes: {
+      count: informed,
+      label: informed === 1 ? "1 pagamento informado" : `${informed} pagamentos informados`,
+    },
+  };
+  const option = (
+    { id, to, name }: { id: AdminTab; to: string; name: string },
+    icon: ReactNode,
+    inside = false,
+  ) => {
+    const current = id === active;
+    const count = badge[id]?.count ?? 0;
+    return (
+      <Link
+        key={id}
+        to={to}
+        // Only the open screen is "current" (the router would also mark Visão geral, the
+        // start of every address of the panel).
+        activeOptions={{ exact: true, includeSearch: false }}
+        onClick={onPick}
+        {...(current ? { "aria-current": "page" as const } : {})}
+        {...(count > 0 ? { "aria-label": `${name}, ${badge[id]?.label}` } : {})}
+        className={`flex items-center gap-3 rounded-2xl text-base ${inside ? "h-11 pr-4 pl-[50px]" : "h-12 px-4"} ${current ? "bg-brand-soft font-bold" : "font-medium"}`}
+      >
+        {icon}
+        <span className="flex-1">{name}</span>
+        {count > 0 && (
+          <span
+            aria-hidden
+            className="flex h-6 min-w-6 items-center justify-center rounded-full bg-primary px-1.5 text-sm font-bold text-primary-foreground"
+          >
+            {count}
+          </span>
+        )}
+      </Link>
+    );
   };
   return (
     <div className="flex h-full flex-col bg-brand text-brand-foreground">
@@ -62,35 +126,19 @@ function AdminMenu({ active, onPick }: { active: AdminTab; onPick?: () => void }
         <ZuptLogo className="h-8 w-auto" />
         <span className="text-[15px] leading-tight font-semibold">Painel da Zupt</span>
       </div>
-      <nav aria-label="Menu do Painel da Zupt" className="flex-1 space-y-1 px-3">
-        {adminTabs.map(({ id, to, name, icon: Icon }) => {
-          const current = id === active;
-          const count = badge[id]?.count ?? 0;
-          return (
-            <Link
-              key={id}
-              to={to}
-              // Only the open screen is "current" (the router would also mark Visão geral, the
-              // start of every address of the panel).
-              activeOptions={{ exact: true, includeSearch: false }}
-              onClick={onPick}
-              {...(current ? { "aria-current": "page" as const } : {})}
-              {...(count > 0 ? { "aria-label": `${name}, ${badge[id]?.label}` } : {})}
-              className={`flex h-12 items-center gap-3 rounded-2xl px-4 text-base ${current ? "bg-brand-soft font-bold" : "font-medium"}`}
-            >
-              <Icon className="size-[22px] shrink-0" strokeWidth={2} />
-              <span className="flex-1">{name}</span>
-              {count > 0 && (
-                <span
-                  aria-hidden
-                  className="flex h-6 min-w-6 items-center justify-center rounded-full bg-primary px-1.5 text-sm font-bold text-primary-foreground"
-                >
-                  {count}
-                </span>
-              )}
-            </Link>
-          );
-        })}
+      <nav aria-label="Menu do Painel da Zupt" className="flex-1 space-y-1 overflow-y-auto px-3">
+        {adminTabs.map(({ icon: Icon, ...tab }) =>
+          option(tab, <Icon className="size-[22px] shrink-0" strokeWidth={2} />),
+        )}
+        {/* Financeiro: Resumo and Comissões inside (seção 14.7). */}
+        <div role="group" aria-labelledby={financeId}>
+          <p id={financeId} className="flex h-12 items-center gap-3 px-4 text-base font-medium">
+            <Wallet className="size-[22px] shrink-0" strokeWidth={2} />
+            Financeiro
+          </p>
+          <div className="space-y-1">{financeTabs.map((tab) => option(tab, null, true))}</div>
+        </div>
+        {option(settingsTab, <Settings className="size-[22px] shrink-0" strokeWidth={2} />)}
       </nav>
       <div className="border-t border-brand-soft px-6 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <p className="text-[15px] font-semibold">Dono da Zupt</p>
@@ -327,7 +375,8 @@ export function AdminTable<Row>({
   columns: { name: string; cell: (row: Row) => ReactNode; end?: boolean }[];
   rows: Row[];
   rowKey: (row: Row) => string;
-  open: (row: Row) => void;
+  /** What a click on the row opens; without it the row only shows (Comissões has buttons). */
+  open?: (row: Row) => void;
 }) {
   return (
     <div className="hidden overflow-x-auto lg:block">
@@ -349,11 +398,15 @@ export function AdminTable<Row>({
           {rows.map((row) => (
             <tr
               key={rowKey(row)}
-              onClick={(event) => {
-                if ((event.target as HTMLElement).closest("a, button")) return;
-                open(row);
-              }}
-              className="cursor-pointer border-b border-border last:border-b-0 hover:bg-background"
+              {...(open
+                ? {
+                    onClick: (event: ReactMouseEvent) => {
+                      if ((event.target as HTMLElement).closest("a, button")) return;
+                      open(row);
+                    },
+                  }
+                : {})}
+              className={`border-b border-border last:border-b-0 ${open ? "cursor-pointer hover:bg-background" : ""}`}
             >
               {columns.map((column) => (
                 <td
@@ -422,6 +475,24 @@ export function StatusChip({ status }: { status: StoreStatus }) {
       className={`inline-flex h-7 shrink-0 items-center rounded-full px-3 text-sm font-semibold ${status === "aprovada" ? "bg-tint-mint text-brand" : "bg-tint-pink text-secondary-foreground"}`}
     >
       {statusNames[status]}
+    </span>
+  );
+}
+
+const closingChipClass: Record<ClosingStatus, string> = {
+  "em-aberto": "bg-muted text-foreground",
+  "a-pagar": "bg-tint-cream text-foreground",
+  vencida: "bg-tint-pink text-secondary-foreground",
+  paga: "bg-tint-mint text-brand",
+};
+
+/** The situation of a commission closing (Etapa 20): green when paid, pink when overdue. */
+export function ClosingChip({ status }: { status: ClosingStatus }) {
+  return (
+    <span
+      className={`inline-flex h-7 shrink-0 items-center rounded-full px-3 text-sm font-semibold whitespace-nowrap ${closingChipClass[status]}`}
+    >
+      {closingStatusName[status]}
     </span>
   );
 }

@@ -25,6 +25,7 @@ import { Route as RacharRouteImport } from './routes/rachar'
 import { Route as SacolaRouteImport } from './routes/sacola'
 import { Route as TermosRouteImport } from './routes/termos'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminConfiguracoesRouteImport } from './routes/admin.configuracoes'
 import { Route as AdminEntrarRouteImport } from './routes/admin.entrar'
 import { Route as AdminFinanceiroRouteImport } from './routes/admin.financeiro'
 import { Route as AdminLojasRouteImport } from './routes/admin.lojas'
@@ -41,6 +42,7 @@ import { Route as PainelEntrarRouteImport } from './routes/painel.entrar'
 import { Route as PainelNovaRouteImport } from './routes/painel.nova'
 import { Route as PedidoNumeroRouteImport } from './routes/pedido.$numero'
 import { Route as PerfilEditarRouteImport } from './routes/perfil_.editar'
+import { Route as AdminFinanceiroComissoesRouteImport } from './routes/admin.financeiro_.comissoes'
 import { Route as AdminLojasLojaRouteImport } from './routes/admin.lojas_.$loja'
 import { Route as AdminPedidosNumeroRouteImport } from './routes/admin.pedidos_.$numero'
 import { Route as LojaSlugItemIdRouteImport } from './routes/loja.$slug_.$itemId'
@@ -140,6 +142,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/admin/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminConfiguracoesRoute = AdminConfiguracoesRouteImport.update({
+  id: '/admin/configuracoes',
+  path: '/admin/configuracoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminEntrarRoute = AdminEntrarRouteImport.update({
   id: '/admin/entrar',
   path: '/admin/entrar',
@@ -220,6 +227,12 @@ const PerfilEditarRoute = PerfilEditarRouteImport.update({
   path: '/perfil/editar',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminFinanceiroComissoesRoute =
+  AdminFinanceiroComissoesRouteImport.update({
+    id: '/admin/financeiro_/comissoes',
+    path: '/admin/financeiro/comissoes',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AdminLojasLojaRoute = AdminLojasLojaRouteImport.update({
   id: '/admin/lojas_/$loja',
   path: '/admin/lojas/$loja',
@@ -328,6 +341,7 @@ export interface FileRoutesByFullPath {
   '/rachar': typeof RacharRoute
   '/sacola': typeof SacolaRoute
   '/termos': typeof TermosRoute
+  '/admin/configuracoes': typeof AdminConfiguracoesRoute
   '/admin/entrar': typeof AdminEntrarRoute
   '/admin/financeiro': typeof AdminFinanceiroRoute
   '/admin/lojas': typeof AdminLojasRoute
@@ -345,6 +359,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/enderecos/': typeof EnderecosIndexRoute
   '/painel/': typeof PainelIndexRoute
+  '/admin/financeiro/comissoes': typeof AdminFinanceiroComissoesRoute
   '/admin/lojas/$loja': typeof AdminLojasLojaRoute
   '/admin/pedidos/$numero': typeof AdminPedidosNumeroRoute
   '/loja/$slug/$itemId': typeof LojaSlugItemIdRoute
@@ -380,6 +395,7 @@ export interface FileRoutesByTo {
   '/rachar': typeof RacharRoute
   '/sacola': typeof SacolaRoute
   '/termos': typeof TermosRoute
+  '/admin/configuracoes': typeof AdminConfiguracoesRoute
   '/admin/entrar': typeof AdminEntrarRoute
   '/admin/financeiro': typeof AdminFinanceiroRoute
   '/admin/lojas': typeof AdminLojasRoute
@@ -397,6 +413,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/enderecos': typeof EnderecosIndexRoute
   '/painel': typeof PainelIndexRoute
+  '/admin/financeiro/comissoes': typeof AdminFinanceiroComissoesRoute
   '/admin/lojas/$loja': typeof AdminLojasLojaRoute
   '/admin/pedidos/$numero': typeof AdminPedidosNumeroRoute
   '/loja/$slug/$itemId': typeof LojaSlugItemIdRoute
@@ -433,6 +450,7 @@ export interface FileRoutesById {
   '/rachar': typeof RacharRoute
   '/sacola': typeof SacolaRoute
   '/termos': typeof TermosRoute
+  '/admin/configuracoes': typeof AdminConfiguracoesRoute
   '/admin/entrar': typeof AdminEntrarRoute
   '/admin/financeiro': typeof AdminFinanceiroRoute
   '/admin/lojas': typeof AdminLojasRoute
@@ -450,6 +468,7 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/enderecos/': typeof EnderecosIndexRoute
   '/painel/': typeof PainelIndexRoute
+  '/admin/financeiro_/comissoes': typeof AdminFinanceiroComissoesRoute
   '/admin/lojas_/$loja': typeof AdminLojasLojaRoute
   '/admin/pedidos_/$numero': typeof AdminPedidosNumeroRoute
   '/loja/$slug_/$itemId': typeof LojaSlugItemIdRoute
@@ -487,6 +506,7 @@ export interface FileRouteTypes {
     | '/rachar'
     | '/sacola'
     | '/termos'
+    | '/admin/configuracoes'
     | '/admin/entrar'
     | '/admin/financeiro'
     | '/admin/lojas'
@@ -504,6 +524,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/enderecos/'
     | '/painel/'
+    | '/admin/financeiro/comissoes'
     | '/admin/lojas/$loja'
     | '/admin/pedidos/$numero'
     | '/loja/$slug/$itemId'
@@ -539,6 +560,7 @@ export interface FileRouteTypes {
     | '/rachar'
     | '/sacola'
     | '/termos'
+    | '/admin/configuracoes'
     | '/admin/entrar'
     | '/admin/financeiro'
     | '/admin/lojas'
@@ -556,6 +578,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/enderecos'
     | '/painel'
+    | '/admin/financeiro/comissoes'
     | '/admin/lojas/$loja'
     | '/admin/pedidos/$numero'
     | '/loja/$slug/$itemId'
@@ -591,6 +614,7 @@ export interface FileRouteTypes {
     | '/rachar'
     | '/sacola'
     | '/termos'
+    | '/admin/configuracoes'
     | '/admin/entrar'
     | '/admin/financeiro'
     | '/admin/lojas'
@@ -608,6 +632,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/enderecos/'
     | '/painel/'
+    | '/admin/financeiro_/comissoes'
     | '/admin/lojas_/$loja'
     | '/admin/pedidos_/$numero'
     | '/loja/$slug_/$itemId'
@@ -644,6 +669,7 @@ export interface RootRouteChildren {
   RacharRoute: typeof RacharRoute
   SacolaRoute: typeof SacolaRoute
   TermosRoute: typeof TermosRoute
+  AdminConfiguracoesRoute: typeof AdminConfiguracoesRoute
   AdminEntrarRoute: typeof AdminEntrarRoute
   AdminFinanceiroRoute: typeof AdminFinanceiroRoute
   AdminLojasRoute: typeof AdminLojasRoute
@@ -661,6 +687,7 @@ export interface RootRouteChildren {
   AdminIndexRoute: typeof AdminIndexRoute
   EnderecosIndexRoute: typeof EnderecosIndexRoute
   PainelIndexRoute: typeof PainelIndexRoute
+  AdminFinanceiroComissoesRoute: typeof AdminFinanceiroComissoesRoute
   AdminLojasLojaRoute: typeof AdminLojasLojaRoute
   AdminPedidosNumeroRoute: typeof AdminPedidosNumeroRoute
   LojaSlugItemIdRoute: typeof LojaSlugItemIdRoute
@@ -795,6 +822,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/configuracoes': {
+      id: '/admin/configuracoes'
+      path: '/admin/configuracoes'
+      fullPath: '/admin/configuracoes'
+      preLoaderRoute: typeof AdminConfiguracoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/entrar': {
       id: '/admin/entrar'
       path: '/admin/entrar'
@@ -905,6 +939,13 @@ declare module '@tanstack/react-router' {
       path: '/perfil/editar'
       fullPath: '/perfil/editar'
       preLoaderRoute: typeof PerfilEditarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/financeiro_/comissoes': {
+      id: '/admin/financeiro_/comissoes'
+      path: '/admin/financeiro/comissoes'
+      fullPath: '/admin/financeiro/comissoes'
+      preLoaderRoute: typeof AdminFinanceiroComissoesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/lojas_/$loja': {
@@ -1052,6 +1093,7 @@ const rootRouteChildren: RootRouteChildren = {
   RacharRoute: RacharRoute,
   SacolaRoute: SacolaRoute,
   TermosRoute: TermosRoute,
+  AdminConfiguracoesRoute: AdminConfiguracoesRoute,
   AdminEntrarRoute: AdminEntrarRoute,
   AdminFinanceiroRoute: AdminFinanceiroRoute,
   AdminLojasRoute: AdminLojasRoute,
@@ -1069,6 +1111,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminIndexRoute: AdminIndexRoute,
   EnderecosIndexRoute: EnderecosIndexRoute,
   PainelIndexRoute: PainelIndexRoute,
+  AdminFinanceiroComissoesRoute: AdminFinanceiroComissoesRoute,
   AdminLojasLojaRoute: AdminLojasLojaRoute,
   AdminPedidosNumeroRoute: AdminPedidosNumeroRoute,
   LojaSlugItemIdRoute: LojaSlugItemIdRoute,
