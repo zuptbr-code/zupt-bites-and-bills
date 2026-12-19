@@ -3,6 +3,7 @@ import {
   Bell,
   ChevronRight,
   CircleHelp,
+  Download,
   Heart,
   LogOut,
   MapPin,
@@ -21,6 +22,7 @@ import {
   useApp,
 } from "@/components/AppProvider";
 import { BottomNav } from "@/components/BottomNav";
+import { useInstallApp } from "@/hooks/use-install-app";
 import { SignInPrompt } from "@/components/SignInPrompt";
 import {
   AlertDialog,
@@ -63,8 +65,19 @@ function Row({ children }: { children: ReactNode }) {
 }
 
 function ProfilePage() {
-  const { ready, addresses, payment, unread, resetDemo, profile, signedIn, signOut, favorites } =
-    useApp();
+  const {
+    ready,
+    addresses,
+    payment,
+    unread,
+    resetDemo,
+    profile,
+    signedIn,
+    signOut,
+    favorites,
+    notify,
+  } = useApp();
+  const { installed, install } = useInstallApp();
   const navigate = useNavigate();
   const [askReset, setAskReset] = useState(false);
   const favoriteText =
@@ -156,6 +169,24 @@ function ProfilePage() {
               <RowBody icon={CircleHelp} title="Ajuda" />
             </Link>
           </Row>
+          {!installed && (
+            <Row>
+              <button
+                type="button"
+                onClick={async () => {
+                  if (!(await install())) {
+                    notify(
+                      "Baixar o app",
+                      "No Android: toque no menu ⋮ do navegador e depois em Instalar app. No iPhone: toque em Compartilhar e depois em Adicionar à Tela de Início.",
+                    );
+                  }
+                }}
+                className={`${rowClass} w-full text-left`}
+              >
+                <RowBody icon={Download} title="Baixar o app" text="Use o Zupt em tela cheia" />
+              </button>
+            </Row>
+          )}
         </ul>
 
         <Link

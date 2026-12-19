@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { AppProvider } from "../components/AppProvider";
+import { InstallProvider } from "../components/InstallApp";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -83,12 +84,24 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Zupt" },
-      { name: "description", content: "Zupt: delivery de comida, mercado, farmácia e pet perto de você." },
+      {
+        name: "description",
+        content: "Zupt: delivery de comida, mercado, farmácia e pet perto de você.",
+      },
       { name: "author", content: "Zupt" },
       { property: "og:title", content: "Zupt" },
-      { property: "og:description", content: "Zupt: delivery de comida, mercado, farmácia e pet perto de você." },
+      {
+        property: "og:description",
+        content: "Zupt: delivery de comida, mercado, farmácia e pet perto de você.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      // App instalável em tela inteira (fonte da verdade, seção 8, Etapa 8).
+      { name: "theme-color", content: "#0F3D2E" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-title", content: "Zupt" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "black" },
     ],
     links: [
       {
@@ -96,6 +109,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
@@ -130,9 +145,11 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <AppProvider>
-        <Outlet />
-      </AppProvider>
+      <InstallProvider>
+        <AppProvider>
+          <Outlet />
+        </AppProvider>
+      </InstallProvider>
     </QueryClientProvider>
   );
 }

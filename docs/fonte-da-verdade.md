@@ -1,7 +1,7 @@
 # Zupt — Fonte da verdade
 
 > **Este arquivo manda.** Tudo o que o app vai ter está escrito aqui. O que não está aqui **não é feito**.
-> Versão 1 — 18/12/2026. Só muda com aprovação expressa do dono (veja a seção 13).
+> Versão 2 — 19/12/2026. Só muda com aprovação expressa do dono (veja a seção 13).
 
 Acompanhe o andamento em [`docs/checklist.md`](checklist.md).
 
@@ -535,6 +535,15 @@ Igual à tela 23, do lado da loja, com as mensagens prontas "Já saiu para entre
 
 **Loja nova**: começa fechada e sem itens. Só aparece para o cliente quando tem pelo menos um item. Sem foto, usa o desenho do "Z" (`ZMark`) sobre um fundo `tint`.
 
+**App instalável (PWA)** (Etapa 8, pedido do dono em 19/12/2026):
+
+- O Zupt pode ser instalado no celular como um app, com o ícone do Zupt (o mesmo desenho do `favicon.svg`) e o nome "Zupt".
+- Aberto pelo ícone, ocupa **a tela inteira**: no Android, esconde a barra de cima (horário) e a barra de navegação de baixo do celular. Arrastando a borda da tela, o próprio Android mostra as barras por um instante.
+- No iPhone, o sistema não deixa esconder a barra de cima; o app abre sem a barra do navegador.
+- Ao abrir, aparece a tela de abertura com o fundo verde do Zupt e o ícone.
+- **Perfil → "Baixar o app"**: abre a instalação do celular. Quando o celular não oferece a instalação direta, mostra como instalar pelo menu do navegador. A linha não aparece quando o app já está aberto pelo ícone.
+- O app instalado sempre busca a versão mais nova: nada fica guardado antigo no celular.
+
 **Onde fica cada coisa no código**:
 
 - Regras em `src/lib` (`cart.ts`, `orders.ts`, e `validation.ts` para os campos).
@@ -569,6 +578,7 @@ Se um teste falhar ou algo não bater com este arquivo, **não fazer o merge**.
 | 5     | Itens e dados da loja    | Itens da loja; Item da loja; Dados da loja (aberta ou fechada, entregadores); Cadastrar loja; barra do painel; efeitos no app do cliente                                                                                         |
 | 6     | Conversa, notas e vendas | Conversa com a loja e com o cliente; Ligar; avaliação e problema no painel; nota da loja atualizada; Vendas                                                                                                                      |
 | 7     | Revisão final            | Percorrer todos os fluxos da seção 6; conferir **todos** os botões da seção 7; zero "Em breve"; textos, palavras e cores; celular pequeno; testes e build                                                                        |
+| 8     | App instalável (PWA)     | Instalar no celular com o ícone do Zupt; abrir em tela inteira (sem a barra de cima e a de baixo do celular); tela de abertura; "Baixar o app" no Perfil (seção 8)                                                               |
 
 ---
 
@@ -602,6 +612,7 @@ _Vazio. Qualquer ideia que surgir durante as etapas é anotada aqui e só vira t
 
 ## 13. Registro de mudanças deste arquivo
 
-| Versão | Data       | O que mudou               | Aprovado por                |
-| ------ | ---------- | ------------------------- | --------------------------- |
-| 1      | 18/12/2026 | Criação do plano completo | Dono (pedido de 18/12/2026) |
+| Versão | Data       | O que mudou                                                                 | Aprovado por                |
+| ------ | ---------- | --------------------------------------------------------------------------- | --------------------------- |
+| 1      | 18/12/2026 | Criação do plano completo                                                   | Dono (pedido de 18/12/2026) |
+| 2      | 19/12/2026 | Etapa 8: app instalável (PWA) em tela inteira, com "Baixar o app" no Perfil | Dono (pedido de 19/12/2026) |

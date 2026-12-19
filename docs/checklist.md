@@ -15,6 +15,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 5     | Itens e dados da loja    | feita e publicada em 19/12/2026 |
 | 6     | Conversa, notas e vendas | feita e publicada em 19/12/2026 |
 | 7     | Revisão final            | feita e publicada em 19/12/2026 |
+| 8     | App instalável (PWA)     | feita e publicada em 19/12/2026 |
 
 ---
 
@@ -177,6 +178,22 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 - [x] 7.5 Telas conferidas num celular pequeno (largura de 360 px)
 - [x] 7.6 Testes e build passando
 
+## Etapa 8 — App instalável (PWA)
+
+Pedido do dono em 19/12/2026 (fonte da verdade, versão 2).
+
+- [x] 8.1 O celular oferece instalar o Zupt, com o nome e o ícone do Zupt
+- [x] 8.2 Aberto pelo ícone, ocupa a tela inteira (sem a barra de cima e a de baixo do celular, no Android)
+- [x] 8.3 Tela de abertura com o fundo verde e o ícone
+- [x] 8.4 Perfil → "Baixar o app": abre a instalação ou mostra como instalar; some quando já está instalado
+- [x] 8.5 O app instalado sempre abre a versão mais nova
+- [x] Testes e build passando; telas conferidas no tamanho de celular
+
+**Como testar no celular:**
+
+1. Abra o Zupt no Chrome do Android, vá em Perfil e toque em "Baixar o app" (ou no menu ⋮ → Instalar app).
+2. Abra o Zupt pelo ícone na tela inicial: ele ocupa a tela inteira, sem o horário em cima e sem os botões do celular embaixo.
+
 ---
 
 ## Não pode quebrar (conferido em toda etapa)
@@ -262,3 +279,11 @@ Conferido por último na Etapa 7, em 19/12/2026.
 - Achados e correções da Etapa 7:
   - em Pedidos (Anteriores), recusado e cancelado apareciam só como texto ("8 de dezembro, recusado"); agora aparecem com a etiqueta "Recusado" ou "Cancelado", como a tela 13 pede;
   - nos pedidos de exemplo já entregues, o acompanhamento mostrava "Chegou às . Bom apetite!" e o painel mostrava "Entregue às —." e "Feito às 8 de dezembro", porque esses pedidos não guardam horário; agora aparece o dia: "Chegou em 12 de dezembro", "Entregue em 12 de dezembro" e "Feito em 8 de dezembro".
+- 19/12/2026 — Etapa 8 (app instalável) feita na branch `etapa-8` e publicada na `main`, a pedido do dono (fonte da verdade, versão 2):
+  - entraram o manifesto do app (`public/manifest.webmanifest`: nome Zupt, tela inteira, em pé, fundo verde), os ícones feitos do mesmo desenho do `favicon.svg` (192, 512, um para o Android recortar e um para o iPhone), o service worker (`public/sw.js`) e a linha "Baixar o app" no Perfil;
+  - conferido no Chrome: o manifesto é lido sem erros e o Chrome aceita instalar (nenhum erro de instalação); "Baixar o app" abre a janela de instalar do Chrome ou, sem ela, mostra como instalar pelo menu; aberto pelo ícone, a linha some; 13 de 13 conferências;
+  - 80 testes automáticos passando (entraram os do app instalável); build passando; lint sem erros nos arquivos da etapa; os roteiros das Etapas 3, 6 e 7 continuam passando (47, 39 e 123);
+- Decisões da Etapa 8:
+  - o service worker não guarda nada no celular: cada abertura busca a versão mais nova publicada (assim o que muda no Lovable aparece na hora);
+  - a tela inteira esconde as barras no Android; no iPhone a Apple não deixa esconder a barra de cima, e o app abre sem a barra do navegador;
+  - a marca "Edit with Lovable" é colocada pelo Lovable, não pelo código; ela só sai pela opção do próprio Lovable.
