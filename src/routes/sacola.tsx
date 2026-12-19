@@ -52,6 +52,7 @@ function BagPage() {
     placeOrder,
     comingSoon,
     notify,
+    signedIn,
   } = useApp();
   const navigate = useNavigate();
   const store = cart.storeSlug ? getStore(cart.storeSlug) : undefined;
@@ -294,6 +295,11 @@ function BagPage() {
           type="button"
           disabled={belowMinimum || !address}
           onClick={() => {
+            // Out of the account: sign in first, then come back to the bag (seção 7, Tela 5).
+            if (!signedIn) {
+              void navigate({ to: "/entrar", search: { volta: "/sacola" } });
+              return;
+            }
             const numero = placeOrder();
             if (!numero) return;
             notify(

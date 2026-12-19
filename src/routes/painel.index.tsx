@@ -3,6 +3,7 @@ import { ChevronRight } from "lucide-react";
 
 import { useApp } from "@/components/AppProvider";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
+import { PanelSignIn } from "@/components/SignInPrompt";
 import { pageHead } from "@/lib/head";
 import { newOrdersCount } from "@/lib/orders";
 import { stores } from "@/lib/sample-data";
@@ -14,7 +15,9 @@ export const Route = createFileRoute("/painel/")({
 });
 
 function StoresPanelPage() {
-  const { ready, orders } = useApp();
+  const { ready, orders, signedIn } = useApp();
+
+  if (ready && !signedIn) return <PanelSignIn back="/painel" />;
 
   return (
     <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-10">

@@ -1,8 +1,9 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   Bell,
   ChevronRight,
   CircleHelp,
+  Heart,
   LogOut,
   MapPin,
   Pencil,
@@ -20,6 +21,7 @@ import {
   useApp,
 } from "@/components/AppProvider";
 import { BottomNav } from "@/components/BottomNav";
+import { SignInPrompt } from "@/components/SignInPrompt";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -32,7 +34,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { paymentLabel } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
-import { customer } from "@/lib/sample-data";
 
 export const Route = createFileRoute("/perfil")({
   head: () =>
@@ -62,8 +63,16 @@ function Row({ children }: { children: ReactNode }) {
 }
 
 function ProfilePage() {
-  const { addresses, payment, unread, comingSoon, resetDemo } = useApp();
+  const { ready, addresses, payment, unread, resetDemo, profile, signedIn, signOut, favorites } =
+    useApp();
+  const navigate = useNavigate();
   const [askReset, setAskReset] = useState(false);
+  const favoriteText =
+    favorites.length === 0
+      ? "Nenhuma loja"
+      : favorites.length === 1
+        ? "1 loja"
+        : `${favorites.length} lojas`;
   const labels = addresses.map((address) => address.label);
   const addressText =
     labels.length === 0
@@ -73,6 +82,20 @@ function ProfilePage() {
         : `${labels.length} endereços`;
   const noticeText =
     unread.length === 0 ? "Nenhum novo" : unread.length === 1 ? "1 novo" : `${unread.length} novos`;
+
+  if (ready && !signedIn) {
+    return (
+      <div className="mx-auto min-h-screen w-full max-w-[480px] bg-background pb-28">
+        <h1 className="px-5 pt-6 text-[28px] font-bold">Perfil</h1>
+        <SignInPrompt
+          text="Entre para ver seus dados, endereços e formas de pagamento."
+          back="/perfil"
+          withSignUp
+        />
+        <BottomNav active="perfil" />
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto min-h-screen w-full max-w-[480px] bg-background pb-28">
@@ -86,20 +109,19 @@ function ProfilePage() {
             aria-hidden
             className="flex size-[72px] items-center justify-center rounded-full bg-primary text-[30px] font-bold text-primary-foreground"
           >
-            {customer.name.charAt(0)}
+            {profile.name.charAt(0).toUpperCase()}
           </span>
           <div className="min-w-0 leading-tight">
-            <h1 className="truncate text-[26px] font-bold">{customer.name}</h1>
-            <p className="mt-1 truncate text-base text-brand-foreground/85">{customer.phone}</p>
+            <h1 className="truncate text-[26px] font-bold">{profile.name}</h1>
+            <p className="mt-1 truncate text-base text-brand-foreground/85">{profile.phone}</p>
           </div>
-          <button
-            type="button"
+          <Link
+            to="/perfil/editar"
             aria-label="Editar perfil"
-            onClick={comingSoon}
             className="flex size-[46px] items-center justify-center rounded-full bg-brand-mid"
           >
             <Pencil className="size-5" strokeWidth={2} />
-          </button>
+          </Link>
         </div>
       </header>
 
@@ -117,6 +139,11 @@ function ProfilePage() {
                 title="Formas de pagamento"
                 text={paymentLabel[payment.method]}
               />
+            </Link>
+          </Row>
+          <Row>
+            <Link to="/favoritos" className={rowClass}>
+              <RowBody icon={Heart} title="Lojas favoritas" text={favoriteText} />
             </Link>
           </Row>
           <Row>
@@ -147,13 +174,17 @@ function ProfilePage() {
           <ChevronRight className="size-5 text-secondary-foreground" strokeWidth={2.25} />
         </Link>
 
-        <Link
-          to="/entrar"
+        <button
+          type="button"
+          onClick={() => {
+            signOut();
+            void navigate({ to: "/entrar" });
+          }}
           className="mt-5 flex h-12 w-fit items-center gap-3 text-base font-semibold text-muted-foreground"
         >
           <LogOut className="size-5" strokeWidth={2} />
           Sair da conta
-        </Link>
+        </button>
 
         <button
           type="button"
@@ -170,7 +201,7 @@ function ProfilePage() {
           <AlertDialogHeader className="space-y-2 text-left">
             <AlertDialogTitle className="text-[22px] font-bold">Recomeçar?</AlertDialogTitle>
             <AlertDialogDescription className="text-base text-muted-foreground">
-              Sacola, pedidos, avisos e endereços voltam a ser os de exemplo.
+              Sacola, pedidos, avisos, endereços, conta e favoritos voltam a ser os de exemplo.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">

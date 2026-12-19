@@ -39,3 +39,12 @@ export function searchCatalog(query: { term: string; filters: string[]; category
     ),
   };
 }
+
+/** The items of one store whose name or description has the typed text. */
+export function searchStore(storeSlug: string, term: string) {
+  const text = plain(term.trim());
+  const items = menuItems.filter((item) => item.storeSlug === storeSlug);
+  return text
+    ? items.filter((item) => plain(`${item.name} ${item.description}`).includes(text))
+    : items;
+}

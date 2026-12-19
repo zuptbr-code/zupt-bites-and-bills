@@ -1,6 +1,7 @@
 // EXEMPLO: every store, menu item and order in this file is sample data.
 // It stands in for the real data until the app has a database.
 import type { Courier, Order } from "./orders";
+import type { Profile } from "./validation";
 import { photos } from "./photos";
 
 export type CategoryId = "comida" | "mercado" | "farmacia" | "pet";
@@ -310,8 +311,12 @@ export const sampleOrders: Order[] = [
   },
 ];
 
-// EXEMPLO: the customer shown on the profile screen.
-export const customer = { name: "Marina", phone: "(35) 90000-0000" };
+// EXEMPLO: the example account the app starts in (also used by "Entrar com Google").
+export const customer: Profile = {
+  name: "Marina",
+  phone: "(35) 90000-0000",
+  email: "marina@exemplo.com",
+};
 
 export type Address = {
   id: string;

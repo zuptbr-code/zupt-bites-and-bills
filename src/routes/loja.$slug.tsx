@@ -1,11 +1,12 @@
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
-import { ArrowLeft, Bike, Clock, Heart, Plus, Search, ShoppingBag, Star } from "lucide-react";
+import { ArrowLeft, Bike, Clock, Heart, Plus, Search, ShoppingBag, Star, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { useApp } from "@/components/AppProvider";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { formatBRL, formatFee } from "@/lib/cart";
 import { getStore, itemsOfStore, type MenuItem } from "@/lib/sample-data";
+import { searchStore } from "@/lib/search";
 
 export const Route = createFileRoute("/loja/$slug")({
   loader: ({ params }) => {
@@ -14,7 +15,8 @@ export const Route = createFileRoute("/loja/$slug")({
     return { store };
   },
   head: ({ loaderData }) => {
-    if (!loaderData) return { meta: [{ title: "Loja | Zupt" }, { name: "robots", content: "noindex" }] };
+    if (!loaderData)
+      return { meta: [{ title: "Loja | Zupt" }, { name: "robots", content: "noindex" }] };
     const { store } = loaderData;
     const title = `${store.name} | Zupt`;
     const text = `Peça em ${store.name} pelo Zupt: ${store.kind.toLowerCase()}, entrega em ${store.minutes} min.`;
@@ -40,12 +42,16 @@ const roundButton = "flex size-11 items-center justify-center rounded-full bg-ca
 
 function StorePage() {
   const { store } = Route.useLoaderData();
-  const { cart, totals, add, comingSoon } = useApp();
+  const { cart, totals, add, favorites, toggleFavorite } = useApp();
   const items = itemsOfStore(store.slug);
   const tabs = ["Mais pedidos", ...store.sections];
   const tabCount = tabs.length;
 
-  const [favorite, setFavorite] = useState(false);
+  const favorite = favorites.includes(store.slug);
+  const [searching, setSearching] = useState(false);
+  const [term, setTerm] = useState("");
+  const searchInput = useRef<HTMLInputElement>(null);
+  const found = term.trim() ? searchStore(store.slug, term) : null;
   const [active, setActive] = useState(0);
   const chosen = useRef<number | null>(null);
 
@@ -71,7 +77,9 @@ function StorePage() {
   const openTab = (index: number) => {
     chosen.current = index;
     setActive(index);
-    document.getElementById(`secao-${index}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document
+      .getElementById(`secao-${index}`)
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const renderItem = (item: MenuItem) => {
@@ -131,14 +139,27 @@ function StorePage() {
             <ArrowLeft className="size-5" strokeWidth={2.25} />
           </Link>
           <div className="flex gap-3">
-            <button type="button" aria-label="Buscar na loja" onClick={comingSoon} className={roundButton}>
+            <button
+              type="button"
+              aria-label="Buscar na loja"
+              aria-expanded={searching}
+              onClick={() => {
+                setSearching(true);
+                // Waits for the field to show before putting the cursor in it.
+                requestAnimationFrame(() => {
+                  searchInput.current?.focus();
+                  searchInput.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+                });
+              }}
+              className={roundButton}
+            >
               <Search className="size-5" strokeWidth={2.25} />
             </button>
             <button
               type="button"
               aria-label="Favoritar loja"
               aria-pressed={favorite}
-              onClick={() => setFavorite((value) => !value)}
+              onClick={() => toggleFavorite(store.slug)}
               className={roundButton}
             >
               <Heart
@@ -187,39 +208,83 @@ function StorePage() {
           </div>
         </dl>
 
-        <nav
-          aria-label="Categorias do cardápio"
-          className="sticky top-0 z-10 -mx-5 flex gap-6 overflow-x-auto border-b border-border bg-card px-5"
-        >
-          {tabs.map((tab, index) => (
+        {searching && (
+          <div className="mt-4 flex items-center gap-2">
+            <label className="flex h-[52px] min-w-0 flex-1 items-center gap-3 rounded-full border border-border bg-background px-5 focus-within:border-brand">
+              <Search className="size-5 shrink-0 text-muted-foreground" strokeWidth={2} />
+              <input
+                ref={searchInput}
+                type="text"
+                inputMode="search"
+                enterKeyHint="search"
+                aria-label={`Buscar em ${store.name}`}
+                placeholder="Buscar nesta loja"
+                value={term}
+                onChange={(event) => setTerm(event.target.value)}
+                className="h-full min-w-0 flex-1 bg-transparent text-base outline-hidden placeholder:text-muted-foreground"
+              />
+            </label>
             <button
-              key={tab}
               type="button"
-              aria-current={active === index ? "true" : undefined}
-              onClick={() => openTab(index)}
-              className={`h-[52px] shrink-0 border-b-[3px] px-0.5 text-[17px] whitespace-nowrap ${active === index ? "border-primary font-bold text-foreground" : "border-transparent font-medium text-muted-foreground"}`}
+              onClick={() => {
+                setTerm("");
+                setSearching(false);
+              }}
+              className="flex h-11 shrink-0 items-center gap-1 px-2 text-[15px] font-semibold text-secondary-foreground"
             >
-              {tab}
+              <X className="size-4" strokeWidth={2.5} />
+              Limpar
             </button>
-          ))}
-        </nav>
+          </div>
+        )}
 
-        <section id="secao-0" aria-label="Mais pedidos" className="scroll-mt-[52px]">
-          <ul className="divide-y divide-border">{items.map(renderItem)}</ul>
-        </section>
-
-        {store.sections.map((section, index) => (
-          <section
-            key={section}
-            id={`secao-${index + 1}`}
-            className="scroll-mt-[52px] border-t border-border pt-6"
-          >
-            <h2 className="text-xl font-bold">{section}</h2>
-            <ul className="divide-y divide-border">
-              {items.filter((item) => item.section === section).map(renderItem)}
-            </ul>
+        {found ? (
+          <section aria-label="Itens encontrados" className="mt-2">
+            {found.length > 0 ? (
+              <ul className="divide-y divide-border">{found.map(renderItem)}</ul>
+            ) : (
+              <p role="status" className="py-10 text-center text-base text-muted-foreground">
+                Nenhum item com esse nome.
+              </p>
+            )}
           </section>
-        ))}
+        ) : (
+          <>
+            <nav
+              aria-label="Categorias do cardápio"
+              className="sticky top-0 z-10 -mx-5 flex gap-6 overflow-x-auto border-b border-border bg-card px-5"
+            >
+              {tabs.map((tab, index) => (
+                <button
+                  key={tab}
+                  type="button"
+                  aria-current={active === index ? "true" : undefined}
+                  onClick={() => openTab(index)}
+                  className={`h-[52px] shrink-0 border-b-[3px] px-0.5 text-[17px] whitespace-nowrap ${active === index ? "border-primary font-bold text-foreground" : "border-transparent font-medium text-muted-foreground"}`}
+                >
+                  {tab}
+                </button>
+              ))}
+            </nav>
+
+            <section id="secao-0" aria-label="Mais pedidos" className="scroll-mt-[52px]">
+              <ul className="divide-y divide-border">{items.map(renderItem)}</ul>
+            </section>
+
+            {store.sections.map((section, index) => (
+              <section
+                key={section}
+                id={`secao-${index + 1}`}
+                className="scroll-mt-[52px] border-t border-border pt-6"
+              >
+                <h2 className="text-xl font-bold">{section}</h2>
+                <ul className="divide-y divide-border">
+                  {items.filter((item) => item.section === section).map(renderItem)}
+                </ul>
+              </section>
+            ))}
+          </>
+        )}
       </main>
 
       {totals.count > 0 && (

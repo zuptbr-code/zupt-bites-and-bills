@@ -10,7 +10,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 0     | Fonte da verdade         | feita e publicada em 18/12/2026 |
 | 1     | Pedido de verdade        | feita e publicada em 18/12/2026 |
 | 2     | Painel da loja: pedidos  | feita e publicada em 19/12/2026 |
-| 3     | Conta e perfil           | a fazer                         |
+| 3     | Conta e perfil           | feita e publicada em 19/12/2026 |
 | 4     | Rache a conta            | a fazer                         |
 | 5     | Itens e dados da loja    | a fazer                         |
 | 6     | Conversa, notas e vendas | a fazer                         |
@@ -95,13 +95,13 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 
 ## Etapa 3 — Conta e perfil
 
-- [ ] 3.1 Entrar (conferência de e-mail e senha), Entrar com Google, Criar conta (conferência de todos os campos) e Sair da conta
-- [ ] 3.2 Esqueci a senha mostra a mensagem de link enviado (simulado) e "Voltar para entrar"
-- [ ] 3.3 Fora da conta: Fazer pedido leva a Entrar e volta para a sacola; Pedidos, Perfil e Painel mostram "Entre na sua conta"
-- [ ] 3.4 Editar perfil (nome, celular, e-mail) com Salvar
-- [ ] 3.5 Coração da loja fica guardado; Lojas favoritas no Perfil (abrir loja, tirar dos favoritos, lista vazia com "Ver lojas")
-- [ ] 3.6 Buscar na loja filtra os itens da loja
-- [ ] Testes (conferência dos campos) e build passando; telas conferidas no tamanho de celular
+- [x] 3.1 Entrar (conferência de e-mail e senha), Entrar com Google, Criar conta (conferência de todos os campos) e Sair da conta
+- [x] 3.2 Esqueci a senha mostra a mensagem de link enviado (simulado) e "Voltar para entrar"
+- [x] 3.3 Fora da conta: Fazer pedido leva a Entrar e volta para a sacola; Pedidos, Perfil e Painel mostram "Entre na sua conta"
+- [x] 3.4 Editar perfil (nome, celular, e-mail) com Salvar
+- [x] 3.5 Coração da loja fica guardado; Lojas favoritas no Perfil (abrir loja, tirar dos favoritos, lista vazia com "Ver lojas")
+- [x] 3.6 Buscar na loja filtra os itens da loja
+- [x] Testes (conferência dos campos) e build passando; telas conferidas no tamanho de celular
 
 **Como testar no celular:**
 
@@ -209,3 +209,10 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
   - 30 testes automáticos passando (entraram os das abas do painel, da contagem de pedidos novos e dos motivos de recusa); build passando; lint sem erros nos arquivos da etapa;
   - conferência no tamanho de celular, fazendo o papel do cliente e da loja: 28 de 28 itens funcionando.
 - Achado da Etapa 2: as abas do painel não cabiam num celular pequeno ("Concluídos" ficava cortado); foram reorganizadas em 4 colunas, que cabem a partir de 360 px.
+- 19/12/2026 — Etapa 3 feita na branch `etapa-3` e publicada na `main`:
+  - 42 testes automáticos passando (entraram os da conferência dos campos, da busca na loja e das rotas novas); build passando; lint sem erros nos arquivos da etapa;
+  - conferência no tamanho de celular: 47 de 47 itens funcionando (entrar, Google, criar conta, sair, esqueci a senha, pedir fora da conta e voltar para a sacola, Pedidos e Painel fora da conta, editar perfil, favoritos, busca na loja, recomeçar), e nenhuma tela passa da largura num celular de 360 px.
+- Achados da Etapa 3:
+  - em Lojas favoritas, o coração ao lado apertava as informações da loja; foi para o canto da foto;
+  - o campo de busca da loja mostrava dois botões de apagar; ficou só o "Limpar";
+  - o perfil de exemplo ganhou um e-mail (marina@exemplo.com), porque Editar perfil tem o campo E-mail.

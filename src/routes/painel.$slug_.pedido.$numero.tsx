@@ -9,6 +9,7 @@ import {
 } from "@/components/AppProvider";
 import { boxClass } from "@/components/Field";
 import { BackIcon, ChoiceDot, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
+import { PanelSignIn } from "@/components/SignInPrompt";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { useOrder } from "@/components/useOrder";
 import {
@@ -58,7 +59,7 @@ const confirmButton = `${appMainButtonClass} w-full disabled:bg-muted disabled:t
 
 function StoreOrderPage() {
   const { slug, numero } = Route.useLoaderData();
-  const { ready, moveOrder } = useApp();
+  const { ready, moveOrder, signedIn } = useApp();
   const order = useOrder(numero);
   const couriers = sampleCouriers[slug] ?? [];
   const [dialog, setDialog] = useState<"recusar" | "saiu" | "entregue" | null>(null);
@@ -69,6 +70,7 @@ function StoreOrderPage() {
   const [codeError, setCodeError] = useState(false);
 
   if (!ready) return null;
+  if (!signedIn) return <PanelSignIn back={`/painel/${slug}/pedido/${numero}`} />;
   if (!order || order.storeSlug !== slug) {
     return (
       <ScreenNotFound

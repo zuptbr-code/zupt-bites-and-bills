@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { useApp } from "@/components/AppProvider";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
+import { PanelSignIn } from "@/components/SignInPrompt";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { formatBRL } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
@@ -40,9 +41,11 @@ const emptyText: Record<PanelTabId, string> = {
 function StoreOrdersPage() {
   const { slug, name } = Route.useLoaderData();
   const { aba } = Route.useSearch();
-  const { ready, orders } = useApp();
+  const { ready, orders, signedIn } = useApp();
   const tab: PanelTabId = panelTabs.find((item) => item.id === aba)?.id ?? "novos";
   const list = ready ? ordersInTab(orders, slug, tab) : [];
+
+  if (ready && !signedIn) return <PanelSignIn back={`/painel/${slug}`} />;
 
   return (
     <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-10">

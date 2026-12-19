@@ -14,4 +14,12 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it("matches the account screens of Etapa 3", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    expect(router.matchRoutes("/perfil/editar").at(-1)?.routeId).toBe("/perfil_/editar");
+    expect(router.matchRoutes("/favoritos").at(-1)?.routeId).toBe("/favoritos");
+    expect(router.matchRoutes("/entrar").at(-1)?.routeId).toBe("/entrar");
+  });
 });

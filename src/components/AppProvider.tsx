@@ -39,6 +39,7 @@ import {
   type Rating,
 } from "@/lib/orders";
 import {
+  customer,
   getItem,
   getStore,
   sampleAddresses,
@@ -48,6 +49,7 @@ import {
   type Address,
   type Notice,
 } from "@/lib/sample-data";
+import { cleanProfile, type Profile } from "@/lib/validation";
 
 export type { Rating } from "@/lib/orders";
 
@@ -89,6 +91,18 @@ type AppValue = {
   markRead: (id: string) => void;
   recentSearches: string[];
   rememberSearch: (term: string) => void;
+  /** The person's data; it stays while signed out so "Entrar" brings it back. */
+  profile: Profile;
+  signedIn: boolean;
+  /** Any valid e-mail and password enter: there is no database to check them. */
+  signIn: (email: string) => void;
+  signInWithGoogle: () => void;
+  signUp: (profile: Profile) => void;
+  signOut: () => void;
+  saveProfile: (profile: Profile) => void;
+  /** Slugs of the stores marked with the heart. */
+  favorites: string[];
+  toggleFavorite: (storeSlug: string) => void;
   /** Puts every example back, as when the app was first opened. */
   resetDemo: () => void;
 };
@@ -110,6 +124,9 @@ type Saved = {
   addressId: string | null;
   payment: Payment;
   recentSearches: string[];
+  profile: Profile;
+  signedIn: boolean;
+  favorites: string[];
 };
 
 function initialState(): Saved {
@@ -123,6 +140,9 @@ function initialState(): Saved {
     addressId: sampleAddresses[0]?.id ?? null,
     payment: { method: "pix", cashCents: null },
     recentSearches: sampleSearches,
+    profile: customer,
+    signedIn: true,
+    favorites: [],
   };
 }
 
@@ -207,6 +227,15 @@ function readState(): Saved {
 
     const addressId = typeof raw.addressId === "string" ? raw.addressId : null;
 
+    const savedProfile = loose<keyof Profile>(raw.profile);
+    const profile: Profile =
+      savedProfile &&
+      typeof savedProfile.name === "string" &&
+      typeof savedProfile.phone === "string" &&
+      typeof savedProfile.email === "string"
+        ? { name: savedProfile.name, phone: savedProfile.phone, email: savedProfile.email }
+        : start.profile;
+
     return {
       cart: replaceCart(entries),
       notes,
@@ -219,6 +248,9 @@ function readState(): Saved {
         : (addresses[0]?.id ?? null),
       payment,
       recentSearches: strings(raw.recentSearches, start.recentSearches),
+      profile,
+      signedIn: typeof raw.signedIn === "boolean" ? raw.signedIn : start.signedIn,
+      favorites: strings(raw.favorites, start.favorites).filter((slug) => getStore(slug)),
     };
   } catch {
     return start;
@@ -246,8 +278,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [pending, setPending] = useState<{ entries: CartEntry[]; onDone?: () => void } | null>(
     null,
   );
-  const { cart, notes, orders, notices, unread, addresses, addressId, payment, recentSearches } =
-    state;
+  const {
+    cart,
+    notes,
+    orders,
+    notices,
+    unread,
+    addresses,
+    addressId,
+    payment,
+    recentSearches,
+    profile,
+    signedIn,
+    favorites,
+  } = state;
 
   // Read after the first render so the server and the browser draw the same page.
   useEffect(() => {
@@ -311,7 +355,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const placeOrder = useCallback(() => {
     const totals = cartTotals(cart);
-    if (!cart.storeSlug || totals.count === 0 || totals.missingForMinimumCents > 0 || !address) {
+    if (
+      !signedIn ||
+      !cart.storeSlug ||
+      totals.count === 0 ||
+      totals.missingForMinimumCents > 0 ||
+      !address
+    ) {
       return null;
     }
     const order = newOrder({
@@ -331,7 +381,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       notes: {},
     }));
     return order.number;
-  }, [cart, notes, address, payment, orders]);
+  }, [signedIn, cart, notes, address, payment, orders]);
 
   const updateOrder = useCallback(
     (orderNumber: string, change: (order: Order) => Order | null) => {
@@ -450,6 +500,34 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
+  const signIn = useCallback((email: string) => {
+    setState((current) => ({
+      ...current,
+      signedIn: true,
+      profile: { ...current.profile, email: email.trim().toLowerCase() },
+    }));
+  }, []);
+  const signInWithGoogle = useCallback(() => {
+    setState((current) => ({ ...current, signedIn: true, profile: customer }));
+  }, []);
+  const signUp = useCallback((next: Profile) => {
+    setState((current) => ({ ...current, signedIn: true, profile: cleanProfile(next) }));
+  }, []);
+  const signOut = useCallback(() => {
+    setState((current) => ({ ...current, signedIn: false }));
+  }, []);
+  const saveProfile = useCallback((next: Profile) => {
+    setState((current) => ({ ...current, profile: cleanProfile(next) }));
+  }, []);
+  const toggleFavorite = useCallback((storeSlug: string) => {
+    setState((current) => ({
+      ...current,
+      favorites: current.favorites.includes(storeSlug)
+        ? current.favorites.filter((slug) => slug !== storeSlug)
+        : [...current.favorites, storeSlug],
+    }));
+  }, []);
+
   const resetDemo = useCallback(() => {
     setPending(null);
     setState(initialState());
@@ -485,6 +563,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
       markRead,
       recentSearches,
       rememberSearch,
+      profile,
+      signedIn,
+      signIn,
+      signInWithGoogle,
+      signUp,
+      signOut,
+      saveProfile,
+      favorites,
+      toggleFavorite,
       resetDemo,
     }),
     [
@@ -514,6 +601,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
       markRead,
       recentSearches,
       rememberSearch,
+      profile,
+      signedIn,
+      signIn,
+      signInWithGoogle,
+      signUp,
+      signOut,
+      saveProfile,
+      favorites,
+      toggleFavorite,
       resetDemo,
     ],
   );

@@ -16,6 +16,7 @@ import { Route as BuscarRouteImport } from './routes/buscar'
 import { Route as CriarContaRouteImport } from './routes/criar-conta'
 import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as EsqueciSenhaRouteImport } from './routes/esqueci-senha'
+import { Route as FavoritosRouteImport } from './routes/favoritos'
 import { Route as PagamentoRouteImport } from './routes/pagamento'
 import { Route as PedidosRouteImport } from './routes/pedidos'
 import { Route as PerfilRouteImport } from './routes/perfil'
@@ -26,6 +27,7 @@ import { Route as LojaSlugRouteImport } from './routes/loja.$slug'
 import { Route as PainelIndexRouteImport } from './routes/painel.index'
 import { Route as PainelSlugRouteImport } from './routes/painel.$slug'
 import { Route as PedidoNumeroRouteImport } from './routes/pedido.$numero'
+import { Route as PerfilEditarRouteImport } from './routes/perfil_.editar'
 import { Route as LojaSlugItemIdRouteImport } from './routes/loja.$slug_.$itemId'
 import { Route as PedidoNumeroAvaliarRouteImport } from './routes/pedido.$numero_.avaliar'
 import { Route as PedidoNumeroProblemaRouteImport } from './routes/pedido.$numero_.problema'
@@ -65,6 +67,11 @@ const EntrarRoute = EntrarRouteImport.update({
 const EsqueciSenhaRoute = EsqueciSenhaRouteImport.update({
   id: '/esqueci-senha',
   path: '/esqueci-senha',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FavoritosRoute = FavoritosRouteImport.update({
+  id: '/favoritos',
+  path: '/favoritos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PagamentoRoute = PagamentoRouteImport.update({
@@ -117,6 +124,11 @@ const PedidoNumeroRoute = PedidoNumeroRouteImport.update({
   path: '/pedido/$numero',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PerfilEditarRoute = PerfilEditarRouteImport.update({
+  id: '/perfil_/editar',
+  path: '/perfil/editar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LojaSlugItemIdRoute = LojaSlugItemIdRouteImport.update({
   id: '/loja/$slug_/$itemId',
   path: '/loja/$slug/$itemId',
@@ -151,6 +163,7 @@ export interface FileRoutesByFullPath {
   '/criar-conta': typeof CriarContaRoute
   '/entrar': typeof EntrarRoute
   '/esqueci-senha': typeof EsqueciSenhaRoute
+  '/favoritos': typeof FavoritosRoute
   '/pagamento': typeof PagamentoRoute
   '/pedidos': typeof PedidosRoute
   '/perfil': typeof PerfilRoute
@@ -159,6 +172,7 @@ export interface FileRoutesByFullPath {
   '/loja/$slug': typeof LojaSlugRoute
   '/painel/$slug': typeof PainelSlugRoute
   '/pedido/$numero': typeof PedidoNumeroRoute
+  '/perfil/editar': typeof PerfilEditarRoute
   '/enderecos/': typeof EnderecosIndexRoute
   '/painel/': typeof PainelIndexRoute
   '/loja/$slug/$itemId': typeof LojaSlugItemIdRoute
@@ -175,6 +189,7 @@ export interface FileRoutesByTo {
   '/criar-conta': typeof CriarContaRoute
   '/entrar': typeof EntrarRoute
   '/esqueci-senha': typeof EsqueciSenhaRoute
+  '/favoritos': typeof FavoritosRoute
   '/pagamento': typeof PagamentoRoute
   '/pedidos': typeof PedidosRoute
   '/perfil': typeof PerfilRoute
@@ -183,6 +198,7 @@ export interface FileRoutesByTo {
   '/loja/$slug': typeof LojaSlugRoute
   '/painel/$slug': typeof PainelSlugRoute
   '/pedido/$numero': typeof PedidoNumeroRoute
+  '/perfil/editar': typeof PerfilEditarRoute
   '/enderecos': typeof EnderecosIndexRoute
   '/painel': typeof PainelIndexRoute
   '/loja/$slug/$itemId': typeof LojaSlugItemIdRoute
@@ -200,6 +216,7 @@ export interface FileRoutesById {
   '/criar-conta': typeof CriarContaRoute
   '/entrar': typeof EntrarRoute
   '/esqueci-senha': typeof EsqueciSenhaRoute
+  '/favoritos': typeof FavoritosRoute
   '/pagamento': typeof PagamentoRoute
   '/pedidos': typeof PedidosRoute
   '/perfil': typeof PerfilRoute
@@ -208,6 +225,7 @@ export interface FileRoutesById {
   '/loja/$slug': typeof LojaSlugRoute
   '/painel/$slug': typeof PainelSlugRoute
   '/pedido/$numero': typeof PedidoNumeroRoute
+  '/perfil_/editar': typeof PerfilEditarRoute
   '/enderecos/': typeof EnderecosIndexRoute
   '/painel/': typeof PainelIndexRoute
   '/loja/$slug_/$itemId': typeof LojaSlugItemIdRoute
@@ -226,6 +244,7 @@ export interface FileRouteTypes {
     | '/criar-conta'
     | '/entrar'
     | '/esqueci-senha'
+    | '/favoritos'
     | '/pagamento'
     | '/pedidos'
     | '/perfil'
@@ -234,6 +253,7 @@ export interface FileRouteTypes {
     | '/loja/$slug'
     | '/painel/$slug'
     | '/pedido/$numero'
+    | '/perfil/editar'
     | '/enderecos/'
     | '/painel/'
     | '/loja/$slug/$itemId'
@@ -250,6 +270,7 @@ export interface FileRouteTypes {
     | '/criar-conta'
     | '/entrar'
     | '/esqueci-senha'
+    | '/favoritos'
     | '/pagamento'
     | '/pedidos'
     | '/perfil'
@@ -258,6 +279,7 @@ export interface FileRouteTypes {
     | '/loja/$slug'
     | '/painel/$slug'
     | '/pedido/$numero'
+    | '/perfil/editar'
     | '/enderecos'
     | '/painel'
     | '/loja/$slug/$itemId'
@@ -274,6 +296,7 @@ export interface FileRouteTypes {
     | '/criar-conta'
     | '/entrar'
     | '/esqueci-senha'
+    | '/favoritos'
     | '/pagamento'
     | '/pedidos'
     | '/perfil'
@@ -282,6 +305,7 @@ export interface FileRouteTypes {
     | '/loja/$slug'
     | '/painel/$slug'
     | '/pedido/$numero'
+    | '/perfil_/editar'
     | '/enderecos/'
     | '/painel/'
     | '/loja/$slug_/$itemId'
@@ -299,6 +323,7 @@ export interface RootRouteChildren {
   CriarContaRoute: typeof CriarContaRoute
   EntrarRoute: typeof EntrarRoute
   EsqueciSenhaRoute: typeof EsqueciSenhaRoute
+  FavoritosRoute: typeof FavoritosRoute
   PagamentoRoute: typeof PagamentoRoute
   PedidosRoute: typeof PedidosRoute
   PerfilRoute: typeof PerfilRoute
@@ -307,6 +332,7 @@ export interface RootRouteChildren {
   LojaSlugRoute: typeof LojaSlugRoute
   PainelSlugRoute: typeof PainelSlugRoute
   PedidoNumeroRoute: typeof PedidoNumeroRoute
+  PerfilEditarRoute: typeof PerfilEditarRoute
   EnderecosIndexRoute: typeof EnderecosIndexRoute
   PainelIndexRoute: typeof PainelIndexRoute
   LojaSlugItemIdRoute: typeof LojaSlugItemIdRoute
@@ -365,6 +391,13 @@ declare module '@tanstack/react-router' {
       path: '/esqueci-senha'
       fullPath: '/esqueci-senha'
       preLoaderRoute: typeof EsqueciSenhaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/favoritos': {
+      id: '/favoritos'
+      path: '/favoritos'
+      fullPath: '/favoritos'
+      preLoaderRoute: typeof FavoritosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pagamento': {
@@ -437,6 +470,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PedidoNumeroRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/perfil_/editar': {
+      id: '/perfil_/editar'
+      path: '/perfil/editar'
+      fullPath: '/perfil/editar'
+      preLoaderRoute: typeof PerfilEditarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/loja/$slug_/$itemId': {
       id: '/loja/$slug_/$itemId'
       path: '/loja/$slug/$itemId'
@@ -483,6 +523,7 @@ const rootRouteChildren: RootRouteChildren = {
   CriarContaRoute: CriarContaRoute,
   EntrarRoute: EntrarRoute,
   EsqueciSenhaRoute: EsqueciSenhaRoute,
+  FavoritosRoute: FavoritosRoute,
   PagamentoRoute: PagamentoRoute,
   PedidosRoute: PedidosRoute,
   PerfilRoute: PerfilRoute,
@@ -491,6 +532,7 @@ const rootRouteChildren: RootRouteChildren = {
   LojaSlugRoute: LojaSlugRoute,
   PainelSlugRoute: PainelSlugRoute,
   PedidoNumeroRoute: PedidoNumeroRoute,
+  PerfilEditarRoute: PerfilEditarRoute,
   EnderecosIndexRoute: EnderecosIndexRoute,
   PainelIndexRoute: PainelIndexRoute,
   LojaSlugItemIdRoute: LojaSlugItemIdRoute,

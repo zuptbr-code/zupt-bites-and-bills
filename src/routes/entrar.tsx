@@ -1,21 +1,32 @@
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
 import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { useState } from "react";
+import { z } from "zod";
 
+import { useApp } from "@/components/AppProvider";
 import { AuthScreen, authLink, authMainButton } from "@/components/AuthScreen";
 import { TextField } from "@/components/Field";
 import { pageHead } from "@/lib/head";
+import { checkEmail, checkPassword, safeReturn } from "@/lib/validation";
 
 export const Route = createFileRoute("/entrar")({
+  validateSearch: z.object({ volta: z.string().optional() }),
   head: () => pageHead("Entrar | Zupt", "Entre na sua conta do Zupt para pedir."),
   component: SignInPage,
 });
 
-// Only the look for now: nothing typed here is kept or sent anywhere.
+// Simulated: any valid e-mail and password enter, because there is no database (seção 8).
 function SignInPage() {
-  const navigate = useNavigate();
+  const { volta } = Route.useSearch();
+  const router = useRouter();
+  const { signIn, signInWithGoogle } = useApp();
   const [visible, setVisible] = useState(false);
-  const goOn = () => void navigate({ to: "/" });
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [tried, setTried] = useState(false);
+  const emailError = tried ? (checkEmail(email) ?? undefined) : undefined;
+  const passwordError = tried ? (checkPassword(password) ?? undefined) : undefined;
+  const goOn = () => router.history.push(safeReturn(volta));
 
   return (
     <AuthScreen
@@ -34,11 +45,23 @@ function SignInPage() {
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
+          setTried(true);
+          if (checkEmail(email) || checkPassword(password)) return;
+          signIn(email);
           goOn();
         }}
         className="space-y-5"
       >
-        <TextField label="E-mail" icon={Mail} type="email" autoComplete="off" placeholder="seu@email.com" />
+        <TextField
+          label="E-mail"
+          icon={Mail}
+          type="email"
+          autoComplete="off"
+          placeholder="seu@email.com"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          error={emailError}
+        />
         <div>
           <TextField
             label="Senha"
@@ -46,6 +69,9 @@ function SignInPage() {
             type={visible ? "text" : "password"}
             autoComplete="off"
             placeholder="Digite a senha"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            error={passwordError}
             trailing={
               <button
                 type="button"
@@ -69,10 +95,19 @@ function SignInPage() {
         </button>
         <button
           type="button"
-          onClick={goOn}
+          onClick={() => {
+            signInWithGoogle();
+            goOn();
+          }}
           className="flex h-14 w-full items-center justify-center gap-2.5 rounded-full border border-google-border bg-card text-base font-medium text-google-text"
         >
-          <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18">
+          <svg
+            aria-hidden="true"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+          >
             <path
               fill="#4285F4"
               d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"

@@ -2,6 +2,7 @@ import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 
 import { useApp } from "@/components/AppProvider";
 import { BottomNav } from "@/components/BottomNav";
+import { SignInPrompt } from "@/components/SignInPrompt";
 import { ZMark } from "@/components/ZMark";
 import { formatBRL } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
@@ -35,11 +36,21 @@ function progressText(order: Order): [string, string] {
 }
 
 function OrdersPage() {
-  const { orders, add } = useApp();
+  const { ready, orders, add, signedIn } = useApp();
   const navigate = useNavigate();
   const sorted = byNewest(orders);
   const active = sorted.filter(isActive);
   const previous = sorted.filter((order) => !isActive(order));
+
+  if (ready && !signedIn) {
+    return (
+      <div className="mx-auto min-h-screen w-full max-w-[480px] bg-background pb-28">
+        <h1 className="px-5 pt-6 text-[28px] font-bold">Pedidos</h1>
+        <SignInPrompt text="Entre na sua conta para ver seus pedidos." back="/pedidos" />
+        <BottomNav active="pedidos" />
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto min-h-screen w-full max-w-[480px] bg-background px-5 pb-28">
