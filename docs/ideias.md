@@ -26,8 +26,8 @@ Ideias:
 - **Lista "Entregas para pegar"**: os pedidos prontos, com número, cliente, bairro e valor.
   O entregador toca em "Peguei o pedido" e o pedido vira "Saiu para entrega" sozinho, com o
   nome dele.
-- **Endereço que abre no mapa**: botão "Abrir no mapa" no endereço do cliente, que abre o
-  Google Maps já com a rota (e, se quiser, o Waze). O mesmo para o endereço da loja. Precisa
+- **Endereço que abre no mapa**: botão "Abrir no mapa" no endereço do cliente, que dá a opção de
+  abrir no **Google Maps** ou no **Waze**, já com a rota. O mesmo para o endereço da loja. Precisa
   que o endereço tenha número, bairro e cidade.
 - **Falar com o cliente**: Ligar, WhatsApp e a conversa que já existe no app.
 - **Quanto cobrar na entrega**: valor, forma de pagamento e troco a levar (o app já calcula).
@@ -87,6 +87,40 @@ Regras para decidir na análise:
 - a média só aparece depois de algumas avaliações (por exemplo, 5);
 - nota baixa pede um motivo;
 - o entregador não vê quem deu a nota.
+
+## 4. App de verdade e o dinheiro do entregador (conversa de 20/12/2026)
+
+Pedido do dono: que seja "um aplicativo nativo, com barra de menu na parte de baixo"; que o
+entregador tenha "o controle de quanto que ele ganhou, de que loja que ele ganhou, quanto que ele
+tem de recebido de loja"; e que, quando o dono do estabelecimento pagar e marcar como pago no
+Painel da loja, "já fica marcado automático lá no aplicativo do entregador". O entregador pode
+trabalhar para 1, 2, 3, 4 ou mais comércios.
+
+Ideias:
+
+- **App nativo**: um aplicativo de celular, com **barra de menu embaixo** (por exemplo: Entregas,
+  Mapa ou Ganhos, Avaliações e Perfil). Hoje o Zupt é um site que se instala no celular em tela
+  inteira; na análise, ver os caminhos para virar app de loja (Play Store primeiro), o que muda e
+  o que o banco de dados precisa para isso.
+- **Ganhos do entregador**:
+  - quanto ganhou (hoje, na semana, no mês);
+  - **de qual loja** ganhou, loja por loja;
+  - **a receber** de cada loja e **já recebido** de cada loja.
+- **A loja paga o entregador**: no Painel da loja, uma parte "Entregadores" com o que a loja deve
+  a cada entregador e o botão **Marcar como pago**. Ao marcar, no app do entregador aquele valor
+  passa sozinho de "A receber" para "Recebido".
+- **Todas as lojas num lugar só**: o entregador vê o controle de todos os comércios em que
+  trabalha, juntos e separados por loja.
+- **Abrir no Google Maps ou no Waze**: na hora da entrega, o entregador escolhe qual dos dois abrir
+  (ver o item 1).
+
+Pontos para decidir na análise:
+
+- como a taxa chega ao entregador: por entrega, por dia ou por semana;
+- quando o entregador recebe o dinheiro do cliente na entrega (dinheiro, por exemplo), como fica a
+  conta entre ele e a loja;
+- o "marcar como pago" aparecer na hora no celular do entregador (outro aparelho) precisa do banco
+  de dados; sem banco, as telas e as regras ficam prontas e se testam num aparelho só.
 
 ---
 
