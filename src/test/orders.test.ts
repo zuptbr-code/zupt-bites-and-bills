@@ -14,6 +14,10 @@ import {
   deliveredWithoutCode,
   noCodeReasons,
   isActive,
+  isStalled,
+  STALLED_MINUTES,
+  waitingLabel,
+  waitingMinutes,
   lastDelivered,
   moveOrder,
   newDeliveryCode,
@@ -249,6 +253,40 @@ describe("order steps (fonte da verdade, seção 8)", () => {
       reason: "Loja cheia agora",
     });
     expect(refused?.refusalReason).toBe("Loja cheia agora");
+  });
+});
+
+describe("pedido parado (Etapa 35)", () => {
+  const waiting = { ...placed(), day: "2026-12-20", times: { aguardando: "20:05" } };
+  const clock = (day: number, hours: number, minutes: number) =>
+    new Date(2026, 11, day, hours, minutes, 30);
+
+  it("is parado from 10 minutes in Aguardando a loja", () => {
+    expect(STALLED_MINUTES).toBe(10);
+    expect(waitingMinutes(waiting, clock(20, 20, 14))).toBe(9);
+    expect(isStalled(waiting, clock(20, 20, 14))).toBe(false);
+    expect(isStalled(waiting, clock(20, 20, 15))).toBe(true);
+    // Made before midnight, seen after it.
+    const late = { ...waiting, day: "2026-12-19", times: { aguardando: "23:58" } };
+    expect(waitingMinutes(late, clock(20, 0, 9))).toBe(11);
+    // A clock behind the order never gives negative minutes.
+    expect(waitingMinutes(waiting, clock(20, 19, 0))).toBe(0);
+  });
+
+  it("only counts while the store has not answered", () => {
+    for (const status of ["aceito", "recusado", "cancelado", "entregue"] as const) {
+      expect(isStalled({ ...waiting, status }, clock(21, 12, 0))).toBe(false);
+      expect(waitingMinutes({ ...waiting, status }, clock(21, 12, 0))).toBeNull();
+    }
+    // Damaged day or time: not parado.
+    expect(isStalled({ ...waiting, day: "Hoje" }, clock(21, 12, 0))).toBe(false);
+    expect(isStalled({ ...waiting, times: {} }, clock(21, 12, 0))).toBe(false);
+  });
+
+  it("writes the label for the store", () => {
+    expect(waitingLabel(12)).toBe("Cliente esperando há 12 min");
+    expect(waitingLabel(59)).toBe("Cliente esperando há 59 min");
+    expect(waitingLabel(60)).toBe("Cliente esperando há mais de 1 hora");
   });
 });
 

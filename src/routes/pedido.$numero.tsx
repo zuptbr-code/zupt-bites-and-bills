@@ -12,6 +12,7 @@ import { CallDialog } from "@/components/Chat";
 import { CountBadge } from "@/components/CountBadge";
 import { OrderTrack, type OrderStep } from "@/components/OrderTrack";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
+import { useNow } from "@/components/useNow";
 import { useMyOrder } from "@/components/useOrder";
 import { ZuptAnswer } from "@/components/ZuptAnswer";
 import {
@@ -26,7 +27,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { formatBRL } from "@/lib/cart";
 import { newMessagesText } from "@/lib/chat";
-import { cancelledByStore, type OrderStatus } from "@/lib/orders";
+import { cancelledByStore, isStalled, type OrderStatus } from "@/lib/orders";
 import { getStore } from "@/lib/catalog";
 import { RATE_TIME_OVER, rateTimeOver } from "@/lib/ratings";
 
@@ -74,6 +75,8 @@ function OrderPage() {
   const unseen = unseenMessages(numero, "cliente");
   const [askCancel, setAskCancel] = useState(false);
   const [askCall, setAskCall] = useState(false);
+  const [askCallStore, setAskCallStore] = useState(false);
+  const now = useNow();
 
   if (!ready) return null;
   if (!order) {
@@ -91,6 +94,8 @@ function OrderPage() {
   const storeName = store?.name ?? "A loja";
   const courier = order.courier?.name;
   const arrival = order.arrival ?? "";
+  // Pedido parado (Etapa 35): 10 minutes or more waiting for the store.
+  const stalled = isStalled(order, now);
 
   const headlines: Partial<Record<OrderStatus, string>> = {
     aguardando: "Aguardando a loja",
@@ -101,7 +106,9 @@ function OrderPage() {
   };
   const headline = headlines[situation] ?? `Chega às ${arrival}`;
   const messages: Record<OrderStatus, string> = {
-    aguardando: `${storeName} vai confirmar o seu pedido.`,
+    aguardando: stalled
+      ? `${storeName} ainda não respondeu.`
+      : `${storeName} vai confirmar o seu pedido.`,
     aceito: `${storeName} aceitou o seu pedido.`,
     preparando: `${storeName} está preparando o seu pedido.`,
     pronto: "O pedido está pronto. O entregador vai buscar.",
@@ -303,6 +310,25 @@ function OrderPage() {
 
         <ZuptAnswer problem={order.problem} />
 
+        {stalled && (
+          <section className="mt-5 rounded-3xl bg-tint-cream p-[18px]">
+            <h2 className="text-[17px] font-bold">A loja ainda não respondeu</h2>
+            <p className="mt-0.5 text-[15px] leading-snug">
+              Faz mais de 10 minutos. Ligue para a loja ou cancele o pedido.
+            </p>
+            {store?.phone && (
+              <button
+                type="button"
+                onClick={() => setAskCallStore(true)}
+                className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-card text-base font-bold"
+              >
+                <Phone className="size-5" strokeWidth={2} />
+                Ligar para a loja
+              </button>
+            )}
+          </section>
+        )}
+
         {situation === "aguardando" && (
           <button
             type="button"
@@ -329,6 +355,16 @@ function OrderPage() {
           title="Ligar para o entregador"
           name={order.courier.name}
           phone={order.courier.phone}
+        />
+      )}
+
+      {store?.phone && (
+        <CallDialog
+          open={askCallStore}
+          onOpenChange={setAskCallStore}
+          title="Ligar para a loja"
+          name={storeName}
+          phone={store.phone}
         />
       )}
 

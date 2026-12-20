@@ -42,6 +42,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 32    | Rache a conta: calculadora          | feita e publicada em 20/12/2026 |
 | 33    | Cancelar depois de aceito           | feita e publicada em 20/12/2026 |
 | 34    | Confirmar sem código                | feita e publicada em 20/12/2026 |
+| 35    | Pedido parado                       | feita e publicada em 20/12/2026 |
 
 ---
 
@@ -650,6 +651,17 @@ Antes, ler a seção 16.8 da fonte da verdade (versão 6.2). O dono aprovou este
 
 **Como testar:** no Painel da loja, abra um pedido em Chegou e toque em **Confirmar entrega** → **Confirmar sem código**. Escolha o motivo e confirme. No Painel da Zupt, o pedido mostra o motivo.
 
+## Etapa 35 — Pedido parado
+
+Antes, ler a seção 16.9 da fonte da verdade (versão 6.3). O dono aprovou este quarto ajuste da análise geral ("Pode fazer a próxima").
+
+- [x] 35.1 Acompanhar pedido (cliente): depois de 10 minutos em Aguardando a loja, "[Loja] ainda não respondeu." no topo e o quadro "A loja ainda não respondeu" com **Ligar para a loja** (a janela de ligar com o telefone da loja), acima do Cancelar pedido
+- [x] 35.2 Quadro da loja: no cartão do pedido parado, "Cliente esperando há [N] min" (com 60 minutos ou mais, "há mais de 1 hora"); some quando a loja aceita
+- [x] 35.3 As duas telas mudam sozinhas, sem recarregar (conferem a cada 30 segundos); nada é cancelado sozinho e não há aviso novo
+- [x] Testes e build passando; telas conferidas no celular (360 e 320 px) e no computador (1366 px)
+
+**Como testar:** faça um pedido e não aceite no Painel da loja. Depois de 10 minutos, o pedido do cliente mostra "A loja ainda não respondeu" com **Ligar para a loja**, e o cartão no quadro da loja mostra "Cliente esperando há 10 min".
+
 ## Não pode quebrar (conferido em toda etapa)
 
 Conferido por último na Etapa 7, em 19/12/2026.
@@ -1171,3 +1183,8 @@ Toda a lista acima, desde o começo, foi conferida de novo na Etapa 31 (revisão
   - o Pedido da loja mostra "Entregue às [hora], sem código: [motivo]" e o Pedido do Painel da Zupt mostra "Entregue sem código. Motivo: [motivo]"; o entregador continua só com o código;
   - a entrega sem código conta como as outras nas vendas, na comissão e nos ganhos, e o cliente recebe os mesmos avisos;
   - regras em `src/lib/orders.ts`, com testes; testes automáticos e build passando; conferência no navegador: roteiro novo da Etapa 34 (50 de 50, em 360, 320 e 1366 px) e os roteiros antigos da loja, do entregador, do Painel da Zupt e da impressora rodados de novo, todos passando.
+- 20/12/2026 — Etapa 35 (versão 6.3, quarto ajuste da análise geral) feita na branch `etapa-35` e publicada na `main`:
+  - depois de 10 minutos em Aguardando a loja, o cliente vê "[Loja] ainda não respondeu." e o quadro "A loja ainda não respondeu" com Ligar para a loja; o Cancelar pedido, que já existia, continua embaixo;
+  - no quadro da loja, o cartão do pedido parado ganha a etiqueta "Cliente esperando há [N] min" (ou "há mais de 1 hora");
+  - as telas conferem o relógio a cada 30 segundos, sem recarregar; o pedido não é cancelado sozinho;
+  - regras em `src/lib/orders.ts`, com testes; testes automáticos e build passando; conferência no navegador: roteiro novo da Etapa 35 (49 de 49, em 360, 320 e 1366 px, com o relógio andando sem recarregar) e os roteiros antigos do cliente e da loja rodados de novo, todos passando.

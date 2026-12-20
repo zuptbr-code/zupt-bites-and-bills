@@ -11,7 +11,7 @@ Acompanhe o andamento em [`docs/checklist.md`](checklist.md).
 
 **A partir da Etapa 26 (versão 5)**, a linha da etapa e a tabela "O que consultar" estão na seção 15.9, e a seção 15 manda onde muda alguma coisa das seções 1 a 14 (a lista está em 15.11).
 
-**A partir da Etapa 32 (versão 6)**, a linha da etapa e a tabela "O que consultar" estão na seção 16.4 (a da Etapa 33, em 16.7, e a da Etapa 34, em 16.8), e a seção 16 manda onde muda alguma coisa das seções 1 a 15 (a lista está em 16.6).
+**A partir da Etapa 32 (versão 6)**, a linha da etapa e a tabela "O que consultar" estão na seção 16.4 (a da Etapa 33, em 16.7, a da Etapa 34, em 16.8, e a da Etapa 35, em 16.9), e a seção 16 manda onde muda alguma coisa das seções 1 a 15 (a lista está em 16.6).
 
 ---
 
@@ -1062,6 +1062,7 @@ Qualquer ideia que surgir durante as etapas é anotada aqui e só vira trabalho 
 | 6      | 20/12/2026 | Etapa 32, na seção 16: o Rache a conta vira uma calculadora (os amigos pagam a parte deles para quem fez o pedido, e quem fez o pedido paga o total na entrega); sai o "Já pago no Pix" e o "Pix dos amigos"; o n8n não entra                                                                                                                             | Dono ("Faça o primeiro ajuste então", 20/12/2026)         |
 | 6.1    | 20/12/2026 | Etapa 33, na seção 16.7: a loja pode cancelar o pedido depois de aceitar, sempre com motivo; o cliente vê o motivo; o pedido cancelado não entra em vendas, ganhos nem comissão                                                                                                                                                                           | Dono ("vamos fazer [...] a próxima correção", 20/12/2026) |
 | 6.2    | 20/12/2026 | Etapa 34, na seção 16.8: a loja pode confirmar a entrega sem o código, sempre com motivo; o motivo fica no pedido, e o dono vê no Painel da Zupt                                                                                                                                                                                                          | Dono ("Pode fazer a próxima", 20/12/2026)                 |
+| 6.3    | 20/12/2026 | Etapa 35, na seção 16.9: pedido parado; depois de 10 minutos em Aguardando a loja, o cliente vê "A loja ainda não respondeu" com Ligar para a loja e Cancelar pedido, e o pedido fica em destaque no quadro da loja                                                                                                                                       | Dono ("Pode fazer a próxima", 20/12/2026)                 |
 
 ---
 
@@ -2134,3 +2135,29 @@ O terceiro ajuste da análise geral (seção 4.1, item 3). O dono aprovou: "Pode
 | 34    | Confirmar sem código | Confirmar sem código na tela 27, com motivo; motivo na tela 44; regras em `src/lib/orders.ts`, com testes | 27, 44 | Mudanças permitidas; Código de entrega | F2, F20 |
 
 **Testes:** a loja confirma sem código só com motivo e só em Chegou; o entregador e o cliente não confirmam sem o código; sem motivo, continua pedindo o código certo; o pedido entregue sem código conta nas vendas e nos ganhos. No navegador: a loja confirma sem código, a faixa mostra o motivo, o Painel da Zupt mostra o motivo.
+
+### 16.9 Etapa 35 — pedido parado (aprovada em 20/12/2026)
+
+O quarto ajuste da análise geral (seção 4.1, item 4). O dono aprovou: "Pode fazer a próxima".
+
+**Decisão:** se a loja não aceita nem recusa o pedido em **10 minutos** (esqueceu o painel fechado, ficou sem internet), o cliente fica sabendo e tem o que fazer, e a loja vê o pedido em destaque. Nada muda sozinho: o pedido continua em Aguardando a loja até a loja responder ou o cliente cancelar.
+
+**Telas:**
+
+| Tela                          | O que muda                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 9 — Acompanhar pedido         | Depois de 10 minutos em Aguardando a loja, a frase do topo vira "[Loja] ainda não respondeu." e, acima do "Cancelar pedido" (que já existe), aparece o quadro "A loja ainda não respondeu" ("Faz mais de 10 minutos. Ligue para a loja ou cancele o pedido.") com o botão **Ligar para a loja** (abre a mesma janela de ligar que já existe, com o telefone da loja). Sem telefone da loja, o quadro aparece sem o botão |
+| 26 — Pedidos (quadro da loja) | No cartão do pedido parado, a etiqueta "Cliente esperando há [N] min" (com 60 minutos ou mais, "Cliente esperando há mais de 1 hora")                                                                                                                                                                                                                                                                                    |
+
+**Regras:**
+
+- Parado: em Aguardando a loja há 10 minutos ou mais, contados do horário em que o pedido foi feito. As telas conferem a cada 30 segundos, sem recarregar.
+- Não cria aviso novo, não cancela sozinho e não muda vendas, comissão nem ganhos.
+
+**Etapa 35:**
+
+| Etapa | Nome          | O que entrega                                                                                                                   | Telas | Regras           | Fluxos |
+| ----- | ------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----- | ---------------- | ------ |
+| 35    | Pedido parado | Quadro "A loja ainda não respondeu" na tela 9 e etiqueta no quadro da loja (tela 26); regras em `src/lib/orders.ts`, com testes | 9, 26 | Etapas do pedido | F2     |
+
+**Testes:** com 9 minutos não está parado, com 10 está; só em Aguardando a loja; a etiqueta com minutos e com mais de 1 hora; pedido de outro dia conta os minutos certos. No navegador: o cliente vê o quadro e Ligar para a loja, Cancelar pedido continua funcionando, a loja vê a etiqueta no cartão.

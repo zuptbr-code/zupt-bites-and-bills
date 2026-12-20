@@ -512,6 +512,36 @@ export function cancelledByStore(order: Pick<Order, "status" | "cancelReason">) 
   return order.status === "cancelado" && typeof order.cancelReason === "string";
 }
 
+/** Etapa 35: after this many minutes in Aguardando a loja, the order is parado. */
+export const STALLED_MINUTES = 10;
+
+/**
+ * Etapa 35: whole minutes an order has been in Aguardando a loja (from the time it was made),
+ * or null when it is in another step or its day or time is damaged.
+ */
+export function waitingMinutes(order: Pick<Order, "status" | "day" | "times">, now: Date) {
+  const time = order.times.aguardando;
+  if (order.status !== "aguardando" || !time) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(order.day) || !/^\d{2}:\d{2}$/.test(time)) return null;
+  const [year = 0, month = 1, day = 1] = order.day.split("-").map(Number);
+  const [hours = 0, minutes = 0] = time.split(":").map(Number);
+  const made = new Date(year, month - 1, day, hours, minutes).getTime();
+  return Math.max(0, Math.floor((now.getTime() - made) / 60_000));
+}
+
+/** Etapa 35: in Aguardando a loja for 10 minutes or more. */
+export function isStalled(order: Pick<Order, "status" | "day" | "times">, now: Date) {
+  const minutes = waitingMinutes(order, now);
+  return minutes !== null && minutes >= STALLED_MINUTES;
+}
+
+/** Etapa 35: "Cliente esperando há 12 min", or "há mais de 1 hora" from 60 minutes. */
+export function waitingLabel(minutes: number) {
+  return minutes >= 60
+    ? "Cliente esperando há mais de 1 hora"
+    : `Cliente esperando há ${minutes} min`;
+}
+
 /** Etapa 34: why the store confirms the delivery without the code. */
 export const noCodeReasons = [
   "Cliente sem o celular",

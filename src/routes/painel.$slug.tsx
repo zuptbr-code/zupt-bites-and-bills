@@ -8,10 +8,20 @@ import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHead
 import { PanelSignIn } from "@/components/SignInPrompt";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { useSoundState } from "@/components/useNewOrderSound";
+import { useNow } from "@/components/useNow";
 import { formatBRL, paymentLabel } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
 import { getItem, getStore } from "@/lib/catalog";
-import { ordersInTab, panelTabs, statusName, type Order, type PanelTabId } from "@/lib/orders";
+import {
+  ordersInTab,
+  panelTabs,
+  statusName,
+  waitingLabel,
+  waitingMinutes,
+  STALLED_MINUTES,
+  type Order,
+  type PanelTabId,
+} from "@/lib/orders";
 
 export const Route = createFileRoute("/painel/$slug")({
   validateSearch: z.object({ aba: z.string().optional() }),
@@ -47,9 +57,21 @@ function itemsSummary(order: Order) {
 
 /**
  * The card of an order (Etapa 22): number, customer, time it arrived, items, total, way of
- * paying and "Nova mensagem"; it opens the Pedido.
+ * paying and "Nova mensagem"; it opens the Pedido. Etapa 35: the pedido parado has a label.
  */
-function OrderCard({ slug, order, unseen }: { slug: string; order: Order; unseen: boolean }) {
+function OrderCard({
+  slug,
+  order,
+  unseen,
+  now,
+}: {
+  slug: string;
+  order: Order;
+  unseen: boolean;
+  now: Date;
+}) {
+  const waiting = waitingMinutes(order, now);
+  const stalled = waiting !== null && waiting >= STALLED_MINUTES;
   return (
     <Link
       to="/painel/$slug/pedido/$numero"
@@ -77,6 +99,11 @@ function OrderCard({ slug, order, unseen }: { slug: string; order: Order; unseen
           <span className="inline-flex h-7 items-center rounded-full bg-tint-mint px-3 text-sm font-semibold text-brand">
             {statusName[order.status]}
           </span>
+          {stalled && (
+            <span className="inline-flex h-7 items-center rounded-full bg-tint-pink px-3 text-sm font-semibold text-destructive">
+              {waitingLabel(waiting)}
+            </span>
+          )}
           {order.status === "pronto" && (
             <span className="inline-flex h-7 items-center rounded-full bg-tint-cream px-3 text-sm font-semibold text-brand">
               Esperando o entregador
@@ -101,6 +128,7 @@ function StoreOrdersPage() {
   const { ready, orders, storeSignedIn, unseenMessages, panelStore } = useApp();
   const store = panelStore(slug);
   const sound = useSoundState(store);
+  const now = useNow();
   const tab: PanelTabId = panelTabs.find((item) => item.id === aba)?.id ?? "novos";
   const inTab = (id: PanelTabId) => (ready ? ordersInTab(orders, slug, id) : []);
   const list = inTab(tab);
@@ -112,7 +140,12 @@ function StoreOrdersPage() {
     <ul className="divide-y divide-border lg:space-y-3 lg:divide-y-0">
       {items.map((order) => (
         <li key={order.number}>
-          <OrderCard slug={slug} order={order} unseen={unseenMessages(order.number, "loja") > 0} />
+          <OrderCard
+            slug={slug}
+            order={order}
+            unseen={unseenMessages(order.number, "loja") > 0}
+            now={now}
+          />
         </li>
       ))}
     </ul>
