@@ -36,6 +36,7 @@ import { getItem, getStore } from "@/lib/catalog";
 import { messagesOf } from "@/lib/chat";
 import { pageHead } from "@/lib/head";
 import { calledLabel, pickedLabel, statusName, type Order } from "@/lib/orders";
+import { AddressLines } from "@/components/AddressLines";
 import { ZUPT_PERCENT } from "@/lib/sales";
 
 export const Route = createFileRoute("/admin/pedidos_/$numero")({
@@ -273,6 +274,12 @@ function AdminOrder({ numero }: { numero: string }) {
                 <dd className="font-semibold">{formatBRL(shares.courierCents)}</dd>
               </div>
             </dl>
+          </section>
+
+          {/* Etapa 28: the full address, frozen with the order. */}
+          <section className={`order-7 ${card}`}>
+            <h2 className={sectionTitle}>Entregar em</h2>
+            <AddressLines order={order} />
           </section>
 
           {(order.courier || order.called) && (

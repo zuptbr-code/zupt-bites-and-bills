@@ -42,6 +42,18 @@ export const statusName: Record<OrderStatus, string> = {
 
 export type Courier = { name: string; phone: string };
 /**
+ * The full address of the order (Etapa 28), frozen when it is placed: later changes to the
+ * customer's addresses do not touch it. Orders placed before keep only `address`.
+ */
+export type Place = {
+  street: string;
+  number: string;
+  complement: string;
+  district: string;
+  city: string;
+  reference: string;
+};
+/**
  * Chamar quem? (Etapa 27): "todos" are the couriers linked to the store that are Disponível,
  * a Courier is one of them, and "ninguem" means nobody was in the app to call.
  */
@@ -86,6 +98,8 @@ export type Order = {
   deliveryCents: number;
   totalCents: number;
   address: string;
+  /** The full address (Etapa 28); missing on orders placed before. */
+  place?: Place;
   payment: Payment;
   deliveryCode: string;
   courier: Courier | null;
@@ -177,6 +191,7 @@ export function newOrder(input: {
   cart: Cart;
   notes: Record<string, string>;
   address: string;
+  place?: Place;
   payment: Payment;
   now: Date;
   code: string;
@@ -208,6 +223,7 @@ export function newOrder(input: {
     deliveryCents: totals.deliveryCents,
     totalCents: totals.totalCents,
     address: input.address,
+    ...(input.place ? { place: { ...input.place } } : {}),
     payment: input.payment,
     deliveryCode: input.code,
     courier: null,
@@ -423,3 +439,31 @@ export const refusalReasons = [
   "Fora da área de entrega",
   "Outro motivo",
 ] as const;
+
+const placeFields = ["street", "number", "complement", "district", "city", "reference"] as const;
+
+/** The full address of the order, or null when it has none (or it was saved damaged). */
+export function placeOf(order: Pick<Order, "place">): Place | null {
+  const place = order.place as Partial<Record<keyof Place, unknown>> | undefined;
+  if (typeof place !== "object" || place === null) return null;
+  if (!placeFields.every((field) => typeof place[field] === "string")) return null;
+  return order.place ?? null;
+}
+
+/** The bairro of the order's address, or null when the order does not keep it. */
+export function districtOf(order: Pick<Order, "place">) {
+  return placeOf(order)?.district || null;
+}
+
+/**
+ * "Entregar em" (telas 27 and 44): the street line, then "Centro, Pouso Alegre", then the
+ * ponto de referência. Orders placed before Etapa 28 show only the street line.
+ */
+export function placeLines(order: Pick<Order, "address" | "place">) {
+  const place = placeOf(order);
+  return {
+    line: order.address,
+    area: place ? [place.district, place.city].filter(Boolean).join(", ") : "",
+    reference: place?.reference ?? "",
+  };
+}

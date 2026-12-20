@@ -82,6 +82,8 @@ import {
   deleteCourier,
   leaveStore as leaveStoreRule,
   linksAfterStoreSave,
+  arrive as arriveRule,
+  deliver as deliverRule,
   pickUp as pickUpRule,
   readCouriers,
   refuseInvite as refuseInviteRule,
@@ -285,6 +287,9 @@ type AppValue = {
    * it first, false when it cannot be taken.
    */
   pickUpOrder: (orderNumber: string) => true | string | false;
+  /** Cheguei and Confirmar entrega in the courier app (Etapa 28): false when not allowed. */
+  courierArrive: (orderNumber: string) => boolean;
+  courierDeliver: (orderNumber: string, code: string) => boolean;
   signInWithGoogle: () => void;
   signUp: (profile: Profile) => void;
   signOut: () => void;
@@ -930,6 +935,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
       cart,
       notes,
       address: addressLine(address),
+      // Etapa 28: the full address goes with the order, frozen.
+      place: {
+        street: address.street,
+        number: address.number,
+        complement: address.complement,
+        district: address.district,
+        city: address.city,
+        reference: address.reference,
+      },
       payment,
       now: new Date(),
       code: newDeliveryCode(),
@@ -1382,6 +1396,29 @@ export function AppProvider({ children }: { children: ReactNode }) {
     },
     [orders, courierAccount, courierApp, savedCatalog, addNotices],
   );
+  const courierArrive = useCallback(
+    (orderNumber: string) => {
+      if (!courierAccount) return false;
+      const moved = updateOrder(orderNumber, (order) =>
+        arriveRule(order, courierAccount, new Date()),
+      );
+      if (moved) addNotices(moved);
+      return moved !== null;
+    },
+    [courierAccount, updateOrder, addNotices],
+  );
+
+  const courierDeliver = useCallback(
+    (orderNumber: string, code: string) => {
+      if (!courierAccount) return false;
+      const moved = updateOrder(orderNumber, (order) =>
+        deliverRule(order, courierAccount, code, new Date()),
+      );
+      if (moved) addNotices(moved);
+      return moved !== null;
+    },
+    [courierAccount, updateOrder, addNotices],
+  );
 
   const saveStoreProfile = useCallback(
     (slug: string, form: ProfileForm): PhotoSave => {
@@ -1592,6 +1629,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setCourierAvailable,
       setCourierScreenOn,
       pickUpOrder,
+      courierArrive,
+      courierDeliver,
       signInWithGoogle,
       signUp,
       signOut,
@@ -1694,6 +1733,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setCourierAvailable,
       setCourierScreenOn,
       pickUpOrder,
+      courierArrive,
+      courierDeliver,
       signInWithGoogle,
       signUp,
       signOut,

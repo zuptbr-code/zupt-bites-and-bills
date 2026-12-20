@@ -23,6 +23,8 @@ import {
   tabOf,
   orderTitle,
   pickedLabel,
+  districtOf,
+  placeLines,
   storeMoves,
   type Order,
   type PanelTabId,
@@ -379,5 +381,54 @@ describe("Pronto para retirar (Etapa 27, seção 15.8)", () => {
     expect(calledOf({ called: { name: 1 } as never })).toBe("ninguem");
     expect(calledOf({})).toBe("ninguem");
     expect(calledOf({ called: rafael })).toEqual(rafael);
+  });
+});
+
+describe("endereço completo do pedido (Etapa 28, seção 15.8)", () => {
+  const place = {
+    street: "Rua das Flores",
+    number: "120",
+    complement: "",
+    district: "Centro",
+    city: "Pouso Alegre",
+    reference: "perto da praça",
+  };
+
+  it("o pedido guarda o endereço completo, congelado", () => {
+    const order = newOrder({
+      number: "1043",
+      cart: replaceCart([{ itemId: "brasa-classico", qty: 1 }]),
+      notes: {},
+      address: "Rua das Flores, 120",
+      place,
+      payment: { method: "pix", cashCents: null },
+      now: at("20:05"),
+      code: "0457",
+    })!;
+    expect(order.place).toEqual(place);
+    expect(order.place).not.toBe(place);
+    expect(districtOf(order)).toBe("Centro");
+    expect(placeLines(order)).toEqual({
+      line: "Rua das Flores, 120",
+      area: "Centro, Pouso Alegre",
+      reference: "perto da praça",
+    });
+  });
+
+  it("pedidos de antes guardam só o que tinham", () => {
+    expect(placeLines({ address: "Rua das Flores, 120" })).toEqual({
+      line: "Rua das Flores, 120",
+      area: "",
+      reference: "",
+    });
+    expect(districtOf({ place: { street: 1 } as never })).toBeNull();
+  });
+
+  it("os pedidos de exemplo têm bairro e cidade (os dos outros clientes, em Pouso Alegre)", () => {
+    expect(sampleOrders.every((order) => order.place?.district && order.place.city)).toBe(true);
+    expect(
+      sampleOrders.filter((o) => o.otherCustomer).every((o) => o.place?.city === "Pouso Alegre"),
+    ).toBe(true);
+    expect(sampleOrders.find((o) => o.number === "1042")?.place?.reference).toBe("perto da praça");
   });
 });

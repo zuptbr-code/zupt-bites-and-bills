@@ -8,6 +8,7 @@ import {
   appQuietButtonClass,
   useApp,
 } from "@/components/AppProvider";
+import { AddressLines } from "@/components/AddressLines";
 import { CallDialog } from "@/components/Chat";
 import { CountBadge } from "@/components/CountBadge";
 import { boxClass } from "@/components/Field";
@@ -258,7 +259,7 @@ function StoreOrderPage() {
           <div className="order-7">
             <section className="mt-5 rounded-3xl bg-background p-[18px]">
               <h2 className={sectionTitle}>Entregar em</h2>
-              <p className="mt-0.5 text-base">{order.address}</p>
+              <AddressLines order={order} />
               {order.courier && (
                 <p className="mt-2 text-[15px] text-muted-foreground lg:hidden">
                   Entregador: {order.courier.name}, {order.courier.phone}

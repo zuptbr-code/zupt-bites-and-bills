@@ -1,29 +1,44 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { Package } from "lucide-react";
-import { useState } from "react";
+import { MapPin, MessageCircle, Package, Phone, PackageCheck } from "lucide-react";
+import { useState, type ReactNode } from "react";
 
-import { useApp } from "@/components/AppProvider";
+import { appDialogClass, appQuietButtonClass, useApp } from "@/components/AppProvider";
+import { CallDialog } from "@/components/Chat";
 import {
   CourierAlerts,
   CourierEmpty,
   CourierFrame,
   CourierLoading,
   CourierSignIn,
+  MapDialog,
   courierMainButton,
 } from "@/components/Courier";
+import { boxClass } from "@/components/Field";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
-import { formatBRL } from "@/lib/cart";
-import { getStore } from "@/lib/catalog";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { changeCents, formatBRL, paymentLabel } from "@/lib/cart";
+import { getStore, storeAddressLine } from "@/lib/catalog";
 import {
   TAKEN_BY_OTHER,
+  WRONG_CODE,
   canPickUp,
+  customerView,
   earnCents,
   samePhone,
   seesDelivery,
   wasCalled,
 } from "@/lib/courier";
 import { pageHead } from "@/lib/head";
-import { statusName } from "@/lib/orders";
+import { courierHello, orderMapAddress, storeMapAddress, whatsappLink } from "@/lib/maps";
+import { chargeAtDelivery, districtOf, placeLines, statusName, type Order } from "@/lib/orders";
 
 export const Route = createFileRoute("/entregador/entrega/$numero")({
   loader: ({ params }) => ({ numero: params.numero }),
@@ -38,20 +53,29 @@ export const Route = createFileRoute("/entregador/entrega/$numero")({
   component: DeliveryPage,
 });
 
+const sectionClass = "mt-4 rounded-3xl bg-background p-[18px]";
+const sectionTitle = "text-[17px] font-bold";
+const smallButton = `flex h-12 items-center justify-center gap-2 rounded-full border border-border bg-card px-4 text-base font-bold whitespace-nowrap`;
+
 /**
- * Tela 59 — Entrega (Etapa 27): the top, Você ganha and Peguei o pedido. The store, the
- * customer, Cobrar na entrega, Cheguei and Confirmar entrega come in Etapa 28.
+ * Tela 59 — Entrega (Etapas 27 and 28): the store and the customer (what the courier may see,
+ * seção 15.8), Abrir no mapa, Ligar, WhatsApp, Cobrar na entrega, Você ganha and the next step
+ * (Peguei o pedido, Cheguei, Confirmar entrega). Avaliar a loja comes in Etapa 30.
  */
 function DeliveryPage() {
   const { numero } = Route.useLoaderData();
-  const { ready, orders, courierApp, courierAccount, catalog, pickUpOrder } = useApp();
+  const { ready, orders, courierApp, courierAccount, catalog, pickUpOrder, courierArrive } =
+    useApp();
   const [taken, setTaken] = useState<string | null>(null);
+  const [dialog, setDialog] = useState<
+    "mapa-loja" | "mapa-cliente" | "ligar-loja" | "ligar-cliente" | "codigo" | null
+  >(null);
   if (!ready) return <CourierLoading />;
   if (!courierAccount) return <CourierSignIn back={`/entregador/entrega/${numero}`} />;
   const order = orders.find((one) => one.number === numero);
 
-  const back = (
-    <ScreenHeader title={`Pedido ${numero}`}>
+  const top = (subtitle?: string) => (
+    <ScreenHeader title={`Pedido ${numero}`} subtitle={subtitle}>
       <Link to="/entregador" aria-label="Voltar" className={backButtonClass}>
         <BackIcon />
       </Link>
@@ -67,7 +91,7 @@ function DeliveryPage() {
       wasCalled(order, courierAccount);
     return (
       <CourierFrame active="entregas">
-        {back}
+        {top()}
         <CourierEmpty
           icon={Package}
           text={takenByOther ? TAKEN_BY_OTHER : "Entrega não encontrada"}
@@ -80,28 +104,60 @@ function DeliveryPage() {
     );
   }
 
-  const store = getStore(order.storeSlug);
+  const store = getStore(order.storeSlug, catalog);
+  const storeName = store?.name ?? "Loja";
   const earn = earnCents(order);
+  const view = customerView(order, courierAccount);
+  const district = districtOf(order);
+
+  // Depois de entregue: only the store, the day, the bairro and the value (LGPD).
+  if (view === "depois") {
+    return (
+      <CourierFrame active="entregas">
+        {top(storeName)}
+        <CourierAlerts />
+        <main className="px-5">
+          <section role="status" className="rounded-3xl bg-tint-mint p-[18px]">
+            <p className="flex items-center gap-2 text-[21px] font-bold">
+              <PackageCheck className="size-6 text-brand" strokeWidth={2} />
+              Entrega feita!
+            </p>
+            {earn !== null && (
+              <p className="mt-1 text-[17px] font-semibold">Você ganhou {formatBRL(earn)}</p>
+            )}
+          </section>
+          <dl className={`${sectionClass} space-y-1.5 text-base`}>
+            <Line label="Loja" value={storeName} />
+            <Line label="Dia" value={order.date} />
+            {district && <Line label="Bairro" value={district} />}
+            {earn !== null && <Line label="Valor" value={formatBRL(earn)} />}
+          </dl>
+          <Link to="/entregador" className={`mt-5 ${courierMainButton}`}>
+            Voltar para Entregas
+          </Link>
+        </main>
+      </CourierFrame>
+    );
+  }
+
   const canPick = canPickUp(courierApp, catalog, order, courierAccount);
+  const storeMap = storeMapAddress(store?.address ?? null);
+  const customer = order.customer;
+  const lines = placeLines(order);
+  const charge = chargeAtDelivery(order);
+  const change =
+    order.payment.method === "dinheiro" && order.payment.cashCents
+      ? changeCents(charge, order.payment.cashCents)
+      : null;
 
   return (
     <CourierFrame active="entregas">
-      <ScreenHeader title={`Pedido ${numero}`} subtitle={store?.name ?? "Loja"}>
-        <Link to="/entregador" aria-label="Voltar" className={backButtonClass}>
-          <BackIcon />
-        </Link>
-      </ScreenHeader>
+      {top(storeName)}
       <CourierAlerts />
       <main className="px-5">
         <p className="flex h-9 w-fit items-center rounded-full bg-tint-mint px-3.5 text-sm font-semibold text-brand">
           {statusName[order.status]}
         </p>
-        {earn !== null && (
-          <section className="mt-4 rounded-3xl bg-background p-[18px]">
-            <h2 className="text-[17px] font-bold">Você ganha</h2>
-            <p className="mt-0.5 text-[21px] font-bold">{formatBRL(earn)}</p>
-          </section>
-        )}
         {taken && (
           <p role="alert" className="mt-4 rounded-3xl bg-tint-pink p-4 text-base font-semibold">
             {taken}
@@ -114,12 +170,258 @@ function DeliveryPage() {
               const result = pickUpOrder(order.number);
               setTaken(typeof result === "string" ? result : null);
             }}
-            className={`mt-5 ${courierMainButton}`}
+            className={`mt-4 ${courierMainButton}`}
           >
             Peguei o pedido
           </button>
         )}
+        {view === "durante" && order.status === "saiu" && (
+          <button
+            type="button"
+            onClick={() => courierArrive(order.number)}
+            className={`mt-4 ${courierMainButton}`}
+          >
+            Cheguei
+          </button>
+        )}
+        {view === "durante" && order.status === "chegou" && (
+          <button
+            type="button"
+            onClick={() => setDialog("codigo")}
+            className={`mt-4 ${courierMainButton}`}
+          >
+            Confirmar entrega
+          </button>
+        )}
+
+        <section className={sectionClass}>
+          <h2 className={sectionTitle}>Loja</h2>
+          <p className="mt-0.5 text-base font-semibold">{storeName}</p>
+          {store?.address && (
+            <p className="text-[15px] text-muted-foreground">{storeAddressLine(store.address)}</p>
+          )}
+          <Buttons>
+            {storeMap && (
+              <button type="button" onClick={() => setDialog("mapa-loja")} className={smallButton}>
+                <MapPin className="size-5" strokeWidth={2.25} />
+                Abrir no mapa
+              </button>
+            )}
+            {store?.phone && (
+              <button type="button" onClick={() => setDialog("ligar-loja")} className={smallButton}>
+                <Phone className="size-5" strokeWidth={2.25} />
+                Ligar para a loja
+              </button>
+            )}
+          </Buttons>
+        </section>
+
+        <section className={sectionClass}>
+          <h2 className={sectionTitle}>Cliente</h2>
+          {view === "antes" ? (
+            <>
+              {district && <p className="mt-0.5 text-base font-semibold">{district}</p>}
+              <p className="mt-0.5 text-[15px] text-muted-foreground">
+                O endereço aparece quando você pegar o pedido.
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="mt-0.5 text-base font-semibold">{customer?.name ?? "Cliente"}</p>
+              <p className="text-base">{lines.line}</p>
+              {lines.area && <p className="text-base">{lines.area}</p>}
+              {lines.reference && (
+                <p className="text-[15px] text-muted-foreground">
+                  Ponto de referência: {lines.reference}
+                </p>
+              )}
+              <Buttons>
+                <button
+                  type="button"
+                  onClick={() => setDialog("mapa-cliente")}
+                  className={smallButton}
+                >
+                  <MapPin className="size-5" strokeWidth={2.25} />
+                  Abrir no mapa
+                </button>
+                {customer?.phone && (
+                  <button
+                    type="button"
+                    onClick={() => setDialog("ligar-cliente")}
+                    className={smallButton}
+                  >
+                    <Phone className="size-5" strokeWidth={2.25} />
+                    Ligar
+                  </button>
+                )}
+                {customer?.phone && (
+                  <a
+                    href={whatsappLink(
+                      customer.phone,
+                      courierHello(courierAccount.name, storeName),
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={smallButton}
+                  >
+                    <MessageCircle className="size-5" strokeWidth={2.25} />
+                    WhatsApp
+                  </a>
+                )}
+              </Buttons>
+            </>
+          )}
+        </section>
+
+        <section className={sectionClass}>
+          <h2 className={sectionTitle}>Cobrar na entrega</h2>
+          <p className="mt-0.5 text-[21px] font-bold">{formatBRL(charge)}</p>
+          <p className="text-base">{paymentLabel[order.payment.method]}</p>
+          {order.payment.method === "dinheiro" && (
+            <p className="mt-1 text-[15px] text-muted-foreground">
+              {order.payment.cashCents && change !== null
+                ? `Levar troco de ${formatBRL(change)} para uma nota de ${formatBRL(order.payment.cashCents)}.`
+                : "Sem troco."}
+            </p>
+          )}
+          {order.split && (
+            <p className="mt-1 text-[15px] text-muted-foreground">
+              Já pago no Pix: {formatBRL(order.totalCents - order.split.atDeliveryCents)}
+            </p>
+          )}
+        </section>
+
+        {earn !== null && (
+          <section className={sectionClass}>
+            <h2 className={sectionTitle}>Você ganha</h2>
+            <p className="mt-0.5 text-[21px] font-bold">{formatBRL(earn)}</p>
+          </section>
+        )}
       </main>
+
+      {storeMap && (
+        <MapDialog
+          open={dialog === "mapa-loja"}
+          onOpenChange={(open) => !open && setDialog(null)}
+          address={storeMap}
+        />
+      )}
+      {view === "durante" && (
+        <MapDialog
+          open={dialog === "mapa-cliente"}
+          onOpenChange={(open) => !open && setDialog(null)}
+          address={orderMapAddress(order)}
+        />
+      )}
+      {store?.phone && (
+        <CallDialog
+          open={dialog === "ligar-loja"}
+          onOpenChange={(open) => !open && setDialog(null)}
+          title="Ligar para a loja"
+          name={store.name}
+          phone={store.phone}
+        />
+      )}
+      {view === "durante" && customer?.phone && (
+        <CallDialog
+          open={dialog === "ligar-cliente"}
+          onOpenChange={(open) => !open && setDialog(null)}
+          title="Ligar para o cliente"
+          name={customer.name}
+          phone={customer.phone}
+        />
+      )}
+      {view === "durante" && (
+        <CodeDialog
+          order={order}
+          open={dialog === "codigo"}
+          onOpenChange={(open) => !open && setDialog(null)}
+        />
+      )}
     </CourierFrame>
+  );
+}
+
+function Buttons({ children }: { children: ReactNode }) {
+  return <div className="mt-3 flex flex-wrap gap-2">{children}</div>;
+}
+
+function Line({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex justify-between gap-3">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="text-right font-semibold">{value}</dd>
+    </div>
+  );
+}
+
+/** Confirmar entrega: the 4 numbers the customer says; the wrong ones do not deliver. */
+function CodeDialog({
+  order,
+  open,
+  onOpenChange,
+}: {
+  order: Order;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const { courierDeliver } = useApp();
+  const [code, setCode] = useState("");
+  const [wrong, setWrong] = useState(false);
+  return (
+    <AlertDialog
+      open={open}
+      onOpenChange={(next) => {
+        if (next) {
+          setCode("");
+          setWrong(false);
+        }
+        onOpenChange(next);
+      }}
+    >
+      <AlertDialogContent className={appDialogClass}>
+        <AlertDialogHeader className="space-y-2 text-left">
+          <AlertDialogTitle className="text-[22px] font-bold">Código de entrega</AlertDialogTitle>
+          <AlertDialogDescription className="text-base text-muted-foreground">
+            Digite os 4 números que o cliente disser.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <div>
+          <input
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            aria-label="Código de entrega"
+            aria-invalid={wrong || undefined}
+            maxLength={4}
+            value={code}
+            onChange={(event) => {
+              setCode(event.target.value.replace(/\D/g, "").slice(0, 4));
+              setWrong(false);
+            }}
+            className={`h-14 w-full px-4 text-center text-[28px] font-extrabold tracking-[0.3em] ${boxClass}`}
+          />
+          {wrong && (
+            <p role="alert" className="mt-2 text-sm font-semibold text-destructive">
+              {WRONG_CODE}
+            </p>
+          )}
+        </div>
+        <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
+          <button
+            type="button"
+            disabled={code.length !== 4}
+            onClick={() => {
+              if (courierDeliver(order.number, code)) onOpenChange(false);
+              else setWrong(true);
+            }}
+            className={`${courierMainButton} disabled:bg-muted disabled:text-muted-foreground`}
+          >
+            Confirmar
+          </button>
+          <AlertDialogCancel className={appQuietButtonClass}>Voltar</AlertDialogCancel>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }

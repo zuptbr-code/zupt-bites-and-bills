@@ -14,7 +14,11 @@ import {
   COURIER_PHONE_TAKEN,
   NO_COURIER_ACCOUNT,
   TAKEN_BY_OTHER,
+  WRONG_CODE,
   acceptInvite,
+  arrive,
+  customerView,
+  deliver,
   availableCouriersOf,
   calledOrder,
   canPickUp,
@@ -445,5 +449,56 @@ describe("Entregas e Peguei o pedido (Etapa 27, seção 15.8)", () => {
       sampleCatalog,
     )!;
     expect(old.accounts[0]).toMatchObject({ available: true, screenOn: false });
+  });
+});
+
+describe("Entrega na rua (Etapa 28, seção 15.8)", () => {
+  const now = new Date(2026, 11, 20, 20, 0);
+  const base: Order = {
+    number: "1090",
+    storeSlug: "brasa-do-bairro",
+    date: "Hoje",
+    day: "2026-12-20",
+    status: "saiu",
+    times: { aguardando: "19:30", saiu: "19:50" },
+    arrival: "20:10",
+    lines: [],
+    itemCount: 1,
+    itemsCents: 3680,
+    deliveryCents: 490,
+    totalCents: 4170,
+    address: "Rua das Flores, 120",
+    payment: { method: "pix", cashCents: null },
+    deliveryCode: "1234",
+    courier: sampleCourier,
+    refusalReason: null,
+    rating: null,
+    problem: null,
+  };
+  const julia = { name: "Júlia", phone: "(35) 99734-2210" };
+
+  it("o que ele vê do cliente: antes de pegar, com ele e depois de entregue", () => {
+    expect(customerView({ ...base, status: "pronto", courier: null }, rafael())).toBe("antes");
+    expect(customerView(base, rafael())).toBe("durante");
+    expect(customerView({ ...base, status: "chegou" }, rafael())).toBe("durante");
+    expect(customerView({ ...base, status: "entregue" }, rafael())).toBe("depois");
+    expect(customerView({ ...base, courier: julia }, rafael())).toBe("antes");
+  });
+
+  it("Cheguei: só em Saiu para entrega com ele; o cliente recebe '[nome] chegou'", () => {
+    const arrived = arrive(base, rafael(), now)!;
+    expect(arrived.status).toBe("chegou");
+    expect(arrived.times.chegou).toBe("20:00");
+    expect(arrive({ ...base, courier: julia }, rafael(), now)).toBeNull();
+    expect(arrive({ ...base, status: "chegou" }, rafael(), now)).toBeNull();
+  });
+
+  it("Confirmar entrega: código certo entrega; errado não", () => {
+    const arrived = { ...base, status: "chegou" as const };
+    expect(deliver(arrived, rafael(), "1234", now)?.status).toBe("entregue");
+    expect(deliver(arrived, rafael(), "9999", now)).toBeNull();
+    expect(deliver(base, rafael(), "1234", now)).toBeNull();
+    expect(deliver({ ...arrived, courier: julia }, rafael(), "1234", now)).toBeNull();
+    expect(WRONG_CODE).toBe("O código não confere.");
   });
 });

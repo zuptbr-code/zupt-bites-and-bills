@@ -501,6 +501,37 @@ export function calledOrder(list: Order[], silenced: string[]) {
   return [...list].reverse().find((order) => !silenced.includes(order.number)) ?? null;
 }
 
+// --- Entrega na rua (Etapa 28) -------------------------------------------------------------
+
+export const WRONG_CODE = "O código não confere.";
+
+function isHis(order: Order, account: CourierAccount) {
+  return order.courier !== null && samePhone(order.courier.phone, account.phone);
+}
+
+/**
+ * What the courier sees of the customer (LGPD): before taking the order only the bairro
+ * ("antes"); with him, the name, phone, full address and reference ("durante"); once
+ * delivered, only the store, the day, the bairro and the value ("depois").
+ */
+export function customerView(order: Order, account: CourierAccount) {
+  if (!isHis(order, account)) return "antes" as const;
+  if (order.status === "saiu" || order.status === "chegou") return "durante" as const;
+  return order.status === "entregue" ? ("depois" as const) : ("antes" as const);
+}
+
+/** Cheguei: in Saiu para entrega with him, the order goes to Chegou. */
+export function arrive(order: Order, account: CourierAccount, now: Date) {
+  if (order.status !== "saiu" || !isHis(order, account)) return null;
+  return moveOrder(order, "chegou", "entregador", now);
+}
+
+/** Confirmar entrega: in Chegou with him and the right code, the order is Entregue. */
+export function deliver(order: Order, account: CourierAccount, code: string, now: Date) {
+  if (order.status !== "chegou" || !isHis(order, account)) return null;
+  return moveOrder(order, "entregue", "entregador", now, { code });
+}
+
 /** The Disponível switch (tela 58): the app remembers the choice. */
 export function setAvailable(state: Couriers, available: boolean): Couriers {
   return withAccount(state, (account) => ({ ...account, available }));

@@ -2,10 +2,20 @@ import { Link, Navigate } from "@tanstack/react-router";
 import { Bell, Package, Store, User, Volume2, VolumeX, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { useApp } from "@/components/AppProvider";
+import { appDialogClass, appQuietButtonClass, useApp } from "@/components/AppProvider";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { useCourierAlert, useCourierAlertState } from "@/components/useCourierAlert";
 import { getStore } from "@/lib/catalog";
 import { invitesOf } from "@/lib/courier";
+import { mapApps, mapLink } from "@/lib/maps";
 
 // O app do entregador (fonte da verdade, seções 15.4 e 15.7): a coluna de celular, com a
 // barra embaixo. Ganhos entra na Etapa 29.
@@ -176,5 +186,47 @@ export function CourierAlerts() {
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * Abrir no mapa (Etapa 28): "Abrir com" Google Maps or Waze, which open with the address and
+ * the route. The Zupt itself shows no map.
+ */
+export function MapDialog({
+  open,
+  onOpenChange,
+  address,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  address: string;
+}) {
+  return (
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      <AlertDialogContent className={appDialogClass}>
+        <AlertDialogHeader className="space-y-2 text-left">
+          <AlertDialogTitle className="text-[22px] font-bold">Abrir com</AlertDialogTitle>
+          <AlertDialogDescription className="text-base text-muted-foreground">
+            {address}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
+          {mapApps.map((app) => (
+            <a
+              key={app.id}
+              href={mapLink(app.id, address)}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => onOpenChange(false)}
+              className={courierMainButton}
+            >
+              {app.name}
+            </a>
+          ))}
+          <AlertDialogCancel className={appQuietButtonClass}>Cancelar</AlertDialogCancel>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }

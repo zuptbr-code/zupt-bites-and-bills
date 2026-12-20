@@ -4,7 +4,7 @@ import { addDays, addMinutes, dateLabel, dayKey, dayOfNextMonth, shortDate } fro
 import { dayIndex, type WeekHours } from "./hours";
 import type { CommissionRecords, ManualEntry, OwnerSettings } from "./finance";
 import type { CourierAccount, Couriers } from "./courier";
-import type { Courier, Order } from "./orders";
+import type { Courier, Order, Place } from "./orders";
 import type { PrinterSettings, Ticket } from "./print";
 import type { Profile } from "./validation";
 import { photos } from "./photos";
@@ -394,6 +394,14 @@ function marinaOrders(today: Date): Order[] {
       deliveryCents: 490,
       totalCents: 9170,
       address: "Rua das Flores, 120",
+      place: {
+        street: "Rua das Flores",
+        number: "120",
+        complement: "",
+        district: "Centro",
+        city: "Pouso Alegre",
+        reference: "perto da praça",
+      },
       payment: { method: "pix", cashCents: null },
       deliveryCode: "4821",
       courier: { name: "Rafael", phone: "(35) 99812-3401" },
@@ -419,6 +427,14 @@ function marinaOrders(today: Date): Order[] {
       deliveryCents: 490,
       totalCents: 4980,
       address: "Rua das Flores, 120",
+      place: {
+        street: "Rua das Flores",
+        number: "120",
+        complement: "",
+        district: "Centro",
+        city: "Pouso Alegre",
+        reference: "perto da praça",
+      },
       payment: { method: "pix", cashCents: null },
       deliveryCode: "3307",
       courier: { name: "Rafael", phone: "(35) 99812-3401" },
@@ -443,6 +459,14 @@ function marinaOrders(today: Date): Order[] {
       deliveryCents: 0,
       totalCents: 3900,
       address: "Avenida Brasil, 900, sala 12",
+      place: {
+        street: "Avenida Brasil",
+        number: "900",
+        complement: "sala 12",
+        district: "Jardim Novo",
+        city: "Pouso Alegre",
+        reference: "",
+      },
       payment: { method: "cartao", cashCents: null },
       deliveryCode: "5512",
       courier: { name: "Júlia", phone: "(35) 99734-2210" },
@@ -469,6 +493,14 @@ function marinaOrders(today: Date): Order[] {
       deliveryCents: 390,
       totalCents: 8340,
       address: "Rua das Flores, 120",
+      place: {
+        street: "Rua das Flores",
+        number: "120",
+        complement: "",
+        district: "Centro",
+        city: "Pouso Alegre",
+        reference: "perto da praça",
+      },
       payment: { method: "dinheiro", cashCents: 10000 },
       deliveryCode: "9046",
       courier: { name: "Carlos", phone: "(35) 99655-7788" },
@@ -483,21 +515,95 @@ function marinaOrders(today: Date): Order[] {
 
 // ---- Etapa 17: pedidos de exemplo da operação (seção 14.8) ----
 
-// EXEMPLO: the 12 other customers of the example orders, in Pouso Alegre.
+// EXEMPLO: the 12 other customers of the example orders, in Pouso Alegre, each with a bairro
+// (Etapa 28).
 const otherCustomers = [
-  { name: "João Pereira", phone: "(35) 99101-1201", address: "Rua das Acácias, 45" },
-  { name: "Beatriz Lima", phone: "(35) 99102-1302", address: "Rua Bom Jesus, 210" },
-  { name: "Rafaela Costa", phone: "(35) 99103-1403", address: "Avenida Vicente Simões, 1180" },
-  { name: "Pedro Alves", phone: "(35) 99104-1504", address: "Rua Coronel Otávio Meyer, 77" },
-  { name: "Camila Rocha", phone: "(35) 99105-1605", address: "Rua dos Jacarandás, 390" },
-  { name: "Lucas Martins", phone: "(35) 99106-1706", address: "Rua Comendador José Garcia, 512" },
-  { name: "Juliana Ferreira", phone: "(35) 99107-1807", address: "Rua das Hortênsias, 18" },
-  { name: "Gabriel Santos", phone: "(35) 99108-1908", address: "Avenida Perimetral, 2045" },
-  { name: "Larissa Oliveira", phone: "(35) 99109-2009", address: "Rua Afonso Pena, 260" },
-  { name: "Thiago Ribeiro", phone: "(35) 99110-2110", address: "Rua São José, 133" },
-  { name: "Fernanda Gomes", phone: "(35) 99111-2211", address: "Rua dos Ipês Amarelos, 54" },
-  { name: "Rodrigo Carvalho", phone: "(35) 99112-2312", address: "Rua Doutor Lisboa, 401" },
+  {
+    name: "João Pereira",
+    phone: "(35) 99101-1201",
+    address: "Rua das Acácias, 45",
+    district: "Santa Dorotéia",
+  },
+  {
+    name: "Beatriz Lima",
+    phone: "(35) 99102-1302",
+    address: "Rua Bom Jesus, 210",
+    district: "São Geraldo",
+  },
+  {
+    name: "Rafaela Costa",
+    phone: "(35) 99103-1403",
+    address: "Avenida Vicente Simões, 1180",
+    district: "Jardim Aeroporto",
+  },
+  {
+    name: "Pedro Alves",
+    phone: "(35) 99104-1504",
+    address: "Rua Coronel Otávio Meyer, 77",
+    district: "Faisqueira",
+  },
+  {
+    name: "Camila Rocha",
+    phone: "(35) 99105-1605",
+    address: "Rua dos Jacarandás, 390",
+    district: "Medicina",
+  },
+  {
+    name: "Lucas Martins",
+    phone: "(35) 99106-1706",
+    address: "Rua Comendador José Garcia, 512",
+    district: "São João",
+  },
+  {
+    name: "Juliana Ferreira",
+    phone: "(35) 99107-1807",
+    address: "Rua das Hortênsias, 18",
+    district: "Primavera",
+  },
+  {
+    name: "Gabriel Santos",
+    phone: "(35) 99108-1908",
+    address: "Avenida Perimetral, 2045",
+    district: "Fátima",
+  },
+  {
+    name: "Larissa Oliveira",
+    phone: "(35) 99109-2009",
+    address: "Rua Afonso Pena, 260",
+    district: "Centro",
+  },
+  {
+    name: "Thiago Ribeiro",
+    phone: "(35) 99110-2110",
+    address: "Rua São José, 133",
+    district: "Jatobá",
+  },
+  {
+    name: "Fernanda Gomes",
+    phone: "(35) 99111-2211",
+    address: "Rua dos Ipês Amarelos, 54",
+    district: "Árvore Grande",
+  },
+  {
+    name: "Rodrigo Carvalho",
+    phone: "(35) 99112-2312",
+    address: "Rua Doutor Lisboa, 401",
+    district: "Foch",
+  },
 ];
+
+/** "Rua das Acácias, 45" in Pouso Alegre, as a full address (Etapa 28). */
+function placeOfLine(line: string, district: string): Place {
+  const at = line.lastIndexOf(", ");
+  return {
+    street: at < 0 ? line : line.slice(0, at),
+    number: at < 0 ? "" : line.slice(at + 2),
+    complement: "",
+    district,
+    city: "Pouso Alegre",
+    reference: "",
+  };
+}
 
 /** A fixed rule for "random" choices: the same numbers every time, so the examples never change. */
 function fixedRandom(seed: number) {
@@ -634,6 +740,7 @@ function plannedOrder(plan: Planned, number: string, today: Date, random: () => 
     deliveryCents: store.deliveryCents,
     totalCents,
     address: who.address,
+    place: placeOfLine(who.address, who.district),
     payment: { method, cashCents },
     deliveryCode: Math.floor(random() * 10000)
       .toString()

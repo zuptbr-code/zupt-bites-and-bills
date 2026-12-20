@@ -35,7 +35,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 25    | Revisão final 3                     | feita e publicada em 20/12/2026 |
 | 26    | Conta do entregador e lojas         | feita e publicada em 20/12/2026 |
 | 27    | Pronto para retirar                 | feita e publicada em 20/12/2026 |
-| 28    | Entrega na rua                      | a fazer                         |
+| 28    | Entrega na rua                      | feita e publicada em 20/12/2026 |
 | 29    | Ganhos e pagamentos                 | a fazer                         |
 | 30    | Avaliações                          | a fazer                         |
 | 31    | Revisão final 4                     | a fazer                         |
@@ -531,13 +531,21 @@ Antes de cada uma, ler a seção 15 da fonte da verdade (que manda a partir da E
 
 ## Etapa 28 — Entrega na rua
 
-- [ ] 28.1 O pedido guarda o endereço completo (bairro, cidade e ponto de referência), congelado; pedidos de exemplo com bairro e cidade
-- [ ] 28.2 Tela Entrega: loja (Abrir no mapa, Ligar para a loja) e cliente (Abrir no mapa, Ligar, WhatsApp com a mensagem pronta)
-- [ ] 28.3 Abrir no mapa com Google Maps e Waze, também no cartão de Para pegar
-- [ ] 28.4 Cobrar na entrega (valor, forma, troco e "Já pago no Pix"), Cheguei e Confirmar entrega com o código ("O código não confere.")
-- [ ] 28.5 O que o entregador vê do cliente: só o bairro antes de pegar; tudo até entregar; depois, só a loja, o dia, o bairro e o valor
-- [ ] 28.6 Endereço completo no Pedido da loja e no Pedido (lado do dono)
-- [ ] Testes e build passando; telas conferidas no celular, no app instalado e no computador
+- [x] 28.1 O pedido guarda o endereço completo (bairro, cidade e ponto de referência), congelado; pedidos de exemplo com bairro e cidade
+- [x] 28.2 Tela Entrega: loja (Abrir no mapa, Ligar para a loja) e cliente (Abrir no mapa, Ligar, WhatsApp com a mensagem pronta)
+- [x] 28.3 Abrir no mapa com Google Maps e Waze, também no cartão de Para pegar
+- [x] 28.4 Cobrar na entrega (valor, forma, troco e "Já pago no Pix"), Cheguei e Confirmar entrega com o código ("O código não confere.")
+- [x] 28.5 O que o entregador vê do cliente: só o bairro antes de pegar; tudo até entregar; depois, só a loja, o dia, o bairro e o valor
+- [x] 28.6 Endereço completo no Pedido da loja e no Pedido (lado do dono)
+- [x] Testes e build passando; telas conferidas no celular, no app instalado e no computador
+
+**Como testar (no celular ou no computador):**
+
+1. No app, toque em **Recomeçar com os dados de exemplo** (Perfil).
+2. Entre no app do entregador (`entregador@exemplo.com`). Em **Comigo**, abra o pedido 1042: aparecem a loja e o cliente com Abrir no mapa (escolha Google Maps ou Waze), Ligar e WhatsApp, e o quadro Cobrar na entrega.
+3. Toque em **Cheguei** e depois em **Confirmar entrega**. Digite um código errado para ver "O código não confere."; o código certo aparece no acompanhamento do pedido do cliente (Marina, pedido 1042).
+4. Com a entrega feita, a tela mostra só a loja, o dia, o bairro e o valor.
+5. Em **Para pegar**, o cartão mostra só o bairro do cliente e o botão Abrir a loja no mapa. No Painel da loja e no Painel da Zupt, o pedido mostra o endereço completo, com bairro, cidade e ponto de referência.
 
 ## Etapa 29 — Ganhos e pagamentos
 
@@ -602,6 +610,7 @@ A partir da Etapa 26, também (versão 5 da fonte da verdade):
 - [x] As quatro áreas separadas: entrar ou sair de uma não mexe nas outras (F14 e F28) — conferido na Etapa 26
 - [x] A loja continua podendo fazer todas as etapas do pedido sozinha, para entregador sem app (F2) — conferido na Etapa 26 e de novo na Etapa 27 (agora passando pelo Pronto para retirar)
 - [x] As 4 bolinhas e o "Chega às" do acompanhamento do cliente iguais com o Pronto para retirar, sem aviso novo — conferido na Etapa 27
+- [x] Os pedidos guardados antes da Etapa 28 (só com rua e número) continuam abrindo em todas as telas — conferido na Etapa 28
 
 ## Pendências do dono
 
@@ -1014,3 +1023,15 @@ A partir da Etapa 26, também (versão 5 da fonte da verdade):
   - a faixa de chamado e o Silenciar aparecem em todas as telas do app do entregador, porque o aviso toca em qualquer uma delas;
   - o aviso da loja e o do entregador passam a ser ativados pelo toque terminado (e não pelo começo do toque), para a faixa que some não tirar o botão de baixo do dedo;
   - Chamar de novo para o mesmo pedido não toca de novo depois do Silenciar: o som volta só com outro pedido chamado.
+- 20/12/2026 — Etapa 28 feita na branch `etapa-28` e publicada na `main`:
+  - o pedido guarda o endereço completo do momento em que foi feito (rua, número, complemento, bairro, cidade e ponto de referência); os pedidos de exemplo ganharam bairro e cidade;
+  - tela Entrega do entregador: loja (Abrir no mapa, Ligar para a loja) e cliente (Abrir no mapa, Ligar, WhatsApp com "Olá! Sou o [nome], entregador do seu pedido da [loja]."), Cobrar na entrega com troco e "Já pago no Pix", Cheguei e Confirmar entrega com o código; depois da entrega, "Entrega feita!" com a loja, o dia, o bairro e o valor;
+  - Abrir no mapa pergunta "Abrir com" Google Maps ou Waze, na tela Entrega e no cartão de Para pegar ("Abrir a loja no mapa"); os cartões mostram "Cliente em [bairro]";
+  - Pedido da loja e Pedido do Painel da Zupt com o endereço completo (bairro, cidade e ponto de referência);
+  - 300 testes automáticos passando e build passando; conferência no navegador: 60 de 60 itens (celular de 360 e 320 px, app instalado, painéis em 1366 e 1920 px, duas abas ao mesmo tempo); os roteiros das Etapas 10 a 27 e os dois do app instalável rodaram de novo e passaram, sem mudança.
+- Decisões da Etapa 28 (dentro do que o plano pede):
+  - a comanda impressa continua igual (rua e número), como foi aprovada na Etapa 24;
+  - pedidos guardados no aparelho antes desta etapa só têm rua e número e aparecem assim; Recomeçar com os dados de exemplo dá os bairros aos pedidos de exemplo;
+  - antes de pegar, o cartão e a tela Entrega já mostram Cobrar na entrega e Você ganha, para o entregador decidir se pega;
+  - o "Valor" depois da entrega é o que o entregador ganha; com entrega grátis, entra com os ganhos, na Etapa 29, e até lá a linha não aparece;
+  - "Avaliar a loja", na entrega feita, entra com as avaliações, na Etapa 30.

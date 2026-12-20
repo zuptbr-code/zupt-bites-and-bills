@@ -1,5 +1,5 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Bike, Package, PackageCheck, Store } from "lucide-react";
+import { Bike, MapPin, Package, PackageCheck, Store } from "lucide-react";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
@@ -10,6 +10,7 @@ import {
   CourierFrame,
   CourierLoading,
   CourierSignIn,
+  MapDialog,
   courierMainButton,
 } from "@/components/Courier";
 import { OnOff } from "@/components/Panel";
@@ -25,7 +26,8 @@ import {
   withMe,
 } from "@/lib/courier";
 import { pageHead } from "@/lib/head";
-import { statusName, type Order } from "@/lib/orders";
+import { storeMapAddress } from "@/lib/maps";
+import { districtOf, statusName, type Order } from "@/lib/orders";
 
 export const Route = createFileRoute("/entregador/")({
   validateSearch: z.object({ aba: z.string().optional() }),
@@ -170,7 +172,10 @@ function PickUpCard({
 }) {
   const { pickUpOrder } = useApp();
   const navigate = useNavigate();
+  const [map, setMap] = useState(false);
   const store = getStore(order.storeSlug);
+  const storeMap = storeMapAddress(store?.address ?? null);
+  const district = districtOf(order);
   const earn = earnCents(order);
   const pick = () => {
     const result = pickUpOrder(order.number);
@@ -195,6 +200,9 @@ function PickUpCard({
           )}
         </span>
         <span className="block text-[15px] font-semibold">Pedido {order.number}</span>
+        {district && (
+          <span className="block text-[15px] text-muted-foreground">Cliente em {district}</span>
+        )}
         {earn !== null && (
           <span className="mt-1 block text-[17px] font-bold">Você ganha {formatBRL(earn)}</span>
         )}
@@ -206,6 +214,20 @@ function PickUpCard({
       <button type="button" onClick={pick} className={`mt-3 ${courierMainButton}`}>
         Peguei o pedido
       </button>
+      {/* Etapa 28: the store's address in Google Maps or Waze. */}
+      {storeMap && (
+        <>
+          <button
+            type="button"
+            onClick={() => setMap(true)}
+            className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-full border border-border bg-card text-base font-bold"
+          >
+            <MapPin className="size-5" strokeWidth={2.25} />
+            Abrir a loja no mapa
+          </button>
+          <MapDialog open={map} onOpenChange={setMap} address={storeMap} />
+        </>
+      )}
     </li>
   );
 }
@@ -221,6 +243,11 @@ function WithMeCard({ order }: { order: Order }) {
       >
         <span className="block text-[17px] font-bold">{store?.name ?? "Loja"}</span>
         <span className="block text-[15px] font-semibold">Pedido {order.number}</span>
+        {districtOf(order) && (
+          <span className="block text-[15px] text-muted-foreground">
+            Cliente em {districtOf(order)}
+          </span>
+        )}
         <span className="mt-1.5 inline-flex h-7 items-center rounded-full bg-tint-mint px-3 text-sm font-semibold text-brand">
           {statusName[order.status]}
         </span>
