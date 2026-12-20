@@ -6,6 +6,7 @@ import { centsFromDigits, type PaymentMethod } from "./cart";
 import type { WeekHours } from "./hours";
 import { weekIsRight } from "./hours";
 import type { Courier } from "./orders";
+import type { PrinterSettings } from "./print";
 import {
   allPayments,
   menuItems as sampleItems,
@@ -424,6 +425,7 @@ export function createStore(
     ownerEmail: ownerEmail.trim().toLowerCase(),
     payments: allPayments,
     newOrderSound: true,
+    printer: null,
   };
   return {
     catalog: {
@@ -526,6 +528,11 @@ export function saveStorePayments(catalog: Catalog, slug: string, payments: Stor
     ...store,
     payments: { cartao: payments.cartao, dinheiro: payments.dinheiro },
   }));
+}
+
+/** Salvar (tela 55, Etapa 24): the store's printer. */
+export function saveStorePrinter(catalog: Catalog, slug: string, printer: PrinterSettings) {
+  return changeStore(catalog, slug, (store) => ({ ...store, printer: { ...printer } }));
 }
 
 /** The "Som de pedido novo" switch. */

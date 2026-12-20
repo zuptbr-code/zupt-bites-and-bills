@@ -1,0 +1,336 @@
+// Impressora térmica (Etapa 24, seção 14.8): the comanda, its width, without accents and the
+// commands of the thermal printers (ESC/POS). Pure functions: the screens only send the result.
+import { changeCents, formatBRL, formatFee, paymentLabel, type Payment } from "./cart";
+import { getItem } from "./catalog";
+import { orderDateTime } from "./finance";
+import { chargeAtDelivery, type Order } from "./orders";
+
+export type PaperWidth = 58 | 80;
+export type PrintMode = "janela" | "direto";
+
+/** What the store saves on tela 55. */
+export type PrinterSettings = {
+  paper: PaperWidth;
+  mode: PrintMode;
+  copies: 1 | 2;
+  printOnAccept: boolean;
+  noAccents: boolean;
+};
+
+/** Tela 55 starts at 58 mm, the print window, one copy and both switches off. */
+export const defaultPrinter: PrinterSettings = {
+  paper: 58,
+  mode: "janela",
+  copies: 1,
+  printOnAccept: false,
+  noAccents: false,
+};
+
+/** A saved printer, or null when the value is missing or damaged. */
+export function readPrinter(value: unknown): PrinterSettings | null {
+  if (!value || typeof value !== "object") return null;
+  const raw = value as Partial<Record<keyof PrinterSettings, unknown>>;
+  return {
+    paper: raw.paper === 80 ? 80 : 58,
+    mode: raw.mode === "direto" ? "direto" : "janela",
+    copies: raw.copies === 2 ? 2 : 1,
+    printOnAccept: raw.printOnAccept === true,
+    noAccents: raw.noAccents === true,
+  };
+}
+
+/** 58 mm = 32 letters per line; 80 mm = 48 letters. */
+export function lineWidth(paper: PaperWidth) {
+  return paper === 80 ? 48 : 32;
+}
+
+/** The text of the row in Configurações da loja. */
+export function printerText(printer: PrinterSettings | null) {
+  if (!printer) return "Não configurada";
+  return `${printer.paper} mm, ${printer.mode === "direto" ? "ligar direto" : "janela de impressão"}`;
+}
+
+/** Signs most thermal printers do not have, swapped for plain ones. */
+const plainSigns: Record<string, string> = {
+  "—": "-",
+  "–": "-",
+  "·": "-",
+  "•": "-",
+  "“": '"',
+  "”": '"',
+  "‘": "'",
+  "’": "'",
+  "…": "...",
+  "×": "x",
+  "\u00a0": " ",
+};
+
+function plain(text: string) {
+  return text.replace(/[—–·•“”‘’…×\u00a0]/g, (sign) => plainSigns[sign] ?? sign);
+}
+
+/** Imprimir sem acentos: "ã" becomes "a", "ç" becomes "c" and so on. */
+export function withoutAccents(text: string) {
+  return plain(text)
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[º°]/g, "o")
+    .replace(/ª/g, "a")
+    .replace(/[^\x20-\x7e]/g, "?");
+}
+
+/** What does not fit goes to the line below; a word longer than the line is cut. */
+export function wrapText(text: string, width: number): string[] {
+  const lines: string[] = [];
+  let line = "";
+  for (const word of text.split(" ").filter(Boolean)) {
+    let rest = word;
+    while (rest.length > width) {
+      if (line) {
+        lines.push(line);
+        line = "";
+      }
+      lines.push(rest.slice(0, width));
+      rest = rest.slice(width);
+    }
+    if (!rest) continue;
+    if (!line) line = rest;
+    else if (line.length + 1 + rest.length <= width) line = `${line} ${rest}`;
+    else {
+      lines.push(line);
+      line = rest;
+    }
+  }
+  if (line || lines.length === 0) lines.push(line);
+  return lines;
+}
+
+/** One line of the comanda; `big` is printed twice as wide and tall. */
+export type TicketLine = { text: string; bold?: boolean; big?: boolean };
+
+/** Everything the comanda shows, already read from the order. */
+export type Ticket = {
+  storeName: string;
+  number: string;
+  /** "19/12/2026 19:10" */
+  when: string;
+  customer: { name: string; phone: string };
+  address: string;
+  items: { qty: number; name: string; cents: number; note?: string }[];
+  itemsCents: number;
+  deliveryCents: number;
+  totalCents: number;
+  payment: Payment;
+  /** Conta rachada: what the friends already paid in Pix; null without it. */
+  paidPixCents: number | null;
+  /** What the courier charges when the order arrives (0 = "PAGO"). */
+  chargeCents: number;
+};
+
+/** The comanda of an order. The delivery code never goes in it: only the customer knows it. */
+export function ticketOf(order: Order, storeName: string): Ticket {
+  return {
+    storeName,
+    number: order.number,
+    when: orderDateTime(order),
+    customer: { name: order.customer?.name ?? "Cliente", phone: order.customer?.phone ?? "" },
+    address: order.address,
+    items: order.lines.map((line) => {
+      const item = getItem(line.itemId);
+      return {
+        qty: line.qty,
+        name: item?.name ?? "Item",
+        cents: (line.unitCents ?? item?.priceCents ?? 0) * line.qty,
+        ...(line.note ? { note: line.note } : {}),
+      };
+    }),
+    itemsCents: order.itemsCents,
+    deliveryCents: order.deliveryCents,
+    totalCents: order.totalCents,
+    payment: order.payment,
+    paidPixCents: order.split ? order.totalCents - order.split.atDeliveryCents : null,
+    chargeCents: chargeAtDelivery(order),
+  };
+}
+
+// Money never breaks across two lines ("R$" and the value stay together).
+const money = (cents: number) => formatBRL(cents).replace(" ", "\u00a0");
+
+const center = (text: string, width: number) =>
+  `${" ".repeat(Math.max(0, Math.floor((width - text.length) / 2)))}${text}`;
+
+/** "Itens ........ R$ 52,30": the name on the left and the value on the right. */
+function sides(left: string, right: string, width: number): string[] {
+  const room = width - right.length - 1;
+  if (room < 4) return [...wrapText(left, width), right.padStart(width)];
+  const lines = wrapText(left, room);
+  const last = lines.pop() ?? "";
+  return [...lines, `${last.padEnd(room)} ${right}`];
+}
+
+/**
+ * The comanda (seção 14.8), wrapped for the paper: the store, the order, the day and time,
+ * ENTREGAR PARA, the items, the totals, the payment and, in big letters, what to charge.
+ */
+export function ticketLines(ticket: Ticket, paper: PaperWidth, noAccents = false): TicketLine[] {
+  const width = lineWidth(paper);
+  const rule: TicketLine = { text: "-".repeat(width) };
+  const out: TicketLine[] = [];
+  const add = (text: string, style: Omit<TicketLine, "text"> = {}) => {
+    for (const line of wrapText(text, style.big ? width / 2 : width))
+      out.push({ text: line, ...style });
+  };
+  const centered = (text: string, style: Omit<TicketLine, "text"> = {}) => {
+    const room = style.big ? width / 2 : width;
+    for (const line of wrapText(text, room)) out.push({ text: center(line, room), ...style });
+  };
+
+  centered(ticket.storeName, { bold: true });
+  centered(`Pedido ${ticket.number}`, { bold: true });
+  centered(ticket.when);
+  out.push(rule);
+  add("ENTREGAR PARA", { bold: true });
+  add(ticket.customer.name);
+  if (ticket.customer.phone) add(ticket.customer.phone);
+  add(ticket.address);
+  out.push(rule);
+  for (const item of ticket.items) {
+    for (const text of sides(`${item.qty}x ${item.name}`, money(item.cents), width)) {
+      out.push({ text });
+    }
+    if (item.note) {
+      for (const text of wrapText(`Obs.: ${item.note}`, width - 2)) out.push({ text: `  ${text}` });
+    }
+  }
+  out.push(rule);
+  for (const text of sides("Itens", money(ticket.itemsCents), width)) out.push({ text });
+  for (const text of sides("Taxa de entrega", formatFee(ticket.deliveryCents), width)) {
+    out.push({ text });
+  }
+  for (const text of sides("Total", money(ticket.totalCents), width))
+    out.push({ text, bold: true });
+  out.push(rule);
+  add(`Pagamento: ${paymentLabel[ticket.payment.method]}`);
+  if (ticket.payment.method === "dinheiro" && ticket.payment.cashCents) {
+    const change = changeCents(ticket.chargeCents, ticket.payment.cashCents);
+    if (change) add(`Troco para ${money(ticket.payment.cashCents)}: levar ${money(change)}`);
+  }
+  if (ticket.paidPixCents !== null) add(`Já pago no Pix: ${money(ticket.paidPixCents)}`);
+  out.push({ text: "" });
+  add(ticket.chargeCents > 0 ? `COBRAR NA ENTREGA: ${money(ticket.chargeCents)}` : "PAGO", {
+    big: true,
+    bold: true,
+  });
+  out.push({ text: "" });
+  out.push(rule);
+  centered("Pedido feito pelo Zupt");
+
+  return out.map((line) => ({
+    ...line,
+    text: noAccents ? withoutAccents(line.text) : line.text.replace(/\u00a0/g, " "),
+  }));
+}
+
+/** The comanda as plain text (big lines once, as they are). */
+export function ticketText(lines: TicketLine[]) {
+  return lines.map((line) => line.text).join("\n");
+}
+
+// Code page 850 (Multilingual Latin 1), which thermal printers know: the letters of Portuguese.
+const cp850: Record<string, number> = {
+  Ç: 0x80,
+  ü: 0x81,
+  é: 0x82,
+  â: 0x83,
+  ä: 0x84,
+  à: 0x85,
+  ç: 0x87,
+  ê: 0x88,
+  è: 0x8a,
+  î: 0x8c,
+  ì: 0x8d,
+  É: 0x90,
+  ô: 0x93,
+  ö: 0x94,
+  ò: 0x95,
+  û: 0x96,
+  ù: 0x97,
+  á: 0xa0,
+  í: 0xa1,
+  ó: 0xa2,
+  ú: 0xa3,
+  ñ: 0xa4,
+  Ñ: 0xa5,
+  ª: 0xa6,
+  º: 0xa7,
+  Á: 0xb5,
+  Â: 0xb6,
+  À: 0xb7,
+  ã: 0xc6,
+  Ã: 0xc7,
+  Ê: 0xd2,
+  Í: 0xd6,
+  Ó: 0xe0,
+  Ô: 0xe2,
+  õ: 0xe4,
+  Õ: 0xe5,
+  Ú: 0xe9,
+  "°": 0xf8,
+};
+
+/** The text in code page 850; a sign the printer does not have becomes "?". */
+export function encodeCp850(text: string): number[] {
+  const bytes: number[] = [];
+  for (const sign of plain(text)) {
+    const code = sign.charCodeAt(0);
+    if (code >= 0x20 && code <= 0x7e) bytes.push(code);
+    else bytes.push(cp850[sign] ?? withoutAccents(sign).charCodeAt(0));
+  }
+  return bytes;
+}
+
+const ESC = 0x1b;
+const GS = 0x1d;
+const LF = 0x0a;
+
+/**
+ * The commands of the thermal printers (ESC/POS) for Ligar direto: start, code page 850,
+ * the lines (bold and big when asked), feed the paper and cut it (a printer without a cutter
+ * ignores the cut). With 2 copies, the same comanda twice.
+ */
+export function escposBytes(lines: TicketLine[], copies: 1 | 2 = 1): Uint8Array {
+  const one: number[] = [ESC, 0x40, ESC, 0x74, 2];
+  for (const line of lines) {
+    one.push(ESC, 0x45, line.bold ? 1 : 0, GS, 0x21, line.big ? 0x11 : 0x00);
+    one.push(...encodeCp850(line.text), LF);
+  }
+  one.push(ESC, 0x45, 0, GS, 0x21, 0x00, ESC, 0x64, 4, GS, 0x56, 0x42, 0x00);
+  return Uint8Array.from(copies === 2 ? [...one, ...one] : one);
+}
+
+const escapeHtml = (text: string) =>
+  text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/**
+ * Janela de impressão: the comanda as a page in the size of the paper (a printable area of
+ * 48 mm on 58 mm paper and 72 mm on 80 mm), one page per copy.
+ */
+export function ticketHtml(lines: TicketLine[], paper: PaperWidth, copies: 1 | 2 = 1) {
+  const area = paper === 80 ? 72 : 48;
+  const width = lineWidth(paper);
+  const body = lines
+    .map(
+      (line) =>
+        `<div class="${[line.bold && "b", line.big && "g"].filter(Boolean).join(" ")}">${escapeHtml(line.text) || "&nbsp;"}</div>`,
+    )
+    .join("");
+  const page = `<div class="comanda">${body}</div>`;
+  // One letter of Courier is 0.6 of its size: the line fits the printable area exactly.
+  const letter = area / width / 0.6;
+  // The page is as tall as the comanda (2 mm above, 6 mm below), so no blank paper comes out.
+  const tall = 8 + lines.reduce((sum, line) => sum + letter * (line.big ? 2.3 : 1.25), 0);
+  return {
+    css: `@page{size:${paper}mm ${Math.ceil(tall + 2)}mm;margin:0}#zupt-comanda .comanda{box-sizing:content-box;width:${area}mm;padding:2mm ${(paper - area) / 2}mm 6mm;font:${letter.toFixed(3)}mm/1.25 "Courier New",Courier,monospace;color:#000;background:#fff;white-space:pre;break-after:page}#zupt-comanda .comanda:last-child{break-after:auto}#zupt-comanda .b{font-weight:700}#zupt-comanda .g{font-size:2em;line-height:1.15}`,
+    html: copies === 2 ? `${page}${page}` : page,
+  };
+}

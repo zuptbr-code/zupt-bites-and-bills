@@ -52,6 +52,7 @@ import { Route as PainelSlugDadosRouteImport } from './routes/painel.$slug_.dado
 import { Route as PainelSlugEnderecoRouteImport } from './routes/painel.$slug_.endereco'
 import { Route as PainelSlugEntregaRouteImport } from './routes/painel.$slug_.entrega'
 import { Route as PainelSlugHorarioRouteImport } from './routes/painel.$slug_.horario'
+import { Route as PainelSlugImpressoraRouteImport } from './routes/painel.$slug_.impressora'
 import { Route as PainelSlugItensRouteImport } from './routes/painel.$slug_.itens'
 import { Route as PainelSlugPagamentosRouteImport } from './routes/painel.$slug_.pagamentos'
 import { Route as PainelSlugPerfilRouteImport } from './routes/painel.$slug_.perfil'
@@ -281,6 +282,11 @@ const PainelSlugHorarioRoute = PainelSlugHorarioRouteImport.update({
   path: '/painel/$slug/horario',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PainelSlugImpressoraRoute = PainelSlugImpressoraRouteImport.update({
+  id: '/painel/$slug_/impressora',
+  path: '/painel/$slug/impressora',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PainelSlugItensRoute = PainelSlugItensRouteImport.update({
   id: '/painel/$slug_/itens',
   path: '/painel/$slug/itens',
@@ -382,6 +388,7 @@ export interface FileRoutesByFullPath {
   '/painel/$slug/endereco': typeof PainelSlugEnderecoRoute
   '/painel/$slug/entrega': typeof PainelSlugEntregaRoute
   '/painel/$slug/horario': typeof PainelSlugHorarioRoute
+  '/painel/$slug/impressora': typeof PainelSlugImpressoraRoute
   '/painel/$slug/itens': typeof PainelSlugItensRoute
   '/painel/$slug/pagamentos': typeof PainelSlugPagamentosRoute
   '/painel/$slug/perfil': typeof PainelSlugPerfilRoute
@@ -438,6 +445,7 @@ export interface FileRoutesByTo {
   '/painel/$slug/endereco': typeof PainelSlugEnderecoRoute
   '/painel/$slug/entrega': typeof PainelSlugEntregaRoute
   '/painel/$slug/horario': typeof PainelSlugHorarioRoute
+  '/painel/$slug/impressora': typeof PainelSlugImpressoraRoute
   '/painel/$slug/itens': typeof PainelSlugItensRoute
   '/painel/$slug/pagamentos': typeof PainelSlugPagamentosRoute
   '/painel/$slug/perfil': typeof PainelSlugPerfilRoute
@@ -495,6 +503,7 @@ export interface FileRoutesById {
   '/painel/$slug_/endereco': typeof PainelSlugEnderecoRoute
   '/painel/$slug_/entrega': typeof PainelSlugEntregaRoute
   '/painel/$slug_/horario': typeof PainelSlugHorarioRoute
+  '/painel/$slug_/impressora': typeof PainelSlugImpressoraRoute
   '/painel/$slug_/itens': typeof PainelSlugItensRoute
   '/painel/$slug_/pagamentos': typeof PainelSlugPagamentosRoute
   '/painel/$slug_/perfil': typeof PainelSlugPerfilRoute
@@ -553,6 +562,7 @@ export interface FileRouteTypes {
     | '/painel/$slug/endereco'
     | '/painel/$slug/entrega'
     | '/painel/$slug/horario'
+    | '/painel/$slug/impressora'
     | '/painel/$slug/itens'
     | '/painel/$slug/pagamentos'
     | '/painel/$slug/perfil'
@@ -609,6 +619,7 @@ export interface FileRouteTypes {
     | '/painel/$slug/endereco'
     | '/painel/$slug/entrega'
     | '/painel/$slug/horario'
+    | '/painel/$slug/impressora'
     | '/painel/$slug/itens'
     | '/painel/$slug/pagamentos'
     | '/painel/$slug/perfil'
@@ -665,6 +676,7 @@ export interface FileRouteTypes {
     | '/painel/$slug_/endereco'
     | '/painel/$slug_/entrega'
     | '/painel/$slug_/horario'
+    | '/painel/$slug_/impressora'
     | '/painel/$slug_/itens'
     | '/painel/$slug_/pagamentos'
     | '/painel/$slug_/perfil'
@@ -722,6 +734,7 @@ export interface RootRouteChildren {
   PainelSlugEnderecoRoute: typeof PainelSlugEnderecoRoute
   PainelSlugEntregaRoute: typeof PainelSlugEntregaRoute
   PainelSlugHorarioRoute: typeof PainelSlugHorarioRoute
+  PainelSlugImpressoraRoute: typeof PainelSlugImpressoraRoute
   PainelSlugItensRoute: typeof PainelSlugItensRoute
   PainelSlugPagamentosRoute: typeof PainelSlugPagamentosRoute
   PainelSlugPerfilRoute: typeof PainelSlugPerfilRoute
@@ -1038,6 +1051,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PainelSlugHorarioRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/painel/$slug_/impressora': {
+      id: '/painel/$slug_/impressora'
+      path: '/painel/$slug/impressora'
+      fullPath: '/painel/$slug/impressora'
+      preLoaderRoute: typeof PainelSlugImpressoraRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/painel/$slug_/itens': {
       id: '/painel/$slug_/itens'
       path: '/painel/$slug/itens'
@@ -1162,6 +1182,7 @@ const rootRouteChildren: RootRouteChildren = {
   PainelSlugEnderecoRoute: PainelSlugEnderecoRoute,
   PainelSlugEntregaRoute: PainelSlugEntregaRoute,
   PainelSlugHorarioRoute: PainelSlugHorarioRoute,
+  PainelSlugImpressoraRoute: PainelSlugImpressoraRoute,
   PainelSlugItensRoute: PainelSlugItensRoute,
   PainelSlugPagamentosRoute: PainelSlugPagamentosRoute,
   PainelSlugPerfilRoute: PainelSlugPerfilRoute,

@@ -4,6 +4,7 @@ import { addDays, addMinutes, dateLabel, dayKey, dayOfNextMonth, shortDate } fro
 import { dayIndex, type WeekHours } from "./hours";
 import type { CommissionRecords, ManualEntry, OwnerSettings } from "./finance";
 import type { Courier, Order } from "./orders";
+import type { PrinterSettings, Ticket } from "./print";
 import type { Profile } from "./validation";
 import { photos } from "./photos";
 
@@ -55,6 +56,8 @@ export type Store = {
   payments: StorePayments;
   /** "Som de pedido novo" in Configurações da loja (Etapa 22). */
   newOrderSound: boolean;
+  /** Impressora (Etapa 24, tela 55); null while the store has not saved it ("Não configurada"). */
+  printer: PrinterSettings | null;
 };
 
 export type StorePayments = { cartao: boolean; dinheiro: boolean };
@@ -115,6 +118,7 @@ export const stores: Store[] = [
     ownerEmail: STORE_ACCOUNT_EMAIL,
     payments: allPayments,
     newOrderSound: true,
+    printer: null,
   },
   {
     slug: "cantina-da-nona",
@@ -146,6 +150,7 @@ export const stores: Store[] = [
     ownerEmail: STORE_ACCOUNT_EMAIL,
     payments: allPayments,
     newOrderSound: true,
+    printer: null,
   },
   {
     slug: "mercado-sol",
@@ -177,6 +182,7 @@ export const stores: Store[] = [
     ownerEmail: STORE_ACCOUNT_EMAIL,
     payments: allPayments,
     newOrderSound: true,
+    printer: null,
   },
 ];
 
@@ -825,3 +831,24 @@ export function sampleNoticesFor(today: Date): Notice[] {
 
 // EXEMPLO: what the search screen shows before anything is typed.
 export const sampleSearches = ["Hambúrguer", "Lasanha", "Pão caseiro"];
+
+// EXEMPLO: the comanda of "Imprimir teste" (tela 55, Etapa 24): the store's name and today.
+export function testTicket(storeName: string, now: Date): Ticket {
+  return {
+    storeName,
+    number: "TESTE",
+    when: `${dayKey(now).split("-").reverse().join("/")} ${addMinutes("00:00", now.getHours() * 60 + now.getMinutes())}`,
+    customer: { name: "Cliente de teste", phone: "(35) 99999-0000" },
+    address: "Rua de Exemplo, 100 - Centro, Pouso Alegre",
+    items: [
+      { qty: 1, name: "Lanche de teste", cents: 2890, note: "sem cebola" },
+      { qty: 2, name: "Refrigerante lata", cents: 1200 },
+    ],
+    itemsCents: 4090,
+    deliveryCents: 490,
+    totalCents: 4580,
+    payment: { method: "dinheiro", cashCents: 5000 },
+    paidPixCents: null,
+    chargeCents: 4580,
+  };
+}

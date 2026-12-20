@@ -7,6 +7,7 @@ import {
   CreditCard,
   Eye,
   MapPin,
+  Printer,
   Share2,
   Store as StoreIcon,
 } from "lucide-react";
@@ -21,6 +22,7 @@ import { useShareStore } from "@/components/useShareStore";
 import { formatFee } from "@/lib/cart";
 import { couriersOf, paymentsText, storeAddressLine, storeLink } from "@/lib/catalog";
 import { pageHead } from "@/lib/head";
+import { printerText } from "@/lib/print";
 import { todayText } from "@/lib/hours";
 import { PREVIEW_FROM_PANEL } from "@/lib/preview";
 
@@ -28,7 +30,7 @@ export const Route = createFileRoute("/painel/$slug_/dados")({
   head: () =>
     pageHead(
       "Configurações da loja | Zupt",
-      "Aberta ou fechada, perfil, endereço, horário, entrega, formas de pagamento e som da loja.",
+      "Aberta ou fechada, perfil, endereço, horário, entrega, formas de pagamento, som e impressora da loja.",
       true,
     ),
   component: StoreDataPage,
@@ -50,7 +52,8 @@ function MenuRow({
     | "/painel/$slug/endereco"
     | "/painel/$slug/horario"
     | "/painel/$slug/entrega"
-    | "/painel/$slug/pagamentos";
+    | "/painel/$slug/pagamentos"
+    | "/painel/$slug/impressora";
   slug: string;
   icon: LucideIcon;
   title: string;
@@ -179,6 +182,14 @@ function StoreDataPage() {
               onChange={(on) => setNewOrderSound(slug, on)}
             />
           </li>
+          {/* Etapa 24: the thermal printer (tela 55). */}
+          <MenuRow
+            to="/painel/$slug/impressora"
+            slug={slug}
+            icon={Printer}
+            title="Impressora"
+            text={printerText(store.printer)}
+          />
         </ul>
 
         <div className="mt-3 pb-2">

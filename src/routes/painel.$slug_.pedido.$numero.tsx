@@ -1,5 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { MessageCircle, Phone, Star } from "lucide-react";
+import { MessageCircle, Phone, Printer, Star } from "lucide-react";
 import { useState } from "react";
 
 import {
@@ -18,6 +18,7 @@ import { SplitSummary } from "@/components/SplitSummary";
 import { ZuptAnswer } from "@/components/ZuptAnswer";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { useOrder } from "@/components/useOrder";
+import { usePrint } from "@/components/usePrinter";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -80,6 +81,7 @@ function StoreOrderPage() {
   const [courierName, setCourierName] = useState(couriers[0]?.name ?? "");
   const [code, setCode] = useState("");
   const [codeError, setCodeError] = useState(false);
+  const { printOrder } = usePrint();
 
   if (!ready) return null;
   if (!storeSignedIn) return <PanelSignIn back={`/painel/${slug}/pedido/${numero}`} />;
@@ -120,7 +122,11 @@ function StoreOrderPage() {
       setCodeError(false);
       return setDialog("entregue");
     }
-    moveOrder(numero, action.to);
+    // Etapa 24: with "Imprimir ao aceitar o pedido" on, Aceitar also prints the comanda.
+    const store = panelStore(slug);
+    if (moveOrder(numero, action.to) && action.to === "aceito" && store?.printer?.printOnAccept) {
+      void printOrder(order, store);
+    }
   };
 
   return (
@@ -273,6 +279,18 @@ function StoreOrderPage() {
                 ? `Feito às ${order.times.aguardando}`
                 : `Feito em ${order.date}`}
             </p>
+            {/* Etapa 24: prints the comanda again whenever the store wants, in any step. */}
+            <button
+              type="button"
+              onClick={() => {
+                const store = panelStore(slug);
+                if (store) void printOrder(order, store);
+              }}
+              className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full border-2 border-border bg-card text-base font-bold"
+            >
+              <Printer className="size-5" strokeWidth={2} />
+              Imprimir pedido
+            </button>
             {finalText[order.status] && (
               <p
                 role="status"

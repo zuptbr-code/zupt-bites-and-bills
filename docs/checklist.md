@@ -458,12 +458,12 @@ Antes de cada uma, ler a seção 14 da fonte da verdade (que manda a partir da E
 
 ## Etapa 24 — Impressora térmica
 
-- [ ] 24.1 Tela Impressora: largura (58 ou 80 mm), como imprimir (janela ou ligar direto), procurar impressora, vias, imprimir ao aceitar, sem acentos, Imprimir teste e Ajuda
-- [ ] 24.2 Comanda com tudo o que a seção 14.8 manda, sem o código de entrega, no tamanho do papel (32 ou 48 letras por linha)
-- [ ] 24.3 Janela de impressão (em qualquer aparelho) e ligar direto por Bluetooth ou USB (Chrome ou Edge), com a mensagem de aparelho sem essa opção e a de erro
-- [ ] 24.4 Imprimir pedido (Pedido do lado da loja) e Imprimir ao aceitar
-- [ ] 24.5 Linha Impressora nas Configurações da loja
-- [ ] Testes e build passando; telas conferidas no computador e no celular; comanda conferida numa impressora simulada
+- [x] 24.1 Tela Impressora: largura (58 ou 80 mm), como imprimir (janela ou ligar direto), procurar impressora, vias, imprimir ao aceitar, sem acentos, Imprimir teste e Ajuda
+- [x] 24.2 Comanda com tudo o que a seção 14.8 manda, sem o código de entrega, no tamanho do papel (32 ou 48 letras por linha)
+- [x] 24.3 Janela de impressão (em qualquer aparelho) e ligar direto por Bluetooth ou USB (Chrome ou Edge), com a mensagem de aparelho sem essa opção e a de erro
+- [x] 24.4 Imprimir pedido (Pedido do lado da loja) e Imprimir ao aceitar
+- [x] 24.5 Linha Impressora nas Configurações da loja
+- [x] Testes e build passando; telas conferidas no computador e no celular; comanda conferida numa impressora simulada
 
 **Como testar (com a impressora da loja):**
 
@@ -861,3 +861,27 @@ A partir da Etapa 16, também (versão 4 da fonte da verdade):
   - se o navegador não deixar copiar, aparece um aviso com a chave, para copiar à mão;
   - em Por entregador só entram os pedidos entregues que têm entregador;
   - sem fechamentos, aparece "Nenhum fechamento aqui."; sem pedidos entregues no período, "Nenhum pedido entregue neste período.".
+- 20/12/2026 — Etapa 24 (Impressora térmica) feita na branch `etapa-24` e publicada na `main`:
+  - tela nova Impressora (`/painel/:loja/impressora`, tela 55): largura do papel (58 ou 80 mm, começa em 58), como imprimir (Janela de impressão, que é o começo, ou Ligar direto), Procurar impressora (Bluetooth ou Cabo USB), vias (1 ou 2), "Imprimir ao aceitar o pedido", "Imprimir sem acentos", Imprimir teste, Ajuda com as três frases e Salvar; Voltar não guarda;
+  - em Ligar direto: a lista do navegador abre para escolher a impressora; ligada, aparece o nome dela e Desligar; num aparelho sem essa opção aparece "Este aparelho não liga direto na impressora. Use a janela de impressão." e a impressão usa a janela;
+  - comanda com o nome da loja, o pedido, dia e hora, ENTREGAR PARA (nome, celular e endereço), os itens com preço e observação, itens, taxa de entrega e total, a forma de pagamento (com o troco), "Já pago no Pix" na conta rachada e, em letras grandes, "COBRAR NA ENTREGA: R$ …" (ou "PAGO"); no fim, "Pedido feito pelo Zupt"; nunca leva o código de entrega; 32 letras por linha em 58 mm e 48 em 80 mm;
+  - Janela de impressão: na hora de imprimir, a página mostra só a comanda, no tamanho do papel, e abre a janela de imprimir do navegador; 2 vias saem em 2 páginas;
+  - Ligar direto: os comandos das impressoras térmicas (ESC/POS), com as letras do português, avanço e corte do papel no fim; 2 vias saem duas vezes;
+  - Pedido (lado da loja): botão "Imprimir pedido" em qualquer etapa; com "Imprimir ao aceitar o pedido" ligado, Aceitar também imprime; sem impressora configurada, usa a janela de impressão;
+  - erro ao imprimir: "Não deu para imprimir. Confira se a impressora está ligada."; o pedido continua como estava (aceito, se foi no Aceitar);
+  - Configurações da loja ganham a linha Impressora ("Não configurada" ou, por exemplo, "58 mm, janela de impressão");
+  - regras novas em `src/lib/print.ts` (comanda, largura, sem acentos, comandos da impressora e a página da janela), com testes;
+  - 261 testes automáticos passando; build passando; lint sem erros nos arquivos da etapa;
+  - roteiro novo da etapa no navegador (1366 px, 1920 px, 390 px, 360 px e 320 px) com uma impressora simulada (USB e Bluetooth), que lê os comandos como uma impressora de verdade, e com a janela de impressão conferida em PDF (58 e 80 mm): todas as conferências passando, sem rolar para o lado;
+  - os roteiros das etapas anteriores continuam passando (sem mudanças de propósito);
+  - **o teste de verdade é na impressora da loja**, feito pelo dono (seção 14.8): nem toda impressora aceita Ligar direto pelo navegador; nesses casos, a janela de impressão funciona.
+- Decisões da Etapa 24 (dentro do que o plano pede):
+  - "Procurar impressora" tem dois botões, Bluetooth e Cabo USB, porque o navegador abre uma lista para cada jeito; aparecem só os que o aparelho tem;
+  - Imprimir teste usa o que está na tela (mesmo antes de Salvar), para conferir antes de guardar;
+  - a comanda de teste é de exemplo ("Pedido TESTE", "Cliente de teste", pago em dinheiro com troco), com o nome da loja e a hora de agora;
+  - a impressora escolhida (nome) fica lembrada no aparelho, não na loja; uma impressora USB já permitida liga sozinha depois de abrir o painel; se não, a lista abre no primeiro Imprimir (ou Aceitar com impressão);
+  - fechar a lista do navegador sem escolher não mostra erro;
+  - o botão "Imprimir pedido" fica logo abaixo de "Feito às", no topo da coluna da direita (no celular, no topo da tela);
+  - as letras do português vão na página de letras 850, que as impressoras térmicas conhecem; com "Imprimir sem acentos", só letras sem acento;
+  - na janela de impressão, a página tem a altura da comanda, para não sair papel em branco;
+  - a linha "Impressora" fica no fim da lista das Configurações da loja, depois do Som de pedido novo.

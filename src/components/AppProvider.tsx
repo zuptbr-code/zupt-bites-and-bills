@@ -67,6 +67,7 @@ import {
   type StorePayments,
   type StoreStatus,
 } from "@/lib/sample-data";
+import { readPrinter, type PrinterSettings } from "@/lib/print";
 import {
   answerNotice as answerNoticeRule,
   answerProblem as answerProblemRule,
@@ -89,6 +90,7 @@ import {
   saveStoreProfile as saveStoreProfileRule,
   setCurrentCatalog,
   saveStorePayments as saveStorePaymentsRule,
+  saveStorePrinter as saveStorePrinterRule,
   setItemAvailable as setItemAvailableRule,
   setNewOrderSound as setNewOrderSoundRule,
   setStoreOpen as setStoreOpenRule,
@@ -254,6 +256,8 @@ type AppValue = {
   saveStorePlace: (slug: string, form: PlaceForm) => boolean;
   /** Formas de pagamento (tela 54): Cartão and Dinheiro on or off; Pix is always on. */
   saveStorePayments: (slug: string, payments: StorePayments) => void;
+  /** Salvar on tela 55 (Etapa 24). */
+  saveStorePrinter: (slug: string, printer: PrinterSettings) => void;
   /** The "Som de pedido novo" switch of Configurações da loja. */
   setNewOrderSound: (slug: string, on: boolean) => void;
   /** Saves "Horário"; false when a day is wrong. */
@@ -471,6 +475,8 @@ function readStoreProfile(store: Store): Store {
       dinheiro: typeof raw.payments?.dinheiro === "boolean" ? raw.payments.dinheiro : true,
     },
     newOrderSound: typeof raw.newOrderSound === "boolean" ? raw.newOrderSound : true,
+    // Stores made before Etapa 24 have no printer yet ("Não configurada").
+    printer: readPrinter(raw.printer),
   };
 }
 
@@ -1247,6 +1253,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
       changeCatalog((current) => saveStorePaymentsRule(current, slug, payments)),
     [changeCatalog],
   );
+  const saveStorePrinter = useCallback(
+    (slug: string, printer: PrinterSettings) =>
+      changeCatalog((current) => saveStorePrinterRule(current, slug, printer)),
+    [changeCatalog],
+  );
   const setNewOrderSound = useCallback(
     (slug: string, on: boolean) =>
       changeCatalog((current) => setNewOrderSoundRule(current, slug, on)),
@@ -1393,6 +1404,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setItemAvailable,
       removeItem,
       saveStorePayments,
+      saveStorePrinter,
       setNewOrderSound,
       split,
       shares: splitShares(cart, split),
@@ -1476,6 +1488,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setItemAvailable,
       removeItem,
       saveStorePayments,
+      saveStorePrinter,
       setNewOrderSound,
       split,
       addFriend,
