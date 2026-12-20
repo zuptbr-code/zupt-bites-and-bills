@@ -128,3 +128,6 @@ Pontos para decidir na análise:
 
 O dono vai pedir a análise. A análise parte deste arquivo, segue a fonte da verdade e, se o dono
 aprovar, vira a versão 5 do plano (com telas, botões, regras e etapas), como foi feito na versão 4.
+
+**20/12/2026:** a análise foi feita, em [`analise-entregador.md`](analise-entregador.md). Falta o dono
+aprovar (e responder às decisões da seção 12 da análise) para virar a versão 5 do plano.
