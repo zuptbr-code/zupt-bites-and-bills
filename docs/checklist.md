@@ -38,7 +38,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 28    | Entrega na rua                      | feita e publicada em 20/12/2026 |
 | 29    | Ganhos e pagamentos                 | feita e publicada em 20/12/2026 |
 | 30    | Avaliações                          | feita e publicada em 20/12/2026 |
-| 31    | Revisão final 4                     | a fazer                         |
+| 31    | Revisão final 4                     | feita e publicada em 20/12/2026 |
 
 ---
 
@@ -584,12 +584,20 @@ Antes de cada uma, ler a seção 15 da fonte da verdade (que manda a partir da E
 
 ## Etapa 31 — Revisão final 4
 
-- [ ] 31.1 Todos os fluxos (F1 a F28) percorridos do começo ao fim, com as quatro abas
-- [ ] 31.2 Todos os botões das 66 telas conferidos, um por um
-- [ ] 31.3 Nenhum "Em breve" no app
-- [ ] 31.4 Palavras das seções 4, 14.5 e 15.5 iguais em todas as telas; cores só pelos tokens
-- [ ] 31.5 Telas conferidas no celular (360 e 320 px), no computador (1366 e 1920 px) e nos apps instalados (Zupt e Zupt Entregador)
-- [ ] 31.6 Testes e build passando
+- [x] 31.1 Todos os fluxos (F1 a F28) percorridos do começo ao fim, com as quatro abas
+- [x] 31.2 Todos os botões das 66 telas conferidos, um por um
+- [x] 31.3 Nenhum "Em breve" no app (busca no código sem resultado)
+- [x] 31.4 Palavras das seções 4, 14.5 e 15.5 iguais em todas as telas; cores só pelos tokens
+- [x] 31.5 Telas conferidas no celular (360 e 320 px), no computador (1366 e 1920 px) e nos apps instalados (Zupt e Zupt Entregador)
+- [x] 31.6 Testes e build passando
+
+**Como testar (no celular ou no computador), com quatro abas abertas:**
+
+1. Aba 1, o app: toque em **Recomeçar com os dados de exemplo** (Perfil). Aba 2: Painel da loja (`loja@exemplo.com`). Aba 3: Painel da Zupt (`dono@exemplo.com`). Aba 4: app do entregador (`entregador@exemplo.com`). Qualquer senha com 6 letras ou mais.
+2. No app, peça na Brasa do Bairro. Na loja: **Aceitar**, **Começar a preparar**, **Pronto para retirar** e escolha o Rafael em **Chamar quem?**. O pedido aparece na hora em **Para pegar**, no app do entregador.
+3. No app do entregador: **Peguei o pedido**, **Abrir no mapa** (Google Maps ou Waze), **Cheguei** e **Confirmar entrega** com o código que aparece para o cliente. As quatro abas mostram o pedido entregue.
+4. Na loja: Financeiro → **Pagar entregadores** → **Marcar como pago**. O pagamento aparece em **Ganhos**, no app do entregador.
+5. Avalie: o cliente (a loja e o Rafael), a loja (o entregador) e o entregador (a loja). No Painel da Zupt → **Avaliações**, as quatro aparecem.
 
 ---
 
@@ -619,7 +627,7 @@ A partir da Etapa 16, também (versão 4 da fonte da verdade):
 - [x] As três áreas separadas: entrar ou sair de uma não mexe nas outras (F14)
 - [x] A largura máxima de 480 px vale para o app do cliente e para os painéis no celular; no computador, os painéis seguem a seção 14.4 da fonte da verdade
 
-Toda a lista acima foi conferida de novo na Etapa 25 (revisão final 3), em 20/12/2026.
+Toda a lista acima foi conferida de novo na Etapa 25 (revisão final 3), em 20/12/2026, e na Etapa 31 (revisão final 4), em 20/12/2026.
 
 A partir da Etapa 26, também (versão 5 da fonte da verdade):
 
@@ -627,6 +635,8 @@ A partir da Etapa 26, também (versão 5 da fonte da verdade):
 - [x] A loja continua podendo fazer todas as etapas do pedido sozinha, para entregador sem app (F2) — conferido na Etapa 26 e de novo na Etapa 27 (agora passando pelo Pronto para retirar)
 - [x] As 4 bolinhas e o "Chega às" do acompanhamento do cliente iguais com o Pronto para retirar, sem aviso novo — conferido na Etapa 27
 - [x] Os pedidos guardados antes da Etapa 28 (só com rua e número) continuam abrindo em todas as telas — conferido na Etapa 28
+
+Toda a lista acima, desde o começo, foi conferida de novo na Etapa 31 (revisão final 4), em 20/12/2026.
 
 ## Pendências do dono
 
@@ -1083,3 +1093,14 @@ A partir da Etapa 26, também (versão 5 da fonte da verdade):
   - a loja continua vendo, no próprio pedido, a avaliação que o cliente deu, mesmo tirada pela Zupt (é o registro da loja); a tirada sai de Sobre a loja, das notas e da contagem do entregador, como o plano manda;
   - "Outro motivo" sem texto mostra "Escreva o motivo."; Devolver volta na hora, sem janela; a coluna Dia é o dia em que a avaliação foi dada (as antigas usam o dia do pedido);
   - abrir o Avaliar de um pedido que ainda não foi entregue volta para o acompanhamento.
+- 20/12/2026 — Etapa 31 (revisão final 4) feita na branch `etapa-31` e publicada na `main`. É a última etapa do plano: as 31 etapas estão feitas.
+  - roteiro novo da revisão: os fluxos F1 a F21 de ponta a ponta (no celular e no computador, como na Etapa 25) e, em seguida, os fluxos novos F22 a F28 com quatro abas abertas no mesmo navegador (app do cliente, Painel da loja, Painel da Zupt e app do entregador): entregador pelo convite (Adicionar entregador, Criar conta com o mesmo celular, Aceitar, a loja vê "No app"), Pedir para entrar (Procurar loja, Aguardando a loja, Aprovar), pedido pronto (Chamar quem? com a nota do Rafael, o pedido aparece em Para pegar sem recarregar, Peguei o pedido), entrega na rua (Abrir no mapa com Google Maps e Waze, Cheguei, código errado e certo, Entrega feita!), pagar o entregador (Marcar como pago, Ganhos, Desfazer pagamento), avaliações (cliente, loja e entregador; o dono tira e devolve) e as quatro abas (o que muda numa aparece nas outras, e entrar ou sair de uma não mexe nas outras);
+  - as 66 telas (e mais 10 variações) abertas em 360 px, 320 px, 1366 px e 1920 px e como app instalado (no celular e no computador): todas abrem com título e conteúdo, nenhuma passa da largura, nenhuma mostra "Em breve" ou texto quebrado e todo botão e link tem nome e destino; o Voltar de 28 telas leva para a tela que o plano diz; as 9 telas do entregador também como "Zupt Entregador" instalado, com o manifesto dele; 221 de 221 conferências;
+  - os botões das 66 telas conferidos de novo pelos roteiros das Etapas 2 a 7 e 10 a 30, que continuam passando sem mudança (29, 44, 39, 53, 39, 124, 96, 51, 67, 55, 50, 107, 73, 37, 148, 61, 86, 53, 166, 84, 109, 161, 128, 95, 60, 80 e 104), e os dois do app instalável (13 e 9);
+  - 326 testes automáticos passando (o teste das telas abre as 66 telas do plano); build passando;
+  - busca no código por "Em breve": nenhum resultado (só um comentário que diz que não pode haver);
+  - palavras das seções 4, 14.5 e 15.5: busca no código e nas telas sem palavra fora do plano;
+  - cores: as telas usam só os tokens; as exceções são as mesmas da Etapa 25 (a cor da barra do navegador, as cores do logo do Google no Entrar, o logo do Zupt, o preto e branco da comanda e o fundo escuro atrás das janelas, igual ao dos outros componentes);
+  - a lista "Não pode quebrar" foi conferida de novo e continua valendo.
+- Achados e correções da Etapa 31: nenhum. A revisão não encontrou tela, botão, palavra ou cor para corrigir; o app não mudou nesta etapa, só este checklist.
+- Plano completo: daqui em diante, nada novo entra sem o dono pedir. O banco de dados só começa quando o dono der a ordem. Continuam em aberto as pendências do dono, acima.
