@@ -140,5 +140,8 @@ describe("três áreas separadas (fonte da verdade, seção 14.8)", () => {
     expect(panelReturn("//site.com/admin", "/admin")).toBe("/admin");
     expect(panelReturn("/admin/pedidos?filtro=hoje", "/admin")).toBe("/admin/pedidos?filtro=hoje");
     expect(panelReturn("/administrar", "/admin")).toBe("/admin");
+    expect(panelReturn("/entregador/lojas", "/entregador")).toBe("/entregador/lojas");
+    expect(panelReturn("/entregador/entrar", "/entregador")).toBe("/entregador");
+    expect(panelReturn("/painel", "/entregador")).toBe("/entregador");
   });
 });

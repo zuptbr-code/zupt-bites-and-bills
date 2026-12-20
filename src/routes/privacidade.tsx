@@ -21,6 +21,7 @@ const sections = [
       "Seu nome, celular, e-mail, endereços de entrega, pedidos, mensagens com a loja, avaliações e relatos (com a foto, se você mandar).",
       "Das lojas: nome, endereço, celular, horário, fotos e o nome e o celular dos entregadores.",
       "Das contas de loja: nome, celular e e-mail do lojista.",
+      "Dos entregadores: nome, celular, e-mail, entregas, ganhos, pagamentos, avaliações e se está disponível.",
     ],
   },
   {
@@ -33,6 +34,7 @@ const sections = [
     title: "Quem vê",
     text: [
       "A loja do pedido e a equipe da Zupt, para ajudar em problemas. Não vendemos os seus dados.",
+      "O entregador vê o seu nome, celular e endereço só depois de pegar o seu pedido e até entregá-lo.",
     ],
   },
   {

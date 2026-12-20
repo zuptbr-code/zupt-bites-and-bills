@@ -1,0 +1,426 @@
+// O app do entregador (fonte da verdade, seção 15.8): a conta de entregador e o vínculo com as
+// lojas. There is no database: everything lives on this device, apart from the other accounts.
+import { OWNER_EMAIL_TAKEN, STORE_EMAIL_TAKEN_SIGN_UP, sameEmail } from "./account";
+import { isOwnerEmail } from "./admin";
+import { couriersOf, type Catalog } from "./catalog";
+import type { Courier } from "./orders";
+import type { Store } from "./sample-data";
+import { checkEmail, checkProfile, cleanProfile, phoneDigits, type Profile } from "./validation";
+
+/** The conta de entregador; "available" is the Disponível switch (Etapa 27). */
+export type CourierAccount = Profile & { available: boolean };
+
+/** What happened to a store's courier with an account: accepted, or the invite refused. */
+export type CourierLink = { slug: string; phone: string; state: "vinculado" | "recusado" };
+
+/** "Pedir para entrar numa loja", waiting for the store. */
+export type CourierRequest = { slug: string; phone: string };
+
+export type Couriers = {
+  accounts: CourierAccount[];
+  /** The e-mail of the conta de entregador in use on this device, or null (outside). */
+  session: string | null;
+  links: CourierLink[];
+  requests: CourierRequest[];
+};
+
+/** How the store sees each of its couriers (tela 39). */
+export type CourierStatus = "No app" | "Sem app" | "Convite enviado";
+
+export const NO_COURIER_ACCOUNT =
+  "Este e-mail ainda não tem conta de entregador. Toque em Criar conta.";
+export const COURIER_PHONE_TAKEN = "Este celular já tem conta de entregador. Toque em Entrar.";
+export const COURIER_PHONE_HINT = "As lojas acham você por este celular.";
+
+/** The link between a store and a courier is the phone: only its numbers count. */
+export function samePhone(a: string, b: string) {
+  const digits = phoneDigits(a);
+  return digits.length > 0 && digits === phoneDigits(b);
+}
+
+export function courierAccountOf(state: Couriers, email: string | null) {
+  if (!email) return null;
+  return state.accounts.find((account) => sameEmail(account.email, email)) ?? null;
+}
+
+function accountByPhone(state: Couriers, phone: string) {
+  return state.accounts.find((account) => samePhone(account.phone, phone)) ?? null;
+}
+
+function linkOf(state: Couriers, slug: string, phone: string) {
+  return state.links.find((link) => link.slug === slug && samePhone(link.phone, phone)) ?? null;
+}
+
+function inList(catalog: Catalog, slug: string, phone: string) {
+  return couriersOf(slug, catalog).some((courier) => samePhone(courier.phone, phone));
+}
+
+function storesBy(catalog: Catalog, keep: (store: Store) => boolean) {
+  return catalog.stores.filter(keep);
+}
+
+// --- Entrar, Criar conta e Conta (telas 56, 57 e 64) --------------------------------------
+
+/** Entrar (entregador): a valid e-mail, not the owner's, with a conta de entregador. */
+export function courierSignInError(state: Couriers, email: string) {
+  const error = checkEmail(email);
+  if (error) return error;
+  if (isOwnerEmail(email)) return OWNER_EMAIL_TAKEN;
+  return courierAccountOf(state, email) ? null : NO_COURIER_ACCOUNT;
+}
+
+/**
+ * The fields of Criar conta de entregador (no current account) and Conta (the account being
+ * edited): the customer's checks, the owner's e-mail, and one account per e-mail and phone.
+ */
+export function courierAccountErrors(
+  form: Profile,
+  state: Couriers,
+  current: CourierAccount | null = null,
+) {
+  const errors = checkProfile(form);
+  const others = state.accounts.filter((account) => account !== current);
+  if (!errors.email) {
+    if (isOwnerEmail(form.email)) errors.email = OWNER_EMAIL_TAKEN;
+    else if (others.some((account) => sameEmail(account.email, form.email))) {
+      errors.email = STORE_EMAIL_TAKEN_SIGN_UP;
+    }
+  }
+  if (!errors.phone && others.some((account) => samePhone(account.phone, form.phone))) {
+    errors.phone = COURIER_PHONE_TAKEN;
+  }
+  return errors;
+}
+
+export function signInCourier(state: Couriers, email: string): Couriers {
+  const account = courierAccountOf(state, email);
+  return account ? { ...state, session: account.email } : state;
+}
+
+/** Criar conta de entregador: creates the account (Disponível) and enters it. */
+export function signUpCourier(state: Couriers, form: Profile): Couriers | null {
+  if (Object.keys(courierAccountErrors(form, state)).length > 0) return null;
+  const account: CourierAccount = { ...cleanProfile(form), available: true };
+  return { ...state, accounts: [...state.accounts, account], session: account.email };
+}
+
+export function signOutCourier(state: Couriers): Couriers {
+  return { ...state, session: null };
+}
+
+/** Puts the courier in the store's list, in place of the one with the same phone. */
+function withCourier(catalog: Catalog, slug: string, courier: Courier, phone = courier.phone) {
+  const list = couriersOf(slug, catalog);
+  const at = list.findIndex((one) => samePhone(one.phone, phone));
+  const next = at < 0 ? [...list, courier] : list.map((one, i) => (i === at ? courier : one));
+  return { ...catalog, couriers: { ...catalog.couriers, [slug]: next } };
+}
+
+function withoutCourier(catalog: Catalog, slug: string, phone: string): Catalog {
+  const list = couriersOf(slug, catalog).filter((one) => !samePhone(one.phone, phone));
+  return { ...catalog, couriers: { ...catalog.couriers, [slug]: list } };
+}
+
+/**
+ * Salvar (Conta): keeps the account; the links go on, and the linked stores get the new name
+ * and phone in their lists.
+ */
+export function saveCourier(
+  state: Couriers,
+  catalog: Catalog,
+  form: Profile,
+): { couriers: Couriers; catalog: Catalog } | null {
+  const current = courierAccountOf(state, state.session);
+  if (!current || Object.keys(courierAccountErrors(form, state, current)).length > 0) return null;
+  const next: CourierAccount = { ...current, ...cleanProfile(form) };
+  let nextCatalog = catalog;
+  for (const store of linkedStoresOf(state, catalog, current)) {
+    nextCatalog = withCourier(
+      nextCatalog,
+      store.slug,
+      { name: next.name, phone: next.phone },
+      current.phone,
+    );
+  }
+  const move = <T extends { phone: string }>(one: T) =>
+    samePhone(one.phone, current.phone) ? { ...one, phone: next.phone } : one;
+  return {
+    catalog: nextCatalog,
+    couriers: {
+      accounts: state.accounts.map((account) => (account === current ? next : account)),
+      session: next.email,
+      links: state.links.map(move),
+      requests: state.requests.map(move),
+    },
+  };
+}
+
+/**
+ * Excluir minha conta (LGPD): the account, its links, invites and requests go away. The
+ * stores keep the name in their lists and their orders; there it becomes "Sem app".
+ */
+export function deleteCourier(state: Couriers): Couriers {
+  const current = courierAccountOf(state, state.session);
+  if (!current) return { ...state, session: null };
+  return {
+    accounts: state.accounts.filter((account) => account !== current),
+    session: null,
+    links: state.links.filter((link) => !samePhone(link.phone, current.phone)),
+    requests: state.requests.filter((request) => !samePhone(request.phone, current.phone)),
+  };
+}
+
+// --- Vínculo com as lojas (telas 39, 62 e 63) ---------------------------------------------
+
+/** "No app", "Sem app" or "Convite enviado" for a courier in the store's list. */
+export function courierStatus(state: Couriers, slug: string, phone: string): CourierStatus {
+  if (!accountByPhone(state, phone)) return "Sem app";
+  const link = linkOf(state, slug, phone);
+  if (!link) return "Convite enviado";
+  return link.state === "vinculado" ? "No app" : "Sem app";
+}
+
+/** Convites: stores with the courier's phone in the list and no answer yet. */
+export function invitesOf(state: Couriers, catalog: Catalog, account: CourierAccount) {
+  return storesBy(
+    catalog,
+    (store) =>
+      inList(catalog, store.slug, account.phone) && !linkOf(state, store.slug, account.phone),
+  );
+}
+
+/** Minhas lojas: accepted on both sides. */
+export function linkedStoresOf(state: Couriers, catalog: Catalog, account: CourierAccount) {
+  return storesBy(
+    catalog,
+    (store) =>
+      inList(catalog, store.slug, account.phone) &&
+      linkOf(state, store.slug, account.phone)?.state === "vinculado",
+  );
+}
+
+/** Pedidos enviados: waiting for the store. */
+export function requestsSentOf(state: Couriers, catalog: Catalog, account: CourierAccount) {
+  return storesBy(catalog, (store) => hasRequest(state, store.slug, account.phone));
+}
+
+function hasRequest(state: Couriers, slug: string, phone: string) {
+  return state.requests.some((request) => request.slug === slug && samePhone(request.phone, phone));
+}
+
+/** Pedidos para entregar of a store (tela 39): the name and phone of each account. */
+export function storeRequestsOf(state: Couriers, slug: string): Courier[] {
+  return state.requests
+    .filter((request) => request.slug === slug)
+    .map((request) => accountByPhone(state, request.phone))
+    .filter((account): account is CourierAccount => account !== null)
+    .map((account) => ({ name: account.name, phone: account.phone }));
+}
+
+/** The store gets the courier (name and phone of the account) as "No app". */
+function link(
+  state: Couriers,
+  catalog: Catalog,
+  account: CourierAccount,
+  slug: string,
+): { couriers: Couriers; catalog: Catalog } {
+  return {
+    catalog: withCourier(catalog, slug, { name: account.name, phone: account.phone }),
+    couriers: {
+      ...state,
+      links: [
+        ...state.links.filter((one) => !(one.slug === slug && samePhone(one.phone, account.phone))),
+        { slug, phone: account.phone, state: "vinculado" },
+      ],
+      requests: state.requests.filter(
+        (request) => !(request.slug === slug && samePhone(request.phone, account.phone)),
+      ),
+    },
+  };
+}
+
+export function acceptInvite(state: Couriers, catalog: Catalog, slug: string) {
+  const account = courierAccountOf(state, state.session);
+  if (!account || !invitesOf(state, catalog, account).some((store) => store.slug === slug)) {
+    return null;
+  }
+  return link(state, catalog, account, slug);
+}
+
+/** Recusar: the invite goes away; at the store, the courier is "Sem app" again. */
+export function refuseInvite(state: Couriers, catalog: Catalog, slug: string): Couriers | null {
+  const account = courierAccountOf(state, state.session);
+  if (!account || !invitesOf(state, catalog, account).some((store) => store.slug === slug)) {
+    return null;
+  }
+  return { ...state, links: [...state.links, { slug, phone: account.phone, state: "recusado" }] };
+}
+
+/** Sair da loja: undoes the link and takes the courier out of the store's list. */
+export function leaveStore(state: Couriers, catalog: Catalog, slug: string) {
+  const account = courierAccountOf(state, state.session);
+  if (!account || !linkedStoresOf(state, catalog, account).some((store) => store.slug === slug)) {
+    return null;
+  }
+  return {
+    catalog: withoutCourier(catalog, slug, account.phone),
+    couriers: {
+      ...state,
+      links: state.links.filter(
+        (one) => !(one.slug === slug && samePhone(one.phone, account.phone)),
+      ),
+    },
+  };
+}
+
+/**
+ * Pedir para entregar (tela 63): only for a store the customer sees, not linked yet and not
+ * asked yet.
+ */
+export function requestStore(
+  state: Couriers,
+  catalog: Catalog,
+  slug: string,
+  shows: (store: Store) => boolean,
+): Couriers | null {
+  const account = courierAccountOf(state, state.session);
+  const store = catalog.stores.find((one) => one.slug === slug);
+  if (!account || !store || !shows(store)) return null;
+  if (requestLabel(state, catalog, account, slug)) return null;
+  return { ...state, requests: [...state.requests, { slug, phone: account.phone }] };
+}
+
+/** "Você já trabalha aqui", "Pedido enviado", or null when the request can be sent. */
+export function requestLabel(
+  state: Couriers,
+  catalog: Catalog,
+  account: CourierAccount,
+  slug: string,
+) {
+  if (linkedStoresOf(state, catalog, account).some((store) => store.slug === slug)) {
+    return "Você já trabalha aqui";
+  }
+  return hasRequest(state, slug, account.phone) ? "Pedido enviado" : null;
+}
+
+export function cancelRequest(state: Couriers, slug: string): Couriers | null {
+  const account = courierAccountOf(state, state.session);
+  if (!account || !hasRequest(state, slug, account.phone)) return null;
+  return {
+    ...state,
+    requests: state.requests.filter(
+      (request) => !(request.slug === slug && samePhone(request.phone, account.phone)),
+    ),
+  };
+}
+
+/** Aprovar (tela 39): the store gets the courier as "No app". */
+export function approveRequest(state: Couriers, catalog: Catalog, slug: string, phone: string) {
+  const account = accountByPhone(state, phone);
+  if (!account || !hasRequest(state, slug, phone)) return null;
+  return link(state, catalog, account, slug);
+}
+
+/** Recusar (tela 39): the request goes away and can be sent again. */
+export function refuseRequest(state: Couriers, slug: string, phone: string): Couriers | null {
+  if (!hasRequest(state, slug, phone)) return null;
+  return {
+    ...state,
+    requests: state.requests.filter(
+      (request) => !(request.slug === slug && samePhone(request.phone, phone)),
+    ),
+  };
+}
+
+/** Salvar (tela 39): a courier removed from the list loses the link with that store. */
+export function linksAfterStoreSave(state: Couriers, slug: string, list: Courier[]): Couriers {
+  return {
+    ...state,
+    links: state.links.filter(
+      (one) => one.slug !== slug || list.some((courier) => samePhone(courier.phone, one.phone)),
+    ),
+  };
+}
+
+// --- Guardado no aparelho ----------------------------------------------------------------
+
+type Loose<K extends string> = Partial<Record<K, unknown>>;
+
+function loose<K extends string>(value: unknown): Loose<K> | null {
+  return typeof value === "object" && value !== null && !Array.isArray(value)
+    ? (value as Loose<K>)
+    : null;
+}
+
+function list(value: unknown): unknown[] {
+  return Array.isArray(value) ? value : [];
+}
+
+/** The saved courier part; null when it is missing (who used the app before Etapa 26). */
+export function readCouriers(value: unknown, catalog: Catalog): Couriers | null {
+  const raw = loose<keyof Couriers>(value);
+  if (!raw) return null;
+  const hasStore = (slug: unknown): slug is string =>
+    typeof slug === "string" && catalog.stores.some((store) => store.slug === slug);
+  const accounts: CourierAccount[] = [];
+  for (const item of list(raw.accounts)) {
+    const one = loose<keyof CourierAccount>(item);
+    if (
+      !one ||
+      typeof one.name !== "string" ||
+      typeof one.phone !== "string" ||
+      typeof one.email !== "string"
+    ) {
+      continue;
+    }
+    const profile = { name: one.name, phone: one.phone, email: one.email };
+    // A damaged account, or a second one with the same e-mail or phone, is left out.
+    if (
+      Object.keys(checkProfile(profile)).length > 0 ||
+      accounts.some((kept) => sameEmail(kept.email, profile.email)) ||
+      accounts.some((kept) => samePhone(kept.phone, profile.phone))
+    ) {
+      continue;
+    }
+    accounts.push({ ...cleanProfile(profile), available: one.available !== false });
+  }
+  const links: CourierLink[] = [];
+  for (const item of list(raw.links)) {
+    const one = loose<keyof CourierLink>(item);
+    if (
+      one &&
+      hasStore(one.slug) &&
+      typeof one.phone === "string" &&
+      (one.state === "vinculado" || one.state === "recusado")
+    ) {
+      links.push({ slug: one.slug, phone: one.phone, state: one.state });
+    }
+  }
+  const requests: CourierRequest[] = [];
+  for (const item of list(raw.requests)) {
+    const one = loose<keyof CourierRequest>(item);
+    if (one && hasStore(one.slug) && typeof one.phone === "string") {
+      requests.push({ slug: one.slug, phone: one.phone });
+    }
+  }
+  const session = typeof raw.session === "string" ? raw.session : null;
+  return {
+    accounts,
+    session: courierAccountOf({ accounts, session, links, requests }, session)?.email ?? null,
+    links,
+    requests,
+  };
+}
+
+/**
+ * Who used the app before Etapa 26 gets the example conta de entregador, and the example
+ * stores get Rafael in their lists (linked to two, invited by the third).
+ */
+export function catalogWithSampleCourier(catalog: Catalog, courier: Courier, slugs: string[]) {
+  let next = catalog;
+  for (const slug of slugs) {
+    if (!catalog.stores.some((store) => store.slug === slug)) continue;
+    if (!inList(next, slug, courier.phone)) next = withCourier(next, slug, courier);
+  }
+  return next;
+}

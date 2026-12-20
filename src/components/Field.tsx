@@ -12,12 +12,15 @@ export function TextField({
   icon: Icon,
   trailing,
   error,
+  hint,
   ...input
 }: ComponentProps<"input"> & {
   label: string;
   icon?: LucideIcon;
   trailing?: ReactNode;
   error?: string | undefined;
+  /** A short help line under the field, shown while there is no error. */
+  hint?: string;
 }) {
   const id = useId();
   return (
@@ -35,10 +38,12 @@ export function TextField({
         />
         {trailing}
       </div>
-      {error && (
+      {error ? (
         <p role="alert" className="mt-1.5 text-sm font-semibold text-secondary-foreground">
           {error}
         </p>
+      ) : (
+        hint && <p className="mt-1.5 text-sm text-muted-foreground">{hint}</p>
       )}
     </div>
   );

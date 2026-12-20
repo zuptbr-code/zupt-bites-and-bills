@@ -76,49 +76,54 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Zupt" },
-      {
-        name: "description",
-        content: "Zupt: delivery de comida, mercado, farmácia e pet perto de você.",
-      },
-      { name: "author", content: "Zupt" },
-      { property: "og:title", content: "Zupt" },
-      {
-        property: "og:description",
-        content: "Zupt: delivery de comida, mercado, farmácia e pet perto de você.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      // App instalável em tela inteira (fonte da verdade, seção 8, Etapa 8).
-      { name: "theme-color", content: "#0F3D2E" },
-      { name: "mobile-web-app-capable", content: "yes" },
-      { name: "apple-mobile-web-app-capable", content: "yes" },
-      { name: "apple-mobile-web-app-title", content: "Zupt" },
-      { name: "apple-mobile-web-app-status-bar-style", content: "black" },
-    ],
-    links: [
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
-      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
-      { rel: "manifest", href: "/manifest.webmanifest" },
-      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700;800&display=swap",
-      },
-    ],
-  }),
+  head: ({ matches }) => {
+    // The screens of the courier app use its own manifest (Etapa 26, seção 15.8).
+    const courier = matches.some((match) => match.routeId.startsWith("/entregador"));
+    return {
+      // Replace these placeholders with the app's name and description when first building the app.
+      // Each content route, / included, must still set its own head(). Never add og:image or
+      // twitter:image here: every page without its own would inherit the root's preview image.
+      meta: [
+        { charSet: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        { title: "Zupt" },
+        {
+          name: "description",
+          content: "Zupt: delivery de comida, mercado, farmácia e pet perto de você.",
+        },
+        { name: "author", content: "Zupt" },
+        { property: "og:title", content: "Zupt" },
+        {
+          property: "og:description",
+          content: "Zupt: delivery de comida, mercado, farmácia e pet perto de você.",
+        },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+        // App instalável em tela inteira (fonte da verdade, seção 8, Etapa 8).
+        { name: "theme-color", content: "#0F3D2E" },
+        { name: "mobile-web-app-capable", content: "yes" },
+        { name: "apple-mobile-web-app-capable", content: "yes" },
+        { name: "apple-mobile-web-app-title", content: courier ? "Zupt Entregador" : "Zupt" },
+        { name: "apple-mobile-web-app-status-bar-style", content: "black" },
+      ],
+      links: [
+        {
+          rel: "stylesheet",
+          href: appCss,
+        },
+        { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+        // The courier app installs on its own as "Zupt Entregador" (seção 15.8).
+        { rel: "manifest", href: courier ? "/entregador.webmanifest" : "/manifest.webmanifest" },
+        { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+        { rel: "preconnect", href: "https://fonts.googleapis.com" },
+        { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+        {
+          rel: "stylesheet",
+          href: "https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700;800&display=swap",
+        },
+      ],
+    };
+  },
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,

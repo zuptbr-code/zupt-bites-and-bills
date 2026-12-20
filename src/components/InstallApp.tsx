@@ -1,3 +1,4 @@
+import { useRouterState } from "@tanstack/react-router";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 
 import { InstallContext, type InstallPrompt } from "@/hooks/use-install-app";
@@ -13,6 +14,12 @@ function openedFromIcon() {
 export function InstallProvider({ children }: { children: ReactNode }) {
   const [prompt, setPrompt] = useState<InstallPrompt | null>(null);
   const [installed, setInstalled] = useState(false);
+  // The courier app installs on its own (Etapa 26): an install offered for one app is never
+  // used for the other.
+  const courier = useRouterState({
+    select: (state) => state.location.pathname.startsWith("/entregador"),
+  });
+  useEffect(() => setPrompt(null), [courier]);
 
   useEffect(() => {
     setInstalled(openedFromIcon() || (navigator as { standalone?: boolean }).standalone === true);

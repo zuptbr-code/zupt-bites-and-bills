@@ -1,0 +1,227 @@
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { ChevronRight, Download, FileText, LogOut, Mail, Phone, Shield, User } from "lucide-react";
+import { useState, type ReactNode } from "react";
+
+import { appDialogClass, appQuietButtonClass, useApp } from "@/components/AppProvider";
+import {
+  CourierFrame,
+  CourierLoading,
+  CourierSignIn,
+  courierMainButton,
+} from "@/components/Courier";
+import { TextField } from "@/components/Field";
+import { ScreenHeader } from "@/components/ScreenHeader";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useInstallApp } from "@/hooks/use-install-app";
+import { COURIER_PHONE_HINT, courierAccountErrors, type CourierAccount } from "@/lib/courier";
+import { pageHead } from "@/lib/head";
+import type { Profile } from "@/lib/validation";
+
+export const Route = createFileRoute("/entregador/conta")({
+  head: () => pageHead("Conta | App do entregador", "A sua conta de entregador do Zupt.", true),
+  component: CourierAccountPage,
+});
+
+/** Tela 64 — Conta (entregador), Etapa 26. Manter a tela ligada and Sua nota come later. */
+function CourierAccountPage() {
+  const { ready, courierAccount } = useApp();
+  if (!ready) return <CourierLoading />;
+  if (!courierAccount) return <CourierSignIn back="/entregador/conta" />;
+  // The saved account is only known once the app is ready.
+  return <AccountForm key={courierAccount.email} start={courierAccount} />;
+}
+
+const rowClass =
+  "grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3.5 py-[11px] text-left";
+
+function RowBody({ icon: Icon, title, text }: { icon: typeof User; title: string; text?: string }) {
+  return (
+    <>
+      <span className="flex size-11 items-center justify-center rounded-[14px] bg-tint-mint text-brand">
+        <Icon className="size-[22px]" strokeWidth={1.75} />
+      </span>
+      <span className="min-w-0 leading-snug">
+        <span className="block truncate text-[17px] font-semibold">{title}</span>
+        {text && <span className="block truncate text-[15px] text-muted-foreground">{text}</span>}
+      </span>
+      <ChevronRight className="size-5 text-muted-foreground" strokeWidth={2.25} />
+    </>
+  );
+}
+
+function Row({ children }: { children: ReactNode }) {
+  return <li>{children}</li>;
+}
+
+function AccountForm({ start }: { start: CourierAccount }) {
+  const {
+    courierApp,
+    courierAccount,
+    saveCourierAccount,
+    courierSignOut,
+    deleteCourierAccount,
+    notify,
+  } = useApp();
+  const { installed, install } = useInstallApp();
+  const navigate = useNavigate();
+  const [form, setForm] = useState<Profile>({
+    name: start.name,
+    phone: start.phone,
+    email: start.email,
+  });
+  const [tried, setTried] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const errors = tried ? courierAccountErrors(form, courierApp, courierAccount) : {};
+  const change = (field: keyof Profile) => (event: { target: { value: string } }) =>
+    setForm((value) => ({ ...value, [field]: event.target.value }));
+
+  return (
+    <CourierFrame active="conta">
+      <ScreenHeader title="Conta" subtitle="App do entregador" />
+      <form
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          setTried(true);
+          if (!saveCourierAccount(form)) return;
+          setTried(false);
+          notify("Dados salvos", "As lojas onde você trabalha já veem o que mudou.");
+        }}
+        className="space-y-5 px-5 pt-3"
+      >
+        <TextField
+          label="Nome"
+          icon={User}
+          type="text"
+          autoComplete="off"
+          placeholder="Seu nome"
+          value={form.name}
+          onChange={change("name")}
+          error={errors.name}
+        />
+        <TextField
+          label="Celular"
+          icon={Phone}
+          type="tel"
+          inputMode="numeric"
+          autoComplete="off"
+          placeholder="(00) 00000-0000"
+          value={form.phone}
+          onChange={change("phone")}
+          error={errors.phone}
+          hint={COURIER_PHONE_HINT}
+        />
+        <TextField
+          label="E-mail"
+          icon={Mail}
+          type="email"
+          autoComplete="off"
+          placeholder="seu@email.com"
+          value={form.email}
+          onChange={change("email")}
+          error={errors.email}
+        />
+        <button type="submit" className={courierMainButton}>
+          Salvar
+        </button>
+      </form>
+
+      <ul className="mt-6 divide-y divide-border px-5">
+        {!installed && (
+          <Row>
+            <button
+              type="button"
+              onClick={async () => {
+                if (!(await install())) {
+                  notify(
+                    "Baixar o app",
+                    "No Android: toque no menu ⋮ do navegador e depois em Instalar app. No iPhone: toque em Compartilhar e depois em Adicionar à Tela de Início.",
+                  );
+                }
+              }}
+              className={rowClass}
+            >
+              <RowBody
+                icon={Download}
+                title="Baixar o app"
+                text="Use o Zupt Entregador em tela cheia"
+              />
+            </button>
+          </Row>
+        )}
+        <Row>
+          <Link to="/termos" search={{ de: "conta-entregador" }} className={rowClass}>
+            <RowBody icon={FileText} title="Termos de uso" />
+          </Link>
+        </Row>
+        <Row>
+          <Link to="/privacidade" search={{ de: "conta-entregador" }} className={rowClass}>
+            <RowBody icon={Shield} title="Política de privacidade" />
+          </Link>
+        </Row>
+      </ul>
+
+      <div className="px-5 pt-4">
+        <Link
+          to="/"
+          className="flex h-12 w-fit items-center text-base font-bold text-secondary-foreground"
+        >
+          Ir para o app de compras
+        </Link>
+        <button
+          type="button"
+          onClick={() => {
+            // Leave first, so the screen does not ask to sign in again on the way out.
+            void navigate({ to: "/entregador/entrar" }).then(courierSignOut);
+          }}
+          className="flex h-12 w-fit items-center gap-3 text-base font-semibold text-muted-foreground"
+        >
+          <LogOut className="size-5" strokeWidth={2} />
+          Sair
+        </button>
+        <button
+          type="button"
+          onClick={() => setDeleting(true)}
+          className="mt-6 flex h-[52px] w-full items-center justify-center rounded-full border-2 border-border bg-card text-[17px] font-semibold text-destructive"
+        >
+          Excluir minha conta
+        </button>
+      </div>
+
+      <AlertDialog open={deleting} onOpenChange={setDeleting}>
+        <AlertDialogContent className={appDialogClass}>
+          <AlertDialogHeader className="space-y-2 text-left">
+            <AlertDialogTitle className="text-[22px] font-bold">
+              Excluir sua conta?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-base text-muted-foreground">
+              Sua conta de entregador, suas lojas, convites e pedidos para entregar serão apagados.
+              As entregas que você já fez continuam com as lojas. Isso não tem volta.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
+            <button
+              type="button"
+              onClick={() => {
+                setDeleting(false);
+                void navigate({ to: "/entregador/entrar" }).then(deleteCourierAccount);
+              }}
+              className="h-12 rounded-full bg-destructive text-base font-bold text-destructive-foreground"
+            >
+              Excluir conta
+            </button>
+            <AlertDialogCancel className={appQuietButtonClass}>Voltar</AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </CourierFrame>
+  );
+}

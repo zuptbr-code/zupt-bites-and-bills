@@ -3,6 +3,7 @@
 import { addDays, addMinutes, dateLabel, dayKey, dayOfNextMonth, shortDate } from "./dates";
 import { dayIndex, type WeekHours } from "./hours";
 import type { CommissionRecords, ManualEntry, OwnerSettings } from "./finance";
+import type { CourierAccount, Couriers } from "./courier";
 import type { Courier, Order } from "./orders";
 import type { PrinterSettings, Ticket } from "./print";
 import type { Profile } from "./validation";
@@ -323,11 +324,37 @@ export const menuItems: MenuItem[] = [
 
 export type OrderLine = { itemId: string; qty: number; note?: string; unitCents?: number };
 
-// EXEMPLO: one courier per store, chosen when the order leaves the store.
+// EXEMPLO: the couriers of each store, chosen when the order leaves the store. Rafael is
+// also in the Cantina da Nona and in the Mercado Sol (Etapa 26, seção 15.8).
+export const sampleCourier: Courier = { name: "Rafael", phone: "(35) 99812-3401" };
+
 export const sampleCouriers: Record<string, Courier[]> = {
-  "brasa-do-bairro": [{ name: "Rafael", phone: "(35) 99812-3401" }],
-  "cantina-da-nona": [{ name: "Júlia", phone: "(35) 99734-2210" }],
-  "mercado-sol": [{ name: "Carlos", phone: "(35) 99655-7788" }],
+  "brasa-do-bairro": [sampleCourier],
+  "cantina-da-nona": [{ name: "Júlia", phone: "(35) 99734-2210" }, sampleCourier],
+  "mercado-sol": [{ name: "Carlos", phone: "(35) 99655-7788" }, sampleCourier],
+};
+
+// EXEMPLO: the conta de entregador (Etapa 26, seção 15.8). Rafael starts linked to the Brasa
+// do Bairro and the Cantina da Nona, with an invite from the Mercado Sol, and Disponível.
+export const COURIER_ACCOUNT_EMAIL = "entregador@exemplo.com";
+
+export const sampleCourierStores = ["brasa-do-bairro", "cantina-da-nona", "mercado-sol"];
+
+export const sampleCourierAccount: CourierAccount = {
+  ...sampleCourier,
+  email: COURIER_ACCOUNT_EMAIL,
+  available: true,
+};
+
+export const sampleCourierState: Couriers = {
+  accounts: [sampleCourierAccount],
+  // The courier app starts outside the account (seção 15.8).
+  session: null,
+  links: [
+    { slug: "brasa-do-bairro", phone: sampleCourier.phone, state: "vinculado" },
+    { slug: "cantina-da-nona", phone: sampleCourier.phone, state: "vinculado" },
+  ],
+  requests: [],
 };
 
 // EXEMPLO: the conta de loja of the example stores (Etapa 16, seção 14.8).

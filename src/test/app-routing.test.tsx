@@ -131,6 +131,24 @@ describe("App routing", () => {
     );
   });
 
+  it("matches the screens of the courier app (Etapa 26)", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const match = (path: string, search?: Record<string, string>) =>
+      router.matchRoutes(path, search).at(-1);
+    expect(match("/entregador")?.routeId).toBe("/entregador/");
+    expect(match("/entregador/lojas/procurar")?.routeId).toBe("/entregador/lojas_/procurar");
+    expect(
+      (match("/entregador/entrar", { volta: "/entregador/conta" })?.search as { volta?: string })
+        .volta,
+    ).toBe("/entregador/conta");
+    expect((match("/esqueci-senha", { de: "entregador" })?.search as { de?: string }).de).toBe(
+      "entregador",
+    );
+    for (const de of ["criar-conta-entregador", "conta-entregador"]) {
+      expect((match("/privacidade", { de })?.search as { de?: string }).de).toBe(de);
+    }
+  });
+
   it("matches the Financeiro of Etapa 19, with its period in the address", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     const match = (search?: Record<string, string>) =>
@@ -165,7 +183,7 @@ describe("App routing", () => {
     expect(match({ mes: "2026-13", filtro: "nada" })?.search).toEqual({});
   });
 
-  it("opens every one of the 55 screens of the plan so far (seções 5 and 14)", () => {
+  it("opens every one of the 61 screens of the plan so far (seções 5, 14 and 15)", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     const screens = [
       "/",
@@ -223,10 +241,16 @@ describe("App routing", () => {
       "/admin/financeiro/lancamentos",
       "/painel/brasa-do-bairro/pagamentos",
       "/painel/brasa-do-bairro/impressora",
+      "/entregador/entrar",
+      "/entregador/criar-conta",
+      "/entregador",
+      "/entregador/lojas",
+      "/entregador/lojas/procurar",
+      "/entregador/conta",
     ];
-    expect(screens).toHaveLength(55);
+    expect(screens).toHaveLength(61);
     const ids = screens.map((path) => router.matchRoutes(path).at(-1)?.routeId);
     expect(ids.filter((id) => !id || id === "__root__")).toEqual([]);
-    expect(new Set(ids).size).toBe(55);
+    expect(new Set(ids).size).toBe(61);
   });
 });

@@ -23,6 +23,7 @@ const sections = [
     text: [
       "Use dados verdadeiros. A senha é sua: não passe para ninguém.",
       "Você pode excluir a sua conta quando quiser, em Editar perfil.",
+      "A conta de entregador também pode ser excluída quando você quiser, em Conta.",
     ],
   },
   {
@@ -43,6 +44,12 @@ const sections = [
       "A Zupt fica com 8% do valor dos itens de cada pedido entregue. A taxa de entrega é do entregador.",
       "A comissão é somada por mês e paga pela loja à Zupt até o vencimento.",
       "A Zupt aprova, não aprova ou suspende lojas, sempre com motivo.",
+    ],
+  },
+  {
+    title: "Entregadores",
+    text: [
+      "O entregador combina o trabalho e o pagamento direto com cada loja. A Zupt não contrata nem paga o entregador e não fica com parte da taxa de entrega: o app só organiza os chamados, as entregas e os valores.",
     ],
   },
   {

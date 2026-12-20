@@ -1,6 +1,7 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   Bell,
+  Bike,
   ChevronRight,
   CircleHelp,
   Download,
@@ -202,6 +203,22 @@ function ProfilePage() {
             <span className="block truncate text-[17px] font-bold">Quero vender no Zupt</span>
             <span className="block truncate text-[15px] text-secondary-foreground">
               Cadastre uma loja ou várias
+            </span>
+          </span>
+          <ChevronRight className="size-5 text-secondary-foreground" strokeWidth={2.25} />
+        </Link>
+
+        <Link
+          to="/entregador"
+          className="mt-3 grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3.5 rounded-3xl bg-tint-pink p-[18px] text-left"
+        >
+          <span className="flex size-12 items-center justify-center rounded-full bg-card text-secondary-foreground">
+            <Bike className="size-[22px]" strokeWidth={1.75} />
+          </span>
+          <span className="min-w-0 leading-snug">
+            <span className="block truncate text-[17px] font-bold">Quero fazer entregas</span>
+            <span className="block truncate text-[15px] text-secondary-foreground">
+              Entregue para as lojas pelo app
             </span>
           </span>
           <ChevronRight className="size-5 text-secondary-foreground" strokeWidth={2.25} />

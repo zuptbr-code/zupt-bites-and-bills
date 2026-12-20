@@ -5,7 +5,17 @@ import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHead
 
 /** "?de=": the screen that opened the text, so Voltar goes back there (telas 34 and 35). */
 export const legalSearch = z.object({
-  de: z.enum(["criar-conta", "entrar", "ajuda", "criar-conta-loja"]).optional().catch(undefined),
+  de: z
+    .enum([
+      "criar-conta",
+      "entrar",
+      "ajuda",
+      "criar-conta-loja",
+      "criar-conta-entregador",
+      "conta-entregador",
+    ])
+    .optional()
+    .catch(undefined),
 });
 
 export type LegalFrom = z.infer<typeof legalSearch>["de"];
@@ -15,6 +25,8 @@ const backTo = {
   entrar: "/entrar",
   ajuda: "/ajuda",
   "criar-conta-loja": "/painel/criar-conta",
+  "criar-conta-entregador": "/entregador/criar-conta",
+  "conta-entregador": "/entregador/conta",
 } as const;
 
 export const PROVISIONAL =

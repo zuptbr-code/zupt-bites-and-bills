@@ -59,6 +59,9 @@ import {
   sampleOrdersFor,
   sampleOwnerSettings,
   sampleSearches,
+  sampleCourier,
+  sampleCourierState,
+  sampleCourierStores,
   storeAccount,
   type Address,
   type Notice,
@@ -68,6 +71,26 @@ import {
   type StoreStatus,
 } from "@/lib/sample-data";
 import { readPrinter, type PrinterSettings } from "@/lib/print";
+import {
+  acceptInvite as acceptInviteRule,
+  approveRequest as approveRequestRule,
+  cancelRequest as cancelRequestRule,
+  catalogWithSampleCourier,
+  courierAccountOf,
+  deleteCourier,
+  leaveStore as leaveStoreRule,
+  linksAfterStoreSave,
+  readCouriers,
+  refuseInvite as refuseInviteRule,
+  refuseRequest as refuseRequestRule,
+  requestStore as requestStoreRule,
+  saveCourier,
+  signInCourier,
+  signOutCourier,
+  signUpCourier,
+  type CourierAccount,
+  type Couriers,
+} from "@/lib/courier";
 import {
   answerNotice as answerNoticeRule,
   answerProblem as answerProblemRule,
@@ -81,6 +104,7 @@ import {
   createStore as createStoreRule,
   getItem,
   getStore,
+  storeShows,
   removeItem as removeItemRule,
   sampleCatalog,
   saveItem as saveItemRule,
@@ -225,6 +249,27 @@ type AppValue = {
   saveStoreAccount: (profile: Profile) => void;
   /** The store, when it belongs to the conta de loja that is signed in (Etapa 16). */
   panelStore: (slug: string) => Store | undefined;
+  /** O app do entregador (Etapa 26): its accounts, links, invites and requests. */
+  courierApp: Couriers;
+  /** The conta de entregador in use, or null (outside the courier app). */
+  courierAccount: CourierAccount | null;
+  courierSignIn: (email: string) => void;
+  /** Criar conta de entregador: false when a field is wrong. */
+  courierSignUp: (profile: Profile) => boolean;
+  /** Sai só do app do entregador. */
+  courierSignOut: () => void;
+  /** Salvar (Conta do entregador): false when a field is wrong. */
+  saveCourierAccount: (profile: Profile) => boolean;
+  deleteCourierAccount: () => void;
+  /** Convites, Sair da loja and Pedir para entregar (telas 62 and 63): false when not allowed. */
+  acceptInvite: (slug: string) => boolean;
+  refuseInvite: (slug: string) => boolean;
+  leaveStore: (slug: string) => boolean;
+  requestStore: (slug: string) => boolean;
+  cancelRequest: (slug: string) => boolean;
+  /** Pedidos para entregar (tela 39). */
+  approveCourierRequest: (slug: string, phone: string) => boolean;
+  refuseCourierRequest: (slug: string, phone: string) => boolean;
   signInWithGoogle: () => void;
   signUp: (profile: Profile) => void;
   signOut: () => void;
@@ -327,6 +372,8 @@ type Saved = {
   ownerSettings: OwnerSettings;
   /** Etapa 21: the entries the owner made by hand (the commissions come from the closings). */
   entries: ManualEntry[];
+  /** Etapa 26: the courier app, with its own account. */
+  courierApp: Couriers;
 };
 
 function initialState(): Saved {
@@ -358,6 +405,7 @@ function initialState(): Saved {
     commissions: sampleCommissionsFor(orders, today),
     ownerSettings: sampleOwnerSettings,
     entries: sampleEntriesFor(today),
+    courierApp: sampleCourierState,
   };
 }
 
@@ -525,7 +573,13 @@ function readState(text: string | null): Saved {
     if (!raw || raw.v !== STATE_VERSION) return start;
 
     // The catalog comes first: the bag and the orders are checked against it.
-    const catalog = readCatalog(raw.catalog) ?? start.catalog;
+    let catalog = readCatalog(raw.catalog) ?? start.catalog;
+    // Etapa 26: who used the app before gets the example conta de entregador (seção 15.8).
+    let courierApp = readCouriers(raw.courierApp, catalog);
+    if (!courierApp) {
+      courierApp = sampleCourierState;
+      catalog = catalogWithSampleCourier(catalog, sampleCourier, sampleCourierStores);
+    }
     setCurrentCatalog(catalog);
 
     const entries: CartEntry[] = [];
@@ -695,10 +749,16 @@ function readState(text: string | null): Saved {
       ownerSettings: readOwnerSettings(raw.ownerSettings) ?? start.ownerSettings,
       // Etapa 21: who used the app before gets the example expenses.
       entries: readEntries(raw.entries) ?? start.entries,
+      courierApp,
     };
   } catch {
     return start;
   }
+}
+
+/** A courier rule that only changes the courier app. */
+function only(couriers: Couriers | null) {
+  return couriers ? { couriers } : null;
 }
 
 const dialogClass =
@@ -761,6 +821,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     commissions,
     ownerSettings,
     entries: manualEntries,
+    courierApp,
   } = state;
 
   // The ratings the customers send update the store's rating (seção 8).
@@ -1189,10 +1250,84 @@ export function AppProvider({ children }: { children: ReactNode }) {
     (slug: string, form: StoreForm, couriers: Courier[]) => {
       const next = saveStoreRule(savedCatalog, slug, form, couriers);
       if (!next) return false;
-      changeCatalog(() => next);
+      // A courier taken out of the list loses the link with the store (seção 15.8).
+      setState((current) => ({
+        ...current,
+        catalog: next,
+        courierApp: linksAfterStoreSave(current.courierApp, slug, couriers),
+      }));
       return true;
     },
-    [savedCatalog, changeCatalog],
+    [savedCatalog],
+  );
+
+  // O app do entregador (Etapa 26): its own account and the link with the stores.
+  const courierAccount = useMemo(
+    () => courierAccountOf(courierApp, courierApp.session),
+    [courierApp],
+  );
+  const setCourierApp = useCallback((next: { couriers: Couriers; catalog?: Catalog } | null) => {
+    if (!next) return false;
+    setState((current) => ({
+      ...current,
+      courierApp: next.couriers,
+      catalog: next.catalog ?? current.catalog,
+    }));
+    return true;
+  }, []);
+  const courierSignIn = useCallback((email: string) => {
+    setState((current) => ({ ...current, courierApp: signInCourier(current.courierApp, email) }));
+  }, []);
+  const courierSignUp = useCallback(
+    (profile: Profile) => setCourierApp(only(signUpCourier(courierApp, profile))),
+    [courierApp, setCourierApp],
+  );
+  const courierSignOut = useCallback(() => {
+    setState((current) => ({ ...current, courierApp: signOutCourier(current.courierApp) }));
+  }, []);
+  const saveCourierAccount = useCallback(
+    (profile: Profile) => setCourierApp(saveCourier(courierApp, savedCatalog, profile)),
+    [courierApp, savedCatalog, setCourierApp],
+  );
+  const deleteCourierAccount = useCallback(() => {
+    setState((current) => ({ ...current, courierApp: deleteCourier(current.courierApp) }));
+  }, []);
+  const acceptInvite = useCallback(
+    (slug: string) => setCourierApp(acceptInviteRule(courierApp, savedCatalog, slug)),
+    [courierApp, savedCatalog, setCourierApp],
+  );
+  const refuseInvite = useCallback(
+    (slug: string) => setCourierApp(only(refuseInviteRule(courierApp, savedCatalog, slug))),
+    [courierApp, savedCatalog, setCourierApp],
+  );
+  const leaveStore = useCallback(
+    (slug: string) => setCourierApp(leaveStoreRule(courierApp, savedCatalog, slug)),
+    [courierApp, savedCatalog, setCourierApp],
+  );
+  const requestStore = useCallback(
+    (slug: string) =>
+      setCourierApp(
+        only(
+          requestStoreRule(courierApp, savedCatalog, slug, (store) =>
+            storeShows(store, savedCatalog),
+          ),
+        ),
+      ),
+    [courierApp, savedCatalog, setCourierApp],
+  );
+  const cancelRequest = useCallback(
+    (slug: string) => setCourierApp(only(cancelRequestRule(courierApp, slug))),
+    [courierApp, setCourierApp],
+  );
+  const approveCourierRequest = useCallback(
+    (slug: string, phone: string) =>
+      setCourierApp(approveRequestRule(courierApp, savedCatalog, slug, phone)),
+    [courierApp, savedCatalog, setCourierApp],
+  );
+  const refuseCourierRequest = useCallback(
+    (slug: string, phone: string) =>
+      setCourierApp(only(refuseRequestRule(courierApp, slug, phone))),
+    [courierApp, setCourierApp],
   );
   const saveStoreProfile = useCallback(
     (slug: string, form: ProfileForm): PhotoSave => {
@@ -1385,6 +1520,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
       storeSignOut,
       saveStoreAccount,
       panelStore,
+      courierApp,
+      courierAccount,
+      courierSignIn,
+      courierSignUp,
+      courierSignOut,
+      saveCourierAccount,
+      deleteCourierAccount,
+      acceptInvite,
+      refuseInvite,
+      leaveStore,
+      requestStore,
+      cancelRequest,
+      approveCourierRequest,
+      refuseCourierRequest,
       signInWithGoogle,
       signUp,
       signOut,
@@ -1469,6 +1618,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
       storeSignOut,
       saveStoreAccount,
       panelStore,
+      courierApp,
+      courierAccount,
+      courierSignIn,
+      courierSignUp,
+      courierSignOut,
+      saveCourierAccount,
+      deleteCourierAccount,
+      acceptInvite,
+      refuseInvite,
+      leaveStore,
+      requestStore,
+      cancelRequest,
+      approveCourierRequest,
+      refuseCourierRequest,
       signInWithGoogle,
       signUp,
       signOut,

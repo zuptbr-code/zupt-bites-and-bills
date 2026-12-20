@@ -33,7 +33,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 23    | Financeiro da loja                  | feita e publicada em 20/12/2026 |
 | 24    | Impressora térmica                  | feita e publicada em 20/12/2026 |
 | 25    | Revisão final 3                     | feita e publicada em 20/12/2026 |
-| 26    | Conta do entregador e lojas         | a fazer                         |
+| 26    | Conta do entregador e lojas         | feita e publicada em 20/12/2026 |
 | 27    | Pronto para retirar                 | a fazer                         |
 | 28    | Entrega na rua                      | a fazer                         |
 | 29    | Ganhos e pagamentos                 | a fazer                         |
@@ -492,16 +492,24 @@ Antes de cada uma, ler a seção 15 da fonte da verdade (que manda a partir da E
 
 ## Etapa 26 — Conta do entregador e lojas
 
-- [ ] 26.1 App do entregador como quarta área: conta separada (entrar ou sair não mexe nas outras três); fora da conta, toda tela abre o Entrar (entregador) e depois volta para ela
-- [ ] 26.2 Entrar (entregador) com o quadro "Para testar" e "Ir para o app de compras"; Criar conta de entregador com celular obrigatório, aceite dos termos e as mensagens de e-mail e celular repetidos e do e-mail do dono
-- [ ] 26.3 Moldura com a barra embaixo (Entregas, Lojas e Conta; Ganhos entra na Etapa 29) e a bolinha de convites; Entregas sem loja vinculada com "Ver lojas"
-- [ ] 26.4 Lojas: Convites (Aceitar e Recusar), Minhas lojas (Ligar para a loja e Sair da loja), Pedidos enviados (Cancelar pedido) e Procurar loja (Pedir para entregar)
-- [ ] 26.5 Tela 39: No app, Sem app e Convite enviado; Adicionar entregador com o celular de uma conta envia o convite; Pedidos para entregar (Aprovar e Recusar); Remover com aviso
-- [ ] 26.6 Conta (entregador): dados com Salvar, Baixar o app, Termos, Privacidade, Ir para o app de compras, Sair e Excluir minha conta (com o aviso do valor a receber)
-- [ ] 26.7 App instalável "Zupt Entregador" (manifesto próprio, mesmos ícones), com o resultado no Android anotado
-- [ ] 26.8 Perfil do app com "Quero fazer entregas"; Termos e Privacidade com a parte do entregador
-- [ ] 26.9 Dados de exemplo: Rafael (entregador@exemplo.com) vinculado à Brasa do Bairro e à Cantina da Nona, convite do Mercado Sol, Júlia e Carlos "Sem app"; Recomeçar volta as quatro áreas ao começo
-- [ ] Testes e build passando; telas conferidas no celular (360 e 320 px), no app instalado e, nos painéis, no computador (1366 e 1920 px)
+- [x] 26.1 App do entregador como quarta área: conta separada (entrar ou sair não mexe nas outras três); fora da conta, toda tela abre o Entrar (entregador) e depois volta para ela
+- [x] 26.2 Entrar (entregador) com o quadro "Para testar" e "Ir para o app de compras"; Criar conta de entregador com celular obrigatório, aceite dos termos e as mensagens de e-mail e celular repetidos e do e-mail do dono
+- [x] 26.3 Moldura com a barra embaixo (Entregas, Lojas e Conta; Ganhos entra na Etapa 29) e a bolinha de convites; Entregas sem loja vinculada com "Ver lojas"
+- [x] 26.4 Lojas: Convites (Aceitar e Recusar), Minhas lojas (Ligar para a loja e Sair da loja), Pedidos enviados (Cancelar pedido) e Procurar loja (Pedir para entregar)
+- [x] 26.5 Tela 39: No app, Sem app e Convite enviado; Adicionar entregador com o celular de uma conta envia o convite; Pedidos para entregar (Aprovar e Recusar); Remover com aviso
+- [x] 26.6 Conta (entregador): dados com Salvar, Baixar o app, Termos, Privacidade, Ir para o app de compras, Sair e Excluir minha conta (com o aviso do valor a receber)
+- [x] 26.7 App instalável "Zupt Entregador" (manifesto próprio, mesmos ícones), com o resultado no Android anotado
+- [x] 26.8 Perfil do app com "Quero fazer entregas"; Termos e Privacidade com a parte do entregador
+- [x] 26.9 Dados de exemplo: Rafael (entregador@exemplo.com) vinculado à Brasa do Bairro e à Cantina da Nona, convite do Mercado Sol, Júlia e Carlos "Sem app"; Recomeçar volta as quatro áreas ao começo
+- [x] Testes e build passando; telas conferidas no celular (360 e 320 px), no app instalado e, nos painéis, no computador (1366 e 1920 px)
+
+**Como testar (no celular ou no computador):**
+
+1. No app, toque em **Recomeçar com os dados de exemplo** (Perfil), para os exemplos novos aparecerem.
+2. Perfil → **Quero fazer entregas** → entre com `entregador@exemplo.com` e qualquer senha com 6 letras ou mais.
+3. Em **Lojas**: aceite o convite do Mercado Sol, ligue para uma loja, saia de uma loja e peça para entrar de novo em **Pedir para entrar numa loja**.
+4. Noutra aba, entre no Painel da loja (`loja@exemplo.com`) → Configurações da loja → Entrega e entregadores: aprove o pedido e veja "No app", "Sem app" e "Convite enviado". A outra aba muda sozinha.
+5. Em **Conta**: troque o nome, toque em Salvar, abra os Termos e toque em Baixar o app para instalar o "Zupt Entregador".
 
 ## Etapa 27 — Pronto para retirar
 
@@ -583,8 +591,8 @@ Toda a lista acima foi conferida de novo na Etapa 25 (revisão final 3), em 20/1
 
 A partir da Etapa 26, também (versão 5 da fonte da verdade):
 
-- [ ] As quatro áreas separadas: entrar ou sair de uma não mexe nas outras (F14 e F28)
-- [ ] A loja continua podendo fazer todas as etapas do pedido sozinha, para entregador sem app (F2)
+- [x] As quatro áreas separadas: entrar ou sair de uma não mexe nas outras (F14 e F28) — conferido na Etapa 26
+- [x] A loja continua podendo fazer todas as etapas do pedido sozinha, para entregador sem app (F2) — conferido na Etapa 26
 
 ## Pendências do dono
 
@@ -978,3 +986,12 @@ A partir da Etapa 26, também (versão 5 da fonte da verdade):
   - no Pedido da loja, sem entregador cadastrado, a frase dizia "Cadastre um em Dados da loja"; desde a Etapa 22 a tela se chama Configurações da loja, e a frase agora diz "Cadastre um em Configurações da loja";
   - no quadro das etapas, no começo deste checklist, as Etapas 18 a 24 continuavam como "a fazer"; agora mostram o dia em que foram feitas e publicadas.
 - 20/12/2026 — Versão 5 da fonte da verdade (seção 15), aprovada pelo dono com "pode seguir com as recomendações", a partir da análise [`analise-entregador.md`](analise-entregador.md): app do entregador (quarta área), Pronto para retirar, entrega na rua, ganhos e pagamentos, avaliações; Etapas 26 a 31 acrescentadas acima, todas a fazer. Só documentos: o app não mudou.
+- 20/12/2026 — Etapa 26 feita na branch `etapa-26` e publicada na `main`:
+  - 6 telas novas do app do entregador (Entrar, Criar conta, Entregas, Lojas, Procurar loja e Conta), com a barra embaixo e a bolinha de convites;
+  - regras em `src/lib/courier.ts`, com 15 testes novos; 278 testes automáticos passando e build passando;
+  - conferência no navegador: 128 de 128 itens (celular de 360 e 320 px, app instalado, painéis em 1366 e 1920 px, duas abas ao mesmo tempo); os roteiros das Etapas 10 a 25 rodaram de novo e passaram (dois foram atualizados para as mudanças aprovadas: o "Remover" que agora pergunta antes e o tópico novo "Entregadores" nos Termos);
+  - o Chrome aceita instalar os dois apps: o "Zupt" nas telas do cliente e o "Zupt Entregador" nas telas do entregador; o teste num celular Android continua como pendência do dono.
+- Decisões da Etapa 26 (dentro do que o plano pede):
+  - o aviso "A loja ainda vai te pagar R$ …" (Sair da loja), o "Você ainda tem R$ … a receber" (Excluir minha conta) e o "Ainda falta pagar R$ …" (Remover) entram com os ganhos, na Etapa 29: antes disso não há valor para avisar;
+  - na tela 39, Aprovar vale na hora; Remover e Adicionar entregador valem quando a loja toca em Salvar, como antes;
+  - ao trocar nome ou celular na Conta, as lojas vinculadas recebem o nome e o celular novos; um convite feito para o celular antigo deixa de valer, porque o elo é o celular.

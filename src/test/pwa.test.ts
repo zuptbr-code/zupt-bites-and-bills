@@ -43,3 +43,20 @@ describe("app instalável (Etapa 8)", () => {
     expect(worker).not.toMatch(/caches\.open|cache\.put|addAll/);
   });
 });
+
+describe("app do entregador instalável (Etapa 26, seção 15.8)", () => {
+  const courier = JSON.parse(
+    readFileSync(resolve(publicDir, "entregador.webmanifest"), "utf8"),
+  ) as typeof manifest & { id: string; scope: string };
+
+  it("opens as Zupt Entregador in the courier app, with the same icons and look", () => {
+    expect(courier.name).toBe("Zupt Entregador");
+    expect(courier.id).toBe("/entregador");
+    expect(courier.start_url).toBe("/entregador");
+    expect(courier.scope).toBe("/entregador");
+    expect(courier.display).toBe(manifest.display);
+    expect(courier.orientation).toBe(manifest.orientation);
+    expect(courier.background_color).toBe(manifest.background_color);
+    expect(courier.icons).toEqual(manifest.icons);
+  });
+});

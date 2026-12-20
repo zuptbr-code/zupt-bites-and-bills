@@ -2,11 +2,26 @@ import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Phone, Plus, User, X } from "lucide-react";
 import { useState } from "react";
 
-import { useApp } from "@/components/AppProvider";
+import {
+  appDialogClass,
+  appMainButtonClass,
+  appQuietButtonClass,
+  useApp,
+} from "@/components/AppProvider";
 import { MoneyField, TextField } from "@/components/Field";
 import { panelBarClass, StoreFrame, StoreNotFound } from "@/components/Panel";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { PanelSignIn } from "@/components/SignInPrompt";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import {
   MAX_MINUTES,
   MIN_MINUTES,
@@ -17,6 +32,7 @@ import {
   storeFormOf,
   type StoreForm,
 } from "@/lib/catalog";
+import { courierStatus, samePhone, storeRequestsOf, type CourierStatus } from "@/lib/courier";
 import { pageHead } from "@/lib/head";
 import { formatPhone } from "@/lib/validation";
 import type { Courier } from "@/lib/orders";
@@ -44,8 +60,17 @@ function StoreDeliveryPage() {
   return <DeliveryForm key={slug} store={store} couriers={couriersOf(slug, catalog)} />;
 }
 
+/** How each courier of the list shows (tela 39, seção 15.7). */
+const statusClass: Record<CourierStatus, string> = {
+  "No app": "bg-tint-mint text-brand",
+  "Convite enviado": "bg-tint-cream text-foreground",
+  "Sem app": "bg-muted text-muted-foreground",
+};
+
 function DeliveryForm({ store, couriers: startCouriers }: { store: Store; couriers: Courier[] }) {
-  const { saveStore, notify } = useApp();
+  const { saveStore, notify, courierApp, approveCourierRequest, refuseCourierRequest } = useApp();
+  const [removing, setRemoving] = useState<number | null>(null);
+  const requests = storeRequestsOf(courierApp, store.slug);
   const navigate = useNavigate();
   const [form, setForm] = useState<StoreForm>(storeFormOf(store));
   const [couriers, setCouriers] = useState<Courier[]>(startCouriers);
@@ -125,6 +150,44 @@ function DeliveryForm({ store, couriers: startCouriers }: { store: Store; courie
           hint="Deixe em branco para pedido livre."
         />
 
+        {requests.length > 0 && (
+          <section aria-label="Pedidos para entregar">
+            <p className="text-[15px] font-bold">Pedidos para entregar</p>
+            <ul className="mt-1 divide-y divide-border">
+              {requests.map((one) => (
+                <li key={one.phone} className="py-2.5">
+                  <span className="block truncate text-[17px] font-semibold">{one.name}</span>
+                  <span className="block text-[15px] text-muted-foreground">{one.phone}</span>
+                  <div className="mt-2 flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!approveCourierRequest(store.slug, one.phone)) return;
+                        // The list on the screen gets the courier too, so Salvar keeps him.
+                        setCouriers((current) =>
+                          current.some((c) => samePhone(c.phone, one.phone))
+                            ? current
+                            : [...current, one],
+                        );
+                      }}
+                      className="h-12 flex-1 rounded-full bg-secondary text-base font-bold text-secondary-foreground"
+                    >
+                      Aprovar
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => refuseCourierRequest(store.slug, one.phone)}
+                      className="h-12 flex-1 rounded-full border border-border bg-card text-base font-bold"
+                    >
+                      Recusar
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <section aria-label="Entregadores">
           <p className="text-[15px] font-bold">Entregadores</p>
           {couriers.length === 0 && (
@@ -133,25 +196,33 @@ function DeliveryForm({ store, couriers: startCouriers }: { store: Store; courie
             </p>
           )}
           <ul className="mt-1 divide-y divide-border">
-            {couriers.map((one, index) => (
-              <li
-                key={`${one.name}-${index}`}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2.5"
-              >
-                <span className="min-w-0 leading-snug">
-                  <span className="block truncate text-[17px] font-semibold">{one.name}</span>
-                  <span className="block text-[15px] text-muted-foreground">{one.phone}</span>
-                </span>
-                <button
-                  type="button"
-                  aria-label={`Remover ${one.name}`}
-                  onClick={() => setCouriers((current) => current.filter((_, i) => i !== index))}
-                  className="flex size-11 items-center justify-center rounded-full bg-background text-secondary-foreground"
+            {couriers.map((one, index) => {
+              const status = courierStatus(courierApp, store.slug, one.phone);
+              return (
+                <li
+                  key={`${one.name}-${index}`}
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2.5"
                 >
-                  <X className="size-5" strokeWidth={2.25} />
-                </button>
-              </li>
-            ))}
+                  <span className="min-w-0 leading-snug">
+                    <span className="block truncate text-[17px] font-semibold">{one.name}</span>
+                    <span className="block text-[15px] text-muted-foreground">{one.phone}</span>
+                    <span
+                      className={`mt-1 inline-flex rounded-full px-2.5 py-0.5 text-sm font-bold ${statusClass[status]}`}
+                    >
+                      {status}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={`Remover ${one.name}`}
+                    onClick={() => setRemoving(index)}
+                    className="flex size-11 items-center justify-center rounded-full bg-background text-secondary-foreground"
+                  >
+                    <X className="size-5" strokeWidth={2.25} />
+                  </button>
+                </li>
+              );
+            })}
           </ul>
           {adding ? (
             <div className="mt-2 space-y-3 rounded-3xl bg-background p-4">
@@ -207,6 +278,38 @@ function DeliveryForm({ store, couriers: startCouriers }: { store: Store; courie
           )}
         </section>
       </form>
+
+      <AlertDialog
+        open={removing !== null}
+        onOpenChange={(open) => {
+          if (!open) setRemoving(null);
+        }}
+      >
+        <AlertDialogContent className={appDialogClass}>
+          <AlertDialogHeader className="space-y-2 text-left">
+            <AlertDialogTitle className="text-[22px] font-bold">
+              Remover {removing !== null ? couriers[removing]?.name : ""}?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-base text-muted-foreground">
+              {removing !== null ? couriers[removing]?.name : ""} sai da lista de entregadores da
+              loja quando você tocar em Salvar.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
+            <AlertDialogAction
+              className={appMainButtonClass}
+              onClick={() => {
+                const index = removing;
+                setCouriers((current) => current.filter((_, i) => i !== index));
+                setRemoving(null);
+              }}
+            >
+              Remover
+            </AlertDialogAction>
+            <AlertDialogCancel className={appQuietButtonClass}>Voltar</AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <div className={panelBarClass}>
         <button

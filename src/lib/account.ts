@@ -159,10 +159,10 @@ export function accountsAfterAreas(
 }
 
 /**
- * Where Entrar (loja) or Entrar (dono) goes after signing in: the screen that was opening,
- * only inside its own area ("/painel" or "/admin"), never the sign-in screen itself.
+ * Where Entrar (loja), Entrar (dono) or Entrar (entregador) goes after signing in: the screen
+ * that was opening, only inside its own area, never the sign-in screen itself.
  */
-export function panelReturn(path: string | undefined, area: "/painel" | "/admin") {
+export function panelReturn(path: string | undefined, area: "/painel" | "/admin" | "/entregador") {
   if (!path || path.startsWith("//")) return area;
   const inside = path === area || path.startsWith(`${area}/`) || path.startsWith(`${area}?`);
   return inside && !path.startsWith(`${area}/entrar`) ? path : area;
