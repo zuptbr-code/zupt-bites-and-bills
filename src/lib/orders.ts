@@ -19,6 +19,7 @@ export const orderStatuses = [
   "aguardando",
   "aceito",
   "preparando",
+  "pronto",
   "saiu",
   "chegou",
   "entregue",
@@ -31,6 +32,7 @@ export const statusName: Record<OrderStatus, string> = {
   aguardando: "Aguardando a loja",
   aceito: "Aceito",
   preparando: "Preparando",
+  pronto: "Pronto para retirar",
   saiu: "Saiu para entrega",
   chegou: "Chegou",
   entregue: "Entregue",
@@ -39,6 +41,11 @@ export const statusName: Record<OrderStatus, string> = {
 };
 
 export type Courier = { name: string; phone: string };
+/**
+ * Chamar quem? (Etapa 27): "todos" are the couriers linked to the store that are Disponível,
+ * a Courier is one of them, and "ninguem" means nobody was in the app to call.
+ */
+export type Called = "todos" | "ninguem" | Courier;
 export type Rating = { stars: number; comment: string };
 /**
  * What the customer reported (tela 12). From Etapa 13 the photo is kept, made smaller, and
@@ -82,6 +89,10 @@ export type Order = {
   payment: Payment;
   deliveryCode: string;
   courier: Courier | null;
+  /** Who the store called when the order was ready (Etapa 27). */
+  called?: Called;
+  /** The courier took it himself with "Peguei o pedido" (Etapa 27). */
+  picked?: true;
   refusalReason: string | null;
   rating: Rating | null;
   problem: Problem | null;
@@ -105,17 +116,24 @@ export type Order = {
   cardPhoto?: string;
 };
 
-export type Actor = "loja" | "cliente";
+export type Actor = "loja" | "cliente" | "entregador";
 
-/** The only moves an order can make (seção 8). */
+/**
+ * The only moves an order can make (seção 8, with Pronto para retirar from Etapa 27). The
+ * courier only moves the order he was called for or took: that is checked in courier.ts.
+ */
 const moves: { from: OrderStatus; to: OrderStatus; by: Actor }[] = [
   { from: "aguardando", to: "aceito", by: "loja" },
   { from: "aguardando", to: "recusado", by: "loja" },
   { from: "aguardando", to: "cancelado", by: "cliente" },
   { from: "aceito", to: "preparando", by: "loja" },
-  { from: "preparando", to: "saiu", by: "loja" },
+  { from: "preparando", to: "pronto", by: "loja" },
+  { from: "pronto", to: "saiu", by: "loja" },
+  { from: "pronto", to: "saiu", by: "entregador" },
   { from: "saiu", to: "chegou", by: "loja" },
+  { from: "saiu", to: "chegou", by: "entregador" },
   { from: "chegou", to: "entregue", by: "loja" },
+  { from: "chegou", to: "entregue", by: "entregador" },
 ];
 
 export function canMove(from: OrderStatus, to: OrderStatus, by: Actor) {
@@ -131,6 +149,7 @@ export const activeStatuses: OrderStatus[] = [
   "aguardando",
   "aceito",
   "preparando",
+  "pronto",
   "saiu",
   "chegou",
 ];
@@ -230,7 +249,13 @@ export function moveOrder(
   to: OrderStatus,
   by: Actor,
   now: Date,
-  extra: { minutes?: number; courier?: Courier; reason?: string; code?: string } = {},
+  extra: {
+    minutes?: number;
+    courier?: Courier;
+    reason?: string;
+    code?: string;
+    called?: Called;
+  } = {},
 ): Order | null {
   if (!canMove(order.status, to, by)) return null;
   if (to === "saiu" && !extra.courier) return null;
@@ -244,7 +269,43 @@ export function moveOrder(
     arrival: to === "aceito" ? addMinutes(time, extra.minutes ?? 0) : order.arrival,
     courier: to === "saiu" ? (extra.courier ?? null) : order.courier,
     refusalReason: to === "recusado" ? (extra.reason?.trim() ?? null) : order.refusalReason,
+    ...(to === "pronto" ? { called: extra.called ?? "ninguem" } : {}),
+    ...(to === "saiu" && by === "entregador" ? { picked: true as const } : {}),
   };
+}
+
+/** Chamar de novo (tela 27): only while the order is Pronto para retirar. */
+export function callAgain(order: Order, called: Called): Order | null {
+  return order.status === "pronto" ? { ...order, called } : null;
+}
+
+/** Who was called, also for an order saved with something damaged there. */
+export function calledOf(order: Pick<Order, "called">): Called {
+  const called = order.called;
+  if (called === "todos" || called === "ninguem") return called;
+  if (
+    typeof called === "object" &&
+    called !== null &&
+    typeof called.name === "string" &&
+    typeof called.phone === "string"
+  ) {
+    return called;
+  }
+  return "ninguem";
+}
+
+/** "Chamado: todos os disponíveis", "Chamado: Rafael" or "Chamado: ninguém no app". */
+export function calledLabel(order: Pick<Order, "called">) {
+  const called = calledOf(order);
+  if (called === "todos") return "Chamado: todos os disponíveis";
+  if (called === "ninguem") return "Chamado: ninguém no app";
+  return `Chamado: ${called.name}`;
+}
+
+/** "Rafael pegou o pedido às 19:40", when the courier took it himself. */
+export function pickedLabel(order: Pick<Order, "picked" | "courier" | "times">) {
+  if (!order.picked || !order.courier) return null;
+  return `${order.courier.name} pegou o pedido às ${order.times.saiu ?? ""}`.trim();
 }
 
 /** The notices the customer gets when the order reaches this step. */
@@ -316,7 +377,7 @@ export function byNewest(orders: Order[]) {
 /** The tabs of the store's order list (fonte da verdade, tela 26). */
 export const panelTabs = [
   { id: "novos", name: "Novos", statuses: ["aguardando"] },
-  { id: "preparo", name: "Em preparo", statuses: ["aceito", "preparando"] },
+  { id: "preparo", name: "Em preparo", statuses: ["aceito", "preparando", "pronto"] },
   { id: "rua", name: "Na rua", statuses: ["saiu", "chegou"] },
   { id: "concluidos", name: "Concluídos", statuses: ["entregue", "recusado", "cancelado"] },
 ] as const satisfies readonly { id: string; name: string; statuses: readonly OrderStatus[] }[];

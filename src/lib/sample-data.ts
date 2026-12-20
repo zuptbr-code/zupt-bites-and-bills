@@ -344,6 +344,7 @@ export const sampleCourierAccount: CourierAccount = {
   ...sampleCourier,
   email: COURIER_ACCOUNT_EMAIL,
   available: true,
+  screenOn: false,
 };
 
 export const sampleCourierState: Couriers = {

@@ -13,7 +13,22 @@ import {
 import {
   COURIER_PHONE_TAKEN,
   NO_COURIER_ACCOUNT,
+  TAKEN_BY_OTHER,
   acceptInvite,
+  availableCouriersOf,
+  calledOrder,
+  canPickUp,
+  chargeText,
+  earnCents,
+  isAvailableNow,
+  pickUp,
+  readyMinutes,
+  seesDelivery,
+  setAvailable,
+  setScreenOn,
+  toPickUp,
+  wasCalled,
+  withMe,
   approveRequest,
   cancelRequest,
   catalogWithSampleCourier,
@@ -40,6 +55,7 @@ import {
   storeRequestsOf,
   type Couriers,
 } from "@/lib/courier";
+import { moveOrder, type Order } from "@/lib/orders";
 import {
   COURIER_ACCOUNT_EMAIL,
   sampleCourier,
@@ -62,6 +78,7 @@ describe("conta de entregador (seção 15.8)", () => {
         phone: "(35) 99812-3401",
         email: COURIER_ACCOUNT_EMAIL,
         available: true,
+        screenOn: false,
       },
     ]);
   });
@@ -92,7 +109,11 @@ describe("conta de entregador (seção 15.8)", () => {
     );
     const created = signUpCourier(sampleCourierState, { ...ana, phone: "35977770000" })!;
     expect(created.session).toBe("ana@exemplo.com");
-    expect(courierAccountOf(created, created.session)).toEqual({ ...ana, available: true });
+    expect(courierAccountOf(created, created.session)).toEqual({
+      ...ana,
+      available: true,
+      screenOn: false,
+    });
     expect(signUpCourier(sampleCourierState, { ...ana, email: COURIER_ACCOUNT_EMAIL })).toBeNull();
   });
 
@@ -281,5 +302,148 @@ describe("guardado no aparelho", () => {
       "cantina-da-nona": [{ name: "Júlia", phone: "(35) 99734-2210" }, sampleCourier],
       "mercado-sol": [sampleCourier],
     });
+  });
+});
+
+describe("Entregas e Peguei o pedido (Etapa 27, seção 15.8)", () => {
+  const now = new Date(2026, 11, 20, 20, 0);
+  const order = (number: string, extra: Partial<Order> = {}): Order => ({
+    number,
+    storeSlug: "brasa-do-bairro",
+    date: "Hoje",
+    day: "2026-12-20",
+    status: "pronto",
+    times: { aguardando: "19:30", pronto: "19:50" },
+    arrival: "20:10",
+    lines: [],
+    itemCount: 1,
+    itemsCents: 3680,
+    deliveryCents: 490,
+    totalCents: 4170,
+    address: "Rua das Flores, 120",
+    payment: { method: "dinheiro", cashCents: 5000 },
+    deliveryCode: "1234",
+    courier: null,
+    refusalReason: null,
+    rating: null,
+    problem: null,
+    called: "todos",
+    ...extra,
+  });
+  const julia = { name: "Júlia", phone: "(35) 99734-2210" };
+
+  it("Chamar quem? lista os vinculados e Disponíveis; Indisponível some", () => {
+    expect(availableCouriersOf(signedIn, sampleCatalog, "brasa-do-bairro")).toEqual([
+      sampleCourier,
+    ]);
+    // Mercado Sol only invited him: not linked yet.
+    expect(availableCouriersOf(signedIn, sampleCatalog, "mercado-sol")).toEqual([]);
+    const away = setAvailable(signedIn, false);
+    expect(availableCouriersOf(away, sampleCatalog, "brasa-do-bairro")).toEqual([]);
+    expect(isAvailableNow(signedIn, sampleCatalog, "brasa-do-bairro", sampleCourier.phone)).toBe(
+      true,
+    );
+    expect(isAvailableNow(away, sampleCatalog, "brasa-do-bairro", sampleCourier.phone)).toBe(false);
+    expect(courierAccountOf(away, away.session)?.available).toBe(false);
+  });
+
+  it("Para pegar: chamado (todos ou ele), loja vinculada, Disponível; o pronto há mais tempo primeiro", () => {
+    const orders = [
+      order("1050", { times: { pronto: "19:55" } }),
+      order("1051", { times: { pronto: "19:40" }, called: sampleCourier }),
+      order("1052", { called: julia }),
+      order("1053", { called: "ninguem" }),
+      order("1054", { status: "preparando" }),
+      order("1055", { storeSlug: "mercado-sol" }),
+    ];
+    expect(toPickUp(signedIn, sampleCatalog, orders, rafael()).map((o) => o.number)).toEqual([
+      "1051",
+      "1050",
+    ]);
+    const away = setAvailable(signedIn, false);
+    expect(toPickUp(away, sampleCatalog, orders, courierAccountOf(away, away.session)!)).toEqual(
+      [],
+    );
+    expect(wasCalled(order("1"), rafael())).toBe(true);
+    expect(wasCalled(order("1", { called: julia }), rafael())).toBe(false);
+  });
+
+  it("Comigo: Saiu para entrega ou Chegou com o celular dele, também Indisponível", () => {
+    const orders = [
+      order("1060", { status: "saiu", courier: sampleCourier }),
+      order("1061", { status: "chegou", courier: { ...sampleCourier, phone: "35998123401" } }),
+      order("1062", { status: "saiu", courier: julia }),
+      order("1063", { status: "entregue", courier: sampleCourier }),
+    ];
+    expect(withMe(orders, rafael()).map((o) => o.number)).toEqual(["1060", "1061"]);
+  });
+
+  it("Peguei o pedido: quem pega primeiro leva", () => {
+    const ready = order("1070");
+    const taken = pickUp(signedIn, sampleCatalog, ready, rafael(), now);
+    expect(typeof taken).toBe("object");
+    const mine = taken as Order;
+    expect(mine.status).toBe("saiu");
+    expect(mine.courier).toEqual(sampleCourier);
+    expect(mine.picked).toBe(true);
+    expect(mine.times.saiu).toBe("20:00");
+    // Another courier took it first.
+    const other = moveOrder(ready, "saiu", "entregador", now, { courier: julia })!;
+    expect(pickUp(signedIn, sampleCatalog, other, rafael(), now)).toBe(TAKEN_BY_OTHER);
+    expect(TAKEN_BY_OTHER).toBe("Outro entregador já pegou este pedido.");
+    // Not called, or Indisponível: nothing happens.
+    expect(pickUp(signedIn, sampleCatalog, order("1071", { called: julia }), rafael(), now)).toBe(
+      null,
+    );
+    const away = setAvailable(signedIn, false);
+    expect(canPickUp(away, sampleCatalog, ready, courierAccountOf(away, away.session)!)).toBe(
+      false,
+    );
+  });
+
+  it("Entrega: vê o que pode pegar e o que está com ele; o resto é Entrega não encontrada", () => {
+    expect(seesDelivery(signedIn, sampleCatalog, order("1"), rafael())).toBe(true);
+    expect(seesDelivery(signedIn, sampleCatalog, order("1", { called: julia }), rafael())).toBe(
+      false,
+    );
+    const withHim = order("2", { status: "saiu", courier: sampleCourier });
+    expect(seesDelivery(signedIn, sampleCatalog, withHim, rafael())).toBe(true);
+    const withJulia = order("3", { status: "saiu", courier: julia });
+    expect(seesDelivery(signedIn, sampleCatalog, withJulia, rafael())).toBe(false);
+  });
+
+  it("cartão: Você ganha, a cobrança com troco e Pronto há N min", () => {
+    expect(earnCents(order("1"))).toBe(490);
+    // Free delivery: the store's value per delivery comes in Etapa 29.
+    expect(earnCents(order("1", { deliveryCents: 0 }))).toBeNull();
+    expect(chargeText(order("1"))).toBe(
+      "Dinheiro na entrega · cobrar R$ 41,70 e levar R$ 8,30 de troco",
+    );
+    expect(chargeText(order("1", { payment: { method: "pix", cashCents: null } }))).toBe(
+      "Pix na entrega · cobrar R$ 41,70",
+    );
+    expect(readyMinutes(order("1"), now)).toBe(10);
+    expect(readyMinutes(order("1", { times: { pronto: "20:00" } }), now)).toBe(1);
+  });
+
+  it("faixa de chamado: o mais novo que não foi silenciado", () => {
+    const list = [order("1080"), order("1081")];
+    expect(calledOrder(list, [])?.number).toBe("1081");
+    expect(calledOrder(list, ["1081"])?.number).toBe("1080");
+    expect(calledOrder(list, ["1080", "1081"])).toBeNull();
+  });
+
+  it("Disponível e Manter a tela ligada ficam guardados na conta", () => {
+    const changed = setScreenOn(setAvailable(signedIn, false), true);
+    const account = courierAccountOf(changed, changed.session)!;
+    expect([account.available, account.screenOn]).toEqual([false, true]);
+    const read = readCouriers(changed, sampleCatalog)!;
+    expect(courierAccountOf(read, read.session)).toEqual(account);
+    // Saved before Etapa 27: Disponível on and the screen as usual.
+    const old = readCouriers(
+      { ...sampleCourierState, accounts: [{ ...sampleCourier, email: COURIER_ACCOUNT_EMAIL }] },
+      sampleCatalog,
+    )!;
+    expect(old.accounts[0]).toMatchObject({ available: true, screenOn: false });
   });
 });

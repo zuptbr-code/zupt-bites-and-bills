@@ -2,13 +2,17 @@
 // lojas. There is no database: everything lives on this device, apart from the other accounts.
 import { OWNER_EMAIL_TAKEN, STORE_EMAIL_TAKEN_SIGN_UP, sameEmail } from "./account";
 import { isOwnerEmail } from "./admin";
+import { changeCents, formatBRL, paymentLabel } from "./cart";
 import { couriersOf, type Catalog } from "./catalog";
-import type { Courier } from "./orders";
+import { calledOf, chargeAtDelivery, moveOrder, type Courier, type Order } from "./orders";
 import type { Store } from "./sample-data";
 import { checkEmail, checkProfile, cleanProfile, phoneDigits, type Profile } from "./validation";
 
-/** The conta de entregador; "available" is the Disponível switch (Etapa 27). */
-export type CourierAccount = Profile & { available: boolean };
+/**
+ * The conta de entregador; "available" is the Disponível switch and "screenOn" the Manter a
+ * tela ligada switch (Etapa 27).
+ */
+export type CourierAccount = Profile & { available: boolean; screenOn: boolean };
 
 /** What happened to a store's courier with an account: accepted, or the invite refused. */
 export type CourierLink = { slug: string; phone: string; state: "vinculado" | "recusado" };
@@ -100,7 +104,7 @@ export function signInCourier(state: Couriers, email: string): Couriers {
 /** Criar conta de entregador: creates the account (Disponível) and enters it. */
 export function signUpCourier(state: Couriers, form: Profile): Couriers | null {
   if (Object.keys(courierAccountErrors(form, state)).length > 0) return null;
-  const account: CourierAccount = { ...cleanProfile(form), available: true };
+  const account: CourierAccount = { ...cleanProfile(form), available: true, screenOn: false };
   return { ...state, accounts: [...state.accounts, account], session: account.email };
 }
 
@@ -342,6 +346,180 @@ export function linksAfterStoreSave(state: Couriers, slug: string, list: Courier
   };
 }
 
+// --- Pronto para retirar, Entregas e o aviso (Etapa 27) -----------------------------------
+
+export const TAKEN_BY_OTHER = "Outro entregador já pegou este pedido.";
+
+function isLinked(state: Couriers, catalog: Catalog, slug: string, phone: string) {
+  return inList(catalog, slug, phone) && linkOf(state, slug, phone)?.state === "vinculado";
+}
+
+/** Chamar quem? (tela 27): the couriers linked to the store that are Disponível now. */
+export function availableCouriersOf(state: Couriers, catalog: Catalog, slug: string): Courier[] {
+  return state.accounts
+    .filter((account) => account.available && isLinked(state, catalog, slug, account.phone))
+    .map((account) => ({ name: account.name, phone: account.phone }));
+}
+
+/** "Disponível agora" in the store's list (tela 39). */
+export function isAvailableNow(state: Couriers, catalog: Catalog, slug: string, phone: string) {
+  return availableCouriersOf(state, catalog, slug).some((one) => samePhone(one.phone, phone));
+}
+
+/** "Todos os disponíveis", or this courier by name. */
+export function wasCalled(order: Pick<Order, "called">, account: CourierAccount) {
+  const called = calledOf(order);
+  if (called === "todos") return true;
+  return called !== "ninguem" && samePhone(called.phone, account.phone);
+}
+
+/** The order of Pronto: the day it was placed and the time it was ready. */
+function readyKey(order: Order) {
+  return `${order.day} ${order.times.pronto ?? ""}`;
+}
+
+/** Peguei o pedido only counts in Pronto, called, at a linked store and Disponível. */
+export function canPickUp(
+  state: Couriers,
+  catalog: Catalog,
+  order: Order,
+  account: CourierAccount,
+) {
+  return (
+    order.status === "pronto" &&
+    account.available &&
+    isLinked(state, catalog, order.storeSlug, account.phone) &&
+    wasCalled(order, account)
+  );
+}
+
+/** Para pegar: what he was called for at his stores, the one ready longest first. */
+export function toPickUp(
+  state: Couriers,
+  catalog: Catalog,
+  orders: Order[],
+  account: CourierAccount,
+) {
+  return orders
+    .filter((order) => canPickUp(state, catalog, order, account))
+    .sort((a, b) => readyKey(a).localeCompare(readyKey(b)));
+}
+
+/** Comigo: on the way or arrived, with his phone. Indisponível still sees them. */
+export function withMe(orders: Order[], account: CourierAccount) {
+  return orders
+    .filter(
+      (order) =>
+        (order.status === "saiu" || order.status === "chegou") &&
+        order.courier !== null &&
+        samePhone(order.courier.phone, account.phone),
+    )
+    .sort((a, b) => Number(a.number) - Number(b.number));
+}
+
+/**
+ * Peguei o pedido: the order goes to Saiu para entrega with the account's name and phone;
+ * whoever takes it first keeps it. Returns the order, the message when another courier took it,
+ * or null when it cannot be taken.
+ */
+export function pickUp(
+  state: Couriers,
+  catalog: Catalog,
+  order: Order,
+  account: CourierAccount,
+  now: Date,
+): Order | typeof TAKEN_BY_OTHER | null {
+  if (canPickUp(state, catalog, order, account)) {
+    return moveOrder(order, "saiu", "entregador", now, {
+      courier: { name: account.name, phone: account.phone },
+    });
+  }
+  if (
+    order.status !== "pronto" &&
+    order.courier &&
+    !samePhone(order.courier.phone, account.phone)
+  ) {
+    return TAKEN_BY_OTHER;
+  }
+  return null;
+}
+
+/**
+ * Entrega (tela 59): an order he can take now, or one that is (or was) with him. Any other
+ * is "Entrega não encontrada".
+ */
+export function seesDelivery(
+  state: Couriers,
+  catalog: Catalog,
+  order: Order,
+  account: CourierAccount,
+) {
+  if (order.courier && samePhone(order.courier.phone, account.phone)) {
+    return order.status === "saiu" || order.status === "chegou" || order.status === "entregue";
+  }
+  return (
+    order.status === "pronto" &&
+    isLinked(state, catalog, order.storeSlug, account.phone) &&
+    wasCalled(order, account)
+  );
+}
+
+/**
+ * "Você ganha": the order's delivery fee. A free delivery gets the store's value per delivery
+ * in Etapa 29; until then nothing is shown for it (null).
+ */
+export function earnCents(order: Pick<Order, "deliveryCents">) {
+  return order.deliveryCents > 0 ? order.deliveryCents : null;
+}
+
+/** "Pix na entrega · cobrar R$ 41,70", or with cash "… cobrar R$ 41,70 e levar R$ 8,30 de troco". */
+export function chargeText(order: Order) {
+  const charge = chargeAtDelivery(order);
+  const change =
+    order.payment.method === "dinheiro" && order.payment.cashCents
+      ? (changeCents(charge, order.payment.cashCents) ?? 0)
+      : 0;
+  const text = `${paymentLabel[order.payment.method]} · cobrar ${formatBRL(charge)}`;
+  return change > 0 ? `${text} e levar ${formatBRL(change)} de troco` : text;
+}
+
+/** "Pronto há 3 min": the minutes since the order was ready (at least 1). */
+export function readyMinutes(order: Pick<Order, "day" | "times">, now: Date) {
+  const time = order.times.pronto;
+  if (!time || !/^\d{4}-\d{2}-\d{2}$/.test(order.day) || !/^\d{2}:\d{2}$/.test(time)) return 1;
+  const [year = 0, month = 1, day = 1] = order.day.split("-").map(Number);
+  const [hours = 0, minutes = 0] = time.split(":").map(Number);
+  const ready = new Date(year, month - 1, day, hours, minutes).getTime();
+  return Math.max(1, Math.floor((now.getTime() - ready) / 60_000));
+}
+
+/**
+ * Faixa de chamado (tela 58): the newest order to pick up that was not silenced, or null.
+ * The list comes from toPickUp (the one ready longest first).
+ */
+export function calledOrder(list: Order[], silenced: string[]) {
+  return [...list].reverse().find((order) => !silenced.includes(order.number)) ?? null;
+}
+
+/** The Disponível switch (tela 58): the app remembers the choice. */
+export function setAvailable(state: Couriers, available: boolean): Couriers {
+  return withAccount(state, (account) => ({ ...account, available }));
+}
+
+/** Manter a tela ligada (tela 64): starts off. */
+export function setScreenOn(state: Couriers, screenOn: boolean): Couriers {
+  return withAccount(state, (account) => ({ ...account, screenOn }));
+}
+
+function withAccount(state: Couriers, change: (account: CourierAccount) => CourierAccount) {
+  const current = courierAccountOf(state, state.session);
+  if (!current) return state;
+  return {
+    ...state,
+    accounts: state.accounts.map((account) => (account === current ? change(account) : account)),
+  };
+}
+
 // --- Guardado no aparelho ----------------------------------------------------------------
 
 type Loose<K extends string> = Partial<Record<K, unknown>>;
@@ -382,7 +560,11 @@ export function readCouriers(value: unknown, catalog: Catalog): Couriers | null 
     ) {
       continue;
     }
-    accounts.push({ ...cleanProfile(profile), available: one.available !== false });
+    accounts.push({
+      ...cleanProfile(profile),
+      available: one.available !== false,
+      screenOn: one.screenOn === true,
+    });
   }
   const links: CourierLink[] = [];
   for (const item of list(raw.links)) {

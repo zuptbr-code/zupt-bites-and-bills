@@ -51,6 +51,7 @@ import { Route as AdminFinanceiroComissoesRouteImport } from './routes/admin.fin
 import { Route as AdminFinanceiroLancamentosRouteImport } from './routes/admin.financeiro_.lancamentos'
 import { Route as AdminLojasLojaRouteImport } from './routes/admin.lojas_.$loja'
 import { Route as AdminPedidosNumeroRouteImport } from './routes/admin.pedidos_.$numero'
+import { Route as EntregadorEntregaNumeroRouteImport } from './routes/entregador.entrega.$numero'
 import { Route as EntregadorLojasProcurarRouteImport } from './routes/entregador.lojas_.procurar'
 import { Route as LojaSlugItemIdRouteImport } from './routes/loja.$slug_.$itemId'
 import { Route as LojaSlugSobreRouteImport } from './routes/loja.$slug_.sobre'
@@ -283,6 +284,11 @@ const AdminPedidosNumeroRoute = AdminPedidosNumeroRouteImport.update({
   path: '/admin/pedidos/$numero',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EntregadorEntregaNumeroRoute = EntregadorEntregaNumeroRouteImport.update({
+  id: '/entregador/entrega/$numero',
+  path: '/entregador/entrega/$numero',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EntregadorLojasProcurarRoute = EntregadorLojasProcurarRouteImport.update({
   id: '/entregador/lojas_/procurar',
   path: '/entregador/lojas/procurar',
@@ -423,6 +429,7 @@ export interface FileRoutesByFullPath {
   '/admin/financeiro/lancamentos': typeof AdminFinanceiroLancamentosRoute
   '/admin/lojas/$loja': typeof AdminLojasLojaRoute
   '/admin/pedidos/$numero': typeof AdminPedidosNumeroRoute
+  '/entregador/entrega/$numero': typeof EntregadorEntregaNumeroRoute
   '/entregador/lojas/procurar': typeof EntregadorLojasProcurarRoute
   '/loja/$slug/$itemId': typeof LojaSlugItemIdRoute
   '/loja/$slug/sobre': typeof LojaSlugSobreRoute
@@ -486,6 +493,7 @@ export interface FileRoutesByTo {
   '/admin/financeiro/lancamentos': typeof AdminFinanceiroLancamentosRoute
   '/admin/lojas/$loja': typeof AdminLojasLojaRoute
   '/admin/pedidos/$numero': typeof AdminPedidosNumeroRoute
+  '/entregador/entrega/$numero': typeof EntregadorEntregaNumeroRoute
   '/entregador/lojas/procurar': typeof EntregadorLojasProcurarRoute
   '/loja/$slug/$itemId': typeof LojaSlugItemIdRoute
   '/loja/$slug/sobre': typeof LojaSlugSobreRoute
@@ -550,6 +558,7 @@ export interface FileRoutesById {
   '/admin/financeiro_/lancamentos': typeof AdminFinanceiroLancamentosRoute
   '/admin/lojas_/$loja': typeof AdminLojasLojaRoute
   '/admin/pedidos_/$numero': typeof AdminPedidosNumeroRoute
+  '/entregador/entrega/$numero': typeof EntregadorEntregaNumeroRoute
   '/entregador/lojas_/procurar': typeof EntregadorLojasProcurarRoute
   '/loja/$slug_/$itemId': typeof LojaSlugItemIdRoute
   '/loja/$slug_/sobre': typeof LojaSlugSobreRoute
@@ -615,6 +624,7 @@ export interface FileRouteTypes {
     | '/admin/financeiro/lancamentos'
     | '/admin/lojas/$loja'
     | '/admin/pedidos/$numero'
+    | '/entregador/entrega/$numero'
     | '/entregador/lojas/procurar'
     | '/loja/$slug/$itemId'
     | '/loja/$slug/sobre'
@@ -678,6 +688,7 @@ export interface FileRouteTypes {
     | '/admin/financeiro/lancamentos'
     | '/admin/lojas/$loja'
     | '/admin/pedidos/$numero'
+    | '/entregador/entrega/$numero'
     | '/entregador/lojas/procurar'
     | '/loja/$slug/$itemId'
     | '/loja/$slug/sobre'
@@ -741,6 +752,7 @@ export interface FileRouteTypes {
     | '/admin/financeiro_/lancamentos'
     | '/admin/lojas_/$loja'
     | '/admin/pedidos_/$numero'
+    | '/entregador/entrega/$numero'
     | '/entregador/lojas_/procurar'
     | '/loja/$slug_/$itemId'
     | '/loja/$slug_/sobre'
@@ -805,6 +817,7 @@ export interface RootRouteChildren {
   AdminFinanceiroLancamentosRoute: typeof AdminFinanceiroLancamentosRoute
   AdminLojasLojaRoute: typeof AdminLojasLojaRoute
   AdminPedidosNumeroRoute: typeof AdminPedidosNumeroRoute
+  EntregadorEntregaNumeroRoute: typeof EntregadorEntregaNumeroRoute
   EntregadorLojasProcurarRoute: typeof EntregadorLojasProcurarRoute
   LojaSlugItemIdRoute: typeof LojaSlugItemIdRoute
   LojaSlugSobreRoute: typeof LojaSlugSobreRoute
@@ -1122,6 +1135,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPedidosNumeroRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/entregador/entrega/$numero': {
+      id: '/entregador/entrega/$numero'
+      path: '/entregador/entrega/$numero'
+      fullPath: '/entregador/entrega/$numero'
+      preLoaderRoute: typeof EntregadorEntregaNumeroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/entregador/lojas_/procurar': {
       id: '/entregador/lojas_/procurar'
       path: '/entregador/lojas/procurar'
@@ -1301,6 +1321,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminFinanceiroLancamentosRoute: AdminFinanceiroLancamentosRoute,
   AdminLojasLojaRoute: AdminLojasLojaRoute,
   AdminPedidosNumeroRoute: AdminPedidosNumeroRoute,
+  EntregadorEntregaNumeroRoute: EntregadorEntregaNumeroRoute,
   EntregadorLojasProcurarRoute: EntregadorLojasProcurarRoute,
   LojaSlugItemIdRoute: LojaSlugItemIdRoute,
   LojaSlugSobreRoute: LojaSlugSobreRoute,

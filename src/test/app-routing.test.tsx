@@ -137,6 +137,10 @@ describe("App routing", () => {
       router.matchRoutes(path, search).at(-1);
     expect(match("/entregador")?.routeId).toBe("/entregador/");
     expect(match("/entregador/lojas/procurar")?.routeId).toBe("/entregador/lojas_/procurar");
+    expect(match("/entregador/entrega/1043")?.routeId).toBe("/entregador/entrega/$numero");
+    expect((match("/entregador", { aba: "comigo" })?.search as { aba?: string }).aba).toBe(
+      "comigo",
+    );
     expect(
       (match("/entregador/entrar", { volta: "/entregador/conta" })?.search as { volta?: string })
         .volta,
@@ -183,7 +187,7 @@ describe("App routing", () => {
     expect(match({ mes: "2026-13", filtro: "nada" })?.search).toEqual({});
   });
 
-  it("opens every one of the 61 screens of the plan so far (seções 5, 14 and 15)", () => {
+  it("opens every one of the 62 screens of the plan so far (seções 5, 14 and 15)", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     const screens = [
       "/",
@@ -247,10 +251,11 @@ describe("App routing", () => {
       "/entregador/lojas",
       "/entregador/lojas/procurar",
       "/entregador/conta",
+      "/entregador/entrega/1043",
     ];
-    expect(screens).toHaveLength(61);
+    expect(screens).toHaveLength(62);
     const ids = screens.map((path) => router.matchRoutes(path).at(-1)?.routeId);
     expect(ids.filter((id) => !id || id === "__root__")).toEqual([]);
-    expect(new Set(ids).size).toBe(61);
+    expect(new Set(ids).size).toBe(62);
   });
 });

@@ -32,7 +32,13 @@ import {
   storeFormOf,
   type StoreForm,
 } from "@/lib/catalog";
-import { courierStatus, samePhone, storeRequestsOf, type CourierStatus } from "@/lib/courier";
+import {
+  courierStatus,
+  isAvailableNow,
+  samePhone,
+  storeRequestsOf,
+  type CourierStatus,
+} from "@/lib/courier";
 import { pageHead } from "@/lib/head";
 import { formatPhone } from "@/lib/validation";
 import type { Courier } from "@/lib/orders";
@@ -68,7 +74,8 @@ const statusClass: Record<CourierStatus, string> = {
 };
 
 function DeliveryForm({ store, couriers: startCouriers }: { store: Store; couriers: Courier[] }) {
-  const { saveStore, notify, courierApp, approveCourierRequest, refuseCourierRequest } = useApp();
+  const { saveStore, notify, courierApp, catalog, approveCourierRequest, refuseCourierRequest } =
+    useApp();
   const [removing, setRemoving] = useState<number | null>(null);
   const requests = storeRequestsOf(courierApp, store.slug);
   const navigate = useNavigate();
@@ -206,10 +213,18 @@ function DeliveryForm({ store, couriers: startCouriers }: { store: Store; courie
                   <span className="min-w-0 leading-snug">
                     <span className="block truncate text-[17px] font-semibold">{one.name}</span>
                     <span className="block text-[15px] text-muted-foreground">{one.phone}</span>
-                    <span
-                      className={`mt-1 inline-flex rounded-full px-2.5 py-0.5 text-sm font-bold ${statusClass[status]}`}
-                    >
-                      {status}
+                    <span className="mt-1 flex flex-wrap gap-1.5">
+                      <span
+                        className={`inline-flex rounded-full px-2.5 py-0.5 text-sm font-bold ${statusClass[status]}`}
+                      >
+                        {status}
+                      </span>
+                      {status === "No app" &&
+                        isAvailableNow(courierApp, catalog, store.slug, one.phone) && (
+                          <span className="inline-flex rounded-full bg-tint-mint px-2.5 py-0.5 text-sm font-bold text-brand">
+                            Disponível agora
+                          </span>
+                        )}
                     </span>
                   </span>
                   <button

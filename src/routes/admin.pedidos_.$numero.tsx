@@ -35,7 +35,7 @@ import { formatBRL, formatFee, paymentLabel } from "@/lib/cart";
 import { getItem, getStore } from "@/lib/catalog";
 import { messagesOf } from "@/lib/chat";
 import { pageHead } from "@/lib/head";
-import { statusName, type Order } from "@/lib/orders";
+import { calledLabel, pickedLabel, statusName, type Order } from "@/lib/orders";
 import { ZUPT_PERCENT } from "@/lib/sales";
 
 export const Route = createFileRoute("/admin/pedidos_/$numero")({
@@ -275,10 +275,17 @@ function AdminOrder({ numero }: { numero: string }) {
             </dl>
           </section>
 
-          {order.courier && (
+          {(order.courier || order.called) && (
             <section className={`order-7 ${card}`}>
               <h2 className={sectionTitle}>Entregador</h2>
-              <p className="mt-0.5 text-base">{order.courier.name}</p>
+              {order.courier && <p className="mt-0.5 text-base">{order.courier.name}</p>}
+              {/* Etapa 27: who the store called when the order was ready, and who took it. */}
+              {order.called && (
+                <p className="mt-0.5 text-[15px] text-muted-foreground">{calledLabel(order)}</p>
+              )}
+              {pickedLabel(order) && (
+                <p className="mt-0.5 text-[15px] text-muted-foreground">{pickedLabel(order)}</p>
+              )}
             </section>
           )}
 

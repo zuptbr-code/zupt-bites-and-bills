@@ -1,6 +1,6 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ChevronRight, Download, FileText, LogOut, Mail, Phone, Shield, User } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { appDialogClass, appQuietButtonClass, useApp } from "@/components/AppProvider";
 import {
@@ -10,6 +10,7 @@ import {
   courierMainButton,
 } from "@/components/Courier";
 import { TextField } from "@/components/Field";
+import { OnOff } from "@/components/Panel";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import {
   AlertDialog,
@@ -20,6 +21,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { canKeepScreenOn } from "@/components/useCourierAlert";
 import { useInstallApp } from "@/hooks/use-install-app";
 import { COURIER_PHONE_HINT, courierAccountErrors, type CourierAccount } from "@/lib/courier";
 import { pageHead } from "@/lib/head";
@@ -30,7 +32,7 @@ export const Route = createFileRoute("/entregador/conta")({
   component: CourierAccountPage,
 });
 
-/** Tela 64 — Conta (entregador), Etapa 26. Manter a tela ligada and Sua nota come later. */
+/** Tela 64 — Conta (entregador), Etapas 26 and 27. Sua nota comes in Etapa 30. */
 function CourierAccountPage() {
   const { ready, courierAccount } = useApp();
   if (!ready) return <CourierLoading />;
@@ -68,9 +70,13 @@ function AccountForm({ start }: { start: CourierAccount }) {
     saveCourierAccount,
     courierSignOut,
     deleteCourierAccount,
+    setCourierScreenOn,
     notify,
   } = useApp();
   const { installed, install } = useInstallApp();
+  // Manter a tela ligada only shows where the phone allows it (read after the page opens).
+  const [screenOnWorks, setScreenOnWorks] = useState(false);
+  useEffect(() => setScreenOnWorks(canKeepScreenOn()), []);
   const navigate = useNavigate();
   const [form, setForm] = useState<Profile>({
     name: start.name,
@@ -135,6 +141,23 @@ function AccountForm({ start }: { start: CourierAccount }) {
       </form>
 
       <ul className="mt-6 divide-y divide-border px-5">
+        {screenOnWorks && (
+          <Row>
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3.5 py-3">
+              <span className="min-w-0 leading-snug">
+                <span className="block text-[17px] font-semibold">Manter a tela ligada</span>
+                <span className="block text-[15px] text-muted-foreground">
+                  Enquanto você está Disponível e com o app aberto
+                </span>
+              </span>
+              <OnOff
+                on={courierAccount?.screenOn ?? false}
+                label="Manter a tela ligada"
+                onChange={setCourierScreenOn}
+              />
+            </div>
+          </Row>
+        )}
         {!installed && (
           <Row>
             <button

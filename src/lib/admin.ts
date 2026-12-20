@@ -111,7 +111,14 @@ export function storesIn(catalog: Catalog, filter: StoreFilter): Store[] {
     : catalog.stores.filter((store) => store.status === filter);
 }
 
-const inProgress: OrderStatus[] = ["aguardando", "aceito", "preparando", "saiu", "chegou"];
+const inProgress: OrderStatus[] = [
+  "aguardando",
+  "aceito",
+  "preparando",
+  "pronto",
+  "saiu",
+  "chegou",
+];
 
 /** The numbers of the Início do dono (tela 40). */
 export function ownerSummary(catalog: Catalog, orders: Order[]) {

@@ -34,7 +34,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 24    | Impressora térmica                  | feita e publicada em 20/12/2026 |
 | 25    | Revisão final 3                     | feita e publicada em 20/12/2026 |
 | 26    | Conta do entregador e lojas         | feita e publicada em 20/12/2026 |
-| 27    | Pronto para retirar                 | a fazer                         |
+| 27    | Pronto para retirar                 | feita e publicada em 20/12/2026 |
 | 28    | Entrega na rua                      | a fazer                         |
 | 29    | Ganhos e pagamentos                 | a fazer                         |
 | 30    | Avaliações                          | a fazer                         |
@@ -513,13 +513,21 @@ Antes de cada uma, ler a seção 15 da fonte da verdade (que manda a partir da E
 
 ## Etapa 27 — Pronto para retirar
 
-- [ ] 27.1 Etapa nova Pronto para retirar e a tabela nova de quem muda o pedido (seção 15.8), com o horário do Pronto
-- [ ] 27.2 Pedido da loja: Pronto para retirar com "Chamar quem?", Chamado, Chamar de novo, Saiu para entrega e "[nome] pegou o pedido às …"
-- [ ] 27.3 Quadro da loja (Pronto na coluna Em preparo, "Esperando o entregador"), acompanhamento do cliente (mensagem do Pronto, sem aviso novo) e Painel da Zupt (Em andamento e Pedido)
-- [ ] 27.4 Entregas: Disponível, Para pegar e Comigo, cartões, Peguei o pedido (quem pega primeiro leva; "Outro entregador já pegou este pedido.")
-- [ ] 27.5 Aviso: faixa para ativar, toque a cada 10 segundos, vibração onde o celular deixa, faixa do chamado, Silenciar e o número no título da aba; Manter a tela ligada na Conta
-- [ ] 27.6 Tela 39 com "Disponível agora"
-- [ ] Testes e build passando; telas conferidas no celular, no app instalado e no computador
+- [x] 27.1 Etapa nova Pronto para retirar e a tabela nova de quem muda o pedido (seção 15.8), com o horário do Pronto
+- [x] 27.2 Pedido da loja: Pronto para retirar com "Chamar quem?", Chamado, Chamar de novo, Saiu para entrega e "[nome] pegou o pedido às …"
+- [x] 27.3 Quadro da loja (Pronto na coluna Em preparo, "Esperando o entregador"), acompanhamento do cliente (mensagem do Pronto, sem aviso novo) e Painel da Zupt (Em andamento e Pedido)
+- [x] 27.4 Entregas: Disponível, Para pegar e Comigo, cartões, Peguei o pedido (quem pega primeiro leva; "Outro entregador já pegou este pedido.")
+- [x] 27.5 Aviso: faixa para ativar, toque a cada 10 segundos, vibração onde o celular deixa, faixa do chamado, Silenciar e o número no título da aba; Manter a tela ligada na Conta
+- [x] 27.6 Tela 39 com "Disponível agora"
+- [x] Testes e build passando; telas conferidas no celular, no app instalado e no computador
+
+**Como testar (no celular ou no computador):**
+
+1. No app, toque em **Recomeçar com os dados de exemplo** (Perfil).
+2. Numa aba, entre no app do entregador (`entregador@exemplo.com`). Toque em qualquer lugar para ativar o aviso de entrega. Em **Comigo** está o pedido 1042, que saiu com o Rafael.
+3. Noutra aba, entre no Painel da loja (`loja@exemplo.com`) → Cantina da Nona → Em preparo → o pedido 1040 → **Pronto para retirar** → escolha quem chamar → Confirmar.
+4. Volte à aba do entregador: o celular toca a cada 10 segundos, aparece "Pedido pronto na Cantina da Nona" e o título da aba ganha "(1)". Toque em **Silenciar** ou em **Peguei o pedido**.
+5. Na aba da loja, o pedido mostra "Rafael pegou o pedido às …". Desligue o **Disponível** no app do entregador e veja que ele some do "Chamar quem?" e da tela Entrega e entregadores.
 
 ## Etapa 28 — Entrega na rua
 
@@ -592,7 +600,8 @@ Toda a lista acima foi conferida de novo na Etapa 25 (revisão final 3), em 20/1
 A partir da Etapa 26, também (versão 5 da fonte da verdade):
 
 - [x] As quatro áreas separadas: entrar ou sair de uma não mexe nas outras (F14 e F28) — conferido na Etapa 26
-- [x] A loja continua podendo fazer todas as etapas do pedido sozinha, para entregador sem app (F2) — conferido na Etapa 26
+- [x] A loja continua podendo fazer todas as etapas do pedido sozinha, para entregador sem app (F2) — conferido na Etapa 26 e de novo na Etapa 27 (agora passando pelo Pronto para retirar)
+- [x] As 4 bolinhas e o "Chega às" do acompanhamento do cliente iguais com o Pronto para retirar, sem aviso novo — conferido na Etapa 27
 
 ## Pendências do dono
 
@@ -995,3 +1004,13 @@ A partir da Etapa 26, também (versão 5 da fonte da verdade):
   - o aviso "A loja ainda vai te pagar R$ …" (Sair da loja), o "Você ainda tem R$ … a receber" (Excluir minha conta) e o "Ainda falta pagar R$ …" (Remover) entram com os ganhos, na Etapa 29: antes disso não há valor para avisar;
   - na tela 39, Aprovar vale na hora; Remover e Adicionar entregador valem quando a loja toca em Salvar, como antes;
   - ao trocar nome ou celular na Conta, as lojas vinculadas recebem o nome e o celular novos; um convite feito para o celular antigo deixa de valer, porque o elo é o celular.
+- 20/12/2026 — Etapa 27 feita na branch `etapa-27` e publicada na `main`:
+  - etapa nova Pronto para retirar (entre Preparando e Saiu para entrega), com "Chamar quem?", Chamar de novo e "[nome] pegou o pedido às …" no Pedido da loja; "Esperando o entregador" no quadro; mensagem do Pronto no acompanhamento do cliente; Em andamento e Pedido no Painel da Zupt;
+  - app do entregador: Disponível, Para pegar e Comigo, Peguei o pedido, tela nova Entrega (tela 59), aviso a cada 10 segundos com vibração, faixa do chamado, Silenciar, número no título da aba e Manter a tela ligada na Conta; "Disponível agora" na tela 39;
+  - 291 testes automáticos passando e build passando; conferência no navegador: 95 de 95 itens (celular de 360 e 320 px, app instalado, painéis em 1366 e 1920 px, duas abas ao mesmo tempo); os roteiros das Etapas 10 a 26 rodaram de novo e passaram (os que levavam um pedido de Preparando direto para Saiu para entrega agora passam pelo Pronto para retirar, que é a mudança aprovada).
+- Decisões da Etapa 27 (dentro do que o plano pede):
+  - o bairro do cliente nos cartões e na tela Entrega entra na Etapa 28, quando o pedido passa a guardar o endereço completo (hoje o pedido guarda só rua e número);
+  - "Você ganha" mostra a taxa de entrega do pedido; com entrega grátis, o valor por entrega da loja entra com os ganhos, na Etapa 29, e até lá a linha não aparece;
+  - a faixa de chamado e o Silenciar aparecem em todas as telas do app do entregador, porque o aviso toca em qualquer uma delas;
+  - o aviso da loja e o do entregador passam a ser ativados pelo toque terminado (e não pelo começo do toque), para a faixa que some não tirar o botão de baixo do dedo;
+  - Chamar de novo para o mesmo pedido não toca de novo depois do Silenciar: o som volta só com outro pedido chamado.

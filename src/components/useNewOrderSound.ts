@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 
 import { useApp } from "@/components/AppProvider";
 import {
@@ -34,7 +34,7 @@ function subscribe(listener: () => void) {
 }
 
 /** The first touch on the panel turns the sound on (the browser needs it). */
-function unlockSound() {
+export function unlockSound() {
   const AudioClass =
     window.AudioContext ??
     (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -48,7 +48,7 @@ function unlockSound() {
 }
 
 /** A short warning made by the app itself (two notes, no music file). */
-function ring() {
+export function ring() {
   lastRing = Date.now();
   const context = audio;
   if (!context) return;
@@ -66,6 +66,65 @@ function ring() {
     oscillator.start(at);
     oscillator.stop(at + 0.2);
   });
+}
+
+/** Whether there was already a touch in this tab (also used by the courier app, Etapa 27). */
+export function useSoundUnlocked() {
+  return useSyncExternalStore(
+    subscribe,
+    () => live.unlocked,
+    () => serverLive.unlocked,
+  );
+}
+
+/** Rings every 10 seconds while `ringing`; moving between screens keeps the same beat. */
+export function useRingEvery(ringing: boolean, extra?: () => void) {
+  const latest = useRef(extra);
+  latest.current = extra;
+  useEffect(() => {
+    if (!ringing) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const next = () => {
+      ring();
+      latest.current?.();
+      timer = setTimeout(next, RING_EVERY_MS);
+    };
+    timer = setTimeout(next, Math.max(0, lastRing + RING_EVERY_MS - Date.now()));
+    return () => clearTimeout(timer);
+  }, [ringing]);
+}
+
+/**
+ * Any touch or key turns the sound on, until it is on. It listens to the finished tap (click),
+ * so the banner that goes away does not move the button under the finger mid-tap.
+ */
+export function useUnlockOnTouch(unlocked: boolean) {
+  useEffect(() => {
+    if (unlocked) return;
+    window.addEventListener("click", unlockSound, true);
+    window.addEventListener("keydown", unlockSound, true);
+    return () => {
+      window.removeEventListener("click", unlockSound, true);
+      window.removeEventListener("keydown", unlockSound, true);
+    };
+  }, [unlocked]);
+}
+
+/** Puts "(2) " in front of the tab title while `count` is above 0. */
+export function useTitleCount(count: number) {
+  useEffect(() => {
+    const apply = () => {
+      const title = titleWithCount(document.title, count);
+      if (title !== document.title) document.title = title;
+    };
+    apply();
+    const observer = new MutationObserver(apply);
+    observer.observe(document.head, { childList: true, subtree: true, characterData: true });
+    return () => {
+      observer.disconnect();
+      document.title = titleWithCount(document.title, 0);
+    };
+  }, [count]);
 }
 
 /** What the Pedidos screen shows: the banner to turn the sound on and Silenciar. */
@@ -95,43 +154,10 @@ export function useSoundState(store: Store | undefined) {
  */
 export function useNewOrderSound(store: Store | undefined) {
   const { waiting, unlocked, ringing } = useSoundState(store);
-  const count = waiting.length;
-
   // Any touch or key on the panel turns the sound on.
-  useEffect(() => {
-    if (unlocked) return;
-    window.addEventListener("pointerdown", unlockSound, true);
-    window.addEventListener("keydown", unlockSound, true);
-    return () => {
-      window.removeEventListener("pointerdown", unlockSound, true);
-      window.removeEventListener("keydown", unlockSound, true);
-    };
-  }, [unlocked]);
-
+  useUnlockOnTouch(unlocked);
   // Every 10 seconds; moving between the store's screens keeps the same beat.
-  useEffect(() => {
-    if (!ringing) return;
-    let timer: ReturnType<typeof setTimeout>;
-    const next = () => {
-      ring();
-      timer = setTimeout(next, RING_EVERY_MS);
-    };
-    timer = setTimeout(next, Math.max(0, lastRing + RING_EVERY_MS - Date.now()));
-    return () => clearTimeout(timer);
-  }, [ringing]);
-
+  useRingEvery(ringing);
   // "(2) Pedidos da loja": the router writes the title on each screen, so it is put back.
-  useEffect(() => {
-    const apply = () => {
-      const title = titleWithCount(document.title, count);
-      if (title !== document.title) document.title = title;
-    };
-    apply();
-    const observer = new MutationObserver(apply);
-    observer.observe(document.head, { childList: true, subtree: true, characterData: true });
-    return () => {
-      observer.disconnect();
-      document.title = titleWithCount(document.title, 0);
-    };
-  }, [count]);
+  useTitleCount(waiting.length);
 }

@@ -1,8 +1,10 @@
 import { Link, Navigate } from "@tanstack/react-router";
-import { Package, Store, User, type LucideIcon } from "lucide-react";
+import { Bell, Package, Store, User, Volume2, VolumeX, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { useApp } from "@/components/AppProvider";
+import { useCourierAlert, useCourierAlertState } from "@/components/useCourierAlert";
+import { getStore } from "@/lib/catalog";
 import { invitesOf } from "@/lib/courier";
 
 // O app do entregador (fonte da verdade, seções 15.4 e 15.7): a coluna de celular, com a
@@ -30,6 +32,8 @@ export function CourierSignIn({ back }: { back: string }) {
 }
 
 export function CourierFrame({ active, children }: { active: Tab; children: ReactNode }) {
+  // Etapa 27: the aviso de entrega rings on any screen of the courier app.
+  useCourierAlert();
   return (
     <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-32">
       {children}
@@ -123,3 +127,54 @@ export const courierMainButton =
   "flex h-[58px] w-full items-center justify-center rounded-full bg-primary text-[17px] font-bold text-primary-foreground";
 export const courierQuietButton =
   "flex h-12 items-center justify-center rounded-full border border-border bg-card px-5 text-base font-bold";
+
+/**
+ * O aviso de entrega (Etapa 27): the banner that turns it on (the phone only plays after a
+ * touch) and the faixa de chamado with Ver and Silenciar. Each screen puts it under its top.
+ */
+export function CourierAlerts() {
+  const alert = useCourierAlertState();
+  const store = alert.call ? getStore(alert.call.storeSlug) : undefined;
+  if (!alert.banner && !alert.call) return null;
+  return (
+    <div className="space-y-3 px-5 pb-3">
+      {alert.banner && (
+        <button
+          type="button"
+          onClick={alert.unlock}
+          className="flex w-full items-center gap-3 rounded-3xl bg-tint-cream p-4 text-left text-base font-semibold"
+        >
+          <Volume2 className="size-6 shrink-0 text-brand" strokeWidth={2} />
+          Toque para ativar o aviso de entrega
+        </button>
+      )}
+      {alert.call && (
+        <div role="status" className="rounded-3xl bg-tint-cream p-4">
+          <p className="flex items-center gap-3 text-[17px] font-bold">
+            <Bell className="size-6 shrink-0 text-brand" strokeWidth={2} />
+            Pedido pronto na {store?.name ?? "loja"}
+          </p>
+          <div className="mt-3 flex gap-2">
+            <Link
+              to="/entregador"
+              search={{ aba: "pegar" }}
+              className="flex h-12 flex-1 items-center justify-center rounded-full bg-primary text-base font-bold text-primary-foreground"
+            >
+              Ver
+            </Link>
+            {alert.ringing && (
+              <button
+                type="button"
+                onClick={alert.silence}
+                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-secondary text-base font-bold text-secondary-foreground"
+              >
+                <VolumeX className="size-5" strokeWidth={2} />
+                Silenciar
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

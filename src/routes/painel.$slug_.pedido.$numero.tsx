@@ -32,13 +32,17 @@ import { changeCents, formatBRL, formatFee, paymentLabel } from "@/lib/cart";
 import { newMessagesText } from "@/lib/chat";
 import { pageHead } from "@/lib/head";
 import {
+  calledLabel,
   chargeAtDelivery,
+  pickedLabel,
   refusalReasons,
   statusName,
   tabOf,
+  type Called,
   type OrderStatus,
 } from "@/lib/orders";
 import { couriersOf, getItem, getStore } from "@/lib/catalog";
+import { availableCouriersOf, samePhone } from "@/lib/courier";
 
 export const Route = createFileRoute("/painel/$slug_/pedido/$numero")({
   // The store is looked up on the screen: stores made in this tab only exist there.
@@ -60,7 +64,8 @@ export const Route = createFileRoute("/painel/$slug_/pedido/$numero")({
 const nextAction: Partial<Record<OrderStatus, { to: OrderStatus; name: string }>> = {
   aguardando: { to: "aceito", name: "Aceitar" },
   aceito: { to: "preparando", name: "Começar a preparar" },
-  preparando: { to: "saiu", name: "Saiu para entrega" },
+  preparando: { to: "pronto", name: "Pronto para retirar" },
+  pronto: { to: "saiu", name: "Saiu para entrega" },
   saiu: { to: "chegou", name: "Entregador chegou" },
   chegou: { to: "entregue", name: "Confirmar entrega" },
 };
@@ -71,11 +76,24 @@ const confirmButton = `${appMainButtonClass} w-full disabled:bg-muted disabled:t
 
 function StoreOrderPage() {
   const { slug, numero } = Route.useLoaderData();
-  const { ready, moveOrder, storeSignedIn, catalog, unseenMessages, panelStore } = useApp();
+  const {
+    ready,
+    moveOrder,
+    callOrder,
+    storeSignedIn,
+    catalog,
+    courierApp,
+    unseenMessages,
+    panelStore,
+  } = useApp();
   const order = useOrder(numero);
   const unseen = unseenMessages(numero, "loja");
   const couriers = couriersOf(slug, catalog);
-  const [dialog, setDialog] = useState<"recusar" | "saiu" | "entregue" | "ligar" | null>(null);
+  const [dialog, setDialog] = useState<"recusar" | "chamar" | "saiu" | "entregue" | "ligar" | null>(
+    null,
+  );
+  // Chamar quem? (Etapa 27): "todos" or the phone of one courier.
+  const [callChoice, setCallChoice] = useState("todos");
   const [reason, setReason] = useState<string | null>(null);
   const [otherReason, setOtherReason] = useState("");
   const [courierName, setCourierName] = useState(couriers[0]?.name ?? "");
@@ -110,9 +128,27 @@ function StoreOrderPage() {
   };
   const refusal = reason === "Outro motivo" ? otherReason.trim() : reason;
   const customerName = order.customer?.name ?? "Cliente";
+  const available = availableCouriersOf(courierApp, catalog, slug);
+  const picked = pickedLabel(order);
+
+  const openCall = () => {
+    setCallChoice("todos");
+    setDialog("chamar");
+  };
+
+  const confirmCall = () => {
+    const one = available.find((courier) => samePhone(courier.phone, callChoice));
+    const called: Called = available.length === 0 ? "ninguem" : (one ?? "todos");
+    const done =
+      order.status === "pronto"
+        ? callOrder(numero, called)
+        : moveOrder(numero, "pronto", { called });
+    if (done) setDialog(null);
+  };
 
   const openAction = () => {
     if (!action) return;
+    if (action.to === "pronto") return openCall();
     if (action.to === "saiu") {
       setCourierName(couriers[0]?.name ?? "");
       return setDialog("saiu");
@@ -299,6 +335,25 @@ function StoreOrderPage() {
                 {finalText[order.status]}
               </p>
             )}
+            {order.status === "pronto" && (
+              <section className="mt-4 rounded-3xl bg-tint-cream p-[18px]">
+                <p role="status" className="text-base font-semibold">
+                  {calledLabel(order)}
+                </p>
+                <button
+                  type="button"
+                  onClick={openCall}
+                  className="mt-3 flex h-12 w-full items-center justify-center rounded-full border-2 border-border bg-card text-base font-bold"
+                >
+                  Chamar de novo
+                </button>
+              </section>
+            )}
+            {picked && (
+              <p className="mt-4 rounded-3xl bg-background p-[18px] text-base font-semibold">
+                {picked}
+              </p>
+            )}
           </div>
           <div className="order-10">
             {action && (
@@ -415,6 +470,42 @@ function StoreOrderPage() {
               }}
               className={confirmButton}
             >
+              Confirmar
+            </button>
+            <AlertDialogCancel className={appQuietButtonClass}>Voltar</AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={dialog === "chamar"} onOpenChange={(open) => !open && setDialog(null)}>
+        <AlertDialogContent className={appDialogClass}>
+          <AlertDialogHeader className="space-y-2 text-left">
+            <AlertDialogTitle className="text-[22px] font-bold">Chamar quem?</AlertDialogTitle>
+            <AlertDialogDescription className="text-base text-muted-foreground">
+              {available.length === 0
+                ? "Nenhum entregador disponível no app agora."
+                : "Quem você chamar recebe o aviso no app."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          {available.length > 0 && (
+            <div role="radiogroup" aria-label="Chamar" className="space-y-2">
+              {[{ name: "Todos os disponíveis", phone: "todos" }, ...available].map((one) => (
+                <button
+                  key={one.phone}
+                  type="button"
+                  role="radio"
+                  aria-checked={callChoice === one.phone}
+                  onClick={() => setCallChoice(one.phone)}
+                  className="flex h-12 w-full items-center gap-3 text-left text-base font-semibold"
+                >
+                  <ChoiceDot chosen={callChoice === one.phone} />
+                  {one.name}
+                </button>
+              ))}
+            </div>
+          )}
+          <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
+            <button type="button" onClick={confirmCall} className={confirmButton}>
               Confirmar
             </button>
             <AlertDialogCancel className={appQuietButtonClass}>Voltar</AlertDialogCancel>

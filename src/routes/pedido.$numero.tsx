@@ -55,6 +55,8 @@ const trackSteps: Record<OrderStatus, OrderStep> = {
   aguardando: "aguardando",
   aceito: "aceito",
   preparando: "preparando",
+  // Etapa 27: Pronto para retirar keeps the same 4 dots, still on Preparando.
+  pronto: "preparando",
   saiu: "saiu",
   chegou: "entregue",
   entregue: "entregue",
@@ -99,6 +101,7 @@ function OrderPage() {
     aguardando: `${storeName} vai confirmar o seu pedido.`,
     aceito: `${storeName} aceitou o seu pedido.`,
     preparando: `${storeName} está preparando o seu pedido.`,
+    pronto: "O pedido está pronto. O entregador vai buscar.",
     saiu: `${courier ?? "O entregador"} saiu da loja com o seu pedido.`,
     chegou: "Diga o código de entrega para receber o pedido.",
     recusado: `${storeName} não pôde aceitar o seu pedido.`,

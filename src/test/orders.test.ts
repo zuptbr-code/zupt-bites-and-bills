@@ -4,6 +4,9 @@ import { moveStoreStatus } from "@/lib/admin";
 import { addFriend, noSplit, replaceCart, setFriendPaid, setFriendUnits } from "@/lib/cart";
 import {
   addMinutes,
+  callAgain,
+  calledLabel,
+  calledOf,
   canMove,
   chargeAtDelivery,
   isActive,
@@ -19,6 +22,7 @@ import {
   refusalReasons,
   tabOf,
   orderTitle,
+  pickedLabel,
   storeMoves,
   type Order,
   type PanelTabId,
@@ -54,7 +58,7 @@ describe("order steps (fonte da verdade, seção 8)", () => {
   it("allows only the moves of the table", () => {
     const allowed = orderStatuses.flatMap((from) =>
       orderStatuses.flatMap((to) =>
-        (["loja", "cliente"] as const)
+        (["loja", "cliente", "entregador"] as const)
           .filter((by) => canMove(from, to, by))
           .map((by) => `${from}>${to}:${by}`),
       ),
@@ -64,9 +68,14 @@ describe("order steps (fonte da verdade, seção 8)", () => {
       "aguardando>recusado:loja",
       "aguardando>cancelado:cliente",
       "aceito>preparando:loja",
-      "preparando>saiu:loja",
+      // Etapa 27 (seção 15.8): Pronto para retirar, and the courier moves his own order.
+      "preparando>pronto:loja",
+      "pronto>saiu:loja",
+      "pronto>saiu:entregador",
       "saiu>chegou:loja",
+      "saiu>chegou:entregador",
       "chegou>entregue:loja",
+      "chegou>entregue:entregador",
     ]);
   });
 
@@ -98,8 +107,11 @@ describe("order steps (fonte da verdade, seção 8)", () => {
     order = moveOrder(order, "aceito", "loja", at("20:07"), { minutes: 25 });
     expect(order?.arrival).toBe("20:32");
     order = order && moveOrder(order, "preparando", "loja", at("20:10"));
+    order = order && moveOrder(order, "pronto", "loja", at("20:22"), { called: "todos" });
+    expect(order?.called).toBe("todos");
     order = order && moveOrder(order, "saiu", "loja", at("20:25"), { courier: rafael });
     expect(order?.courier).toEqual(rafael);
+    expect(order?.picked).toBeUndefined();
     order = order && moveOrder(order, "chegou", "loja", at("20:31"));
     order = order && moveOrder(order, "entregue", "loja", at("20:33"), { code: "0457" });
     expect(order?.status).toBe("entregue");
@@ -107,6 +119,7 @@ describe("order steps (fonte da verdade, seção 8)", () => {
       aguardando: "20:05",
       aceito: "20:07",
       preparando: "20:10",
+      pronto: "20:22",
       saiu: "20:25",
       chegou: "20:31",
       entregue: "20:33",
@@ -119,7 +132,10 @@ describe("order steps (fonte da verdade, seção 8)", () => {
     expect(moveOrder(order, "preparando", "loja", at("20:06"))).toBeNull();
     expect(moveOrder(order, "aceito", "cliente", at("20:06"))).toBeNull();
     expect(moveOrder(order, "recusado", "loja", at("20:06"), { reason: " " })).toBeNull();
-    const ready = { ...order, status: "preparando" as const };
+    // Etapa 27: Preparando no longer goes straight out; it passes through Pronto.
+    const cooking = { ...order, status: "preparando" as const };
+    expect(moveOrder(cooking, "saiu", "loja", at("20:06"), { courier: rafael })).toBeNull();
+    const ready = { ...order, status: "pronto" as const };
     expect(moveOrder(ready, "saiu", "loja", at("20:06"))).toBeNull();
     const arrived = { ...order, status: "chegou" as const };
     expect(moveOrder(arrived, "entregue", "loja", at("20:06"), { code: "1234" })).toBeNull();
@@ -166,6 +182,9 @@ describe("notices and the last order", () => {
       "Pedido aceito",
     ]);
     order = order && moveOrder(order, "preparando", "loja", at("20:10"));
+    order = order && moveOrder(order, "pronto", "loja", at("20:20"));
+    // Pronto para retirar creates no notice for the customer.
+    expect(order && noticesFor(order, "Brasa do Bairro")).toEqual([]);
     order = order && moveOrder(order, "saiu", "loja", at("20:25"), { courier: rafael });
     expect(order && noticesFor(order, "Brasa do Bairro")[0]?.text).toBe(
       "Chega às 20:32. O código de entrega está no pedido.",
@@ -205,6 +224,7 @@ describe("store panel (fonte da verdade, telas 24 a 27)", () => {
       "aguardando:novos",
       "aceito:preparo",
       "preparando:preparo",
+      "pronto:preparo",
       "saiu:rua",
       "chegou:rua",
       "entregue:concluidos",
@@ -310,5 +330,54 @@ describe("store situation and orders (Etapa 12)", () => {
       setCurrentCatalog(sampleCatalog);
     }
     expect(placed().status).toBe("aguardando");
+  });
+});
+
+describe("Pronto para retirar (Etapa 27, seção 15.8)", () => {
+  const cooking = (): Order => {
+    let order: Order | null = moveOrder(placed(), "aceito", "loja", at("20:07"), { minutes: 25 });
+    order = order && moveOrder(order, "preparando", "loja", at("20:10"));
+    if (!order) throw new Error("the order should be cooking");
+    return order;
+  };
+
+  it("guarda o horário do Pronto e quem foi chamado", () => {
+    const ready = moveOrder(cooking(), "pronto", "loja", at("20:22"), { called: rafael });
+    expect(ready?.status).toBe("pronto");
+    expect(ready?.times.pronto).toBe("20:22");
+    expect(ready && calledLabel(ready)).toBe("Chamado: Rafael");
+    expect(ready && isActive(ready)).toBe(true);
+    // Without anyone in the app, the store still marks it ready.
+    const nobody = moveOrder(cooking(), "pronto", "loja", at("20:22"));
+    expect(nobody && calledLabel(nobody)).toBe("Chamado: ninguém no app");
+    expect(calledLabel({ called: "todos" })).toBe("Chamado: todos os disponíveis");
+  });
+
+  it("Chamar de novo troca quem foi chamado, só em Pronto para retirar", () => {
+    const ready = moveOrder(cooking(), "pronto", "loja", at("20:22"), { called: "ninguem" })!;
+    expect(callAgain(ready, "todos")?.called).toBe("todos");
+    expect(callAgain(cooking(), "todos")).toBeNull();
+  });
+
+  it("o cliente não recebe aviso do Pronto; as 4 bolinhas não mudam", () => {
+    const ready = moveOrder(cooking(), "pronto", "loja", at("20:22"))!;
+    expect(noticesFor(ready, "Brasa do Bairro")).toEqual([]);
+  });
+
+  it("Peguei o pedido marca quem pegou; a loja escolhendo, não", () => {
+    const ready = moveOrder(cooking(), "pronto", "loja", at("20:22"), { called: "todos" })!;
+    const byCourier = moveOrder(ready, "saiu", "entregador", at("20:30"), { courier: rafael })!;
+    expect(byCourier.picked).toBe(true);
+    expect(pickedLabel(byCourier)).toBe("Rafael pegou o pedido às 20:30");
+    const byStore = moveOrder(ready, "saiu", "loja", at("20:30"), { courier: rafael })!;
+    expect(pickedLabel(byStore)).toBeNull();
+    // The customer gets the same notice as when the store sends it.
+    expect(noticesFor(byCourier, "Brasa do Bairro")[0]?.title).toBe("Rafael saiu com o seu pedido");
+  });
+
+  it("um chamado salvo com defeito vale como ninguém", () => {
+    expect(calledOf({ called: { name: 1 } as never })).toBe("ninguem");
+    expect(calledOf({})).toBe("ninguem");
+    expect(calledOf({ called: rafael })).toEqual(rafael);
   });
 });

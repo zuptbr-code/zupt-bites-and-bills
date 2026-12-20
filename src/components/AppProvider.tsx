@@ -35,6 +35,7 @@ import {
   type Split,
 } from "@/lib/cart";
 import {
+  callAgain,
   clockTime,
   moveOrder as moveOrderRule,
   withFullDay,
@@ -43,6 +44,7 @@ import {
   nextOrderNumber,
   noticesFor,
   orderStatuses,
+  type Called,
   type Courier,
   type Order,
   type OrderStatus,
@@ -80,11 +82,14 @@ import {
   deleteCourier,
   leaveStore as leaveStoreRule,
   linksAfterStoreSave,
+  pickUp as pickUpRule,
   readCouriers,
   refuseInvite as refuseInviteRule,
   refuseRequest as refuseRequestRule,
   requestStore as requestStoreRule,
   saveCourier,
+  setAvailable,
+  setScreenOn,
   signInCourier,
   signOutCourier,
   signUpCourier,
@@ -197,8 +202,10 @@ type AppValue = {
   moveOrder: (
     orderNumber: string,
     to: OrderStatus,
-    extra?: { courier?: Courier; reason?: string; code?: string },
+    extra?: { courier?: Courier; reason?: string; code?: string; called?: Called },
   ) => boolean;
+  /** Chamar de novo (Etapa 27): only while the order is Pronto para retirar. */
+  callOrder: (orderNumber: string, called: Called) => boolean;
   rate: (orderNumber: string, rating: Rating) => void;
   /** Conversa com a loja / com o cliente, by order number. */
   chats: Chats;
@@ -270,6 +277,14 @@ type AppValue = {
   /** Pedidos para entregar (tela 39). */
   approveCourierRequest: (slug: string, phone: string) => boolean;
   refuseCourierRequest: (slug: string, phone: string) => boolean;
+  /** The Disponível switch and Manter a tela ligada (Etapa 27). */
+  setCourierAvailable: (available: boolean) => void;
+  setCourierScreenOn: (screenOn: boolean) => void;
+  /**
+   * Peguei o pedido (Etapa 27): true when he took it, the message when another courier took
+   * it first, false when it cannot be taken.
+   */
+  pickUpOrder: (orderNumber: string) => true | string | false;
   signInWithGoogle: () => void;
   signUp: (profile: Profile) => void;
   signOut: () => void;
@@ -954,11 +969,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [updateOrder],
   );
 
+  /** The customer's notices for the step the order reached (Pronto creates none). */
+  const addNotices = useCallback((moved: Order) => {
+    const created = noticesFor(moved, getStore(moved.storeSlug)?.name ?? "A loja");
+    if (created.length === 0) return;
+    setState((current) => ({
+      ...current,
+      notices: [
+        ...created,
+        ...current.notices.filter((item) => !created.some((n) => n.id === item.id)),
+      ],
+      unread: [...created.map((item) => item.id), ...current.unread],
+    }));
+  }, []);
+
   const moveOrder = useCallback(
     (
       orderNumber: string,
       to: OrderStatus,
-      extra: { courier?: Courier; reason?: string; code?: string } = {},
+      extra: { courier?: Courier; reason?: string; code?: string; called?: Called } = {},
     ) => {
       const moved = updateOrder(orderNumber, (order) =>
         moveOrderRule(order, to, "loja", new Date(), {
@@ -967,19 +996,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
         }),
       );
       if (!moved) return false;
-      const created = noticesFor(moved, getStore(moved.storeSlug)?.name ?? "A loja");
-      if (created.length > 0) {
-        setState((current) => ({
-          ...current,
-          notices: [
-            ...created,
-            ...current.notices.filter((item) => !created.some((n) => n.id === item.id)),
-          ],
-          unread: [...created.map((item) => item.id), ...current.unread],
-        }));
-      }
+      addNotices(moved);
       return true;
     },
+    [updateOrder, addNotices],
+  );
+
+  const callOrder = useCallback(
+    (orderNumber: string, called: Called) =>
+      updateOrder(orderNumber, (order) => callAgain(order, called)) !== null,
     [updateOrder],
   );
 
@@ -1329,6 +1354,35 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setCourierApp(only(refuseRequestRule(courierApp, slug, phone))),
     [courierApp, setCourierApp],
   );
+
+  const setCourierAvailable = useCallback((available: boolean) => {
+    setState((current) => ({
+      ...current,
+      courierApp: setAvailable(current.courierApp, available),
+    }));
+  }, []);
+
+  const setCourierScreenOn = useCallback((screenOn: boolean) => {
+    setState((current) => ({ ...current, courierApp: setScreenOn(current.courierApp, screenOn) }));
+  }, []);
+
+  const pickUpOrder = useCallback(
+    (orderNumber: string) => {
+      const order = orders.find((item) => item.number === orderNumber);
+      if (!order || !courierAccount) return false;
+      const result = pickUpRule(courierApp, savedCatalog, order, courierAccount, new Date());
+      if (result === null) return false;
+      if (typeof result === "string") return result;
+      setState((current) => ({
+        ...current,
+        orders: current.orders.map((item) => (item.number === orderNumber ? result : item)),
+      }));
+      addNotices(result);
+      return true;
+    },
+    [orders, courierAccount, courierApp, savedCatalog, addNotices],
+  );
+
   const saveStoreProfile = useCallback(
     (slug: string, form: ProfileForm): PhotoSave => {
       const next = saveStoreProfileRule(state.catalog, slug, form);
@@ -1487,6 +1541,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       placeOrder,
       cancelOrder,
       moveOrder,
+      callOrder,
       rate,
       chats,
       sendMessage,
@@ -1534,6 +1589,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       cancelRequest,
       approveCourierRequest,
       refuseCourierRequest,
+      setCourierAvailable,
+      setCourierScreenOn,
+      pickUpOrder,
       signInWithGoogle,
       signUp,
       signOut,
@@ -1585,6 +1643,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       placeOrder,
       cancelOrder,
       moveOrder,
+      callOrder,
       rate,
       chats,
       sendMessage,
@@ -1632,6 +1691,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       cancelRequest,
       approveCourierRequest,
       refuseCourierRequest,
+      setCourierAvailable,
+      setCourierScreenOn,
+      pickUpOrder,
       signInWithGoogle,
       signUp,
       signOut,

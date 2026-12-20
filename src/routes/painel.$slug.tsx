@@ -77,6 +77,11 @@ function OrderCard({ slug, order, unseen }: { slug: string; order: Order; unseen
           <span className="inline-flex h-7 items-center rounded-full bg-tint-mint px-3 text-sm font-semibold text-brand">
             {statusName[order.status]}
           </span>
+          {order.status === "pronto" && (
+            <span className="inline-flex h-7 items-center rounded-full bg-tint-cream px-3 text-sm font-semibold text-brand">
+              Esperando o entregador
+            </span>
+          )}
           {unseen && (
             <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-tint-pink px-3 text-sm font-semibold text-secondary-foreground">
               <MessageCircle className="size-4" strokeWidth={2.25} />
