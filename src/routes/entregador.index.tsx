@@ -176,7 +176,7 @@ function PickUpCard({
   const store = getStore(order.storeSlug);
   const storeMap = storeMapAddress(store?.address ?? null);
   const district = districtOf(order);
-  const earn = earnCents(order);
+  const earn = earnCents(order, store);
   const pick = () => {
     const result = pickUpOrder(order.number);
     if (result === true) {

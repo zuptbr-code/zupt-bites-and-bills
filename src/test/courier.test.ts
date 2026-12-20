@@ -57,10 +57,24 @@ import {
   signOutCourier,
   signUpCourier,
   storeRequestsOf,
+  cashFromCustomers,
+  courierValueCents,
+  dayName,
+  earningsOf,
+  hasSavedPayments,
+  markPaid,
+  paymentsOf,
+  samplePaymentsFor,
+  toPayOf,
+  toReceiveByStore,
+  undoPayment,
+  unpaidCents,
+  unpaidOf,
   type Couriers,
 } from "@/lib/courier";
 import { moveOrder, type Order } from "@/lib/orders";
 import {
+  sampleOrdersFor,
   COURIER_ACCOUNT_EMAIL,
   sampleCourier,
   sampleCourierState,
@@ -154,7 +168,13 @@ describe("conta de entregador (seção 15.8)", () => {
       shows,
     )!;
     const deleted = deleteCourier(asked);
-    expect(deleted).toEqual({ accounts: [], session: null, links: [], requests: [] });
+    expect(deleted).toEqual({
+      accounts: [],
+      session: null,
+      links: [],
+      requests: [],
+      payments: [],
+    });
     // The stores keep the name in their lists, now "Sem app".
     expect(couriersOf("brasa-do-bairro", sampleCatalog)).toEqual([sampleCourier]);
     expect(courierStatus(deleted, "brasa-do-bairro", sampleCourier.phone)).toBe("Sem app");
@@ -500,5 +520,287 @@ describe("Entrega na rua (Etapa 28, seção 15.8)", () => {
     expect(deliver(base, rafael(), "1234", now)).toBeNull();
     expect(deliver({ ...arrived, courier: julia }, rafael(), "1234", now)).toBeNull();
     expect(WRONG_CODE).toBe("O código não confere.");
+  });
+});
+
+describe("Ganhos e pagamentos (Etapa 29, seção 15.8)", () => {
+  const now = new Date(2026, 11, 20, 20, 0);
+  const julia = { name: "Júlia", phone: "(35) 99734-2210" };
+  const order = (number: string, extra: Partial<Order> = {}): Order => ({
+    number,
+    storeSlug: "brasa-do-bairro",
+    date: "Hoje",
+    day: "2026-12-20",
+    status: "entregue",
+    times: { aguardando: "19:30" },
+    arrival: "20:10",
+    lines: [],
+    itemCount: 1,
+    itemsCents: 3680,
+    deliveryCents: 490,
+    totalCents: 4170,
+    address: "Rua das Flores, 120",
+    payment: { method: "pix", cashCents: null },
+    deliveryCode: "1234",
+    courier: sampleCourier,
+    courierCents: 490,
+    refusalReason: null,
+    rating: null,
+    problem: null,
+    ...extra,
+  });
+  const orders = [
+    order("2001", { day: "2026-12-14" }),
+    order("2002"),
+    order("2003", {
+      storeSlug: "cantina-da-nona",
+      deliveryCents: 0,
+      totalCents: 3680,
+      courierCents: 500,
+      payment: { method: "dinheiro", cashCents: 5000 },
+    }),
+    order("2004", { courier: julia }),
+    order("2005", { status: "chegou" }),
+  ];
+  const empty: Couriers = { ...signedIn, payments: [] };
+
+  it("valor da entrega: a taxa, ou o valor por entrega da loja com entrega grátis", () => {
+    expect(courierValueCents({ deliveryCents: 490 }, getStore("brasa-do-bairro"))).toBe(490);
+    expect(courierValueCents({ deliveryCents: 0 }, getStore("cantina-da-nona"))).toBe(500);
+    expect(courierValueCents({ deliveryCents: 0 }, undefined)).toBe(0);
+    expect(earnCents({ deliveryCents: 0 }, getStore("cantina-da-nona"))).toBe(500);
+    expect(earnCents({ deliveryCents: 0 }, { courierCents: 0 })).toBeNull();
+    // Congelado quando sai: depois a loja muda o valor, e a entrega continua com o de antes.
+    expect(earnCents({ deliveryCents: 0, courierCents: 500 }, { courierCents: 800 })).toBe(500);
+  });
+
+  it("o valor fica congelado no pedido quando ele sai para entrega", () => {
+    const ready = order("2010", {
+      storeSlug: "cantina-da-nona",
+      status: "pronto",
+      deliveryCents: 0,
+      courier: null,
+      called: "todos",
+    });
+    delete ready.courierCents;
+    const taken = pickUp(signedIn, sampleCatalog, ready, rafael(), now);
+    expect(taken).toMatchObject({ status: "saiu", courierCents: 500 });
+    const byStore = moveOrder({ ...ready }, "saiu", "loja", now, { courier: julia })!;
+    expect(byStore.courierCents).toBe(0);
+    const withValue = moveOrder({ ...ready }, "saiu", "loja", now, {
+      courier: julia,
+      courierCents: 500,
+    })!;
+    expect(withValue.courierCents).toBe(500);
+  });
+
+  it("a receber: só as entregas dele, Entregue, que não estão em nenhum pagamento", () => {
+    expect(
+      unpaidOf(orders, [], "brasa-do-bairro", sampleCourier.phone).map((o) => o.number),
+    ).toEqual(["2001", "2002"]);
+    expect(unpaidCents(orders, [], sampleCatalog, "brasa-do-bairro", sampleCourier.phone)).toBe(
+      980,
+    );
+    expect(unpaidCents(orders, [], sampleCatalog, "cantina-da-nona", sampleCourier.phone)).toBe(
+      500,
+    );
+    expect(toReceiveByStore(orders, [], sampleCatalog, sampleCourier.phone)).toEqual([
+      { slug: "brasa-do-bairro", name: "Brasa do Bairro", cents: 980 },
+      { slug: "cantina-da-nona", name: "Cantina da Nona", cents: 500 },
+    ]);
+  });
+
+  it("Pagar entregadores: falta pagar, Marcar como pago e Desfazer pagamento", () => {
+    const list = toPayOf(orders, [], sampleCatalog, "brasa-do-bairro");
+    expect(list.map((one) => [one.courier.name, one.orders.length, one.cents, one.since])).toEqual([
+      ["Rafael", 2, 980, "2026-12-14"],
+      ["Júlia", 1, 490, "2026-12-20"],
+    ]);
+    const paid = markPaid(
+      empty,
+      orders,
+      sampleCatalog,
+      "brasa-do-bairro",
+      sampleCourier.phone,
+      "pix",
+      now,
+    )!;
+    expect(paid.payments).toEqual([
+      {
+        id: "pag-1",
+        slug: "brasa-do-bairro",
+        courier: sampleCourier,
+        orders: ["2001", "2002"],
+        cents: 980,
+        way: "pix",
+        day: "2026-12-20",
+      },
+    ]);
+    expect(
+      unpaidCents(orders, paid.payments, sampleCatalog, "brasa-do-bairro", sampleCourier.phone),
+    ).toBe(0);
+    // Nada mais para pagar ao Rafael: não cria outro pagamento.
+    expect(
+      markPaid(
+        paid,
+        orders,
+        sampleCatalog,
+        "brasa-do-bairro",
+        sampleCourier.phone,
+        "dinheiro",
+        now,
+      ),
+    ).toBeNull();
+    // Um pagamento por loja: a Cantina continua faltando pagar.
+    expect(
+      unpaidCents(orders, paid.payments, sampleCatalog, "cantina-da-nona", sampleCourier.phone),
+    ).toBe(500);
+    const both = markPaid(
+      paid,
+      orders,
+      sampleCatalog,
+      "brasa-do-bairro",
+      julia.phone,
+      "dinheiro",
+      now,
+    )!;
+    expect(both.payments.map((one) => [one.id, one.way, one.cents])).toEqual([
+      ["pag-1", "pix", 980],
+      ["pag-2", "dinheiro", 490],
+    ]);
+    expect(paymentsOf(both.payments, "brasa-do-bairro").map((one) => one.id)).toEqual([
+      "pag-2",
+      "pag-1",
+    ]);
+    const undone = undoPayment(both, "pag-1")!;
+    expect(undone.payments.map((one) => one.id)).toEqual(["pag-2"]);
+    expect(
+      unpaidCents(orders, undone.payments, sampleCatalog, "brasa-do-bairro", sampleCourier.phone),
+    ).toBe(980);
+    expect(undoPayment(undone, "pag-1")).toBeNull();
+    // O próximo número não repete um que ainda existe.
+    const again = markPaid(
+      undone,
+      orders,
+      sampleCatalog,
+      "brasa-do-bairro",
+      sampleCourier.phone,
+      "pix",
+      now,
+    )!;
+    expect(again.payments.map((one) => one.id)).toEqual(["pag-2", "pag-3"]);
+  });
+
+  it("entregador removido da lista da loja continua em Pagar entregadores", () => {
+    const catalog: Catalog = {
+      ...sampleCatalog,
+      couriers: { ...sampleCatalog.couriers, "brasa-do-bairro": [] },
+    };
+    expect(toPayOf(orders, [], catalog, "brasa-do-bairro").map((one) => one.courier.name)).toEqual([
+      "Rafael",
+      "Júlia",
+    ]);
+  });
+
+  it("Ganhos: períodos, Recebido dos pagamentos do período e A receber de tudo", () => {
+    const paid = markPaid(
+      empty,
+      orders,
+      sampleCatalog,
+      "brasa-do-bairro",
+      sampleCourier.phone,
+      "pix",
+      now,
+    )!;
+    const today = earningsOf(
+      orders,
+      paid.payments,
+      sampleCatalog,
+      sampleCourier.phone,
+      "hoje",
+      now,
+    );
+    expect(today).toMatchObject({
+      earnedCents: 990,
+      deliveries: 2,
+      receivedCents: 980,
+      toReceiveCents: 500,
+    });
+    expect(today.stores.map((one) => [one.slug, one.deliveries, one.earnedCents])).toEqual([
+      ["cantina-da-nona", 1, 500],
+      ["brasa-do-bairro", 1, 490],
+    ]);
+    const week = earningsOf(
+      orders,
+      paid.payments,
+      sampleCatalog,
+      sampleCourier.phone,
+      "7-dias",
+      now,
+    );
+    expect(week).toMatchObject({ earnedCents: 1480, deliveries: 3 });
+    const before = earningsOf(orders, [], sampleCatalog, sampleCourier.phone, "mes-passado", now);
+    expect(before).toMatchObject({ earnedCents: 0, deliveries: 0, toReceiveCents: 1480 });
+  });
+
+  it("dinheiro de clientes: só hoje, só Dinheiro na entrega, só lembrete", () => {
+    expect(cashFromCustomers(orders, sampleCourier.phone, now)).toBe(3680);
+    expect(cashFromCustomers(orders, sampleCourier.phone, new Date(2026, 11, 21))).toBe(0);
+    expect(cashFromCustomers(orders, julia.phone, now)).toBe(0);
+    expect(dayName("2026-12-20", now)).toBe("Hoje");
+    expect(dayName("2026-12-14", now)).toBe("14 de dezembro");
+  });
+
+  it("pagamentos de exemplo: toda segunda-feira, por Pix, a semana anterior", () => {
+    const today = new Date(2026, 11, 20, 12, 0);
+    const sample = sampleOrdersFor(today);
+    const payments = samplePaymentsFor(sample, sampleCatalog, today);
+    expect(payments.length).toBeGreaterThan(0);
+    const numbers = payments.flatMap((one) => one.orders);
+    expect(new Set(numbers).size).toBe(numbers.length);
+    for (const payment of payments) {
+      const [year = 0, month = 1, day = 1] = payment.day.split("-").map(Number);
+      expect(new Date(year, month - 1, day).getDay()).toBe(1);
+      expect(payment.way).toBe("pix");
+      expect(payment.day <= "2026-12-14").toBe(true);
+    }
+    // As entregas desta semana (14 a 20) faltam pagar.
+    const thisWeek = sample.filter(
+      (one) => one.status === "entregue" && one.courier && one.day >= "2026-12-14",
+    );
+    expect(thisWeek.length).toBeGreaterThan(0);
+    expect(thisWeek.every((one) => !numbers.includes(one.number))).toBe(true);
+    // A Cantina da Nona tem entrega grátis e paga R$ 5,00 por entrega.
+    const cantina = payments.find((one) => one.slug === "cantina-da-nona")!;
+    expect(cantina.cents).toBe(cantina.orders.length * 500);
+  });
+
+  it("os pagamentos ficam guardados no aparelho; os estragados ficam de fora", () => {
+    const paid = markPaid(
+      empty,
+      orders,
+      sampleCatalog,
+      "brasa-do-bairro",
+      sampleCourier.phone,
+      "pix",
+      now,
+    )!;
+    const saved = JSON.parse(JSON.stringify(paid)) as unknown;
+    expect(readCouriers(saved, sampleCatalog)).toEqual(paid);
+    expect(hasSavedPayments(saved)).toBe(true);
+    expect(hasSavedPayments({ accounts: [] })).toBe(false);
+    const damaged = {
+      ...paid,
+      payments: [
+        ...paid.payments,
+        { ...paid.payments[0], id: "pag-9", way: "cheque" },
+        { ...paid.payments[0], id: "pag-10", cents: -5 },
+        { ...paid.payments[0], id: "pag-11", slug: "loja-que-nao-existe" },
+        { ...paid.payments[0] },
+      ],
+    };
+    expect(readCouriers(damaged, sampleCatalog)?.payments).toEqual(paid.payments);
+    // Excluir minha conta: as entregas e os pagamentos continuam com as lojas.
+    expect(deleteCourier(paid).payments).toEqual(paid.payments);
   });
 });

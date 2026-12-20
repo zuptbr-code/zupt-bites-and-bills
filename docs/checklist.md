@@ -36,7 +36,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 26    | Conta do entregador e lojas         | feita e publicada em 20/12/2026 |
 | 27    | Pronto para retirar                 | feita e publicada em 20/12/2026 |
 | 28    | Entrega na rua                      | feita e publicada em 20/12/2026 |
-| 29    | Ganhos e pagamentos                 | a fazer                         |
+| 29    | Ganhos e pagamentos                 | feita e publicada em 20/12/2026 |
 | 30    | Avaliações                          | a fazer                         |
 | 31    | Revisão final 4                     | a fazer                         |
 
@@ -549,12 +549,20 @@ Antes de cada uma, ler a seção 15 da fonte da verdade (que manda a partir da E
 
 ## Etapa 29 — Ganhos e pagamentos
 
-- [ ] 29.1 Valor da entrega para o entregador (a taxa, ou o valor por entrega da loja com entrega grátis), congelado quando o pedido sai
-- [ ] 29.2 Ganhos: períodos, números, por loja e o dinheiro de clientes de hoje; Ganhos da loja com a receber e pagamentos
-- [ ] 29.3 Pagar entregadores: Falta pagar, Ver entregas, Marcar como pago (Pix ou Dinheiro), Pagamentos feitos e Desfazer pagamento; o "Recebido" aparece no app do entregador
-- [ ] 29.4 Financeiro da loja: Por entregador com o valor ganho e o botão Pagar entregadores; tela 39 com o valor por entrega e o link Pagar entregadores
-- [ ] 29.5 Pagamentos de exemplo (toda segunda-feira, a semana anterior, por Pix)
-- [ ] Testes e build passando; telas conferidas no celular, no app instalado e no computador
+- [x] 29.1 Valor da entrega para o entregador (a taxa, ou o valor por entrega da loja com entrega grátis), congelado quando o pedido sai
+- [x] 29.2 Ganhos: períodos, números, por loja e o dinheiro de clientes de hoje; Ganhos da loja com a receber e pagamentos
+- [x] 29.3 Pagar entregadores: Falta pagar, Ver entregas, Marcar como pago (Pix ou Dinheiro), Pagamentos feitos e Desfazer pagamento; o "Recebido" aparece no app do entregador
+- [x] 29.4 Financeiro da loja: Por entregador com o valor ganho e o botão Pagar entregadores; tela 39 com o valor por entrega e o link Pagar entregadores
+- [x] 29.5 Pagamentos de exemplo (toda segunda-feira, a semana anterior, por Pix)
+- [x] Testes e build passando; telas conferidas no celular, no app instalado e no computador
+
+**Como testar (no celular ou no computador):**
+
+1. No app, toque em **Recomeçar com os dados de exemplo** (Perfil).
+2. Entre no app do entregador (`entregador@exemplo.com`) e toque em **Ganhos** na barra de baixo. Troque o período (Hoje, 7 dias, Este mês, Mês passado) e toque na Brasa do Bairro para ver o que falta receber e os pagamentos de cada segunda-feira.
+3. Noutra aba, entre no Painel da loja (`loja@exemplo.com`) → Brasa do Bairro → **Financeiro** → **Pagar entregadores** → **Marcar como pago** → escolha Pix ou Dinheiro → Confirmar. Volte à aba do entregador: o valor sai de "A receber" e entra em "Recebido".
+4. No Painel da loja, toque em **Desfazer pagamento**: no app do entregador, o valor volta para "A receber".
+5. Na Cantina da Nona → Configurações → Entrega e entregadores: com a entrega grátis, aparece "Quanto o entregador ganha por entrega" (R$ 5,00). O cartão do pedido pronto mostra "Você ganha R$ 5,00".
 
 ## Etapa 30 — Avaliações
 
@@ -1035,3 +1043,17 @@ A partir da Etapa 26, também (versão 5 da fonte da verdade):
   - antes de pegar, o cartão e a tela Entrega já mostram Cobrar na entrega e Você ganha, para o entregador decidir se pega;
   - o "Valor" depois da entrega é o que o entregador ganha; com entrega grátis, entra com os ganhos, na Etapa 29, e até lá a linha não aparece;
   - "Avaliar a loja", na entrega feita, entra com as avaliações, na Etapa 30.
+- 20/12/2026 — Etapa 29 feita na branch `etapa-29` e publicada na `main`:
+  - valor da entrega para o entregador: a taxa de entrega ou, com entrega grátis, o valor por entrega da loja (tela 39, "Quanto o entregador ganha por entrega", obrigatório, maior que zero e até R$ 100,00); fica congelado no pedido quando ele sai para entrega;
+  - app do entregador: Ganhos na barra de baixo; tela Ganhos (períodos, Ganhou, Entregas, Recebido, A receber, Por loja e o dinheiro recebido de clientes hoje) e tela Ganhos da loja (A receber com cada entrega, Pagamentos e Ligar para a loja);
+  - Painel da loja: tela nova Pagar entregadores (Falta pagar, Ver entregas, Marcar como pago com Pix ou Dinheiro, Pagamentos feitos e Desfazer pagamento; tabela no computador), aberta pelo Financeiro da loja e pela tela 39; o Por entregador do Financeiro mostra o valor que cada entregador ganhou;
+  - pagamentos de exemplo: toda segunda-feira, por Pix, as entregas da semana anterior; as desta semana faltam pagar;
+  - os avisos que ficaram para esta etapa na Etapa 26 entraram: "A loja ainda vai te pagar R$ …" (Sair da loja), "Você ainda tem R$ … a receber de [loja]. Combine com a loja antes de excluir." (Excluir minha conta) e "Ainda falta pagar R$ … para [nome]." (Remover);
+  - 310 testes automáticos passando e build passando; conferência no navegador: 80 de 80 itens (celular de 360 e 320 px, app instalado, painéis em 1366 e 1920 px, duas abas ao mesmo tempo); os roteiros das Etapas 10 a 28 e os dois do app instalável rodaram de novo e passaram (três foram atualizados para as mudanças aprovadas: a barra com Ganhos, o "Você ganha" com entrega grátis e o valor por entrega ao salvar a entrega grátis; o da conta rachada falhou uma vez por lentidão do teste e passou na vez seguinte, sem mudança no app).
+- Decisões e correções da Etapa 29 (dentro do que o plano pede):
+  - a bolinha de Entregas na barra de baixo, com o número de pedidos para pegar (seção 15.4), não tinha entrado na Etapa 27 e entrou agora; a faixa do chamado com o Silenciar também passou a aparecer em Lojas, Procurar loja e Conta, como a Etapa 27 tinha decidido;
+  - o valor por entrega só é pedido na tela 39 (o Cadastrar loja não muda); uma loja nova com entrega grátis fica sem valor até informar, e até lá o "Você ganha" não aparece;
+  - pedidos guardados antes desta etapa, sem o valor congelado, usam o valor de agora (a taxa, ou o valor por entrega da loja); quem já usava o app ganha os pagamentos de exemplo dos pedidos que tem;
+  - em Ganhos, o "Recebido" de cada loja também é do período; aparecem as lojas com entrega no período, algo a receber ou pagamento no período; com o período sem entregas, os números continuam e aparece "Nenhuma entrega neste período.";
+  - em Pagar entregadores, só aparece quem tem valor maior que zero; Ver entregas abre a lista embaixo do cartão (no celular) ou da tabela (no computador); Marcar como pago e Desfazer pagamento mostram um aviso, como em Comissões;
+  - o botão Pagar entregadores do Financeiro aparece também quando o período não tem pedidos entregues.

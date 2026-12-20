@@ -59,6 +59,11 @@ export type Store = {
   newOrderSound: boolean;
   /** Impressora (Etapa 24, tela 55); null while the store has not saved it ("Não configurada"). */
   printer: PrinterSettings | null;
+  /**
+   * Valor por entrega (Etapa 29, tela 39): what a store with free delivery pays the courier
+   * for each delivery; 0 while the store has not told it.
+   */
+  courierCents: number;
 };
 
 export type StorePayments = { cartao: boolean; dinheiro: boolean };
@@ -120,6 +125,7 @@ export const stores: Store[] = [
     payments: allPayments,
     newOrderSound: true,
     printer: null,
+    courierCents: 0,
   },
   {
     slug: "cantina-da-nona",
@@ -152,6 +158,8 @@ export const stores: Store[] = [
     payments: allPayments,
     newOrderSound: true,
     printer: null,
+    // EXEMPLO: a Cantina da Nona has free delivery and pays R$ 5,00 per delivery (seção 15.8).
+    courierCents: 500,
   },
   {
     slug: "mercado-sol",
@@ -184,6 +192,7 @@ export const stores: Store[] = [
     payments: allPayments,
     newOrderSound: true,
     printer: null,
+    courierCents: 0,
   },
 ];
 
@@ -356,6 +365,8 @@ export const sampleCourierState: Couriers = {
     { slug: "cantina-da-nona", phone: sampleCourier.phone, state: "vinculado" },
   ],
   requests: [],
+  // The example payments are made from the example orders and today (courier.ts).
+  payments: [],
 };
 
 // EXEMPLO: the conta de loja of the example stores (Etapa 16, seção 14.8).
@@ -405,6 +416,7 @@ function marinaOrders(today: Date): Order[] {
       payment: { method: "pix", cashCents: null },
       deliveryCode: "4821",
       courier: { name: "Rafael", phone: "(35) 99812-3401" },
+      courierCents: 490,
       refusalReason: null,
       rating: null,
       problem: null,
@@ -438,6 +450,7 @@ function marinaOrders(today: Date): Order[] {
       payment: { method: "pix", cashCents: null },
       deliveryCode: "3307",
       courier: { name: "Rafael", phone: "(35) 99812-3401" },
+      courierCents: 490,
       refusalReason: null,
       rating: null,
       problem: null,
@@ -470,6 +483,7 @@ function marinaOrders(today: Date): Order[] {
       payment: { method: "cartao", cashCents: null },
       deliveryCode: "5512",
       courier: { name: "Júlia", phone: "(35) 99734-2210" },
+      courierCents: 500,
       refusalReason: null,
       rating: null,
       problem: null,
@@ -504,6 +518,7 @@ function marinaOrders(today: Date): Order[] {
       payment: { method: "dinheiro", cashCents: 10000 },
       deliveryCode: "9046",
       courier: { name: "Carlos", phone: "(35) 99655-7788" },
+      courierCents: 390,
       refusalReason: null,
       rating: null,
       problem: null,
@@ -746,6 +761,9 @@ function plannedOrder(plan: Planned, number: string, today: Date, random: () => 
       .toString()
       .padStart(4, "0"),
     courier: delivered ? (sampleCouriers[store.slug]?.[0] ?? null) : null,
+    ...(delivered
+      ? { courierCents: store.deliveryCents > 0 ? store.deliveryCents : store.courierCents }
+      : {}),
     refusalReason:
       plan.status === "recusado"
         ? random() < 0.5

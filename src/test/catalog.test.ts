@@ -9,6 +9,8 @@ import {
   checkPlace,
   checkStoreAbout,
   checkStoreDelivery,
+  checkCourierPay,
+  couriersOf,
   checkStoreProfile,
   createStore,
   getItem,
@@ -158,16 +160,48 @@ describe("lojas e itens (seção 8 e F6)", () => {
   });
 
   it("dados da loja: guarda taxa, mínimo e entregadores", () => {
-    const form = { ...storeFormOf(getStore("mercado-sol")!), delivery: "", minimum: "1500" };
+    const form = {
+      ...storeFormOf(getStore("mercado-sol")!),
+      delivery: "",
+      minimum: "1500",
+      courier: "450",
+    };
     const next = saveStore(sampleCatalog, "mercado-sol", form, [
       { name: " Ana ", phone: "35988887777" },
     ])!;
-    expect(getStore("mercado-sol", next)).toMatchObject({ deliveryCents: 0, minOrderCents: 1500 });
+    expect(getStore("mercado-sol", next)).toMatchObject({
+      deliveryCents: 0,
+      minOrderCents: 1500,
+      courierCents: 450,
+    });
+    // Etapa 29: com entrega grátis, o valor por entrega é obrigatório.
+    expect(saveStore(sampleCatalog, "mercado-sol", { ...form, courier: "" }, [])).toBeNull();
     expect(next.couriers["mercado-sol"]).toEqual([{ name: "Ana", phone: "(35) 98888-7777" }]);
     expect(saveStore(sampleCatalog, "mercado-sol", { ...form, minutes: "5" }, [])).toBeNull();
     expect(
       saveStore(sampleCatalog, "mercado-sol", form, [{ name: "Ana", phone: "123" }]),
     ).toBeNull();
+  });
+
+  it("valor por entrega (Etapa 29): só com entrega grátis, maior que zero e até R$ 100,00", () => {
+    expect(checkCourierPay({ delivery: "", courier: "" })).toEqual({
+      courier: "Digite um valor maior que zero.",
+    });
+    expect(checkCourierPay({ delivery: "", courier: "10001" })).toEqual({
+      courier: "O valor pode ser até R$ 100,00.",
+    });
+    expect(checkCourierPay({ delivery: "", courier: "10000" })).toEqual({});
+    expect(checkCourierPay({ delivery: "490", courier: "" })).toEqual({});
+    // O Cadastrar loja não pergunta: não confere.
+    expect(checkCourierPay({ delivery: "" })).toEqual({});
+    expect(getStore("cantina-da-nona")?.courierCents).toBe(500);
+    // Com taxa de entrega, o valor guardado não muda.
+    const form = { ...storeFormOf(getStore("cantina-da-nona")!), delivery: "300", courier: "" };
+    const next = saveStore(sampleCatalog, "cantina-da-nona", form, couriersOf("cantina-da-nona"))!;
+    expect(getStore("cantina-da-nona", next)).toMatchObject({
+      deliveryCents: 300,
+      courierCents: 500,
+    });
   });
 
   it("conferência dos campos da loja, do item e do entregador", () => {

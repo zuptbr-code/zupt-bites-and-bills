@@ -3,7 +3,7 @@ import { Search } from "lucide-react";
 import { useState } from "react";
 
 import { useApp } from "@/components/AppProvider";
-import { CourierFrame, CourierLoading, CourierSignIn } from "@/components/Courier";
+import { CourierAlerts, CourierFrame, CourierLoading, CourierSignIn } from "@/components/Courier";
 import { TextField } from "@/components/Field";
 import { Picture } from "@/components/Picture";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
@@ -38,6 +38,7 @@ function FindStorePage() {
           <BackIcon />
         </Link>
       </ScreenHeader>
+      <CourierAlerts />
       <main className="px-5 pt-1">
         <TextField
           label="Buscar"

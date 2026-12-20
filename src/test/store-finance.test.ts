@@ -72,6 +72,13 @@ describe("Financeiro da loja (tela 32)", () => {
       { name: "Júlia", deliveries: 1, feesCents: 490 },
     ]);
     expect(salesByCourier([])).toEqual([]);
+    // Etapa 29: com o valor do entregador (o pedido grátis vale R$ 5,00 para ele).
+    expect(
+      salesByCourier(mine, (order) => (order.deliveryCents > 0 ? order.deliveryCents : 500)),
+    ).toEqual([
+      { name: "Rafael", deliveries: 2, feesCents: 990 },
+      { name: "Júlia", deliveries: 1, feesCents: 490 },
+    ]);
   });
 
   it("os números de uma loja vêm só dos pedidos dela no período", () => {

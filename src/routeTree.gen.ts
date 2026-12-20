@@ -37,6 +37,7 @@ import { Route as EntregadorIndexRouteImport } from './routes/entregador.index'
 import { Route as EntregadorContaRouteImport } from './routes/entregador.conta'
 import { Route as EntregadorCriarContaRouteImport } from './routes/entregador.criar-conta'
 import { Route as EntregadorEntrarRouteImport } from './routes/entregador.entrar'
+import { Route as EntregadorGanhosRouteImport } from './routes/entregador.ganhos'
 import { Route as EntregadorLojasRouteImport } from './routes/entregador.lojas'
 import { Route as LojaSlugRouteImport } from './routes/loja.$slug'
 import { Route as PainelIndexRouteImport } from './routes/painel.index'
@@ -52,12 +53,14 @@ import { Route as AdminFinanceiroLancamentosRouteImport } from './routes/admin.f
 import { Route as AdminLojasLojaRouteImport } from './routes/admin.lojas_.$loja'
 import { Route as AdminPedidosNumeroRouteImport } from './routes/admin.pedidos_.$numero'
 import { Route as EntregadorEntregaNumeroRouteImport } from './routes/entregador.entrega.$numero'
+import { Route as EntregadorGanhosLojaRouteImport } from './routes/entregador.ganhos_.$loja'
 import { Route as EntregadorLojasProcurarRouteImport } from './routes/entregador.lojas_.procurar'
 import { Route as LojaSlugItemIdRouteImport } from './routes/loja.$slug_.$itemId'
 import { Route as LojaSlugSobreRouteImport } from './routes/loja.$slug_.sobre'
 import { Route as PainelSlugDadosRouteImport } from './routes/painel.$slug_.dados'
 import { Route as PainelSlugEnderecoRouteImport } from './routes/painel.$slug_.endereco'
 import { Route as PainelSlugEntregaRouteImport } from './routes/painel.$slug_.entrega'
+import { Route as PainelSlugEntregadoresRouteImport } from './routes/painel.$slug_.entregadores'
 import { Route as PainelSlugHorarioRouteImport } from './routes/painel.$slug_.horario'
 import { Route as PainelSlugImpressoraRouteImport } from './routes/painel.$slug_.impressora'
 import { Route as PainelSlugItensRouteImport } from './routes/painel.$slug_.itens'
@@ -212,6 +215,11 @@ const EntregadorEntrarRoute = EntregadorEntrarRouteImport.update({
   path: '/entregador/entrar',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EntregadorGanhosRoute = EntregadorGanhosRouteImport.update({
+  id: '/entregador/ganhos',
+  path: '/entregador/ganhos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EntregadorLojasRoute = EntregadorLojasRouteImport.update({
   id: '/entregador/lojas',
   path: '/entregador/lojas',
@@ -289,6 +297,11 @@ const EntregadorEntregaNumeroRoute = EntregadorEntregaNumeroRouteImport.update({
   path: '/entregador/entrega/$numero',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EntregadorGanhosLojaRoute = EntregadorGanhosLojaRouteImport.update({
+  id: '/entregador/ganhos_/$loja',
+  path: '/entregador/ganhos/$loja',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EntregadorLojasProcurarRoute = EntregadorLojasProcurarRouteImport.update({
   id: '/entregador/lojas_/procurar',
   path: '/entregador/lojas/procurar',
@@ -317,6 +330,11 @@ const PainelSlugEnderecoRoute = PainelSlugEnderecoRouteImport.update({
 const PainelSlugEntregaRoute = PainelSlugEntregaRouteImport.update({
   id: '/painel/$slug_/entrega',
   path: '/painel/$slug/entrega',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PainelSlugEntregadoresRoute = PainelSlugEntregadoresRouteImport.update({
+  id: '/painel/$slug_/entregadores',
+  path: '/painel/$slug/entregadores',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PainelSlugHorarioRoute = PainelSlugHorarioRouteImport.update({
@@ -412,6 +430,7 @@ export interface FileRoutesByFullPath {
   '/entregador/conta': typeof EntregadorContaRoute
   '/entregador/criar-conta': typeof EntregadorCriarContaRoute
   '/entregador/entrar': typeof EntregadorEntrarRoute
+  '/entregador/ganhos': typeof EntregadorGanhosRoute
   '/entregador/lojas': typeof EntregadorLojasRoute
   '/loja/$slug': typeof LojaSlugRoute
   '/painel/$slug': typeof PainelSlugRoute
@@ -430,12 +449,14 @@ export interface FileRoutesByFullPath {
   '/admin/lojas/$loja': typeof AdminLojasLojaRoute
   '/admin/pedidos/$numero': typeof AdminPedidosNumeroRoute
   '/entregador/entrega/$numero': typeof EntregadorEntregaNumeroRoute
+  '/entregador/ganhos/$loja': typeof EntregadorGanhosLojaRoute
   '/entregador/lojas/procurar': typeof EntregadorLojasProcurarRoute
   '/loja/$slug/$itemId': typeof LojaSlugItemIdRoute
   '/loja/$slug/sobre': typeof LojaSlugSobreRoute
   '/painel/$slug/dados': typeof PainelSlugDadosRoute
   '/painel/$slug/endereco': typeof PainelSlugEnderecoRoute
   '/painel/$slug/entrega': typeof PainelSlugEntregaRoute
+  '/painel/$slug/entregadores': typeof PainelSlugEntregadoresRoute
   '/painel/$slug/horario': typeof PainelSlugHorarioRoute
   '/painel/$slug/impressora': typeof PainelSlugImpressoraRoute
   '/painel/$slug/itens': typeof PainelSlugItensRoute
@@ -476,6 +497,7 @@ export interface FileRoutesByTo {
   '/entregador/conta': typeof EntregadorContaRoute
   '/entregador/criar-conta': typeof EntregadorCriarContaRoute
   '/entregador/entrar': typeof EntregadorEntrarRoute
+  '/entregador/ganhos': typeof EntregadorGanhosRoute
   '/entregador/lojas': typeof EntregadorLojasRoute
   '/loja/$slug': typeof LojaSlugRoute
   '/painel/$slug': typeof PainelSlugRoute
@@ -494,12 +516,14 @@ export interface FileRoutesByTo {
   '/admin/lojas/$loja': typeof AdminLojasLojaRoute
   '/admin/pedidos/$numero': typeof AdminPedidosNumeroRoute
   '/entregador/entrega/$numero': typeof EntregadorEntregaNumeroRoute
+  '/entregador/ganhos/$loja': typeof EntregadorGanhosLojaRoute
   '/entregador/lojas/procurar': typeof EntregadorLojasProcurarRoute
   '/loja/$slug/$itemId': typeof LojaSlugItemIdRoute
   '/loja/$slug/sobre': typeof LojaSlugSobreRoute
   '/painel/$slug/dados': typeof PainelSlugDadosRoute
   '/painel/$slug/endereco': typeof PainelSlugEnderecoRoute
   '/painel/$slug/entrega': typeof PainelSlugEntregaRoute
+  '/painel/$slug/entregadores': typeof PainelSlugEntregadoresRoute
   '/painel/$slug/horario': typeof PainelSlugHorarioRoute
   '/painel/$slug/impressora': typeof PainelSlugImpressoraRoute
   '/painel/$slug/itens': typeof PainelSlugItensRoute
@@ -541,6 +565,7 @@ export interface FileRoutesById {
   '/entregador/conta': typeof EntregadorContaRoute
   '/entregador/criar-conta': typeof EntregadorCriarContaRoute
   '/entregador/entrar': typeof EntregadorEntrarRoute
+  '/entregador/ganhos': typeof EntregadorGanhosRoute
   '/entregador/lojas': typeof EntregadorLojasRoute
   '/loja/$slug': typeof LojaSlugRoute
   '/painel/$slug': typeof PainelSlugRoute
@@ -559,12 +584,14 @@ export interface FileRoutesById {
   '/admin/lojas_/$loja': typeof AdminLojasLojaRoute
   '/admin/pedidos_/$numero': typeof AdminPedidosNumeroRoute
   '/entregador/entrega/$numero': typeof EntregadorEntregaNumeroRoute
+  '/entregador/ganhos_/$loja': typeof EntregadorGanhosLojaRoute
   '/entregador/lojas_/procurar': typeof EntregadorLojasProcurarRoute
   '/loja/$slug_/$itemId': typeof LojaSlugItemIdRoute
   '/loja/$slug_/sobre': typeof LojaSlugSobreRoute
   '/painel/$slug_/dados': typeof PainelSlugDadosRoute
   '/painel/$slug_/endereco': typeof PainelSlugEnderecoRoute
   '/painel/$slug_/entrega': typeof PainelSlugEntregaRoute
+  '/painel/$slug_/entregadores': typeof PainelSlugEntregadoresRoute
   '/painel/$slug_/horario': typeof PainelSlugHorarioRoute
   '/painel/$slug_/impressora': typeof PainelSlugImpressoraRoute
   '/painel/$slug_/itens': typeof PainelSlugItensRoute
@@ -607,6 +634,7 @@ export interface FileRouteTypes {
     | '/entregador/conta'
     | '/entregador/criar-conta'
     | '/entregador/entrar'
+    | '/entregador/ganhos'
     | '/entregador/lojas'
     | '/loja/$slug'
     | '/painel/$slug'
@@ -625,12 +653,14 @@ export interface FileRouteTypes {
     | '/admin/lojas/$loja'
     | '/admin/pedidos/$numero'
     | '/entregador/entrega/$numero'
+    | '/entregador/ganhos/$loja'
     | '/entregador/lojas/procurar'
     | '/loja/$slug/$itemId'
     | '/loja/$slug/sobre'
     | '/painel/$slug/dados'
     | '/painel/$slug/endereco'
     | '/painel/$slug/entrega'
+    | '/painel/$slug/entregadores'
     | '/painel/$slug/horario'
     | '/painel/$slug/impressora'
     | '/painel/$slug/itens'
@@ -671,6 +701,7 @@ export interface FileRouteTypes {
     | '/entregador/conta'
     | '/entregador/criar-conta'
     | '/entregador/entrar'
+    | '/entregador/ganhos'
     | '/entregador/lojas'
     | '/loja/$slug'
     | '/painel/$slug'
@@ -689,12 +720,14 @@ export interface FileRouteTypes {
     | '/admin/lojas/$loja'
     | '/admin/pedidos/$numero'
     | '/entregador/entrega/$numero'
+    | '/entregador/ganhos/$loja'
     | '/entregador/lojas/procurar'
     | '/loja/$slug/$itemId'
     | '/loja/$slug/sobre'
     | '/painel/$slug/dados'
     | '/painel/$slug/endereco'
     | '/painel/$slug/entrega'
+    | '/painel/$slug/entregadores'
     | '/painel/$slug/horario'
     | '/painel/$slug/impressora'
     | '/painel/$slug/itens'
@@ -735,6 +768,7 @@ export interface FileRouteTypes {
     | '/entregador/conta'
     | '/entregador/criar-conta'
     | '/entregador/entrar'
+    | '/entregador/ganhos'
     | '/entregador/lojas'
     | '/loja/$slug'
     | '/painel/$slug'
@@ -753,12 +787,14 @@ export interface FileRouteTypes {
     | '/admin/lojas_/$loja'
     | '/admin/pedidos_/$numero'
     | '/entregador/entrega/$numero'
+    | '/entregador/ganhos_/$loja'
     | '/entregador/lojas_/procurar'
     | '/loja/$slug_/$itemId'
     | '/loja/$slug_/sobre'
     | '/painel/$slug_/dados'
     | '/painel/$slug_/endereco'
     | '/painel/$slug_/entrega'
+    | '/painel/$slug_/entregadores'
     | '/painel/$slug_/horario'
     | '/painel/$slug_/impressora'
     | '/painel/$slug_/itens'
@@ -800,6 +836,7 @@ export interface RootRouteChildren {
   EntregadorContaRoute: typeof EntregadorContaRoute
   EntregadorCriarContaRoute: typeof EntregadorCriarContaRoute
   EntregadorEntrarRoute: typeof EntregadorEntrarRoute
+  EntregadorGanhosRoute: typeof EntregadorGanhosRoute
   EntregadorLojasRoute: typeof EntregadorLojasRoute
   LojaSlugRoute: typeof LojaSlugRoute
   PainelSlugRoute: typeof PainelSlugRoute
@@ -818,12 +855,14 @@ export interface RootRouteChildren {
   AdminLojasLojaRoute: typeof AdminLojasLojaRoute
   AdminPedidosNumeroRoute: typeof AdminPedidosNumeroRoute
   EntregadorEntregaNumeroRoute: typeof EntregadorEntregaNumeroRoute
+  EntregadorGanhosLojaRoute: typeof EntregadorGanhosLojaRoute
   EntregadorLojasProcurarRoute: typeof EntregadorLojasProcurarRoute
   LojaSlugItemIdRoute: typeof LojaSlugItemIdRoute
   LojaSlugSobreRoute: typeof LojaSlugSobreRoute
   PainelSlugDadosRoute: typeof PainelSlugDadosRoute
   PainelSlugEnderecoRoute: typeof PainelSlugEnderecoRoute
   PainelSlugEntregaRoute: typeof PainelSlugEntregaRoute
+  PainelSlugEntregadoresRoute: typeof PainelSlugEntregadoresRoute
   PainelSlugHorarioRoute: typeof PainelSlugHorarioRoute
   PainelSlugImpressoraRoute: typeof PainelSlugImpressoraRoute
   PainelSlugItensRoute: typeof PainelSlugItensRoute
@@ -1037,6 +1076,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EntregadorEntrarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/entregador/ganhos': {
+      id: '/entregador/ganhos'
+      path: '/entregador/ganhos'
+      fullPath: '/entregador/ganhos'
+      preLoaderRoute: typeof EntregadorGanhosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/entregador/lojas': {
       id: '/entregador/lojas'
       path: '/entregador/lojas'
@@ -1142,6 +1188,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EntregadorEntregaNumeroRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/entregador/ganhos_/$loja': {
+      id: '/entregador/ganhos_/$loja'
+      path: '/entregador/ganhos/$loja'
+      fullPath: '/entregador/ganhos/$loja'
+      preLoaderRoute: typeof EntregadorGanhosLojaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/entregador/lojas_/procurar': {
       id: '/entregador/lojas_/procurar'
       path: '/entregador/lojas/procurar'
@@ -1182,6 +1235,13 @@ declare module '@tanstack/react-router' {
       path: '/painel/$slug/entrega'
       fullPath: '/painel/$slug/entrega'
       preLoaderRoute: typeof PainelSlugEntregaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/painel/$slug_/entregadores': {
+      id: '/painel/$slug_/entregadores'
+      path: '/painel/$slug/entregadores'
+      fullPath: '/painel/$slug/entregadores'
+      preLoaderRoute: typeof PainelSlugEntregadoresRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/painel/$slug_/horario': {
@@ -1304,6 +1364,7 @@ const rootRouteChildren: RootRouteChildren = {
   EntregadorContaRoute: EntregadorContaRoute,
   EntregadorCriarContaRoute: EntregadorCriarContaRoute,
   EntregadorEntrarRoute: EntregadorEntrarRoute,
+  EntregadorGanhosRoute: EntregadorGanhosRoute,
   EntregadorLojasRoute: EntregadorLojasRoute,
   LojaSlugRoute: LojaSlugRoute,
   PainelSlugRoute: PainelSlugRoute,
@@ -1322,12 +1383,14 @@ const rootRouteChildren: RootRouteChildren = {
   AdminLojasLojaRoute: AdminLojasLojaRoute,
   AdminPedidosNumeroRoute: AdminPedidosNumeroRoute,
   EntregadorEntregaNumeroRoute: EntregadorEntregaNumeroRoute,
+  EntregadorGanhosLojaRoute: EntregadorGanhosLojaRoute,
   EntregadorLojasProcurarRoute: EntregadorLojasProcurarRoute,
   LojaSlugItemIdRoute: LojaSlugItemIdRoute,
   LojaSlugSobreRoute: LojaSlugSobreRoute,
   PainelSlugDadosRoute: PainelSlugDadosRoute,
   PainelSlugEnderecoRoute: PainelSlugEnderecoRoute,
   PainelSlugEntregaRoute: PainelSlugEntregaRoute,
+  PainelSlugEntregadoresRoute: PainelSlugEntregadoresRoute,
   PainelSlugHorarioRoute: PainelSlugHorarioRoute,
   PainelSlugImpressoraRoute: PainelSlugImpressoraRoute,
   PainelSlugItensRoute: PainelSlugItensRoute,

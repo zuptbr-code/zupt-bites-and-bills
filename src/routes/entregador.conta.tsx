@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import { appDialogClass, appQuietButtonClass, useApp } from "@/components/AppProvider";
 import {
+  CourierAlerts,
   CourierFrame,
   CourierLoading,
   CourierSignIn,
@@ -23,7 +24,13 @@ import {
 } from "@/components/ui/alert-dialog";
 import { canKeepScreenOn } from "@/components/useCourierAlert";
 import { useInstallApp } from "@/hooks/use-install-app";
-import { COURIER_PHONE_HINT, courierAccountErrors, type CourierAccount } from "@/lib/courier";
+import { formatBRL } from "@/lib/cart";
+import {
+  COURIER_PHONE_HINT,
+  courierAccountErrors,
+  toReceiveByStore,
+  type CourierAccount,
+} from "@/lib/courier";
 import { pageHead } from "@/lib/head";
 import type { Profile } from "@/lib/validation";
 
@@ -72,7 +79,11 @@ function AccountForm({ start }: { start: CourierAccount }) {
     deleteCourierAccount,
     setCourierScreenOn,
     notify,
+    orders,
+    catalog,
   } = useApp();
+  // Etapa 29: what the stores still have to pay him, for the Excluir minha conta warning.
+  const toReceive = toReceiveByStore(orders, courierApp.payments, catalog, start.phone);
   const { installed, install } = useInstallApp();
   // Manter a tela ligada only shows where the phone allows it (read after the page opens).
   const [screenOnWorks, setScreenOnWorks] = useState(false);
@@ -92,6 +103,7 @@ function AccountForm({ start }: { start: CourierAccount }) {
   return (
     <CourierFrame active="conta">
       <ScreenHeader title="Conta" subtitle="App do entregador" />
+      <CourierAlerts />
       <form
         noValidate
         onSubmit={(event) => {
@@ -228,6 +240,12 @@ function AccountForm({ start }: { start: CourierAccount }) {
             <AlertDialogDescription className="text-base text-muted-foreground">
               Sua conta de entregador, suas lojas, convites e pedidos para entregar serão apagados.
               As entregas que você já fez continuam com as lojas. Isso não tem volta.
+              {toReceive.map((one) => (
+                <span key={one.slug} className="mt-2 block font-semibold text-foreground">
+                  Você ainda tem {formatBRL(one.cents)} a receber de {one.name}. Combine com a loja
+                  antes de excluir.
+                </span>
+              ))}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">

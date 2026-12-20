@@ -10,6 +10,7 @@ import {
 } from "@/components/AppProvider";
 import { CallDialog } from "@/components/Chat";
 import {
+  CourierAlerts,
   CourierEmpty,
   CourierFrame,
   CourierLoading,
@@ -28,7 +29,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { invitesOf, linkedStoresOf, requestsSentOf } from "@/lib/courier";
+import { invitesOf, linkedStoresOf, requestsSentOf, unpaidCents } from "@/lib/courier";
+import { formatBRL } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
 import type { Store } from "@/lib/sample-data";
 
@@ -65,6 +67,7 @@ function CourierStoresPage() {
   return (
     <CourierFrame active="lojas">
       <ScreenHeader title="Lojas" />
+      <CourierAlerts />
       {empty ? (
         <CourierEmpty
           icon={StoreIcon}
@@ -167,7 +170,11 @@ function InviteCard({ store }: { store: Store }) {
 }
 
 function LinkedCard({ store }: { store: Store }) {
-  const { leaveStore } = useApp();
+  const { leaveStore, orders, courierApp, catalog, courierAccount } = useApp();
+  // Etapa 29: what the store still has to pay him stays for both after he leaves.
+  const owed = courierAccount
+    ? unpaidCents(orders, courierApp.payments, catalog, store.slug, courierAccount.phone)
+    : 0;
   const [calling, setCalling] = useState(false);
   const [leaving, setLeaving] = useState(false);
   return (
@@ -206,6 +213,7 @@ function LinkedCard({ store }: { store: Store }) {
             </AlertDialogTitle>
             <AlertDialogDescription className="text-base text-muted-foreground">
               A loja tira você da lista de entregadores dela.
+              {owed > 0 && ` A loja ainda vai te pagar ${formatBRL(owed)}.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">

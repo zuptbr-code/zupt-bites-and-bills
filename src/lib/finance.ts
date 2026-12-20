@@ -779,8 +779,15 @@ export function storeNumbers(orders: Order[]) {
   };
 }
 
-/** Por entregador: deliveries and delivery fees of each courier, most deliveries first. */
-export function salesByCourier(orders: Order[]) {
+/**
+ * Por entregador: deliveries and what each courier earned, most deliveries first. From Etapa
+ * 29 the value is the courier's (the fee, or the store's value per delivery), given by
+ * `valueOf`; without it, the delivery fee.
+ */
+export function salesByCourier(
+  orders: Order[],
+  valueOf: (order: Order) => number = (order) => order.deliveryCents,
+) {
   const byName = new Map<string, { name: string; deliveries: number; feesCents: number }>();
   for (const order of orders) {
     if (order.status !== "entregue" || !order.courier) continue;
@@ -790,7 +797,7 @@ export function salesByCourier(orders: Order[]) {
       feesCents: 0,
     };
     one.deliveries += 1;
-    one.feesCents += order.deliveryCents;
+    one.feesCents += valueOf(order);
     byName.set(order.courier.name, one);
   }
   return [...byName.values()].sort(

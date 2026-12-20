@@ -3,7 +3,9 @@
 import { OWNER_EMAIL_TAKEN, STORE_EMAIL_TAKEN_SIGN_UP, sameEmail } from "./account";
 import { isOwnerEmail } from "./admin";
 import { changeCents, formatBRL, paymentLabel } from "./cart";
-import { couriersOf, type Catalog } from "./catalog";
+import { couriersOf, getStore, type Catalog } from "./catalog";
+import { addDays, dateLabel, dayKey } from "./dates";
+import { periodRange, periods } from "./finance";
 import { calledOf, chargeAtDelivery, moveOrder, type Courier, type Order } from "./orders";
 import type { Store } from "./sample-data";
 import { checkEmail, checkProfile, cleanProfile, phoneDigits, type Profile } from "./validation";
@@ -26,6 +28,28 @@ export type Couriers = {
   session: string | null;
   links: CourierLink[];
   requests: CourierRequest[];
+  /** Pagamentos ao entregador (Etapa 29), kept for the store and for the courier. */
+  payments: CourierPayment[];
+};
+
+export type PayWay = "pix" | "dinheiro";
+
+export const payWayName: Record<PayWay, string> = { pix: "Pix", dinheiro: "Dinheiro" };
+
+/**
+ * Marcar como pago (tela 65, Etapa 29): the store, the courier (name and phone), the
+ * deliveries that were still to pay, their sum, the way and the day. Never edited.
+ */
+export type CourierPayment = {
+  id: string;
+  slug: string;
+  courier: Courier;
+  /** The numbers of the orders it pays. */
+  orders: string[];
+  cents: number;
+  way: PayWay;
+  /** "2026-12-14". */
+  day: string;
 };
 
 /** How the store sees each of its couriers (tela 39). */
@@ -155,6 +179,7 @@ export function saveCourier(
       session: next.email,
       links: state.links.map(move),
       requests: state.requests.map(move),
+      payments: state.payments,
     },
   };
 }
@@ -171,6 +196,8 @@ export function deleteCourier(state: Couriers): Couriers {
     session: null,
     links: state.links.filter((link) => !samePhone(link.phone, current.phone)),
     requests: state.requests.filter((request) => !samePhone(request.phone, current.phone)),
+    // The deliveries and the payments stay with the stores: they are the store's record.
+    payments: state.payments,
   };
 }
 
@@ -432,6 +459,7 @@ export function pickUp(
   if (canPickUp(state, catalog, order, account)) {
     return moveOrder(order, "saiu", "entregador", now, {
       courier: { name: account.name, phone: account.phone },
+      courierCents: courierValueCents(order, getStore(order.storeSlug, catalog)),
     });
   }
   if (
@@ -465,11 +493,29 @@ export function seesDelivery(
 }
 
 /**
- * "Você ganha": the order's delivery fee. A free delivery gets the store's value per delivery
- * in Etapa 29; until then nothing is shown for it (null).
+ * The value of a delivery for the courier (Etapa 29): the delivery fee; with free delivery,
+ * the store's value per delivery (tela 39).
  */
-export function earnCents(order: Pick<Order, "deliveryCents">) {
-  return order.deliveryCents > 0 ? order.deliveryCents : null;
+export function courierValueCents(
+  order: Pick<Order, "deliveryCents">,
+  store: Pick<Store, "courierCents"> | undefined,
+) {
+  return order.deliveryCents > 0 ? order.deliveryCents : (store?.courierCents ?? 0);
+}
+
+/**
+ * "Você ganha": the value frozen when the order went out; before that (and on orders saved
+ * before Etapa 29) the value it would have now. Null when there is none.
+ */
+export function earnCents(
+  order: Pick<Order, "deliveryCents" | "courierCents">,
+  store?: Pick<Store, "courierCents">,
+) {
+  const cents =
+    typeof order.courierCents === "number" && Number.isInteger(order.courierCents)
+      ? order.courierCents
+      : courierValueCents(order, store);
+  return cents > 0 ? cents : null;
 }
 
 /** "Pix na entrega · cobrar R$ 41,70", or with cash "… cobrar R$ 41,70 e levar R$ 8,30 de troco". */
@@ -551,6 +597,277 @@ function withAccount(state: Couriers, change: (account: CourierAccount) => Couri
   };
 }
 
+// --- Ganhos e pagamentos (Etapa 29) --------------------------------------------------------
+
+/** The periods of Ganhos (tela 60): Hoje (it starts there), 7 dias, Este mês and Mês passado. */
+export const earningPeriods = periods.filter((period) =>
+  ["hoje", "7-dias", "este-mes", "mes-passado"].includes(period.id),
+) as { id: EarningPeriodId; name: string }[];
+
+export type EarningPeriodId = "hoje" | "7-dias" | "este-mes" | "mes-passado";
+
+/** The value of a delivered order for its courier, in cents (0 when there is none). */
+export function deliveryValue(order: Order, catalog: Catalog) {
+  return earnCents(order, getStore(order.storeSlug, catalog)) ?? 0;
+}
+
+/** Only orders Entregue with the courier's phone count (seção 15.8). */
+export function deliveriesOf(orders: Order[], phone: string, slug?: string) {
+  return orders.filter(
+    (order) =>
+      order.status === "entregue" &&
+      order.courier !== null &&
+      samePhone(order.courier.phone, phone) &&
+      (slug === undefined || order.storeSlug === slug),
+  );
+}
+
+function paidAt(payments: CourierPayment[], slug: string) {
+  const numbers = new Set<string>();
+  for (const payment of payments) {
+    if (payment.slug === slug) for (const number of payment.orders) numbers.add(number);
+  }
+  return numbers;
+}
+
+/** A receber / Falta pagar: his deliveries at the store in no payment, the oldest first. */
+export function unpaidOf(orders: Order[], payments: CourierPayment[], slug: string, phone: string) {
+  const paid = paidAt(payments, slug);
+  return deliveriesOf(orders, phone, slug)
+    .filter((order) => !paid.has(order.number))
+    .sort((a, b) => a.day.localeCompare(b.day) || Number(a.number) - Number(b.number));
+}
+
+function sumValues(list: Order[], catalog: Catalog) {
+  return list.reduce((sum, order) => sum + deliveryValue(order, catalog), 0);
+}
+
+export function unpaidCents(
+  orders: Order[],
+  payments: CourierPayment[],
+  catalog: Catalog,
+  slug: string,
+  phone: string,
+) {
+  return sumValues(unpaidOf(orders, payments, slug, phone), catalog);
+}
+
+/** The payments of a store (and of one courier there), the newest first. */
+export function paymentsOf(payments: CourierPayment[], slug?: string, phone?: string) {
+  return payments
+    .filter(
+      (payment) =>
+        (slug === undefined || payment.slug === slug) &&
+        (phone === undefined || samePhone(payment.courier.phone, phone)),
+    )
+    .sort((a, b) => b.day.localeCompare(a.day) || paymentNumber(b) - paymentNumber(a));
+}
+
+function paymentNumber(payment: Pick<CourierPayment, "id">) {
+  return Number(/^pag-(\d+)$/.exec(payment.id)?.[1] ?? 0);
+}
+
+function within(day: string, range: { from: string; to: string }) {
+  return day >= range.from && day <= range.to;
+}
+
+/**
+ * Ganhos (tela 60) in a period: Ganhou and Entregas of the period (by the day the order was
+ * placed), Recebido (the payments of the period), A receber (everything not paid yet) and
+ * each store with deliveries, something to receive or a payment in the period.
+ */
+export function earningsOf(
+  orders: Order[],
+  payments: CourierPayment[],
+  catalog: Catalog,
+  phone: string,
+  period: EarningPeriodId,
+  now: Date,
+) {
+  const range = periodRange(period, now)!;
+  const mine = deliveriesOf(orders, phone);
+  const slugs = [
+    ...new Set([
+      ...mine.map((order) => order.storeSlug),
+      ...paymentsOf(payments, undefined, phone).map((p) => p.slug),
+    ]),
+  ];
+  const stores = slugs
+    .map((slug) => {
+      const store = getStore(slug, catalog);
+      const done = mine.filter((order) => order.storeSlug === slug && within(order.day, range));
+      return {
+        slug,
+        name: store?.name ?? "Loja",
+        deliveries: done.length,
+        earnedCents: sumValues(done, catalog),
+        toReceiveCents: unpaidCents(orders, payments, catalog, slug, phone),
+        receivedCents: paymentsOf(payments, slug, phone)
+          .filter((payment) => within(payment.day, range))
+          .reduce((sum, payment) => sum + payment.cents, 0),
+      };
+    })
+    .filter((one) => one.deliveries > 0 || one.toReceiveCents > 0 || one.receivedCents > 0)
+    .sort((a, b) => b.earnedCents - a.earnedCents || a.name.localeCompare(b.name));
+  return {
+    earnedCents: stores.reduce((sum, one) => sum + one.earnedCents, 0),
+    deliveries: stores.reduce((sum, one) => sum + one.deliveries, 0),
+    receivedCents: stores.reduce((sum, one) => sum + one.receivedCents, 0),
+    toReceiveCents: stores.reduce((sum, one) => sum + one.toReceiveCents, 0),
+    stores,
+  };
+}
+
+/**
+ * Dinheiro de clientes (tela 60): what he charged at the door today, on his orders delivered
+ * with "Dinheiro na entrega". Only a reminder: the app takes nothing off.
+ */
+export function cashFromCustomers(orders: Order[], phone: string, now: Date) {
+  const today = dayKey(now);
+  return deliveriesOf(orders, phone)
+    .filter((order) => order.day === today && order.payment.method === "dinheiro")
+    .reduce((sum, order) => sum + chargeAtDelivery(order), 0);
+}
+
+/** "Hoje" or "14 de dezembro". */
+export function dayName(day: string, now: Date) {
+  if (day === dayKey(now)) return "Hoje";
+  const [year = 0, month = 1, date = 1] = day.split("-").map(Number);
+  return dateLabel(new Date(year, month - 1, date));
+}
+
+/**
+ * Pagar entregadores (tela 65): each courier with something to pay at the store, with or
+ * without the app, also one removed from the list. The name is the one in the store's list,
+ * or the one of the last delivery.
+ */
+export function toPayOf(
+  orders: Order[],
+  payments: CourierPayment[],
+  catalog: Catalog,
+  slug: string,
+) {
+  const unpaid = new Map<string, Order[]>();
+  const paid = paidAt(payments, slug);
+  for (const order of orders) {
+    if (order.status !== "entregue" || order.storeSlug !== slug || !order.courier) continue;
+    if (paid.has(order.number)) continue;
+    const key = phoneDigits(order.courier.phone);
+    if (!key) continue;
+    unpaid.set(key, [...(unpaid.get(key) ?? []), order]);
+  }
+  const list = couriersOf(slug, catalog);
+  return [...unpaid.values()]
+    .map((group) => {
+      const sorted = [...group].sort(
+        (a, b) => a.day.localeCompare(b.day) || Number(a.number) - Number(b.number),
+      );
+      const last = sorted[sorted.length - 1]!;
+      const inList = list.find((one) => samePhone(one.phone, last.courier!.phone));
+      return {
+        courier: inList ?? last.courier!,
+        orders: sorted,
+        cents: sumValues(sorted, catalog),
+        since: sorted[0]!.day,
+      };
+    })
+    .filter((one) => one.cents > 0)
+    .sort((a, b) => b.cents - a.cents || a.courier.name.localeCompare(b.courier.name));
+}
+
+/**
+ * Marcar como pago (tela 65): one payment with everything still to pay to that courier at
+ * that store, dated today. Null when there is nothing to pay.
+ */
+export function markPaid(
+  state: Couriers,
+  orders: Order[],
+  catalog: Catalog,
+  slug: string,
+  phone: string,
+  way: PayWay,
+  now: Date,
+): Couriers | null {
+  const one = toPayOf(orders, state.payments, catalog, slug).find((item) =>
+    samePhone(item.courier.phone, phone),
+  );
+  if (!one) return null;
+  const next = state.payments.reduce((max, payment) => Math.max(max, paymentNumber(payment)), 0);
+  const payment: CourierPayment = {
+    id: `pag-${next + 1}`,
+    slug,
+    courier: { name: one.courier.name, phone: one.courier.phone },
+    orders: one.orders.map((order) => order.number),
+    cents: one.cents,
+    way,
+    day: dayKey(now),
+  };
+  return { ...state, payments: [...state.payments, payment] };
+}
+
+/** Desfazer pagamento: the payment goes away and its deliveries are to pay again. */
+export function undoPayment(state: Couriers, id: string): Couriers | null {
+  if (!state.payments.some((payment) => payment.id === id)) return null;
+  return { ...state, payments: state.payments.filter((payment) => payment.id !== id) };
+}
+
+/**
+ * What a courier still has to receive at each store (Sair da loja and Excluir minha conta),
+ * only the stores with something.
+ */
+export function toReceiveByStore(
+  orders: Order[],
+  payments: CourierPayment[],
+  catalog: Catalog,
+  phone: string,
+) {
+  const slugs = [...new Set(deliveriesOf(orders, phone).map((order) => order.storeSlug))];
+  return slugs
+    .map((slug) => ({
+      slug,
+      name: getStore(slug, catalog)?.name ?? "Loja",
+      cents: unpaidCents(orders, payments, catalog, slug, phone),
+    }))
+    .filter((one) => one.cents > 0);
+}
+
+/**
+ * EXEMPLO (seção 15.8): each store paid its couriers every Monday, by Pix, the deliveries of
+ * the week before (Monday to Sunday); the deliveries of this week are still to pay.
+ */
+export function samplePaymentsFor(orders: Order[], catalog: Catalog, today: Date) {
+  const monday = (day: string) => {
+    const [year = 0, month = 1, date = 1] = day.split("-").map(Number);
+    const at = new Date(year, month - 1, date);
+    return addDays(at, -((at.getDay() + 6) % 7));
+  };
+  const thisWeek = dayKey(monday(dayKey(today)));
+  const groups = new Map<string, Order[]>();
+  for (const order of orders) {
+    if (order.status !== "entregue" || !order.courier) continue;
+    const start = dayKey(monday(order.day));
+    if (start >= thisWeek) continue;
+    const key = `${dayKey(addDays(monday(order.day), 7))}|${order.storeSlug}|${phoneDigits(order.courier.phone)}`;
+    groups.set(key, [...(groups.get(key) ?? []), order]);
+  }
+  const payments: CourierPayment[] = [];
+  for (const key of [...groups.keys()].sort()) {
+    const group = groups.get(key)!.sort((a, b) => Number(a.number) - Number(b.number));
+    const [day = "", slug = ""] = key.split("|");
+    const last = group[group.length - 1]!;
+    payments.push({
+      id: `pag-${payments.length + 1}`,
+      slug,
+      courier: { name: last.courier!.name, phone: last.courier!.phone },
+      orders: group.map((order) => order.number),
+      cents: sumValues(group, catalog),
+      way: "pix",
+      day,
+    });
+  }
+  return payments.filter((payment) => payment.cents > 0);
+}
+
 // --- Guardado no aparelho ----------------------------------------------------------------
 
 type Loose<K extends string> = Partial<Record<K, unknown>>;
@@ -616,13 +933,52 @@ export function readCouriers(value: unknown, catalog: Catalog): Couriers | null 
       requests.push({ slug: one.slug, phone: one.phone });
     }
   }
+  const payments: CourierPayment[] = [];
+  for (const item of list(raw.payments)) {
+    const one = loose<keyof CourierPayment>(item);
+    const courier = loose<keyof Courier>(one?.courier);
+    if (
+      one &&
+      courier &&
+      typeof one.id === "string" &&
+      !payments.some((kept) => kept.id === one.id) &&
+      hasStore(one.slug) &&
+      typeof courier.name === "string" &&
+      typeof courier.phone === "string" &&
+      Array.isArray(one.orders) &&
+      one.orders.every((number) => typeof number === "string") &&
+      typeof one.cents === "number" &&
+      Number.isInteger(one.cents) &&
+      one.cents > 0 &&
+      (one.way === "pix" || one.way === "dinheiro") &&
+      typeof one.day === "string" &&
+      /^\d{4}-\d{2}-\d{2}$/.test(one.day)
+    ) {
+      payments.push({
+        id: one.id,
+        slug: one.slug,
+        courier: { name: courier.name, phone: courier.phone },
+        orders: [...(one.orders as string[])],
+        cents: one.cents,
+        way: one.way,
+        day: one.day,
+      });
+    }
+  }
   const session = typeof raw.session === "string" ? raw.session : null;
   return {
     accounts,
-    session: courierAccountOf({ accounts, session, links, requests }, session)?.email ?? null,
+    session:
+      courierAccountOf({ accounts, session, links, requests, payments }, session)?.email ?? null,
     links,
     requests,
+    payments,
   };
+}
+
+/** Whether the saved courier part already has the payments (from Etapa 29 on). */
+export function hasSavedPayments(value: unknown) {
+  return Array.isArray(loose<keyof Couriers>(value)?.payments);
 }
 
 /**

@@ -138,6 +138,15 @@ describe("App routing", () => {
     expect(match("/entregador")?.routeId).toBe("/entregador/");
     expect(match("/entregador/lojas/procurar")?.routeId).toBe("/entregador/lojas_/procurar");
     expect(match("/entregador/entrega/1043")?.routeId).toBe("/entregador/entrega/$numero");
+    // Etapa 29: Ganhos, Ganhos da loja and Pagar entregadores.
+    expect(match("/entregador/ganhos")?.routeId).toBe("/entregador/ganhos");
+    expect(match("/entregador/ganhos/cantina-da-nona")?.routeId).toBe("/entregador/ganhos_/$loja");
+    expect(match("/painel/brasa-do-bairro/entregadores")?.routeId).toBe(
+      "/painel/$slug_/entregadores",
+    );
+    expect(
+      (match("/entregador/ganhos", { periodo: "7-dias" })?.search as { periodo?: string }).periodo,
+    ).toBe("7-dias");
     expect((match("/entregador", { aba: "comigo" })?.search as { aba?: string }).aba).toBe(
       "comigo",
     );
@@ -252,10 +261,13 @@ describe("App routing", () => {
       "/entregador/lojas/procurar",
       "/entregador/conta",
       "/entregador/entrega/1043",
+      "/entregador/ganhos",
+      "/entregador/ganhos/brasa-do-bairro",
+      "/painel/brasa-do-bairro/entregadores",
     ];
-    expect(screens).toHaveLength(62);
+    expect(screens).toHaveLength(65);
     const ids = screens.map((path) => router.matchRoutes(path).at(-1)?.routeId);
     expect(ids.filter((id) => !id || id === "__root__")).toEqual([]);
-    expect(new Set(ids).size).toBe(62);
+    expect(new Set(ids).size).toBe(65);
   });
 });

@@ -107,6 +107,11 @@ export type Order = {
   called?: Called;
   /** The courier took it himself with "Peguei o pedido" (Etapa 27). */
   picked?: true;
+  /**
+   * What the courier gets for this delivery (Etapa 29): the delivery fee, or the store's value
+   * per delivery when the delivery is free. Frozen when the order goes out for delivery.
+   */
+  courierCents?: number;
   refusalReason: string | null;
   rating: Rating | null;
   problem: Problem | null;
@@ -271,6 +276,8 @@ export function moveOrder(
     reason?: string;
     code?: string;
     called?: Called;
+    /** The value of the delivery for the courier (Etapa 29); the fee when it is not given. */
+    courierCents?: number;
   } = {},
 ): Order | null {
   if (!canMove(order.status, to, by)) return null;
@@ -287,6 +294,7 @@ export function moveOrder(
     refusalReason: to === "recusado" ? (extra.reason?.trim() ?? null) : order.refusalReason,
     ...(to === "pronto" ? { called: extra.called ?? "ninguem" } : {}),
     ...(to === "saiu" && by === "entregador" ? { picked: true as const } : {}),
+    ...(to === "saiu" ? { courierCents: extra.courierCents ?? order.deliveryCents } : {}),
   };
 }
 

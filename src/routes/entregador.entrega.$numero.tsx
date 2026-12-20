@@ -106,7 +106,7 @@ function DeliveryPage() {
 
   const store = getStore(order.storeSlug, catalog);
   const storeName = store?.name ?? "Loja";
-  const earn = earnCents(order);
+  const earn = earnCents(order, store);
   const view = customerView(order, courierAccount);
   const district = districtOf(order);
 

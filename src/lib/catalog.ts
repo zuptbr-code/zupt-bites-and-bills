@@ -123,6 +123,11 @@ export type StoreForm = {
   /** Typed digits, in cents. */
   delivery: string;
   minimum: string;
+  /**
+   * Valor por entrega (Etapa 29, tela 39), typed digits in cents: only asked with free
+   * delivery. Left out where the screen does not ask it (Cadastrar loja).
+   */
+  courier?: string;
 };
 
 export function checkStoreAbout(form: Pick<StoreForm, "name" | "kind" | "category">) {
@@ -144,6 +149,22 @@ export function checkStoreDelivery(form: StoreForm) {
 
 export function checkStoreForm(form: StoreForm) {
   return { ...checkStoreAbout(form), ...checkStoreDelivery(form) };
+}
+
+/** The highest value per delivery a store can tell (tela 39): R$ 100,00. */
+export const MAX_COURIER_CENTS = 10000;
+
+/**
+ * "Quanto o entregador ganha por entrega" (tela 39, Etapa 29): only with free delivery, and
+ * then more than zero and up to R$ 100,00.
+ */
+export function checkCourierPay(form: Pick<StoreForm, "delivery" | "courier">) {
+  const errors: Partial<Record<"courier", string>> = {};
+  if (form.courier === undefined || centsFromDigits(form.delivery) > 0) return errors;
+  const cents = centsFromDigits(form.courier);
+  if (cents <= 0) errors.courier = "Digite um valor maior que zero.";
+  else if (cents > MAX_COURIER_CENTS) errors.courier = "O valor pode ser até R$ 100,00.";
+  return errors;
 }
 
 export function checkCourier(courier: Courier) {
@@ -268,6 +289,7 @@ export function storeFormOf(store: Store): StoreForm {
     minutes: String(store.minutes),
     delivery: store.deliveryCents > 0 ? String(store.deliveryCents) : "",
     minimum: store.minOrderCents > 0 ? String(store.minOrderCents) : "",
+    courier: store.courierCents > 0 ? String(store.courierCents) : "",
   };
 }
 
@@ -335,11 +357,17 @@ export function saveStore(
   couriers: Courier[],
 ): Catalog | null {
   if (Object.keys(checkStoreForm(form)).length > 0) return null;
+  if (Object.keys(checkCourierPay(form)).length > 0) return null;
   if (couriers.some((courier) => Object.keys(checkCourier(courier)).length > 0)) return null;
+  // With a delivery fee the value per delivery is not asked: the store keeps what it had.
+  const courierPay =
+    form.courier !== undefined && centsFromDigits(form.delivery) === 0
+      ? { courierCents: centsFromDigits(form.courier) }
+      : {};
   return {
     ...catalog,
     stores: catalog.stores.map((store) =>
-      store.slug === slug ? { ...store, ...storeChanges(form) } : store,
+      store.slug === slug ? { ...store, ...storeChanges(form), ...courierPay } : store,
     ),
     couriers: {
       ...catalog.couriers,
@@ -426,6 +454,7 @@ export function createStore(
     payments: allPayments,
     newOrderSound: true,
     printer: null,
+    courierCents: 0,
   };
   return {
     catalog: {

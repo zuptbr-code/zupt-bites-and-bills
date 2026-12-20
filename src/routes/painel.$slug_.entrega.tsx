@@ -1,5 +1,5 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Phone, Plus, User, X } from "lucide-react";
+import { ChevronRight, Phone, Plus, User, Wallet, X } from "lucide-react";
 import { useState } from "react";
 
 import {
@@ -26,6 +26,7 @@ import {
   MAX_MINUTES,
   MIN_MINUTES,
   checkCourier,
+  checkCourierPay,
   checkStoreDelivery,
   couriersOf,
   getStore,
@@ -37,9 +38,11 @@ import {
   isAvailableNow,
   samePhone,
   storeRequestsOf,
+  unpaidCents,
   type CourierStatus,
 } from "@/lib/courier";
 import { pageHead } from "@/lib/head";
+import { centsFromDigits, formatBRL } from "@/lib/cart";
 import { formatPhone } from "@/lib/validation";
 import type { Courier } from "@/lib/orders";
 import type { Store } from "@/lib/sample-data";
@@ -74,8 +77,15 @@ const statusClass: Record<CourierStatus, string> = {
 };
 
 function DeliveryForm({ store, couriers: startCouriers }: { store: Store; couriers: Courier[] }) {
-  const { saveStore, notify, courierApp, catalog, approveCourierRequest, refuseCourierRequest } =
-    useApp();
+  const {
+    saveStore,
+    notify,
+    courierApp,
+    catalog,
+    orders,
+    approveCourierRequest,
+    refuseCourierRequest,
+  } = useApp();
   const [removing, setRemoving] = useState<number | null>(null);
   const requests = storeRequestsOf(courierApp, store.slug);
   const navigate = useNavigate();
@@ -85,7 +95,14 @@ function DeliveryForm({ store, couriers: startCouriers }: { store: Store; courie
   const [adding, setAdding] = useState(false);
   const [courier, setCourier] = useState<Courier>({ name: "", phone: "" });
   const [courierTried, setCourierTried] = useState(false);
-  const errors = tried ? checkStoreDelivery(form) : {};
+  const errors = tried ? { ...checkStoreDelivery(form), ...checkCourierPay(form) } : {};
+  // Valor por entrega (Etapa 29): only asked with free delivery.
+  const freeDelivery = centsFromDigits(form.delivery) === 0;
+  // Remover (Etapa 26/29): what the store still has to pay the courier stays in Pagar entregadores.
+  const removingCourier = removing !== null ? couriers[removing] : undefined;
+  const owed = removingCourier
+    ? unpaidCents(orders, courierApp.payments, catalog, store.slug, removingCourier.phone)
+    : 0;
   const courierErrors = courierTried ? checkCourier(courier) : {};
   const set = <K extends keyof StoreForm>(field: K, value: StoreForm[K]) =>
     setForm((current) => ({ ...current, [field]: value }));
@@ -126,6 +143,7 @@ function DeliveryForm({ store, couriers: startCouriers }: { store: Store; courie
             minutes: form.minutes,
             delivery: form.delivery,
             minimum: form.minimum,
+            courier: form.courier ?? "",
           };
           if (saveStore(store.slug, changed, couriers)) {
             notify("Dados salvos", "O app do cliente já mostra o que mudou.");
@@ -150,6 +168,14 @@ function DeliveryForm({ store, couriers: startCouriers }: { store: Store; courie
           onDigits={(digits) => set("delivery", digits)}
           hint="Deixe em branco para entrega grátis."
         />
+        {freeDelivery && (
+          <MoneyField
+            label="Quanto o entregador ganha por entrega"
+            digits={form.courier ?? ""}
+            onDigits={(digits) => set("courier", digits)}
+            error={errors.courier}
+          />
+        )}
         <MoneyField
           label="Pedido mínimo"
           digits={form.minimum}
@@ -292,6 +318,19 @@ function DeliveryForm({ store, couriers: startCouriers }: { store: Store; courie
             </button>
           )}
         </section>
+
+        <Link
+          to="/painel/$slug/entregadores"
+          params={{ slug: store.slug }}
+          search={{ de: "entrega" }}
+          className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3.5 rounded-3xl bg-background p-4"
+        >
+          <span className="flex size-11 items-center justify-center rounded-[14px] bg-tint-mint text-brand">
+            <Wallet className="size-[22px]" strokeWidth={1.75} />
+          </span>
+          <span className="text-[17px] font-semibold">Pagar entregadores</span>
+          <ChevronRight className="size-5 text-muted-foreground" strokeWidth={2.25} />
+        </Link>
       </form>
 
       <AlertDialog
@@ -308,6 +347,11 @@ function DeliveryForm({ store, couriers: startCouriers }: { store: Store; courie
             <AlertDialogDescription className="text-base text-muted-foreground">
               {removing !== null ? couriers[removing]?.name : ""} sai da lista de entregadores da
               loja quando você tocar em Salvar.
+              {owed > 0 && (
+                <span className="mt-2 block font-semibold text-foreground">
+                  Ainda falta pagar {formatBRL(owed)} para {removingCourier?.name}.
+                </span>
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">

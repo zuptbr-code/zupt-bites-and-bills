@@ -64,6 +64,7 @@ import {
   sampleCourier,
   sampleCourierState,
   sampleCourierStores,
+  stores as sampleStores,
   storeAccount,
   type Address,
   type Notice,
@@ -92,6 +93,12 @@ import {
   saveCourier,
   setAvailable,
   setScreenOn,
+  courierValueCents,
+  hasSavedPayments,
+  markPaid as markPaidRule,
+  samplePaymentsFor,
+  undoPayment as undoPaymentRule,
+  type PayWay,
   signInCourier,
   signOutCourier,
   signUpCourier,
@@ -290,6 +297,9 @@ type AppValue = {
   /** Cheguei and Confirmar entrega in the courier app (Etapa 28): false when not allowed. */
   courierArrive: (orderNumber: string) => boolean;
   courierDeliver: (orderNumber: string, code: string) => boolean;
+  /** Marcar como pago and Desfazer pagamento (tela 65, Etapa 29): false when not allowed. */
+  markCourierPaid: (slug: string, phone: string, way: PayWay) => boolean;
+  undoCourierPayment: (id: string) => boolean;
   signInWithGoogle: () => void;
   signUp: (profile: Profile) => void;
   signOut: () => void;
@@ -425,7 +435,10 @@ function initialState(): Saved {
     commissions: sampleCommissionsFor(orders, today),
     ownerSettings: sampleOwnerSettings,
     entries: sampleEntriesFor(today),
-    courierApp: sampleCourierState,
+    courierApp: {
+      ...sampleCourierState,
+      payments: samplePaymentsFor(orders, sampleCatalog, today),
+    },
   };
 }
 
@@ -545,6 +558,13 @@ function readStoreProfile(store: Store): Store {
     newOrderSound: typeof raw.newOrderSound === "boolean" ? raw.newOrderSound : true,
     // Stores made before Etapa 24 have no printer yet ("Não configurada").
     printer: readPrinter(raw.printer),
+    // Stores made before Etapa 29 get the example value per delivery, or none yet.
+    courierCents:
+      typeof raw.courierCents === "number" &&
+      Number.isInteger(raw.courierCents) &&
+      raw.courierCents >= 0
+        ? raw.courierCents
+        : (sampleStores.find((one) => one.slug === store.slug)?.courierCents ?? 0),
   };
 }
 
@@ -769,7 +789,10 @@ function readState(text: string | null): Saved {
       ownerSettings: readOwnerSettings(raw.ownerSettings) ?? start.ownerSettings,
       // Etapa 21: who used the app before gets the example expenses.
       entries: readEntries(raw.entries) ?? start.entries,
-      courierApp,
+      // Etapa 29: who used the app before gets the example payments of the orders it has.
+      courierApp: hasSavedPayments(raw.courierApp)
+        ? courierApp
+        : { ...courierApp, payments: samplePaymentsFor(orders, catalog, new Date()) },
     };
   } catch {
     return start;
@@ -1007,6 +1030,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         moveOrderRule(order, to, "loja", new Date(), {
           ...extra,
           minutes: getStore(order.storeSlug)?.minutes ?? 0,
+          // Etapa 29: the value of the delivery for the courier is frozen when it goes out.
+          courierCents: courierValueCents(order, getStore(order.storeSlug)),
         }),
       );
       if (!moved) return false;
@@ -1420,6 +1445,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [courierAccount, updateOrder, addNotices],
   );
 
+  const markCourierPaid = useCallback(
+    (slug: string, phone: string, way: PayWay) =>
+      setCourierApp(
+        only(markPaidRule(courierApp, orders, savedCatalog, slug, phone, way, new Date())),
+      ),
+    [courierApp, orders, savedCatalog, setCourierApp],
+  );
+
+  const undoCourierPayment = useCallback(
+    (id: string) => setCourierApp(only(undoPaymentRule(courierApp, id))),
+    [courierApp, setCourierApp],
+  );
+
   const saveStoreProfile = useCallback(
     (slug: string, form: ProfileForm): PhotoSave => {
       const next = saveStoreProfileRule(state.catalog, slug, form);
@@ -1631,6 +1669,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       pickUpOrder,
       courierArrive,
       courierDeliver,
+      markCourierPaid,
+      undoCourierPayment,
       signInWithGoogle,
       signUp,
       signOut,
@@ -1735,6 +1775,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       pickUpOrder,
       courierArrive,
       courierDeliver,
+      markCourierPaid,
+      undoCourierPayment,
       signInWithGoogle,
       signUp,
       signOut,

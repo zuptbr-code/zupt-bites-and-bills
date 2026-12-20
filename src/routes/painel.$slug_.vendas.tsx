@@ -46,6 +46,7 @@ import {
   type Closing,
   type StorePeriodId,
 } from "@/lib/finance";
+import { deliveryValue } from "@/lib/courier";
 import { pageHead } from "@/lib/head";
 import { byNewest, orderTitle } from "@/lib/orders";
 import { ZUPT_PERCENT } from "@/lib/sales";
@@ -71,7 +72,7 @@ const count = (value: number, one: string, many: string) =>
 function StoreFinancePage() {
   const { slug } = Route.useParams();
   const { periodo } = Route.useSearch();
-  const { ready, storeSignedIn, orders, panelStore, closings } = useApp();
+  const { ready, storeSignedIn, orders, panelStore, closings, catalog } = useApp();
   const navigate = useNavigate();
   const store = panelStore(slug);
 
@@ -86,7 +87,18 @@ function StoreFinancePage() {
   const chosen = ordersBetween(mine, range);
   const numbers = storeNumbers(chosen);
   const delivered = byNewest(chosen.filter((order) => order.status === "entregue"));
-  const couriers = salesByCourier(chosen);
+  // Etapa 29: what each courier earned (the fee, or the value per delivery with free delivery).
+  const couriers = salesByCourier(chosen, (order) => deliveryValue(order, catalog));
+  const payLink = (
+    <Link
+      to="/painel/$slug/entregadores"
+      params={{ slug }}
+      className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-secondary text-base font-bold text-secondary-foreground"
+    >
+      <Wallet className="size-5" strokeWidth={2.25} />
+      Pagar entregadores
+    </Link>
+  );
 
   return (
     <StoreFrame store={store} active="vendas" cards className="pb-28">
@@ -147,6 +159,7 @@ function StoreFinancePage() {
         {delivered.length === 0 ? (
           <PanelCard>
             <p className="text-base text-muted-foreground">Nenhum pedido entregue neste período.</p>
+            {payLink}
           </PanelCard>
         ) : (
           <>
@@ -198,6 +211,7 @@ function StoreFinancePage() {
                 <p className="mt-2 text-sm text-muted-foreground">
                   As taxas de entrega ficam com o entregador.
                 </p>
+                {payLink}
               </PanelCard>
             </div>
 
