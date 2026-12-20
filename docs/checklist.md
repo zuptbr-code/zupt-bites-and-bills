@@ -1104,3 +1104,4 @@ Toda a lista acima, desde o começo, foi conferida de novo na Etapa 31 (revisão
   - a lista "Não pode quebrar" foi conferida de novo e continua valendo.
 - Achados e correções da Etapa 31: nenhum. A revisão não encontrou tela, botão, palavra ou cor para corrigir; o app não mudou nesta etapa, só este checklist.
 - Plano completo: daqui em diante, nada novo entra sem o dono pedir. O banco de dados só começa quando o dono der a ordem. Continuam em aberto as pendências do dono, acima.
+- 20/12/2026 — Análise geral depois das 31 etapas, em [`analise-geral.md`](analise-geral.md) (branch `analise-geral`, publicada na `main`): conferência botão por botão das 66 telas (3 diferenças pequenas de texto e 1 caso que o plano não previu), o Pix dos amigos no Rache a conta, o que falta para ficar 100% pronto sem banco, a preparação para o banco, o n8n e outros pontos. Só o documento; o app não mudou. Nada dela é feito sem a aprovação do dono.
