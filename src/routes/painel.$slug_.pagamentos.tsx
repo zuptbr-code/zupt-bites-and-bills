@@ -73,11 +73,7 @@ function PaymentsForm({ store }: { store: Store }) {
 
       <main className="px-5 pt-1">
         <ul className="divide-y divide-border">
-          <PaymentRow
-            icon={QrCode}
-            name="Pix"
-            text="O Pix é sempre aceito: a conta rachada usa Pix."
-          >
+          <PaymentRow icon={QrCode} name="Pix" text="O Pix é sempre aceito.">
             <OnOff on label="Pix" disabled onChange={() => undefined} />
           </PaymentRow>
           <PaymentRow icon={CreditCard} name="Cartão">

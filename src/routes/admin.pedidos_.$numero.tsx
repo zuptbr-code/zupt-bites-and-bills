@@ -14,7 +14,6 @@ import { CallDialog } from "@/components/Chat";
 import { boxClass } from "@/components/Field";
 import { BackIcon, backButtonClass } from "@/components/ScreenHeader";
 import { StarsShown, TagList } from "@/components/Rating";
-import { SplitSummary } from "@/components/SplitSummary";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -255,18 +254,6 @@ function AdminOrder({ numero }: { numero: string }) {
             </dl>
             <p className="mt-1 text-base">{paymentLabel[order.payment.method]}</p>
           </div>
-
-          {order.split && (
-            <div className="order-5">
-              <SplitSummary
-                split={order.split}
-                footer={{
-                  label: "Já pago no Pix",
-                  cents: order.totalCents - order.split.atDeliveryCents,
-                }}
-              />
-            </div>
-          )}
 
           <section aria-labelledby="divisao" className={`order-6 ${card}`}>
             <h2 id="divisao" className={sectionTitle}>

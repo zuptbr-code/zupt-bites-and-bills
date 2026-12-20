@@ -35,7 +35,9 @@ const sections = [
   },
   {
     title: "Conta rachada",
-    text: ["Cada amigo paga a parte dele no Pix, e quem fez o pedido paga o resto na entrega."],
+    text: [
+      "Cada amigo paga a parte dele no Pix para quem fez o pedido, e quem fez o pedido paga o total na entrega.",
+    ],
   },
   {
     title: "Lojas",

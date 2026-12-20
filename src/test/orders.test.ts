@@ -274,7 +274,7 @@ describe("store panel (fonte da verdade, telas 24 a 27)", () => {
 });
 
 describe("pedido com conta rachada", () => {
-  it("guarda a divisão e cobra na entrega só o que falta", () => {
+  it("guarda a divisão e cobra o total na entrega (versão 6)", () => {
     const cart = replaceCart([
       { itemId: "brasa-classico", qty: 2 },
       { itemId: "guarana-lata", qty: 1 },
@@ -304,9 +304,24 @@ describe("pedido com conta rachada", () => {
         { name: "Você", totalCents: 3785, paid: false },
         { name: "João", totalCents: 3135, paid: true },
       ],
-      atDeliveryCents: 3785,
     });
-    expect(order && chargeAtDelivery(order)).toBe(3785);
+    // O João pagou a parte dele para a Marina: a loja cobra o pedido inteiro.
+    expect(order && chargeAtDelivery(order)).toBe(6920);
+    expect(order?.totalCents).toBe(6920);
+  });
+
+  it("pedido guardado antes da Etapa 32, com o Pix dos amigos descontado, cobra o total", () => {
+    const old = {
+      ...placed(),
+      split: {
+        people: [
+          { name: "Você", totalCents: 1000, paid: false },
+          { name: "Ana", totalCents: 500, paid: true },
+        ],
+        atDeliveryCents: 1000,
+      },
+    };
+    expect(chargeAtDelivery(old)).toBe(old.totalCents);
   });
 
   it("sem amigos, não guarda divisão e cobra o total", () => {

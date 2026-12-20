@@ -99,7 +99,7 @@ function BagPage() {
   // A way the store does not accept stops the order (Etapa 22, seção 14.8).
   const notAccepted = paymentNotAccepted(payment.method, acceptedMethods(store));
   const splitting = split.friends.length > 0;
-  // With the bill split, only what is left is paid when the order arrives (seção 8).
+  // With the bill split, the whole order is still paid when it arrives (versão 6, seção 16.3).
   const atDelivery = bill.atDeliveryCents;
   const PaymentIcon = { pix: QrCode, cartao: CreditCard, dinheiro: Banknote }[payment.method];
   const paymentHints = {
@@ -285,7 +285,7 @@ function BagPage() {
           {splitting && (
             <>
               <div className="flex justify-between text-base text-muted-foreground">
-                <dt>Os amigos já pagaram</dt>
+                <dt>Os amigos já te pagaram</dt>
                 <dd>{formatBRL(bill.paidCents)}</dd>
               </div>
               <div className="flex justify-between text-[19px] font-bold">

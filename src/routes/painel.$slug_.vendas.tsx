@@ -185,10 +185,7 @@ function StoreFinancePage() {
                     </li>
                   ))}
                 </ul>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  O valor cobrado na entrega. Na conta rachada, o que os amigos pagaram no Pix fica
-                  em Pix dos amigos.
-                </p>
+                <p className="mt-2 text-sm text-muted-foreground">O valor cobrado na entrega.</p>
               </PanelCard>
 
               <PanelCard title="Por entregador">

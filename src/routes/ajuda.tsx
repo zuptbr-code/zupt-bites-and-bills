@@ -36,7 +36,7 @@ const questions = [
   {
     question: "Como funciona a conta rachada?",
     answer:
-      "Na sacola, toque em Convidar e adicione os amigos. Diga quem pediu cada item: cada um paga o que pediu e a entrega é dividida por igual. Os amigos pagam a parte deles no Pix e você paga o resto na entrega.",
+      "Na sacola, toque em Convidar e adicione os amigos. Diga quem pediu cada item: cada um paga o que pediu e a entrega é dividida por igual. Os amigos pagam a parte deles para você no Pix e você paga o total do pedido na entrega.",
   },
   {
     question: "Para onde vai o meu dinheiro?",

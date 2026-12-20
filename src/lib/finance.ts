@@ -250,27 +250,15 @@ export function salesByStore(orders: Order[], catalog: Catalog) {
 
 /**
  * Por forma de pagamento: what was charged at delivery in each way, from the delivered orders.
- * In a split bill the friends' Pix was paid before, so it shows apart as "Pix dos amigos".
+ * The whole order is always charged at delivery, also in a split bill (versão 6, seção 16.3).
  */
 export function salesByPayment(orders: Order[]) {
   const delivered = orders.filter((order) => order.status === "entregue");
-  const charged = (order: Order) => order.split?.atDeliveryCents ?? order.totalCents;
   const way = (id: "pix" | "cartao" | "dinheiro", name: string) => {
     const list = delivered.filter((order) => order.payment.method === id);
-    return { id, name, orders: list.length, cents: list.reduce((s, o) => s + charged(o), 0) };
+    return { id, name, orders: list.length, cents: list.reduce((s, o) => s + o.totalCents, 0) };
   };
-  const split = delivered.filter((order) => order.split);
-  return [
-    way("pix", "Pix"),
-    way("cartao", "Cartão"),
-    way("dinheiro", "Dinheiro"),
-    {
-      id: "amigos" as const,
-      name: "Pix dos amigos",
-      orders: split.length,
-      cents: split.reduce((s, o) => s + o.totalCents - charged(o), 0),
-    },
-  ];
+  return [way("pix", "Pix"), way("cartao", "Cartão"), way("dinheiro", "Dinheiro")];
 }
 
 // ---- Planilha (seção 14.8): .csv with ";", "1234,56", "19/12/2026" and the right accents ----

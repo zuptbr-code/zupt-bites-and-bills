@@ -142,7 +142,8 @@ describe("por loja e por forma de pagamento", () => {
     expect(percentText(0, 0)).toBe("0%");
   });
 
-  it("por forma: o valor cobrado na entrega; na conta rachada, o Pix dos amigos à parte", () => {
+  it("por forma: o total cobrado na entrega, também na conta rachada (versão 6)", () => {
+    // Guardado antes da Etapa 32, ainda com o "Pix dos amigos" descontado: soma o total.
     const split = {
       people: [
         { name: "Você", totalCents: 3000, paid: false },
@@ -167,9 +168,8 @@ describe("por loja e por forma de pagamento", () => {
     ];
     expect(salesByPayment(list)).toEqual([
       { id: "pix", name: "Pix", orders: 1, cents: 1000 },
-      { id: "cartao", name: "Cartão", orders: 1, cents: 3000 },
+      { id: "cartao", name: "Cartão", orders: 1, cents: 5000 },
       { id: "dinheiro", name: "Dinheiro", orders: 1, cents: 4200 },
-      { id: "amigos", name: "Pix dos amigos", orders: 1, cents: 2000 },
     ]);
   });
 
@@ -179,8 +179,9 @@ describe("por loja e por forma de pagamento", () => {
     expect(ways.reduce((s, w) => s + w.cents, 0)).toBe(
       delivered.reduce((s, o) => s + o.totalCents, 0),
     );
-    expect(ways[3]!.orders).toBe(delivered.filter((o) => o.split).length);
-    expect(ways[3]!.orders).toBeGreaterThan(0);
+    expect(ways.map((w) => w.name)).toEqual(["Pix", "Cartão", "Dinheiro"]);
+    expect(ways.reduce((s, w) => s + w.orders, 0)).toBe(delivered.length);
+    expect(delivered.filter((o) => o.split).length).toBeGreaterThan(0);
   });
 });
 

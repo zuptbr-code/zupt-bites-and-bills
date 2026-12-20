@@ -118,7 +118,7 @@ function OrderSummaryPage() {
         {order.split && (
           <SplitSummary
             split={order.split}
-            footer={{ label: "Pago na entrega", cents: order.split.atDeliveryCents }}
+            footer={{ label: "Pago na entrega", cents: order.totalCents }}
           />
         )}
 

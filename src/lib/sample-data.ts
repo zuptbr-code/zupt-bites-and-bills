@@ -781,7 +781,8 @@ function plannedOrder(plan: Planned, number: string, today: Date, random: () => 
     customer: { name: who.name, phone: who.phone },
     otherCustomer: true,
   };
-  // Some delivered orders were split with friends (other example customers) who paid by Pix.
+  // Some delivered orders were split with friends (other example customers) who paid their
+  // part to the customer by Pix; the store still got the whole order (versão 6).
   if (delivered && lines.length >= 2 && random() < 0.15) {
     const friend = otherCustomers.filter((one) => one !== who)[Math.floor(random() * 11)]!;
     const friendItems = (lines[1]?.unitCents ?? 0) * (lines[1]?.qty ?? 0);
@@ -792,7 +793,6 @@ function plannedOrder(plan: Planned, number: string, today: Date, random: () => 
         { name: "Você", totalCents: totalCents - friendTotal, paid: false },
         { name: friend.name.split(" ")[0]!, totalCents: friendTotal, paid: true },
       ],
-      atDeliveryCents: totalCents - friendTotal,
     };
   }
   return order;
@@ -1007,7 +1007,6 @@ export function testTicket(storeName: string, now: Date): Ticket {
     deliveryCents: 490,
     totalCents: 4580,
     payment: { method: "dinheiro", cashCents: 5000 },
-    paidPixCents: null,
     chargeCents: 4580,
   };
 }

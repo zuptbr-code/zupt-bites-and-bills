@@ -316,11 +316,6 @@ function DeliveryPage() {
                 : "Sem troco."}
             </p>
           )}
-          {order.split && (
-            <p className="mt-1 text-[15px] text-muted-foreground">
-              Já pago no Pix: {formatBRL(order.totalCents - order.split.atDeliveryCents)}
-            </p>
-          )}
         </section>
 
         {earn !== null && (

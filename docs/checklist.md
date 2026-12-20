@@ -39,6 +39,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 29    | Ganhos e pagamentos                 | feita e publicada em 20/12/2026 |
 | 30    | Avaliações                          | feita e publicada em 20/12/2026 |
 | 31    | Revisão final 4                     | feita e publicada em 20/12/2026 |
+| 32    | Rache a conta: calculadora          | feita e publicada em 20/12/2026 |
 
 ---
 
@@ -601,6 +602,27 @@ Antes de cada uma, ler a seção 15 da fonte da verdade (que manda a partir da E
 
 ---
 
+## Etapa 32 — plano da fonte da verdade, versão 6 (20/12/2026)
+
+Antes, ler a seção 16 da fonte da verdade (que manda a partir da Etapa 32), a linha da etapa e a tabela "O que consultar" em 16.4. A análise que deu origem à versão 6 está em [`analise-geral.md`](analise-geral.md) (seção 3); o dono aprovou só este ajuste ("Faça o primeiro ajuste então"). Os outros ajustes da análise esperam a aprovação do dono.
+
+## Etapa 32 — Rache a conta: calculadora
+
+- [x] 32.1 Rachar a conta: sua linha sem o "Na entrega"; Ver Pix com "[Nome] paga R$ … para você no Pix.", sem código de exemplo e sem Copiar código; Marcar como pago e Desmarcar continuam; quadro com "Os amigos já te pagaram" e "Você paga na entrega" (o total) e a frase nova
+- [x] 32.2 Sacola e Forma de pagamento: você paga o total na entrega; o troco sobre o total
+- [x] 32.3 Resumo do pedido: cada amigo com "te pagou" ou "falta te pagar"; "Pago na entrega" com o total
+- [x] 32.4 Pedido (loja e dono), Entrega (entregador) e comanda: sem "Conta rachada" nem "Já pago no Pix"; Cobrar na entrega com o total
+- [x] 32.5 Financeiro da loja e do dono: sem "Pix dos amigos"; Formas de pagamento com "O Pix é sempre aceito."; Ajuda e Termos com os textos novos
+- [x] 32.6 Pedidos guardados antes (de exemplo e do aparelho) também cobrados e somados pelo total
+- [x] Testes e build passando; telas conferidas no celular (360 e 320 px) e, nos painéis, no computador (1366 px)
+
+**Como testar (no celular ou no computador):**
+
+1. No app, encha a sacola na Brasa do Bairro e toque em **Convidar**. Adicione um amigo e passe um item para ele.
+2. Toque em **Ver Pix**: a janela diz que o amigo paga a parte dele **para você**. Toque em **Marcar como pago**: "Os amigos já te pagaram" mostra o valor, e "Você paga na entrega" continua com o total do pedido.
+3. Faça o pedido. No Painel da loja, o pedido cobra o total, sem "Já pago no Pix". A comanda também.
+4. No Financeiro da loja, "Recebido por forma de pagamento" mostra só Pix, Cartão e Dinheiro.
+
 ## Não pode quebrar (conferido em toda etapa)
 
 Conferido por último na Etapa 7, em 19/12/2026.
@@ -1105,3 +1127,10 @@ Toda a lista acima, desde o começo, foi conferida de novo na Etapa 31 (revisão
 - Achados e correções da Etapa 31: nenhum. A revisão não encontrou tela, botão, palavra ou cor para corrigir; o app não mudou nesta etapa, só este checklist.
 - Plano completo: daqui em diante, nada novo entra sem o dono pedir. O banco de dados só começa quando o dono der a ordem. Continuam em aberto as pendências do dono, acima.
 - 20/12/2026 — Análise geral depois das 31 etapas, em [`analise-geral.md`](analise-geral.md) (branch `analise-geral`, publicada na `main`): conferência botão por botão das 66 telas (3 diferenças pequenas de texto e 1 caso que o plano não previu), o Pix dos amigos no Rache a conta, o que falta para ficar 100% pronto sem banco, a preparação para o banco, o n8n e outros pontos. Só o documento; o app não mudou. Nada dela é feito sem a aprovação do dono.
+- 20/12/2026 — Etapa 32 (versão 6, primeiro ajuste da análise geral) feita na branch `etapa-32` e publicada na `main`:
+  - o Rache a conta virou uma calculadora: os amigos pagam a parte deles para quem fez o pedido, e quem fez o pedido paga o total na entrega; a loja sempre recebe o valor inteiro;
+  - Rachar a conta: Ver Pix com "[Nome] paga R$ … para você no Pix." (sem código de exemplo e sem Copiar código), "Os amigos já te pagaram", "Você paga na entrega" com o total, a frase nova e a sua linha sem o "Na entrega"; Sacola e Forma de pagamento com o total (o troco sobre o total);
+  - Resumo do pedido com "te pagou" ou "falta te pagar" em cada amigo e "Pago na entrega" com o total; o cartão "Conta rachada" saiu do Pedido da loja e do Pedido do dono; "Já pago no Pix" saiu da Entrega do entregador e da comanda; "Pix dos amigos" saiu dos dois Financeiros; textos novos na Ajuda, nos Termos e em Formas de pagamento ("O Pix é sempre aceito.");
+  - os pedidos guardados antes (de exemplo e do aparelho) também passam a ser cobrados e somados pelo total;
+  - regras em `src/lib` (`cart.ts`, `orders.ts`, `print.ts` e `finance.ts`), com testes; 326 testes automáticos passando e build passando; conferência no navegador: os roteiros da conta rachada (40 de 40, com a loja e o Painel da Zupt cobrando o total), do Financeiro do dono (61 de 61), do Painel da loja (166 de 166), do Financeiro da loja (84 de 84) e da impressora (109 de 109), atualizados para a regra nova, e as telas da conta rachada em 360 e 320 px (11 de 11).
+- Decisões da Etapa 32 (dentro do que a seção 16 manda): o "Marcar como pago" continua na janela do Pix, só para a pessoa lembrar quem já pagou para ela; na tela Rachar a conta, a sua linha ficou sem o "Na entrega", como no Resumo, para não parecer que você paga só a sua parte (anotado em 16.2); o n8n entrou na seção 11 (fora do escopo), como o dono decidiu.

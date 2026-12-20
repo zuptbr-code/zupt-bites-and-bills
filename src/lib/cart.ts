@@ -299,14 +299,17 @@ export function splitShares(cart: Cart, split: Split) {
     .reduce((sum, friend) => sum + friend.totalCents, 0);
   return {
     people: [you, ...friends],
-    /** Paid by friends through Pix before the order. */
+    /** What the friends already paid you through Pix (outside the Zupt). */
     paidCents,
-    /** What you pay when the order arrives: the total minus what the friends already paid. */
-    atDeliveryCents: totals.totalCents - paidCents,
+    /**
+     * What you pay when the order arrives: always the whole order (versão 6, seção 16.3). The
+     * friends pay their part to you, so the store always gets the full total.
+     */
+    atDeliveryCents: totals.totalCents,
   };
 }
 
-/** Marks a friend's Pix as paid with their current share, or unmarks it. */
+/** Marks a friend's Pix to you as paid with their current share, or unmarks it. */
 export function setFriendPaid(split: Split, cart: Cart, friendId: string, paid: boolean): Split {
   const share = splitShares(cart, split).people.find((person) => person.id === friendId);
   return {
@@ -317,17 +320,6 @@ export function setFriendPaid(split: Split, cart: Cart, friendId: string, paid: 
         : friend,
     ),
   };
-}
-
-/** An example Pix code for a friend's share: nothing is really charged. */
-export function examplePixCode(name: string, cents: number) {
-  const who = name
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-zA-Z0-9]/g, "")
-    .toUpperCase()
-    .slice(0, 12);
-  return `ZUPT-EXEMPLO-PIX-${who || "AMIGO"}-${cents}`;
 }
 
 /** The invitation text shared with friends. */

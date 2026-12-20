@@ -25,7 +25,6 @@ import { returnPath } from "@/lib/addresses";
 import {
   MAX_FRIENDS,
   YOU,
-  examplePixCode,
   fitSplit,
   formatBRL,
   formatFee,
@@ -69,7 +68,6 @@ function SplitPage() {
   const [name, setName] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const [pixFor, setPixFor] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
   const [askStop, setAskStop] = useState(false);
 
   const store = cart.storeSlug ? getStore(cart.storeSlug) : undefined;
@@ -101,15 +99,6 @@ function SplitPage() {
       notify("Convite copiado", "Cole o convite na conversa com os seus amigos.");
     } catch {
       notify("Não deu para copiar", text);
-    }
-  };
-
-  const copyPix = async (code: string) => {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
-    } catch {
-      setCopied(false);
     }
   };
 
@@ -294,13 +283,10 @@ function SplitPage() {
                           : `Itens ${formatBRL(person.itemsCents)} + entrega ${formatFee(person.deliveryCents)}`}
                       </span>
                     </span>
-                    {person.id === YOU ? (
-                      <span className="text-[15px] text-muted-foreground">Na entrega</span>
-                    ) : person.paid ? (
+                    {person.id === YOU ? null : person.paid ? (
                       <button
                         type="button"
                         onClick={() => {
-                          setCopied(false);
                           setPixFor(person.id);
                         }}
                         className="flex h-11 items-center gap-1.5 rounded-full bg-tint-mint px-4 text-[15px] font-bold text-success"
@@ -312,7 +298,6 @@ function SplitPage() {
                       <button
                         type="button"
                         onClick={() => {
-                          setCopied(false);
                           setPixFor(person.id);
                         }}
                         className="h-11 rounded-full bg-secondary px-4 text-[15px] font-bold text-secondary-foreground"
@@ -329,7 +314,7 @@ function SplitPage() {
                   <dd>{formatBRL(totals.totalCents)}</dd>
                 </div>
                 <div className="flex justify-between text-base text-muted-foreground">
-                  <dt>Os amigos já pagaram</dt>
+                  <dt>Os amigos já te pagaram</dt>
                   <dd>{formatBRL(shares.paidCents)}</dd>
                 </div>
                 <div className="flex justify-between pt-1 text-[19px] font-bold">
@@ -338,7 +323,7 @@ function SplitPage() {
                 </div>
               </dl>
               <p className="mt-2 text-sm text-muted-foreground">
-                Quem ainda não pagou o Pix entra no que você paga na entrega.
+                Os amigos pagam a parte deles para você. Na entrega, você paga o total do pedido.
               </p>
             </section>
           </>
@@ -389,22 +374,9 @@ function SplitPage() {
                   Pix de {pixPerson.name}
                 </AlertDialogTitle>
                 <AlertDialogDescription className="text-base text-muted-foreground">
-                  {pixPerson.name} paga {formatBRL(pixPerson.totalCents)} para você antes do pedido.
+                  {pixPerson.name} paga {formatBRL(pixPerson.totalCents)} para você no Pix.
                 </AlertDialogDescription>
               </AlertDialogHeader>
-              <div className="rounded-[22px] bg-background p-4">
-                <p className="text-sm text-muted-foreground">Código Pix de exemplo</p>
-                <p className="mt-1 text-base font-bold break-all">
-                  {examplePixCode(pixPerson.name, pixPerson.totalCents)}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => void copyPix(examplePixCode(pixPerson.name, pixPerson.totalCents))}
-                  className="mt-2 flex h-11 items-center text-[15px] font-bold text-secondary-foreground"
-                >
-                  {copied ? "Código copiado" : "Copiar código"}
-                </button>
-              </div>
               <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
                 <AlertDialogAction
                   className={appMainButtonClass}

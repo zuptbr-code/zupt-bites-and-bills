@@ -115,9 +115,9 @@ describe("Impressora (Etapa 24)", () => {
       expect(text).toMatch(new RegExp(`Itens +${formatBRL(order.itemsCents).replace("$", "\\$")}`));
       expect(text).toMatch(/Taxa de entrega +(R\$ [\d,.]+|Grátis)/);
       expect(text).toMatch(new RegExp(`Total +${formatBRL(order.totalCents).replace("$", "\\$")}`));
-      expect(text).toContain(
-        `Já pago no Pix: ${formatBRL(order.totalCents - chargeAtDelivery(order))}`,
-      );
+      // Versão 6: a conta rachada não desconta nada; a comanda cobra o total.
+      expect(text).not.toContain("Já pago no Pix");
+      expect(chargeAtDelivery(order)).toBe(order.totalCents);
       const big = lines.filter((line) => line.big).map((line) => line.text.trim());
       expect(big.join(" ")).toBe(`COBRAR NA ENTREGA: ${formatBRL(chargeAtDelivery(order))}`);
       expect(lines.at(-1)?.text.trim()).toBe("Pedido feito pelo Zupt");

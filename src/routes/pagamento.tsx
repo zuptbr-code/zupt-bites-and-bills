@@ -62,7 +62,7 @@ function PaymentPage() {
   const method = accepted.includes(picked) ? picked : "pix";
   const [cash, setCash] = useState(payment.cashCents ?? 0);
 
-  // The change is worked out on what is paid at delivery; with a split bill, only what is left.
+  // The change is worked out on what is paid at delivery: the whole order (versão 6).
   const total = shares.atDeliveryCents;
   const splitting = split.friends.length > 0;
   const hasOrder = totals.count > 0;

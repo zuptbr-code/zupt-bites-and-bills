@@ -1,7 +1,7 @@
 # Zupt — Fonte da verdade
 
 > **Este arquivo manda.** Tudo o que o app vai ter está escrito aqui. O que não está aqui **não é feito**.
-> Versão 5 — 20/12/2026. Só muda com aprovação expressa do dono (veja a seção 13).
+> Versão 6 — 20/12/2026. Só muda com aprovação expressa do dono (veja a seção 13).
 
 Acompanhe o andamento em [`docs/checklist.md`](checklist.md).
 
@@ -10,6 +10,8 @@ Acompanhe o andamento em [`docs/checklist.md`](checklist.md).
 **A partir da Etapa 16 (versão 4)**, a linha da etapa e a tabela "O que consultar" estão na seção 14.9, e a seção 14 manda onde muda alguma coisa das seções 1 a 12 (a lista está em 14.11).
 
 **A partir da Etapa 26 (versão 5)**, a linha da etapa e a tabela "O que consultar" estão na seção 15.9, e a seção 15 manda onde muda alguma coisa das seções 1 a 14 (a lista está em 15.11).
+
+**A partir da Etapa 32 (versão 6)**, a linha da etapa e a tabela "O que consultar" estão na seção 16.4, e a seção 16 manda onde muda alguma coisa das seções 1 a 15 (a lista está em 16.6).
 
 ---
 
@@ -1027,6 +1029,7 @@ Se um teste falhar ou algo não bater com este arquivo, **não fazer o merge**.
 - Lojas de exemplo de Farmácia e Pet (as categorias ficam com a mensagem de vazio até alguém cadastrar uma loja).
 - Cobrança da comissão de verdade (Pix automático, boleto ou nota fiscal): na versão 4, a loja paga fora do app e o dono marca como recebida (seção 14.8).
 - Impressão pela internet, sem um aparelho da loja ligado na impressora.
+- Automação com o n8n (decisão do dono na versão 6).
 
 ## 12. Ideias para depois (NÃO fazer agora)
 
@@ -1056,6 +1059,7 @@ Qualquer ideia que surgir durante as etapas é anotada aqui e só vira trabalho 
 | 3      | 19/12/2026 | Plano das Etapas 9 a 15 (45 telas): dados guardados no aparelho, mensagens novas, perfil da loja (logo, capa, endereço, horário), a loja como site próprio com link, Painel da Zupt (lojas, pedidos e problemas), termos, privacidade e excluir conta; seção 3.1 (desenho das telas novas)                                                                | Dono (pedido de 19/12/2026)                           |
 | 4      | 19/12/2026 | Plano das Etapas 16 a 25 (55 telas), na seção 14: três áreas separadas (app do cliente, Painel da loja e Painel da Zupt), cada uma com a sua conta; painéis no computador; datas completas e pedidos de exemplo; financeiro do dono, comissões e lançamentos; Painel da loja com formas de pagamento, som de pedido novo e financeiro; impressora térmica | Dono (pedido de 19/12/2026)                           |
 | 5      | 20/12/2026 | Plano das Etapas 26 a 31 (66 telas), na seção 15: app do entregador (quarta área, instalável), etapa Pronto para retirar, entrega na rua com Google Maps ou Waze, várias lojas por entregador, ganhos e pagamentos ao entregador, avaliações da loja e do entregador                                                                                      | Dono ("pode seguir com as recomendações", 20/12/2026) |
+| 6      | 20/12/2026 | Etapa 32, na seção 16: o Rache a conta vira uma calculadora (os amigos pagam a parte deles para quem fez o pedido, e quem fez o pedido paga o total na entrega); sai o "Já pago no Pix" e o "Pix dos amigos"; o n8n não entra                                                                                                                             | Dono ("Faça o primeiro ajuste então", 20/12/2026)     |
 
 ---
 
@@ -1999,3 +2003,73 @@ O ciclo de cada etapa é o da seção 9. Nos testes no navegador, o app do entre
 | Seção 10 e 14.10 | Ganha os testes de 15.10                                                                                                                                                                                          |
 | Seção 11         | Sai "App separado do entregador". Fica claro que continuam fora o mapa dentro do app, o GPS e o aviso com o app fechado (push)                                                                                    |
 | Seção 12         | Entram: entregador livre da cidade; ponto exato do endereço; esconder o número do cliente; o app do entregador nas lojas de aplicativos (todos com banco de dados)                                                |
+
+---
+
+## 16. Versão 6 — ajustes depois da análise geral (Etapa 32)
+
+A [análise geral](analise-geral.md) de 20/12/2026 conferiu o app depois das 31 etapas e propôs ajustes. O dono aprovou o primeiro ("Faça o primeiro ajuste então"): **o Rache a conta vira uma calculadora** (Caminho A da análise, seção 3). Os outros ajustes da análise só entram nesta seção se o dono aprovar.
+
+### 16.1 Decisões aprovadas (20/12/2026)
+
+- **O Rache a conta vira uma calculadora.** O app continua dividindo a conta por item e mostrando quanto cada um paga. Cada amigo paga a parte dele **para quem fez o pedido** (no Pix, fora do Zupt). **Quem fez o pedido paga o total do pedido na entrega.** Assim, a loja sempre recebe o valor inteiro do pedido.
+- **O n8n não entra** no Zupt (o dono decidiu em 20/12/2026, depois da análise geral).
+
+### 16.2 O que muda nas telas
+
+| Tela                                                    | O que muda                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 22 — Rachar a conta                                     | Na lista "Quanto cada um paga", a sua linha fica sem o "Na entrega" (você paga o total, no quadro embaixo). Ver Pix: a janela "Pix de [nome]" diz "[Nome] paga R$ … para você no Pix.", sem o código Pix de exemplo e sem "Copiar código"; "Marcar como pago" (ou "Desmarcar") e "Fechar" continuam, para você saber quem já te pagou. O quadro mostra "Total do pedido", "Os amigos já te pagaram" e "Você paga na entrega" (o total do pedido), com a frase "Os amigos pagam a parte deles para você. Na entrega, você paga o total do pedido." |
+| 5 — Sacola                                              | Na conta rachada: "Os amigos já te pagaram" e "Você paga na entrega" (o total do pedido)                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| 6 — Forma de pagamento                                  | O troco é calculado sobre o total do pedido                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| 10 — Resumo do pedido                                   | Conta rachada: cada amigo com "te pagou" ou "falta te pagar"; você, sem situação; embaixo, "Pago na entrega" com o total do pedido                                                                                                                                                                                                                                                                                                                                                                                                                |
+| 27 — Pedido (lado da loja) e 44 — Pedido (lado do dono) | Sai o cartão "Conta rachada" (com o "Já pago no Pix"). Cobrar na entrega mostra o total do pedido                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| 59 — Entrega (app do entregador)                        | Sai o "Já pago no Pix" de Cobrar na entrega: o entregador cobra o total do pedido                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Comanda (impressora)                                    | Sai a linha "Já pago no Pix: R$ …"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| 32 — Financeiro da loja e 50 — Financeiro (dono)        | Sai a linha "Pix dos amigos" de "Recebido por forma de pagamento" (ficam Pix, Cartão e Dinheiro); a frase embaixo fica "O valor cobrado na entrega."                                                                                                                                                                                                                                                                                                                                                                                              |
+| 54 — Formas de pagamento (loja)                         | A frase do Pix fica "O Pix é sempre aceito." (a regra não muda)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| 16 — Ajuda e 34 — Termos de uso                         | Os textos da conta rachada: os amigos pagam a parte deles para quem fez o pedido, e quem fez o pedido paga o total na entrega                                                                                                                                                                                                                                                                                                                                                                                                                     |
+
+### 16.3 Regras (versão 6, sem banco de dados)
+
+**Conta rachada** (no lugar dos dois últimos pontos da regra da seção 8):
+
+- Cada amigo paga a parte dele para quem fez o pedido, no Pix, fora do Zupt. "Marcar como pago" só ajuda você a lembrar quem já te pagou: não muda o que a loja cobra.
+- **Você paga na entrega o total do pedido.** O troco é calculado sobre o total.
+- A divisão continua igual: cada unidade de cada item é de uma pessoa, e a entrega é dividida por igual entre quem tem pelo menos um item (os centavos que sobram ficam com você).
+
+**Cobrar na entrega, comanda e financeiro**: o valor cobrado na entrega é sempre o total do pedido (com ou sem conta rachada). "Recebido por forma de pagamento" soma o total dos pedidos entregues em Pix, Cartão e Dinheiro.
+
+**Pedidos guardados antes desta etapa** (os de exemplo e os feitos no aparelho): também passam a ser cobrados e somados pelo total do pedido; o "Já pago no Pix" que tinham deixa de valer. A lista de quem pagou continua no Resumo do pedido.
+
+### 16.4 Etapa 32
+
+O ciclo é o da seção 9. No navegador: as telas no celular (360 px e 320 px); os painéis também no computador (1366 px).
+
+| Etapa | Nome                       | O que entrega                                                                                                                                                              |
+| ----- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 32    | Rache a conta: calculadora | Telas 5, 6, 10, 16, 22, 27, 32, 34, 44, 50, 54 e 59 e a comanda, como em 16.2; regras de 16.3 em `src/lib` (`cart.ts`, `orders.ts`, `print.ts` e `finance.ts`), com testes |
+
+**O que consultar:**
+
+| Etapa | Telas                                         | Regras                                                                                             | Fluxos            |
+| ----- | --------------------------------------------- | -------------------------------------------------------------------------------------------------- | ----------------- |
+| 32    | 5, 6, 10, 16, 22, 27, 32, 34, 44, 50, 54 e 59 | Conta rachada (16.3 e seção 8); Cobrar na entrega (15.8); Impressora térmica (comanda); Financeiro | F3, F18, F19, F25 |
+
+### 16.5 Testes da versão 6
+
+- **Automáticos**: a divisão continua a mesma; você paga na entrega o total, com ou sem amigo pago; Cobrar na entrega, a comanda e o financeiro com o total do pedido (também nos pedidos guardados antes, que tinham o "Já pago no Pix"); a comanda sem "Já pago no Pix"; o financeiro sem "Pix dos amigos".
+- **Build** sempre passando.
+- **No navegador**: o fluxo F3 de ponta a ponta (rachar, Ver Pix, Marcar como pago, pedido, a loja e o entregador cobrando o total); os roteiros das etapas que tocam essas telas rodam de novo.
+
+### 16.6 O que muda nas seções anteriores
+
+| Onde                       | O que muda                                                                                  |
+| -------------------------- | ------------------------------------------------------------------------------------------- |
+| Seção 6, F3                | "Quem paga na entrega acerta o que faltou" vira "Quem fez o pedido paga o total na entrega" |
+| Seção 7, tela 22           | Ver Pix como em 16.2                                                                        |
+| Seção 8, Conta rachada     | Os dois últimos pontos, como em 16.3                                                        |
+| 14.7, telas 32, 50 e 54    | Sai "Pix dos amigos"; a frase do Pix como em 16.2                                           |
+| 14.8, Comanda e Financeiro | Sai "Já pago no Pix" da comanda e "Pix dos amigos" do financeiro                            |
+| 15.7, tela 59, e 15.8      | Cobrar na entrega sem "Já pago no Pix"                                                      |
+| Seção 11                   | Entra: n8n                                                                                  |

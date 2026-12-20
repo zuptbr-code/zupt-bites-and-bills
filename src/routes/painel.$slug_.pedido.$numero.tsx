@@ -16,7 +16,6 @@ import { BackIcon, ChoiceDot, ScreenHeader, backButtonClass } from "@/components
 import { StoreFrame, StoreNotFound } from "@/components/Panel";
 import { CourierScore, RatingDialog, StarsShown, TagList } from "@/components/Rating";
 import { PanelSignIn } from "@/components/SignInPrompt";
-import { SplitSummary } from "@/components/SplitSummary";
 import { ZuptAnswer } from "@/components/ZuptAnswer";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { useOrder } from "@/components/useOrder";
@@ -409,17 +408,6 @@ function StoreOrderPage() {
                   </button>
                 )}
               </div>
-            )}
-          </div>
-          <div className="order-8">
-            {order.split && (
-              <SplitSummary
-                split={order.split}
-                footer={{
-                  label: "Já pago no Pix",
-                  cents: order.totalCents - order.split.atDeliveryCents,
-                }}
-              />
             )}
           </div>
           <div className="order-9">

@@ -128,8 +128,9 @@ describe("pedidos de exemplo da operação (seção 14.8)", () => {
     const split = others.filter((o) => o.split);
     expect(split.length).toBeGreaterThan(0);
     for (const o of split) {
-      const paid = o.split!.people.filter((p) => p.paid).reduce((s, p) => s + p.totalCents, 0);
-      expect(o.split!.atDeliveryCents + paid).toBe(o.totalCents);
+      // As partes somam o pedido; o amigo pagou para o cliente, e a loja cobra o total (versão 6).
+      expect(o.split!.people.reduce((s, p) => s + p.totalCents, 0)).toBe(o.totalCents);
+      expect(o.split!.people.slice(1).every((p) => p.paid)).toBe(true);
     }
     for (const o of others) {
       const store = stores.find((s) => s.slug === o.storeSlug)!;

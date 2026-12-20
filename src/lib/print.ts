@@ -121,8 +121,6 @@ export type Ticket = {
   deliveryCents: number;
   totalCents: number;
   payment: Payment;
-  /** Conta rachada: what the friends already paid in Pix; null without it. */
-  paidPixCents: number | null;
   /** What the courier charges when the order arrives (0 = "PAGO"). */
   chargeCents: number;
 };
@@ -148,7 +146,6 @@ export function ticketOf(order: Order, storeName: string): Ticket {
     deliveryCents: order.deliveryCents,
     totalCents: order.totalCents,
     payment: order.payment,
-    paidPixCents: order.split ? order.totalCents - order.split.atDeliveryCents : null,
     chargeCents: chargeAtDelivery(order),
   };
 }
@@ -215,7 +212,6 @@ export function ticketLines(ticket: Ticket, paper: PaperWidth, noAccents = false
     const change = changeCents(ticket.chargeCents, ticket.payment.cashCents);
     if (change) add(`Troco para ${money(ticket.payment.cashCents)}: levar ${money(change)}`);
   }
-  if (ticket.paidPixCents !== null) add(`Já pago no Pix: ${money(ticket.paidPixCents)}`);
   out.push({ text: "" });
   add(ticket.chargeCents > 0 ? `COBRAR NA ENTREGA: ${money(ticket.chargeCents)}` : "PAGO", {
     big: true,

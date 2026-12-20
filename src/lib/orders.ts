@@ -89,11 +89,12 @@ export type Problem = {
   answer?: string | null;
 };
 
-/** The split bill as it was when the order was placed. */
+/**
+ * The split bill as it was when the order was placed: each person's part and whether the
+ * friend already paid it to whoever placed the order (versão 6). The first person is "Você".
+ */
 export type OrderSplit = {
   people: { name: string; totalCents: number; paid: boolean }[];
-  /** What is charged when the order arrives: the total minus the Pix the friends paid. */
-  atDeliveryCents: number;
 };
 
 export type Order = {
@@ -260,7 +261,6 @@ export function newOrder(input: {
       ? {
           split: {
             people: shares.people.map(({ name, totalCents, paid }) => ({ name, totalCents, paid })),
-            atDeliveryCents: shares.atDeliveryCents,
           },
         }
       : {}),
@@ -276,9 +276,12 @@ export function withFullDay(order: Order, now: Date): Order {
   return { ...order, day: dayFromLabel(typeof order.date === "string" ? order.date : "", now) };
 }
 
-/** What the courier collects when the order arrives. */
+/**
+ * What the courier collects when the order arrives: always the whole order, also in a split
+ * bill and in orders saved before Etapa 32 (versão 6, seção 16.3).
+ */
 export function chargeAtDelivery(order: Order) {
-  return order.split?.atDeliveryCents ?? order.totalCents;
+  return order.totalCents;
 }
 
 /**

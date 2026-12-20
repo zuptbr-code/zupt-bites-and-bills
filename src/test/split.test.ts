@@ -5,7 +5,6 @@ import {
   YOU,
   addFriend,
   cartTotals,
-  examplePixCode,
   fitSplit,
   friendNameProblem,
   noSplit,
@@ -77,14 +76,16 @@ describe("conta rachada", () => {
     expect(fitSplit(two, smaller).units).toEqual({ "brasa-classico": { joao: 1 } });
   });
 
-  it("você paga o resto na entrega", () => {
+  it("os amigos pagam para você, e você paga o total na entrega (versão 6)", () => {
     let split = setFriendUnits(withJoao, bag, "brasa-classico", "joao", 1);
     expect(splitShares(bag, split).atDeliveryCents).toBe(6920);
     split = setFriendPaid(split, bag, "joao", true);
     const shares = splitShares(bag, split);
+    // O João já te pagou a parte dele, mas a loja recebe o pedido inteiro na entrega.
     expect(shares.paidCents).toBe(3135);
-    expect(shares.atDeliveryCents).toBe(3785);
-    // Se a parte dele muda, o Pix antigo deixa de valer e volta para a entrega.
+    expect(shares.atDeliveryCents).toBe(6920);
+    expect(shares.atDeliveryCents).toBe(cartTotals(bag).totalCents);
+    // Se a parte dele muda, o Pix antigo deixa de valer.
     const more = replaceCart([
       { itemId: "brasa-classico", qty: 3 },
       { itemId: "guarana-lata", qty: 1 },
@@ -92,6 +93,8 @@ describe("conta rachada", () => {
     const after = setFriendUnits(split, more, "brasa-classico", "joao", 2);
     expect(splitShares(more, after).people[1]?.paid).toBe(false);
     expect(splitShares(more, after).atDeliveryCents).toBe(cartTotals(more).totalCents);
+    expect(splitShares(more, after).paidCents).toBe(0);
+    expect(splitShares(bag, setFriendPaid(split, bag, "joao", false)).paidCents).toBe(0);
     expect(splitShares(bag, setFriendPaid(split, bag, "joao", false)).atDeliveryCents).toBe(6920);
   });
 
@@ -108,9 +111,5 @@ describe("conta rachada", () => {
     expect(back.friends).toEqual([]);
     expect(yourUnits(back, bag, "brasa-classico")).toBe(2);
     expect(splitShares(bag, back).people.map((p) => p.id)).toEqual([YOU]);
-  });
-
-  it("código Pix de exemplo", () => {
-    expect(examplePixCode("João", 3135)).toBe("ZUPT-EXEMPLO-PIX-JOAO-3135");
   });
 });
