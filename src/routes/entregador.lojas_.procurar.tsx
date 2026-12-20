@@ -8,7 +8,7 @@ import { TextField } from "@/components/Field";
 import { Picture } from "@/components/Picture";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { visibleStores } from "@/lib/catalog";
-import { requestLabel } from "@/lib/courier";
+import { INVITED_LABEL, requestLabel } from "@/lib/courier";
 import { pageHead } from "@/lib/head";
 import { plain } from "@/lib/search";
 
@@ -79,7 +79,20 @@ function FindStorePage() {
                     )}
                   </div>
                   <div className="col-span-2">
-                    {label ? (
+                    {label === INVITED_LABEL ? (
+                      // Etapa 37: the invite is answered in Lojas, under Convites.
+                      <div className="space-y-2">
+                        <p className="flex h-12 items-center justify-center rounded-full bg-tint-cream text-base font-bold text-brand">
+                          {label}
+                        </p>
+                        <Link
+                          to="/entregador/lojas"
+                          className="flex h-12 w-full items-center justify-center rounded-full bg-primary text-base font-bold text-primary-foreground"
+                        >
+                          Ver convite
+                        </Link>
+                      </div>
+                    ) : label ? (
                       <p className="flex h-12 items-center justify-center rounded-full bg-tint-mint text-base font-bold text-brand">
                         {label}
                       </p>

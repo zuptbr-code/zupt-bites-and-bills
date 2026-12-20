@@ -44,6 +44,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 34    | Confirmar sem código                | feita e publicada em 20/12/2026 |
 | 35    | Pedido parado                       | feita e publicada em 20/12/2026 |
 | 36    | Abrir e fechar pelo horário         | feita e publicada em 20/12/2026 |
+| 37    | Loja que já convidou                | feita e publicada em 20/12/2026 |
 
 ---
 
@@ -676,6 +677,18 @@ Antes, ler a seção 16.10 da fonte da verdade (versão 6.4). O dono aprovou est
 
 **Como testar:** no Painel da loja, veja em Aberta / Fechada a hora em que a loja abre ou fecha sozinha. Fora do horário, a loja aparece "Fechada" no app do cliente. Para um imprevisto, toque no botão: ele vale até a próxima hora de abrir ou de fechar.
 
+## Etapa 37 — Loja que já convidou, em Procurar loja
+
+Antes, ler a seção 16.11 da fonte da verdade (versão 6.5). O dono aprovou este sexto ajuste da análise geral ("Sim pode fazer").
+
+- [x] 37.1 Em Procurar loja, a loja que já convidou o entregador mostra "Esta loja já te convidou" e o botão "Ver convite", no lugar de "Pedir para entregar"
+- [x] 37.2 Ver convite abre Lojas, com o convite em Convites; não cria pedido para entrar
+- [x] 37.3 Aceitar o convite: a loja passa a mostrar "Você já trabalha aqui"; recusar: volta "Pedir para entregar"
+- [x] 37.4 As outras lojas continuam como antes ("Você já trabalha aqui", "Pedido enviado" e "Pedir para entregar")
+- [x] Testes e build passando; telas conferidas no celular (360 e 320 px) e no computador (1366 px)
+
+**Como testar:** no app do entregador, abra Lojas e toque em Procurar loja. A loja que já te convidou mostra "Ver convite", que leva ao convite.
+
 ## Não pode quebrar (conferido em toda etapa)
 
 Conferido por último na Etapa 7, em 19/12/2026.
@@ -1207,3 +1220,6 @@ Toda a lista acima, desde o começo, foi conferida de novo na Etapa 31 (revisão
   - Aberta / Fechada mostra quando a loja muda sozinha ("Recebendo pedidos. Fecha às 23:30.", "Os clientes não conseguem pedir. Abre terça às 18:00."); a tela Horário ganhou a frase "A loja abre e fecha sozinha neste horário. Para um imprevisto, use o botão Aberta / Fechada.";
   - as lojas de exemplo passam a seguir os horários delas: Brasa do Bairro das 18:00 às 23:30 (fechada na segunda), Cantina da Nona das 11:00 às 23:00 e Mercado Sol das 07:00 às 21:00 (domingo das 08:00 às 13:00); fora disso aparecem "Fechada", e o botão abre na hora para testar;
   - regras em `src/lib/hours.ts` e `src/lib/catalog.ts`, com testes (também conferidos em outros fusos horários); testes automáticos e build passando; conferência no navegador: roteiro novo da Etapa 36 (55 de 55, em 360, 320 e 1366 px, com o relógio andando sem recarregar) e os roteiros antigos rodados de novo com o relógio num sábado às 19:00 (quando as três lojas de exemplo abrem), todos passando.
+- 20/12/2026 — Etapa 37 (versão 6.5, sexto ajuste da análise geral) feita na branch `etapa-37` e publicada na `main`:
+  - em Procurar loja, a loja que já convidou o entregador mostra "Esta loja já te convidou" e "Ver convite" (que abre o convite em Lojas), no lugar de "Pedir para entregar"; assim não fica um convite e um pedido para a mesma loja;
+  - regra em `src/lib/courier.ts`, com testes; testes automáticos e build passando; conferência no navegador: roteiro novo da Etapa 37 (24 de 24, em 360, 320 e 1366 px, com aceitar e recusar o convite) e o roteiro antigo das lojas do entregador rodado de novo (128 de 128), passando.

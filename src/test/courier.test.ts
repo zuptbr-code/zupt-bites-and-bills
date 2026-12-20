@@ -12,6 +12,7 @@ import {
 } from "@/lib/catalog";
 import {
   CANCELLED_BY_STORE,
+  INVITED_LABEL,
   COURIER_PHONE_TAKEN,
   NO_COURIER_ACCOUNT,
   TAKEN_BY_OTHER,
@@ -163,12 +164,13 @@ describe("conta de entregador (seção 15.8)", () => {
   });
 
   it("Excluir minha conta tira a conta, os vínculos, os convites e os pedidos", () => {
-    const asked = requestStore(
-      { ...signedIn, links: [] },
-      sampleCatalog,
-      "brasa-do-bairro",
-      shows,
-    )!;
+    // Etapa 37: a store with his phone in the list is an invite, so the request goes to a
+    // Brasa do Bairro without him in the list.
+    const noList = {
+      ...sampleCatalog,
+      couriers: { ...sampleCatalog.couriers, "brasa-do-bairro": [] },
+    };
+    const asked = requestStore({ ...signedIn, links: [] }, noList, "brasa-do-bairro", shows)!;
     const deleted = deleteCourier(asked);
     expect(deleted).toEqual({
       accounts: [],
@@ -238,6 +240,21 @@ describe("vínculo com as lojas (seção 15.8)", () => {
       "brasa-do-bairro",
     ]);
     expect(leaveStore(signedIn, sampleCatalog, "mercado-sol")).toBeNull();
+  });
+
+  it("Procurar loja: a loja que já convidou mostra o convite, não Pedir para entregar (Etapa 37)", () => {
+    expect(INVITED_LABEL).toBe("Esta loja já te convidou");
+    expect(requestLabel(signedIn, sampleCatalog, rafael(), "mercado-sol")).toBe(INVITED_LABEL);
+    expect(requestStore(signedIn, sampleCatalog, "mercado-sol", shows)).toBeNull();
+    // Accepted: he works there.
+    const accepted = acceptInvite(signedIn, sampleCatalog, "mercado-sol")!;
+    expect(requestLabel(accepted.couriers, accepted.catalog, rafael(), "mercado-sol")).toBe(
+      "Você já trabalha aqui",
+    );
+    // Refused: Pedir para entregar comes back.
+    const refused = refuseInvite(signedIn, sampleCatalog, "mercado-sol")!;
+    expect(requestLabel(refused, sampleCatalog, rafael(), "mercado-sol")).toBeNull();
+    expect(requestStore(refused, sampleCatalog, "mercado-sol", shows)).not.toBeNull();
   });
 
   it("Pedir para entregar, Cancelar pedido, Aprovar e Recusar", () => {

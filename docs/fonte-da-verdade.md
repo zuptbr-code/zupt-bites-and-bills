@@ -11,7 +11,7 @@ Acompanhe o andamento em [`docs/checklist.md`](checklist.md).
 
 **A partir da Etapa 26 (versão 5)**, a linha da etapa e a tabela "O que consultar" estão na seção 15.9, e a seção 15 manda onde muda alguma coisa das seções 1 a 14 (a lista está em 15.11).
 
-**A partir da Etapa 32 (versão 6)**, a linha da etapa e a tabela "O que consultar" estão na seção 16.4 (a da Etapa 33, em 16.7, a da Etapa 34, em 16.8, a da Etapa 35, em 16.9, e a da Etapa 36, em 16.10), e a seção 16 manda onde muda alguma coisa das seções 1 a 15 (a lista está em 16.6).
+**A partir da Etapa 32 (versão 6)**, a linha da etapa e a tabela "O que consultar" estão na seção 16.4 (a da Etapa 33, em 16.7, a da Etapa 34, em 16.8, a da Etapa 35, em 16.9, a da Etapa 36, em 16.10, e a da Etapa 37, em 16.11), e a seção 16 manda onde muda alguma coisa das seções 1 a 15 (a lista está em 16.6).
 
 ---
 
@@ -1064,6 +1064,7 @@ Qualquer ideia que surgir durante as etapas é anotada aqui e só vira trabalho 
 | 6.2    | 20/12/2026 | Etapa 34, na seção 16.8: a loja pode confirmar a entrega sem o código, sempre com motivo; o motivo fica no pedido, e o dono vê no Painel da Zupt                                                                                                                                                                                                          | Dono ("Pode fazer a próxima", 20/12/2026)                 |
 | 6.3    | 20/12/2026 | Etapa 35, na seção 16.9: pedido parado; depois de 10 minutos em Aguardando a loja, o cliente vê "A loja ainda não respondeu" com Ligar para a loja e Cancelar pedido, e o pedido fica em destaque no quadro da loja                                                                                                                                       | Dono ("Pode fazer a próxima", 20/12/2026)                 |
 | 6.4    | 20/12/2026 | Etapa 36, na seção 16.10: a loja abre e fecha sozinha pelo horário que cadastrou; o botão Aberta / Fechada vale até a próxima mudança do horário                                                                                                                                                                                                          | Dono ("Pode fazer a próxima", 20/12/2026)                 |
+| 6.5    | 20/12/2026 | Etapa 37, na seção 16.11: em Procurar loja, a loja que já convidou o entregador mostra "Esta loja já te convidou" com Ver convite, no lugar de Pedir para entregar                                                                                                                                                                                        | Dono ("Sim pode fazer", 20/12/2026)                       |
 
 ---
 
@@ -2191,3 +2192,29 @@ O quinto ajuste da análise geral (seção 4.1, item 5, que já estava na seçã
 | 36    | Abrir e fechar pelo horário | A loja abre e fecha sozinha pelo horário; textos de Aberta / Fechada e da tela 38; regras em `src/lib/hours.ts` e `src/lib/catalog.ts`, com testes | 31, 38 e as telas que mostram a loja aberta ou fechada | Horário da loja; Situação da loja | F1, F6 |
 
 **Testes:** dentro e fora do horário; hora de abrir e de fechar; horário depois da meia-noite; dia fechado; o botão até a próxima mudança (fechar no meio do horário, abrir antes da hora); salvar horário novo; loja sem horário e loja não aprovada; os textos "Fecha às", "Abre amanhã às" e "Abre [dia] às". No navegador: a loja abre e fecha sozinha com o relógio andando, o botão vale até a próxima mudança, o cliente não consegue pedir na loja fechada pelo horário.
+
+### 16.11 Etapa 37 — loja que já convidou, em Procurar loja (aprovada em 20/12/2026)
+
+O sexto ajuste da análise geral (seção 4.1, item 6; o caso que o plano não previu, na seção 2, item 4). O dono aprovou: "Sim pode fazer".
+
+**Decisão:** quando a loja já convidou o entregador (o celular dele está na lista da loja e ele ainda não respondeu), Procurar loja não oferece "Pedir para entregar": mostra que já existe um convite e leva até ele. Assim a loja não aparece duas vezes para ele (em Convites e em Pedidos enviados) nem duas vezes para a loja.
+
+**Telas:**
+
+| Tela                                   | O que muda                                                                                                                                                                                                                                                                  |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 63 — Procurar loja (app do entregador) | Na loja que já convidou: a etiqueta "Esta loja já te convidou" e, embaixo, o botão **Ver convite**, que abre Lojas (tela 62), onde o convite está em Convites, no topo. As outras lojas continuam iguais ("Você já trabalha aqui", "Pedido enviado" ou Pedir para entregar) |
+
+**Regras:**
+
+- A ordem da etiqueta: "Você já trabalha aqui" (vinculado), depois "Esta loja já te convidou" (convite sem resposta), depois "Pedido enviado".
+- Pedir para entregar não é aceito para uma loja que já convidou o entregador (a regra recusa, mesmo fora da tela).
+- Aceitar ou Recusar o convite continua em Lojas, como hoje.
+
+**Etapa 37:**
+
+| Etapa | Nome                 | O que entrega                                                                | Telas  | Regras               | Fluxos   |
+| ----- | -------------------- | ---------------------------------------------------------------------------- | ------ | -------------------- | -------- |
+| 37    | Loja que já convidou | Etiqueta e Ver convite na tela 63; regra em `src/lib/courier.ts`, com testes | 62, 63 | Entregadores da loja | F22, F23 |
+
+**Testes:** a loja que convidou mostra "Esta loja já te convidou"; Pedir para entregar é recusado para ela; depois de aceitar, vira "Você já trabalha aqui"; depois de recusar, volta a ter Pedir para entregar. No navegador: a etiqueta, o Ver convite abrindo Lojas com o convite, e as outras lojas sem mudança.

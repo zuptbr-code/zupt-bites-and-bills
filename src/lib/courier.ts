@@ -328,7 +328,13 @@ export function requestStore(
   return { ...state, requests: [...state.requests, { slug, phone: account.phone }] };
 }
 
-/** "Você já trabalha aqui", "Pedido enviado", or null when the request can be sent. */
+/** Etapa 37: the text for a store that already invited the courier (tela 63). */
+export const INVITED_LABEL = "Esta loja já te convidou";
+
+/**
+ * "Você já trabalha aqui", "Esta loja já te convidou" (Etapa 37), "Pedido enviado", or null
+ * when the request can be sent.
+ */
 export function requestLabel(
   state: Couriers,
   catalog: Catalog,
@@ -337,6 +343,9 @@ export function requestLabel(
 ) {
   if (linkedStoresOf(state, catalog, account).some((store) => store.slug === slug)) {
     return "Você já trabalha aqui";
+  }
+  if (invitesOf(state, catalog, account).some((store) => store.slug === slug)) {
+    return INVITED_LABEL;
   }
   return hasRequest(state, slug, account.phone) ? "Pedido enviado" : null;
 }
