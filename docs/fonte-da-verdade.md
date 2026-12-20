@@ -11,7 +11,7 @@ Acompanhe o andamento em [`docs/checklist.md`](checklist.md).
 
 **A partir da Etapa 26 (versão 5)**, a linha da etapa e a tabela "O que consultar" estão na seção 15.9, e a seção 15 manda onde muda alguma coisa das seções 1 a 14 (a lista está em 15.11).
 
-**A partir da Etapa 32 (versão 6)**, a linha da etapa e a tabela "O que consultar" estão na seção 16.4 (a da Etapa 33, em 16.7, a da Etapa 34, em 16.8, a da Etapa 35, em 16.9, a da Etapa 36, em 16.10, e a da Etapa 37, em 16.11), e a seção 16 manda onde muda alguma coisa das seções 1 a 15 (a lista está em 16.6).
+**A partir da Etapa 32 (versão 6)**, a linha da etapa e a tabela "O que consultar" estão na seção 16.4 (a da Etapa 33, em 16.7, a da Etapa 34, em 16.8, a da Etapa 35, em 16.9, a da Etapa 36, em 16.10, a da Etapa 37, em 16.11, e a da Etapa 38, em 16.12), e a seção 16 manda onde muda alguma coisa das seções 1 a 15 (a lista está em 16.6).
 
 ---
 
@@ -341,13 +341,13 @@ A coluna **Etapa** só aparece quando o botão é novo ou muda; sem etapa, o bot
 
 ### Tela 7 — Meus endereços
 
-| Botão              | O que faz                               | Etapa |
-| ------------------ | --------------------------------------- | ----- |
-| Voltar             | Volta para onde veio                    |       |
-| Um endereço        | Marca como escolhido                    |       |
-| Lápis              | Abre a edição do endereço               |       |
-| Novo endereço      | Abre o formulário vazio                 |       |
-| Botão de confirmar | Guarda a escolha e volta para onde veio |       |
+| Botão              | O que faz                                         | Etapa |
+| ------------------ | ------------------------------------------------- | ----- |
+| Voltar             | Volta para onde veio                              |       |
+| Um endereço        | Marca como escolhido                              |       |
+| Lápis              | Abre a edição do endereço                         |       |
+| Adicionar endereço | Abre o formulário vazio (tela 8, "Novo endereço") |       |
+| Botão de confirmar | Guarda a escolha e volta para onde veio           |       |
 
 ### Tela 8 — Endereço (novo ou editar)
 
@@ -390,21 +390,21 @@ A coluna **Etapa** só aparece quando o botão é novo ou muda; sem etapa, o bot
 
 ### Tela 11 — Avaliar
 
-| Botão            | O que faz                                                                                                       | Etapa |
-| ---------------- | --------------------------------------------------------------------------------------------------------------- | ----- |
-| Estrelas (1 a 5) | Escolhe a nota                                                                                                  |       |
-| Comentário       | Texto opcional                                                                                                  |       |
-| Enviar avaliação | Guarda a nota no pedido (vale para qualquer pedido entregue) e mostra o agradecimento com "Voltar para pedidos" | 1     |
+| Botão            | O que faz                                                                                                          | Etapa |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------ | ----- |
+| Estrelas (1 a 5) | Escolhe a nota                                                                                                     |       |
+| Comentário       | Texto opcional                                                                                                     |       |
+| Enviar avaliação | Guarda a nota no pedido (vale para qualquer pedido entregue) e mostra o agradecimento com "Voltar para os pedidos" | 1     |
 
 ### Tela 12 — Relatar problema
 
-| Botão                                                   | O que faz                                                                              | Etapa |
-| ------------------------------------------------------- | -------------------------------------------------------------------------------------- | ----- |
-| Motivos (Não chegou, Veio errado, Veio faltando, Outro) | Escolhe o motivo                                                                       |       |
-| Texto e Adicionar foto / tirar a foto                   | Descrevem o problema (até a Etapa 13, a foto fica só enquanto a página estiver aberta) |       |
-| Enviar                                                  | Guarda o relato no pedido e mostra "Recebemos o seu relato" com "Voltar para pedidos"  | 1     |
-| Foto guardada                                           | A foto é reduzida e fica guardada com o relato, para a loja e a Zupt verem depois      | 13    |
-| Relatar de novo                                         | Um relato novo no mesmo pedido substitui o anterior e volta para "Sem resposta"        | 13    |
+| Botão                                                   | O que faz                                                                                | Etapa |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ----- |
+| Motivos (Não chegou, Veio errado, Veio faltando, Outro) | Escolhe o motivo                                                                         |       |
+| Texto e Adicionar foto / tirar a foto                   | Descrevem o problema (até a Etapa 13, a foto fica só enquanto a página estiver aberta)   |       |
+| Enviar                                                  | Guarda o relato no pedido e mostra "Recebemos o seu relato" com "Voltar para os pedidos" | 1     |
+| Foto guardada                                           | A foto é reduzida e fica guardada com o relato, para a loja e a Zupt verem depois        | 13    |
+| Relatar de novo                                         | Um relato novo no mesmo pedido substitui o anterior e volta para "Sem resposta"          | 13    |
 
 ### Tela 13 — Pedidos
 
@@ -1065,6 +1065,7 @@ Qualquer ideia que surgir durante as etapas é anotada aqui e só vira trabalho 
 | 6.3    | 20/12/2026 | Etapa 35, na seção 16.9: pedido parado; depois de 10 minutos em Aguardando a loja, o cliente vê "A loja ainda não respondeu" com Ligar para a loja e Cancelar pedido, e o pedido fica em destaque no quadro da loja                                                                                                                                       | Dono ("Pode fazer a próxima", 20/12/2026)                 |
 | 6.4    | 20/12/2026 | Etapa 36, na seção 16.10: a loja abre e fecha sozinha pelo horário que cadastrou; o botão Aberta / Fechada vale até a próxima mudança do horário                                                                                                                                                                                                          | Dono ("Pode fazer a próxima", 20/12/2026)                 |
 | 6.5    | 20/12/2026 | Etapa 37, na seção 16.11: em Procurar loja, a loja que já convidou o entregador mostra "Esta loja já te convidou" com Ver convite, no lugar de Pedir para entregar                                                                                                                                                                                        | Dono ("Sim pode fazer", 20/12/2026)                       |
+| 6.6    | 20/12/2026 | Etapa 38, na seção 16.12: três textos do plano acertados para dizer o que o app já faz ("Voltar para os pedidos", "Adicionar endereço" e o Baixar planilha dos Lançamentos)                                                                                                                                                                               | Dono ("Pode fazer a próxima", 20/12/2026)                 |
 
 ---
 
@@ -1412,7 +1413,7 @@ Telas que mudam (os botões estão em 14.7):
 | Tabela                    | Dia, descrição, categoria, tipo e valor (saídas com "−")                                                                                   |
 | Nova entrada / Nova saída | Janela com descrição, valor, dia e categoria; Salvar confere e guarda                                                                      |
 | Apagar                    | Só nos lançamentos feitos à mão: pergunta "Apagar lançamento?"; Apagar tira da lista. A comissão recebida sai só pelo Desfazer recebimento |
-| Baixar planilha           | Os lançamentos do mês                                                                                                                      |
+| Baixar planilha           | Os lançamentos da tabela (o mês e o filtro escolhidos); não aparece quando a lista está vazia                                              |
 | Lista vazia               | "Nenhum lançamento neste mês."                                                                                                             |
 
 ### 14.8 Regras de funcionamento (versão 4, sem banco de dados)
@@ -1836,7 +1837,7 @@ Muda o sentido de uma palavra da seção 4: **Entregue** = a loja **ou o entrega
 | 11 — Avaliar                 | Loja                  | "Como foi a [loja]?": estrelas (obrigatório), botões rápidos (15.8) e comentário opcional                                                                                                                                                                                    | 30     |
 | 11 — Avaliar                 | Entregador            | Só se o pedido teve entregador: "Como foi o [nome]?": estrelas e botões, opcional, sem comentário                                                                                                                                                                            | 30     |
 | 11 — Avaliar                 | Nota baixa            | Com 1 ou 2 estrelas, só os botões de problema, e é preciso escolher um: "Escolha o que deu errado."                                                                                                                                                                          | 30     |
-| 11 — Avaliar                 | Fora do prazo         | "O prazo para avaliar acabou." com Voltar para pedidos                                                                                                                                                                                                                       | 30     |
+| 11 — Avaliar                 | Fora do prazo         | "O prazo para avaliar acabou." com Voltar para os pedidos                                                                                                                                                                                                                    | 30     |
 | 14 — Perfil                  | Quero fazer entregas  | Linha nova, depois de "Quero vender no Zupt": abre Entregas; fora da conta de entregador, abre o Entrar (entregador)                                                                                                                                                         | 26     |
 | 33 — Sobre a loja            | Avaliações            | A nota aparece com 5 avaliações ou mais; antes: "Nova no Zupt, ainda sem avaliações". Avaliação tirada não aparece                                                                                                                                                           | 30     |
 | 34 — Termos de uso           | Tópicos               | Os textos de 15.8                                                                                                                                                                                                                                                            | 26, 30 |
@@ -2218,3 +2219,23 @@ O sexto ajuste da análise geral (seção 4.1, item 6; o caso que o plano não p
 | 37    | Loja que já convidou | Etiqueta e Ver convite na tela 63; regra em `src/lib/courier.ts`, com testes | 62, 63 | Entregadores da loja | F22, F23 |
 
 **Testes:** a loja que convidou mostra "Esta loja já te convidou"; Pedir para entregar é recusado para ela; depois de aceitar, vira "Você já trabalha aqui"; depois de recusar, volta a ter Pedir para entregar. No navegador: a etiqueta, o Ver convite abrindo Lojas com o convite, e as outras lojas sem mudança.
+
+### 16.12 Etapa 38 — três textos do plano (aprovada em 20/12/2026)
+
+O sétimo e último ajuste da análise geral (seção 4.1, item 7; seção 2, itens 1 a 3). O dono aprovou: "Pode fazer a próxima".
+
+**Decisão:** o plano passa a dizer exatamente o que o app já mostra. **O app não muda.**
+
+| Onde                                           | Antes no plano                           | Agora no plano                                                                                        |
+| ---------------------------------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Tela 11 (Avaliar) e tela 12 (Relatar problema) | "Voltar para pedidos"                    | "Voltar para os pedidos" (nos 3 lugares: agradecimento, relato recebido e prazo acabado)              |
+| Tela 7 (Meus endereços)                        | Botão "Novo endereço"                    | Botão "Adicionar endereço"; a tela que ele abre continua se chamando "Novo endereço"                  |
+| Tela 53 — Lançamentos (Painel da Zupt)         | Baixar planilha: "Os lançamentos do mês" | Os lançamentos da tabela (o mês e o filtro escolhidos); o botão não aparece quando a lista está vazia |
+
+**Etapa 38:**
+
+| Etapa | Nome                 | O que entrega                           | Telas         | Regras | Fluxos |
+| ----- | -------------------- | --------------------------------------- | ------------- | ------ | ------ |
+| 38    | Três textos do plano | Só este plano; o app continua como está | 7, 11, 12, 53 | —      | —      |
+
+**Conferência:** os textos novos batem com o que as telas mostram (busca no código e no navegador); testes e build continuam passando.

@@ -45,6 +45,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 35    | Pedido parado                       | feita e publicada em 20/12/2026 |
 | 36    | Abrir e fechar pelo horário         | feita e publicada em 20/12/2026 |
 | 37    | Loja que já convidou                | feita e publicada em 20/12/2026 |
+| 38    | Três textos do plano                | feita e publicada em 20/12/2026 |
 
 ---
 
@@ -689,6 +690,17 @@ Antes, ler a seção 16.11 da fonte da verdade (versão 6.5). O dono aprovou est
 
 **Como testar:** no app do entregador, abra Lojas e toque em Procurar loja. A loja que já te convidou mostra "Ver convite", que leva ao convite.
 
+## Etapa 38 — Três textos do plano
+
+Antes, ler a seção 16.12 da fonte da verdade (versão 6.6). O dono aprovou este sétimo e último ajuste da análise geral ("Pode fazer a próxima"). Só o plano muda; o app continua como está.
+
+- [x] 38.1 Telas 11 e 12: o plano diz "Voltar para os pedidos", como o app (nos 3 lugares)
+- [x] 38.2 Tela 7: o plano diz "Adicionar endereço", como o app; a tela que ele abre continua "Novo endereço"
+- [x] 38.3 Tela 53 (Lançamentos): o plano diz que Baixar planilha leva os lançamentos da tabela e não aparece com a lista vazia, como o app
+- [x] Testes e build continuam passando; textos conferidos no código e no navegador
+
+**Como testar:** nada muda nas telas. Em Meus endereços, o botão é "Adicionar endereço"; em Lançamentos, num mês sem lançamentos, o Baixar planilha não aparece.
+
 ## Não pode quebrar (conferido em toda etapa)
 
 Conferido por último na Etapa 7, em 19/12/2026.
@@ -1223,3 +1235,7 @@ Toda a lista acima, desde o começo, foi conferida de novo na Etapa 31 (revisão
 - 20/12/2026 — Etapa 37 (versão 6.5, sexto ajuste da análise geral) feita na branch `etapa-37` e publicada na `main`:
   - em Procurar loja, a loja que já convidou o entregador mostra "Esta loja já te convidou" e "Ver convite" (que abre o convite em Lojas), no lugar de "Pedir para entregar"; assim não fica um convite e um pedido para a mesma loja;
   - regra em `src/lib/courier.ts`, com testes; testes automáticos e build passando; conferência no navegador: roteiro novo da Etapa 37 (24 de 24, em 360, 320 e 1366 px, com aceitar e recusar o convite) e o roteiro antigo das lojas do entregador rodado de novo (128 de 128), passando.
+- 20/12/2026 — Etapa 38 (versão 6.6, sétimo e último ajuste da análise geral) feita na branch `etapa-38` e publicada na `main`:
+  - o plano passou a dizer o que o app já mostra: "Voltar para os pedidos" (telas 11 e 12), "Adicionar endereço" (tela 7) e o Baixar planilha dos Lançamentos (os lançamentos da tabela; não aparece com a lista vazia); o app não mudou;
+  - testes automáticos e build passando; conferência no navegador: roteiro novo da Etapa 38 (15 de 15: o botão Adicionar endereço abrindo Novo endereço e o Baixar planilha em 4 meses e 3 filtros).
+- Com a Etapa 38, os 7 ajustes da análise geral estão feitos. Continuam opcionais, só se o dono pedir: opções do item e taxa de entrega por bairro (análise geral, seção 4.2). O banco de dados só começa quando o dono der a ordem.
