@@ -4,7 +4,7 @@
 // (bag, orders, search) reads the same stores and items the screens show.
 import { centsFromDigits, type PaymentMethod } from "./cart";
 import type { WeekHours } from "./hours";
-import { weekIsRight } from "./hours";
+import { nextHoursChange, openByHours, weekIsRight } from "./hours";
 import type { Courier } from "./orders";
 import type { PrinterSettings } from "./print";
 import {
@@ -326,13 +326,78 @@ function uniqueId(base: string, taken: string[], fallback: string) {
   return id;
 }
 
-/** Only an approved store can open (seção 8); closing is always allowed. */
-export function setStoreOpen(catalog: Catalog, slug: string, open: boolean): Catalog {
-  if (open && getStore(slug, catalog)?.status !== "aprovada") return catalog;
+/** Etapa 36: the store has hours with at least one open day. */
+function hasHours(store: Pick<Store, "hours">): store is Pick<Store, "hours"> & {
+  hours: WeekHours;
+} {
+  return store.hours !== null && store.hours.some((day) => day.open);
+}
+
+/** Etapa 36: until when the Aberta / Fechada switch holds, or null when it is not holding. */
+function switchUntil(store: Pick<Store, "openUntil">, now: Date) {
+  const until = store.openUntil ? Date.parse(store.openUntil) : Number.NaN;
+  return !Number.isNaN(until) && now.getTime() < until ? until : null;
+}
+
+/**
+ * Etapa 36 (seção 16.10): open now. An approved store with hours opens and closes by them,
+ * except while the switch holds; a store without hours, or not approved, only by the switch.
+ */
+export function storeOpenNow(
+  store: Pick<Store, "open" | "openUntil" | "hours" | "status">,
+  now: Date,
+) {
+  if (store.status !== "aprovada" || !hasHours(store)) return store.open;
+  if (switchUntil(store, now) !== null) return store.open;
+  return openByHours(store.hours, now);
+}
+
+/** Etapa 36: the next moment the store opens or closes by itself, or null when it never does. */
+export function storeNextChange(
+  store: Pick<Store, "open" | "openUntil" | "hours" | "status">,
+  now: Date,
+) {
+  if (store.status !== "aprovada" || !hasHours(store)) return null;
+  const open = storeOpenNow(store, now);
+  let at = now;
+  for (let step = 0; step < 30; step++) {
+    const until = switchUntil(store, at);
+    const change = nextHoursChange(store.hours, at)?.getTime() ?? null;
+    const next = until !== null && (change === null || until < change) ? until : change;
+    if (next === null) return null;
+    if (storeOpenNow(store, new Date(next)) !== open) return new Date(next);
+    at = new Date(next);
+  }
+  return null;
+}
+
+/** Etapa 36: the catalog the screens show, with each store open or closed right now. */
+export function withHours(catalog: Catalog, now: Date): Catalog {
   return {
     ...catalog,
-    stores: catalog.stores.map((store) => (store.slug === slug ? { ...store, open } : store)),
+    stores: catalog.stores.map((store) => {
+      const open = storeOpenNow(store, now);
+      return open === store.open ? store : { ...store, open };
+    }),
   };
+}
+
+/**
+ * Only an approved store can open (seção 8); closing is always allowed. Etapa 36: with hours,
+ * the choice holds until the next time the hours would change.
+ */
+export function setStoreOpen(
+  catalog: Catalog,
+  slug: string,
+  open: boolean,
+  now: Date = new Date(),
+): Catalog {
+  if (open && getStore(slug, catalog)?.status !== "aprovada") return catalog;
+  return changeStore(catalog, slug, (store) => {
+    const { openUntil: _old, ...rest } = store;
+    const until = hasHours(store) ? nextHoursChange(store.hours, now) : null;
+    return until ? { ...rest, open, openUntil: until.toISOString() } : { ...rest, open };
+  });
 }
 
 function storeChanges(form: StoreForm) {
@@ -412,7 +477,11 @@ export function saveStorePlace(catalog: Catalog, slug: string, form: PlaceForm) 
 export function saveStoreHours(catalog: Catalog, slug: string, week: WeekHours) {
   if (!getStore(slug, catalog) || !weekIsRight(week)) return null;
   const hours = week.map((day) => (day.open ? { ...day } : { open: false, from: "", to: "" }));
-  return changeStore(catalog, slug, (store) => ({ ...store, hours }));
+  // Etapa 36: the new hours count right away, without what the switch was holding.
+  return changeStore(catalog, slug, (store) => {
+    const { openUntil: _old, ...rest } = store;
+    return { ...rest, hours };
+  });
 }
 
 /**

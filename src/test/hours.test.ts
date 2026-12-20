@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import {
   checkDay,
+  nextHoursChange,
+  openByHours,
+  whenText,
   dayIndex,
   emptyWeek,
   readWeek,
@@ -11,7 +14,16 @@ import {
   weekIsRight,
   type WeekHours,
 } from "@/lib/hours";
-import { stores } from "@/lib/sample-data";
+import {
+  sampleCatalog,
+  saveStoreHours,
+  setStoreOpen,
+  storeNextChange,
+  storeOpenNow,
+  withHours,
+  getStore,
+} from "@/lib/catalog";
+import { stores, type Store } from "@/lib/sample-data";
 
 // 22/12/2026 is a Tuesday; 21/12 a Monday; 27/12 a Sunday.
 const monday = new Date(2026, 11, 21, 10, 0);
@@ -82,5 +94,112 @@ describe("horário da loja (seção 8)", () => {
     expect(readWeek(week.slice(1))).toBeNull();
     expect(readWeek("segunda")).toBeNull();
     expect(readWeek([{ open: true, from: "9h", to: "" }, ...week.slice(1)])).toBeNull();
+  });
+});
+
+describe("abrir e fechar pelo horário (Etapa 36)", () => {
+  const at = (day: number, hours: number, minutes = 0) => new Date(2026, 11, day, hours, minutes);
+  // Monday closed; the other days 18:00 às 23:30 (like the Brasa do Bairro).
+  const brasa: WeekHours = [
+    { open: false, from: "", to: "" },
+    ...Array.from({ length: 6 }, () => ({ open: true, from: "18:00", to: "23:30" })),
+  ];
+  // Every day 18:00 às 02:00 (after midnight).
+  const late: WeekHours = Array.from({ length: 7 }, () => ({
+    open: true,
+    from: "18:00",
+    to: "02:00",
+  }));
+
+  it("abre na hora de abrir e fecha na hora de fechar", () => {
+    expect(openByHours(brasa, at(22, 17, 59))).toBe(false);
+    expect(openByHours(brasa, at(22, 18, 0))).toBe(true);
+    expect(openByHours(brasa, at(22, 23, 29))).toBe(true);
+    expect(openByHours(brasa, at(22, 23, 30))).toBe(false);
+    // Monday is closed.
+    expect(openByHours(brasa, at(21, 19, 0))).toBe(false);
+  });
+
+  it("o horário depois da meia-noite continua no dia seguinte", () => {
+    expect(openByHours(late, at(22, 1, 59))).toBe(true);
+    expect(openByHours(late, at(22, 2, 0))).toBe(false);
+    expect(nextHoursChange(late, at(22, 1, 0))).toEqual(at(22, 2, 0));
+  });
+
+  it("a próxima mudança e o texto do dia", () => {
+    expect(nextHoursChange(brasa, at(22, 10, 0))).toEqual(at(22, 18, 0));
+    expect(nextHoursChange(brasa, at(22, 19, 0))).toEqual(at(22, 23, 30));
+    // Sunday night: Monday is closed, it opens again on Tuesday.
+    expect(nextHoursChange(brasa, at(27, 23, 45))).toEqual(at(29, 18, 0));
+    expect(whenText(at(22, 18, 0), at(22, 10, 0))).toBe("às 18:00");
+    expect(whenText(at(23, 18, 0), at(22, 23, 45))).toBe("amanhã às 18:00");
+    expect(whenText(at(29, 18, 0), at(27, 23, 45))).toBe("terça às 18:00");
+    expect(nextHoursChange(emptyWeek(), at(22, 10, 0))).toBeNull();
+  });
+
+  const store = (over: Partial<Store> = {}): Store => ({
+    ...getStore("brasa-do-bairro", sampleCatalog)!,
+    hours: brasa,
+    open: false,
+    status: "aprovada",
+    ...over,
+  });
+
+  it("a loja aprovada com horário segue o horário", () => {
+    expect(storeOpenNow(store(), at(22, 19, 0))).toBe(true);
+    expect(storeOpenNow(store({ open: true }), at(22, 10, 0))).toBe(false);
+    expect(storeNextChange(store(), at(22, 19, 0))).toEqual(at(22, 23, 30));
+    expect(storeNextChange(store(), at(22, 10, 0))).toEqual(at(22, 18, 0));
+  });
+
+  it("sem horário ou sem aprovação, só o botão", () => {
+    expect(storeOpenNow(store({ hours: null, open: true }), at(22, 3, 0))).toBe(true);
+    expect(storeOpenNow(store({ hours: emptyWeek(), open: false }), at(22, 19, 0))).toBe(false);
+    expect(storeOpenNow(store({ status: "suspensa", open: false }), at(22, 19, 0))).toBe(false);
+    expect(storeNextChange(store({ hours: null }), at(22, 19, 0))).toBeNull();
+  });
+
+  const catalogWith = (one: Store) => ({
+    ...sampleCatalog,
+    stores: sampleCatalog.stores.map((s) => (s.slug === one.slug ? one : s)),
+  });
+  const brasaOf = (catalog: typeof sampleCatalog) => getStore("brasa-do-bairro", catalog)!;
+
+  it("fechar no meio do horário vale até a próxima mudança (a próxima abertura)", () => {
+    const closed = setStoreOpen(catalogWith(store()), "brasa-do-bairro", false, at(22, 20, 0));
+    expect(brasaOf(closed).openUntil).toBe(at(22, 23, 30).toISOString());
+    expect(storeOpenNow(brasaOf(closed), at(22, 21, 0))).toBe(false);
+    // After 23:30 the hours count again: closed until Wednesday 18:00.
+    expect(storeOpenNow(brasaOf(closed), at(23, 17, 59))).toBe(false);
+    expect(storeOpenNow(brasaOf(closed), at(23, 18, 0))).toBe(true);
+    expect(storeNextChange(brasaOf(closed), at(22, 21, 0))).toEqual(at(23, 18, 0));
+  });
+
+  it("abrir antes da hora vale até a hora de abrir e depois segue o horário", () => {
+    const opened = setStoreOpen(catalogWith(store()), "brasa-do-bairro", true, at(22, 10, 0));
+    expect(storeOpenNow(brasaOf(opened), at(22, 10, 5))).toBe(true);
+    expect(storeOpenNow(brasaOf(opened), at(22, 19, 0))).toBe(true);
+    expect(storeNextChange(brasaOf(opened), at(22, 10, 5))).toEqual(at(22, 23, 30));
+    expect(
+      withHours(opened, at(22, 23, 45)).stores.find((s) => s.slug === "brasa-do-bairro")?.open,
+    ).toBe(false);
+  });
+
+  it("salvar um horário novo tira o efeito do botão", () => {
+    const closed = setStoreOpen(catalogWith(store()), "brasa-do-bairro", false, at(22, 20, 0));
+    const saved = saveStoreHours(closed, "brasa-do-bairro", brasa)!;
+    expect(brasaOf(saved).openUntil).toBeUndefined();
+    expect(storeOpenNow(brasaOf(saved), at(22, 20, 1))).toBe(true);
+  });
+
+  it("sem horário, o botão não guarda até quando", () => {
+    const opened = setStoreOpen(
+      catalogWith(store({ hours: null })),
+      "brasa-do-bairro",
+      true,
+      at(22, 3, 0),
+    );
+    expect(brasaOf(opened).open).toBe(true);
+    expect(brasaOf(opened).openUntil).toBeUndefined();
   });
 });

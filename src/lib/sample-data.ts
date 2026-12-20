@@ -38,8 +38,13 @@ export type Store = {
   cover: string;
   alt: string;
   sections: string[];
-  /** A closed store shows "Fechada" and takes no orders. */
+  /**
+   * A closed store shows "Fechada" and takes no orders. Etapa 36: what the store chose on
+   * the Aberta / Fechada switch; with hours saved, the hours decide outside openUntil.
+   */
   open: boolean;
+  /** Etapa 36: the switch holds until this moment (the next change of the hours). */
+  openUntil?: string;
   /** "Sobre a loja": up to 300 letters, "" when the store wrote nothing (Etapa 10). */
   about: string;
   /** null for stores made before Etapa 10, until the store fills it in. */

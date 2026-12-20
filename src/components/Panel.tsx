@@ -16,6 +16,8 @@ import { Picture } from "@/components/Picture";
 import { ScreenNotFound } from "@/components/ScreenMessage";
 import { useNewOrderSound } from "@/components/useNewOrderSound";
 import { ZuptLogo } from "@/components/ZuptLogo";
+import { storeNextChange } from "@/lib/catalog";
+import { whenText } from "@/lib/hours";
 import { ordersInTab } from "@/lib/orders";
 import { PREVIEW_FROM_PANEL } from "@/lib/preview";
 import type { Store } from "@/lib/sample-data";
@@ -260,6 +262,10 @@ export function OnOff({
 /** "Loja aberta" / "Loja fechada" with the switch that turns orders on or off. */
 export function OpenSwitch({ store }: { store: Store }) {
   const { setStoreOpen } = useApp();
+  // Etapa 36: when the store opens or closes by itself (the hours, or the switch holding).
+  const now = new Date();
+  const next = storeNextChange(store, now);
+  const when = next ? ` ${store.open ? "Fecha" : "Abre"} ${whenText(next, now)}.` : "";
   return (
     <div
       className={`flex items-center justify-between gap-3 rounded-3xl p-4 ${store.open ? "bg-tint-mint" : "bg-background"}`}
@@ -269,7 +275,11 @@ export function OpenSwitch({ store }: { store: Store }) {
           {store.open ? "Loja aberta" : "Loja fechada"}
         </span>
         <span className="block text-[15px] text-muted-foreground">
-          {store.open ? "Recebendo pedidos" : "Os clientes não conseguem pedir"}
+          {next
+            ? `${store.open ? "Recebendo pedidos." : "Os clientes não conseguem pedir."}${when}`
+            : store.open
+              ? "Recebendo pedidos"
+              : "Os clientes não conseguem pedir"}
         </span>
       </span>
       <OnOff

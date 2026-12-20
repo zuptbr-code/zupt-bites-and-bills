@@ -1,5 +1,6 @@
-// The store hours (fonte da verdade, seção 8, "Horário da loja"). They only inform the
-// customer: the Aberta / Fechada switch is still what turns the orders on and off.
+// The store hours (fonte da verdade, seção 8, "Horário da loja"). From Etapa 36 (seção
+// 16.10) the store opens and closes by them; the Aberta / Fechada switch holds until the
+// next time the hours would change.
 
 export type DayHours = {
   open: boolean;
@@ -92,4 +93,58 @@ export function readWeek(value: unknown): WeekHours | null {
     };
   });
   return weekIsRight(week) ? week : null;
+}
+
+// ---- Etapa 36: abrir e fechar pelo horário ----
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** The open stretches of the hours, as times, from the day before a date to 8 days after. */
+function stretches(hours: WeekHours, now: Date) {
+  const list: { from: number; to: number }[] = [];
+  for (let offset = -1; offset <= 8; offset++) {
+    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+    const day = hours[dayIndex(date)];
+    if (!day?.open || checkDay(day) !== null) continue;
+    const at = (time: string) => {
+      const [hour = 0, minute = 0] = time.split(":").map(Number);
+      return new Date(date.getFullYear(), date.getMonth(), date.getDate(), hour, minute).getTime();
+    };
+    const from = at(day.from);
+    let to = at(day.to);
+    // Closing earlier than opening means after midnight (18:00 às 02:00).
+    if (to <= from) to += DAY_MS;
+    list.push({ from, to });
+  }
+  return list;
+}
+
+/** Open by the hours at that moment: the time to open counts, the time to close does not. */
+export function openByHours(hours: WeekHours, now: Date) {
+  const time = now.getTime();
+  return stretches(hours, now).some((one) => time >= one.from && time < one.to);
+}
+
+/** The next moment the hours open or close the store, or null when they never change. */
+export function nextHoursChange(hours: WeekHours, now: Date) {
+  const open = openByHours(hours, now);
+  const moments = stretches(hours, now)
+    .flatMap((one) => [one.from, one.to])
+    .filter((time) => time > now.getTime())
+    .sort((a, b) => a - b);
+  const next = moments.find((time) => openByHours(hours, new Date(time)) !== open);
+  return next === undefined ? null : new Date(next);
+}
+
+const weekDayNames = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"];
+
+/** "às 18:00", "amanhã às 18:00" or "terça às 18:00", from the day of now. */
+export function whenText(moment: Date, now: Date) {
+  const time = `${String(moment.getHours()).padStart(2, "0")}:${String(moment.getMinutes()).padStart(2, "0")}`;
+  const startOf = (date: Date) =>
+    new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  const days = Math.round((startOf(moment) - startOf(now)) / DAY_MS);
+  if (days <= 0) return `às ${time}`;
+  if (days === 1) return `amanhã às ${time}`;
+  return `${weekDayNames[dayIndex(moment)] ?? ""} às ${time}`;
 }

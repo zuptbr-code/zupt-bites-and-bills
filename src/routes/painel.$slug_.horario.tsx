@@ -71,7 +71,7 @@ function HoursFormScreen({ store }: { store: Store }) {
         className="space-y-3 px-5 pt-2"
       >
         <p className="text-base text-muted-foreground">
-          O horário aparece para os clientes. Quem liga e desliga os pedidos é o botão Aberta /
+          A loja abre e fecha sozinha neste horário. Para um imprevisto, use o botão Aberta /
           Fechada.
         </p>
 

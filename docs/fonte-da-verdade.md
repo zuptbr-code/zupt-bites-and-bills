@@ -11,7 +11,7 @@ Acompanhe o andamento em [`docs/checklist.md`](checklist.md).
 
 **A partir da Etapa 26 (versão 5)**, a linha da etapa e a tabela "O que consultar" estão na seção 15.9, e a seção 15 manda onde muda alguma coisa das seções 1 a 14 (a lista está em 15.11).
 
-**A partir da Etapa 32 (versão 6)**, a linha da etapa e a tabela "O que consultar" estão na seção 16.4 (a da Etapa 33, em 16.7, a da Etapa 34, em 16.8, e a da Etapa 35, em 16.9), e a seção 16 manda onde muda alguma coisa das seções 1 a 15 (a lista está em 16.6).
+**A partir da Etapa 32 (versão 6)**, a linha da etapa e a tabela "O que consultar" estão na seção 16.4 (a da Etapa 33, em 16.7, a da Etapa 34, em 16.8, a da Etapa 35, em 16.9, e a da Etapa 36, em 16.10), e a seção 16 manda onde muda alguma coisa das seções 1 a 15 (a lista está em 16.6).
 
 ---
 
@@ -1063,6 +1063,7 @@ Qualquer ideia que surgir durante as etapas é anotada aqui e só vira trabalho 
 | 6.1    | 20/12/2026 | Etapa 33, na seção 16.7: a loja pode cancelar o pedido depois de aceitar, sempre com motivo; o cliente vê o motivo; o pedido cancelado não entra em vendas, ganhos nem comissão                                                                                                                                                                           | Dono ("vamos fazer [...] a próxima correção", 20/12/2026) |
 | 6.2    | 20/12/2026 | Etapa 34, na seção 16.8: a loja pode confirmar a entrega sem o código, sempre com motivo; o motivo fica no pedido, e o dono vê no Painel da Zupt                                                                                                                                                                                                          | Dono ("Pode fazer a próxima", 20/12/2026)                 |
 | 6.3    | 20/12/2026 | Etapa 35, na seção 16.9: pedido parado; depois de 10 minutos em Aguardando a loja, o cliente vê "A loja ainda não respondeu" com Ligar para a loja e Cancelar pedido, e o pedido fica em destaque no quadro da loja                                                                                                                                       | Dono ("Pode fazer a próxima", 20/12/2026)                 |
+| 6.4    | 20/12/2026 | Etapa 36, na seção 16.10: a loja abre e fecha sozinha pelo horário que cadastrou; o botão Aberta / Fechada vale até a próxima mudança do horário                                                                                                                                                                                                          | Dono ("Pode fazer a próxima", 20/12/2026)                 |
 
 ---
 
@@ -2161,3 +2162,32 @@ O quarto ajuste da análise geral (seção 4.1, item 4). O dono aprovou: "Pode f
 | 35    | Pedido parado | Quadro "A loja ainda não respondeu" na tela 9 e etiqueta no quadro da loja (tela 26); regras em `src/lib/orders.ts`, com testes | 9, 26 | Etapas do pedido | F2     |
 
 **Testes:** com 9 minutos não está parado, com 10 está; só em Aguardando a loja; a etiqueta com minutos e com mais de 1 hora; pedido de outro dia conta os minutos certos. No navegador: o cliente vê o quadro e Ligar para a loja, Cancelar pedido continua funcionando, a loja vê a etiqueta no cartão.
+
+### 16.10 Etapa 36 — abrir e fechar pelo horário (aprovada em 20/12/2026)
+
+O quinto ajuste da análise geral (seção 4.1, item 5, que já estava na seção 12). O dono aprovou: "Pode fazer a próxima".
+
+**Decisão:** a loja que tem horário salvo abre e fecha sozinha nesse horário. O botão Aberta / Fechada continua para os imprevistos: o que a loja escolher nele vale até a próxima vez em que o horário mudaria sozinho (a próxima hora de abrir ou de fechar). Exemplo: a loja que abre das 18:00 às 23:30 e fecha às 20:00 por um imprevisto fica fechada e só abre sozinha no dia seguinte às 18:00; a que abre às 10:00, antes da hora, fica aberta e segue o horário (fecha às 23:30). A loja sem horário salvo continua só com o botão, como hoje. Isto troca a regra da seção 8 de que o horário era só informativo.
+
+**Telas:**
+
+| Tela                                        | O que muda                                                                                                                                                                                                                                                                      |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 31 — Configurações da loja e menu da loja   | Aberta / Fechada mostra quando muda sozinha: "Recebendo pedidos. Fecha às 23:30." ou "Os clientes não conseguem pedir. Abre às 18:00." (com "amanhã" ou o dia da semana quando não é hoje: "Abre amanhã às 18:00", "Abre terça às 18:00"). Sem horário salvo, os textos de hoje |
+| 38 — Horário                                | Frase do topo: "A loja abre e fecha sozinha neste horário. Para um imprevisto, use o botão Aberta / Fechada."                                                                                                                                                                   |
+| App do cliente, Suas lojas e Painel da Zupt | Mostram a loja aberta ou fechada pelo horário (e pelo botão, nos imprevistos), sem recarregar                                                                                                                                                                                   |
+
+**Regras:**
+
+- Com horário salvo e loja aprovada: aberta quando a hora de agora está dentro do horário do dia (a hora de abrir conta, a de fechar não; o horário que passa da meia-noite continua no dia seguinte). O botão vale até a próxima mudança; depois, volta o horário.
+- Salvar um horário novo tira o efeito do botão: passa a valer o horário novo na hora.
+- Sem horário salvo, ou loja não aprovada: só o botão, como hoje (a loja não aprovada continua sem poder abrir).
+- As telas conferem o relógio a cada 30 segundos. A sacola e o pedido usam a mesma regra: loja fechada não recebe pedido.
+
+**Etapa 36:**
+
+| Etapa | Nome                        | O que entrega                                                                                                                                      | Telas                                                  | Regras                            | Fluxos |
+| ----- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------- | ------ |
+| 36    | Abrir e fechar pelo horário | A loja abre e fecha sozinha pelo horário; textos de Aberta / Fechada e da tela 38; regras em `src/lib/hours.ts` e `src/lib/catalog.ts`, com testes | 31, 38 e as telas que mostram a loja aberta ou fechada | Horário da loja; Situação da loja | F1, F6 |
+
+**Testes:** dentro e fora do horário; hora de abrir e de fechar; horário depois da meia-noite; dia fechado; o botão até a próxima mudança (fechar no meio do horário, abrir antes da hora); salvar horário novo; loja sem horário e loja não aprovada; os textos "Fecha às", "Abre amanhã às" e "Abre [dia] às". No navegador: a loja abre e fecha sozinha com o relógio andando, o botão vale até a próxima mudança, o cliente não consegue pedir na loja fechada pelo horário.

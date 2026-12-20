@@ -43,6 +43,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 33    | Cancelar depois de aceito           | feita e publicada em 20/12/2026 |
 | 34    | Confirmar sem código                | feita e publicada em 20/12/2026 |
 | 35    | Pedido parado                       | feita e publicada em 20/12/2026 |
+| 36    | Abrir e fechar pelo horário         | feita e publicada em 20/12/2026 |
 
 ---
 
@@ -662,6 +663,19 @@ Antes, ler a seção 16.9 da fonte da verdade (versão 6.3). O dono aprovou este
 
 **Como testar:** faça um pedido e não aceite no Painel da loja. Depois de 10 minutos, o pedido do cliente mostra "A loja ainda não respondeu" com **Ligar para a loja**, e o cartão no quadro da loja mostra "Cliente esperando há 10 min".
 
+## Etapa 36 — Abrir e fechar pelo horário
+
+Antes, ler a seção 16.10 da fonte da verdade (versão 6.4). O dono aprovou este quinto ajuste da análise geral ("Pode fazer a próxima").
+
+- [x] 36.1 A loja aprovada com horário salvo abre e fecha sozinha nele (a hora de abrir conta, a de fechar não; o horário depois da meia-noite continua no dia seguinte); sem horário, só o botão, como antes
+- [x] 36.2 O botão Aberta / Fechada vale até a próxima mudança do horário (fechar no meio do horário: abre sozinha no próximo dia de abrir; abrir antes da hora: segue o horário depois)
+- [x] 36.3 Aberta / Fechada mostra "Fecha às …" ou "Abre às …" (com "amanhã" ou o dia da semana); a tela Horário com a frase nova
+- [x] 36.4 App do cliente, sacola, Suas lojas e Painel da Zupt mostram a loja aberta ou fechada na hora, sem recarregar; loja fechada não recebe pedido
+- [x] 36.5 Salvar um horário novo passa a valer na hora
+- [x] Testes e build passando; telas conferidas no celular (360 e 320 px) e no computador (1366 px)
+
+**Como testar:** no Painel da loja, veja em Aberta / Fechada a hora em que a loja abre ou fecha sozinha. Fora do horário, a loja aparece "Fechada" no app do cliente. Para um imprevisto, toque no botão: ele vale até a próxima hora de abrir ou de fechar.
+
 ## Não pode quebrar (conferido em toda etapa)
 
 Conferido por último na Etapa 7, em 19/12/2026.
@@ -1188,3 +1202,8 @@ Toda a lista acima, desde o começo, foi conferida de novo na Etapa 31 (revisão
   - no quadro da loja, o cartão do pedido parado ganha a etiqueta "Cliente esperando há [N] min" (ou "há mais de 1 hora");
   - as telas conferem o relógio a cada 30 segundos, sem recarregar; o pedido não é cancelado sozinho;
   - regras em `src/lib/orders.ts`, com testes; testes automáticos e build passando; conferência no navegador: roteiro novo da Etapa 35 (49 de 49, em 360, 320 e 1366 px, com o relógio andando sem recarregar) e os roteiros antigos do cliente e da loja rodados de novo, todos passando.
+- 20/12/2026 — Etapa 36 (versão 6.4, quinto ajuste da análise geral) feita na branch `etapa-36` e publicada na `main`:
+  - a loja que tem horário salvo abre e fecha sozinha nele; o botão Aberta / Fechada continua para os imprevistos e vale até a próxima hora de abrir ou de fechar; a loja sem horário continua só com o botão;
+  - Aberta / Fechada mostra quando a loja muda sozinha ("Recebendo pedidos. Fecha às 23:30.", "Os clientes não conseguem pedir. Abre terça às 18:00."); a tela Horário ganhou a frase "A loja abre e fecha sozinha neste horário. Para um imprevisto, use o botão Aberta / Fechada.";
+  - as lojas de exemplo passam a seguir os horários delas: Brasa do Bairro das 18:00 às 23:30 (fechada na segunda), Cantina da Nona das 11:00 às 23:00 e Mercado Sol das 07:00 às 21:00 (domingo das 08:00 às 13:00); fora disso aparecem "Fechada", e o botão abre na hora para testar;
+  - regras em `src/lib/hours.ts` e `src/lib/catalog.ts`, com testes (também conferidos em outros fusos horários); testes automáticos e build passando; conferência no navegador: roteiro novo da Etapa 36 (55 de 55, em 360, 320 e 1366 px, com o relógio andando sem recarregar) e os roteiros antigos rodados de novo com o relógio num sábado às 19:00 (quando as três lojas de exemplo abrem), todos passando.

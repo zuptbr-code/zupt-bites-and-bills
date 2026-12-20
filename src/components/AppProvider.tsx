@@ -131,6 +131,7 @@ import {
   setItemAvailable as setItemAvailableRule,
   setNewOrderSound as setNewOrderSoundRule,
   setStoreOpen as setStoreOpenRule,
+  withHours,
   type Catalog,
   type ItemForm,
   type PlaceForm,
@@ -886,8 +887,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
     courierApp,
   } = state;
 
-  // The ratings the customers send update the store's rating (seção 8).
-  const catalog = useMemo(() => withRatings(savedCatalog, orders), [savedCatalog, orders]);
+  // Etapa 36: the stores open and close by their hours; the clock is checked every 30 s.
+  const [clock, setClock] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setClock(Date.now()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
+  // The ratings the customers send update the store's rating (seção 8). Before the saved
+  // state is read, the hours are left out so the server and the browser draw the same page.
+  const catalog = useMemo(() => {
+    const rated = withRatings(savedCatalog, orders);
+    return ready ? withHours(rated, new Date(clock)) : rated;
+  }, [savedCatalog, orders, ready, clock]);
   // Every rule in src/lib reads the catalog the screens show.
   setCurrentCatalog(catalog);
 
