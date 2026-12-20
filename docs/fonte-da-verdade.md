@@ -1,7 +1,7 @@
 # Zupt — Fonte da verdade
 
 > **Este arquivo manda.** Tudo o que o app vai ter está escrito aqui. O que não está aqui **não é feito**.
-> Versão 4 — 19/12/2026. Só muda com aprovação expressa do dono (veja a seção 13).
+> Versão 5 — 20/12/2026. Só muda com aprovação expressa do dono (veja a seção 13).
 
 Acompanhe o andamento em [`docs/checklist.md`](checklist.md).
 
@@ -9,11 +9,13 @@ Acompanhe o andamento em [`docs/checklist.md`](checklist.md).
 
 **A partir da Etapa 16 (versão 4)**, a linha da etapa e a tabela "O que consultar" estão na seção 14.9, e a seção 14 manda onde muda alguma coisa das seções 1 a 12 (a lista está em 14.11).
 
+**A partir da Etapa 26 (versão 5)**, a linha da etapa e a tabela "O que consultar" estão na seção 15.9, e a seção 15 manda onde muda alguma coisa das seções 1 a 14 (a lista está em 15.11).
+
 ---
 
 ## 1. Regras de ouro (nunca quebrar)
 
-1. **Sem banco de dados.** Nada de Supabase, servidor, API, login real, pagamento real, e-mail real, mapa ou GPS. O app funciona só com **dados de exemplo** e com o que a pessoa faz nele, tudo guardado no próprio aparelho (seção 8).
+1. **Sem banco de dados.** Nada de Supabase, servidor, API, login real, pagamento real, e-mail real, mapa ou GPS. O app funciona só com **dados de exemplo** e com o que a pessoa faz nele, tudo guardado no próprio aparelho (seção 8). A partir da versão 5, o botão "Abrir no mapa" do app do entregador só abre o Google Maps ou o Waze do celular com o endereço: o Zupt não mostra mapa nem usa o GPS (seção 15.8).
 2. **Só o que está neste arquivo.** Nenhuma tela, botão, campo, texto ou regra fora daqui. Ideia nova vai para a seção 12 ("Ideias para depois") e **não é feita**, a não ser que o dono aprove uma mudança deste arquivo.
 3. **Cores, fonte e logo não mudam.** Só os tokens de `src/styles.css` (seção 3). O logo `ZuptLogo` é intocável. Nenhuma cor nova.
 4. **O visual aprovado não muda.** As telas que já existem mantêm o desenho; ganham apenas o que a etapa manda.
@@ -40,7 +42,7 @@ O sistema tem **três lados**. A partir da Etapa 16 (seção 14.2), são **três
 Regras do negócio (já estão no código e continuam valendo):
 
 - O pagamento é **na entrega**: Pix, cartão ou dinheiro (com troco). Na conta rachada, a parte de cada amigo é paga no Pix (simulado).
-- O **entregador é da loja**.
+- O **entregador é da loja**. A partir da versão 5, ele pode trabalhar para várias lojas pelo **App do entregador**, a quarta área (seção 15).
 - A **Zupt fica com 8% dos itens**, a **loja com o resto** e o **entregador com a taxa de entrega**.
 - A sacola tem **uma loja por vez**; trocar de loja pede confirmação.
 
@@ -1016,7 +1018,7 @@ Se um teste falhar ou algo não bater com este arquivo, **não fazer o merge**.
 
 - Banco de dados, login real, pagamento real, e-mail ou SMS de verdade.
 - Mapa ou GPS do entregador; notificações push (também o aviso de pedido novo com o painel fechado ou a tela do celular apagada).
-- App separado do entregador.
+- Mapa dentro do app do entregador e aviso com o app do entregador fechado (a versão 5 faz o app do entregador sem eles, seção 15).
 - Fotos guardadas na internet (sem banco, as fotos enviadas pelas lojas ficam só no aparelho).
 - Endereço próprio (domínio) para cada loja: o link é do Zupt (`/loja/nome-da-loja`).
 - Pedido pelo WhatsApp.
@@ -1040,15 +1042,20 @@ Qualquer ideia que surgir durante as etapas é anotada aqui e só vira trabalho 
 - App instalável separado para o Painel da loja (com ícone próprio e a tela deitada no tablet).
 - Excluir conta de loja (com banco de dados: decidir o que acontece com as lojas e os pedidos).
 - Relatório mensal do financeiro em PDF.
+- Entregador livre da cidade, que qualquer loja pode chamar, com conferência de documentos (com banco de dados).
+- Ponto exato do endereço (latitude e longitude), para o Waze abrir direto (com banco de dados).
+- Esconder o número do cliente na ligação do entregador (com banco de dados).
+- App do entregador (e do cliente) nas lojas de aplicativos, Play Store e depois App Store, com o mesmo código (depois do banco de dados).
 
 ## 13. Registro de mudanças deste arquivo
 
-| Versão | Data       | O que mudou                                                                                                                                                                                                                                                                                                                                               | Aprovado por                |
-| ------ | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| 1      | 18/12/2026 | Criação do plano completo                                                                                                                                                                                                                                                                                                                                 | Dono (pedido de 18/12/2026) |
-| 2      | 19/12/2026 | Etapa 8: app instalável (PWA) em tela inteira, com "Baixar o app" no Perfil                                                                                                                                                                                                                                                                               | Dono (pedido de 19/12/2026) |
-| 3      | 19/12/2026 | Plano das Etapas 9 a 15 (45 telas): dados guardados no aparelho, mensagens novas, perfil da loja (logo, capa, endereço, horário), a loja como site próprio com link, Painel da Zupt (lojas, pedidos e problemas), termos, privacidade e excluir conta; seção 3.1 (desenho das telas novas)                                                                | Dono (pedido de 19/12/2026) |
-| 4      | 19/12/2026 | Plano das Etapas 16 a 25 (55 telas), na seção 14: três áreas separadas (app do cliente, Painel da loja e Painel da Zupt), cada uma com a sua conta; painéis no computador; datas completas e pedidos de exemplo; financeiro do dono, comissões e lançamentos; Painel da loja com formas de pagamento, som de pedido novo e financeiro; impressora térmica | Dono (pedido de 19/12/2026) |
+| Versão | Data       | O que mudou                                                                                                                                                                                                                                                                                                                                               | Aprovado por                                          |
+| ------ | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| 1      | 18/12/2026 | Criação do plano completo                                                                                                                                                                                                                                                                                                                                 | Dono (pedido de 18/12/2026)                           |
+| 2      | 19/12/2026 | Etapa 8: app instalável (PWA) em tela inteira, com "Baixar o app" no Perfil                                                                                                                                                                                                                                                                               | Dono (pedido de 19/12/2026)                           |
+| 3      | 19/12/2026 | Plano das Etapas 9 a 15 (45 telas): dados guardados no aparelho, mensagens novas, perfil da loja (logo, capa, endereço, horário), a loja como site próprio com link, Painel da Zupt (lojas, pedidos e problemas), termos, privacidade e excluir conta; seção 3.1 (desenho das telas novas)                                                                | Dono (pedido de 19/12/2026)                           |
+| 4      | 19/12/2026 | Plano das Etapas 16 a 25 (55 telas), na seção 14: três áreas separadas (app do cliente, Painel da loja e Painel da Zupt), cada uma com a sua conta; painéis no computador; datas completas e pedidos de exemplo; financeiro do dono, comissões e lançamentos; Painel da loja com formas de pagamento, som de pedido novo e financeiro; impressora térmica | Dono (pedido de 19/12/2026)                           |
+| 5      | 20/12/2026 | Plano das Etapas 26 a 31 (66 telas), na seção 15: app do entregador (quarta área, instalável), etapa Pronto para retirar, entrega na rua com Google Maps ou Waze, várias lojas por entregador, ganhos e pagamentos ao entregador, avaliações da loja e do entregador                                                                                      | Dono ("pode seguir com as recomendações", 20/12/2026) |
 
 ---
 
@@ -1550,3 +1557,445 @@ O ciclo de cada etapa é o da seção 9. Nos testes no navegador, além do celul
 | Seção 10          | Ganha os testes de 14.10 (também no computador: 1366 e 1920 px)                                                                                                                                                                                                                                                                                                       |
 | Seção 11          | Ganha: cobrança da comissão de verdade (Pix automático, boleto ou nota fiscal); aviso de pedido novo com o painel fechado (push); impressão pela internet, sem um aparelho da loja ligado na impressora                                                                                                                                                               |
 | Seção 12          | "Vendas por período (hoje, semana, mês) no Painel da loja e no Painel da Zupt" sai das ideias: entra nas Etapas 19 e 23. Entram três ideias novas (veja a seção 12)                                                                                                                                                                                                   |
+
+---
+
+## 15. Versão 5 — app do entregador, ganhos e avaliações (Etapas 26 a 31)
+
+Pedido do dono em 20/12/2026: um aplicativo para o entregador saber as entregas "que já está liberado", com aviso ("às vezes tem mototáxi que fica fora do restaurante esperando, aí o próprio aplicativo avisa"); abrir o endereço "no Google Maps [...] facinho" e "dá a opção" do Waze; "vincular lojas para ele pegar entrega de vários lugares"; "a avaliação do app do cliente final para o [...] entregador" e "a avaliação da loja", "algo bem completo"; "um aplicativo nativo, com barra de menu na parte de baixo"; "o controle de quanto que ele ganhou, de que loja que ele ganhou, quanto que ele tem de recebido de loja"; e, quando a loja marcar como pago, "já fica marcado automático lá no aplicativo do entregador". A análise está em [`analise-entregador.md`](analise-entregador.md); o dono aprovou "com as recomendações" em 20/12/2026.
+
+**A partir da Etapa 26, esta seção manda.** Onde ela muda alguma coisa das seções 1 a 14, vale o que está aqui (a lista do que muda está em 15.11). O que não está aqui nem nas seções anteriores **não é feito**. Continua **sem banco de dados**: tudo funciona e é testado num aparelho só.
+
+### 15.1 Decisões aprovadas (20/12/2026)
+
+| #   | Assunto                           | Decisão                                                                                                                    |
+| --- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Como o entregador entra numa loja | A loja convida pelo celular **e** o entregador pede para entrar (a loja aprova). "Entregador livre da cidade" só com banco |
+| 2   | Pedidos de uma vez                | Sem limite                                                                                                                 |
+| 3   | Quando a loja paga o entregador   | Quando a loja quiser; "Marcar como pago" paga tudo o que falta pagar até aquele momento                                    |
+| 4   | Dinheiro recebido do cliente      | Só um lembrete do valor; o app não desconta nada sozinho                                                                   |
+| 5   | Loja com entrega grátis           | A loja informa quanto paga ao entregador por entrega                                                                       |
+| 6   | Comentário escrito                | Só para a loja; o entregador recebe só estrelas e botões                                                                   |
+| 7   | Prazo e nota                      | Avaliar até 7 dias depois do dia da entrega; a nota aparece com 5 avaliações                                               |
+| 8   | App nativo                        | Agora, app do entregador instalável pelo navegador ("Zupt Entregador"); Play Store só depois do banco, com o mesmo código  |
+
+Também aprovadas: a etapa "Pronto para retirar" entra sempre entre Preparando e Saiu para entrega; "Abrir no mapa" (só abre o Google Maps ou o Waze) e o app do entregador passam a ser permitidos; "Quero fazer entregas" no Perfil; a tela Avaliar com loja e entregador; loja nova com nota só a partir de 5 avaliações; prazo de 7 dias também para os pedidos de exemplo; o pedido guarda bairro, cidade e ponto de referência; e as sugestões da seção 13 da análise.
+
+### 15.2 As quatro áreas
+
+| Área                  | Quem usa                                          | Por onde entra                                                       | Conta de teste                          | Tela                                                                |
+| --------------------- | ------------------------------------------------- | -------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------- |
+| App do cliente        | Quem compra                                       | `/`                                                                  | marina@exemplo.com (o app já abre nela) | Celular (até 480 px), como hoje                                     |
+| Painel da loja        | O dono da loja                                    | `/painel`                                                            | loja@exemplo.com                        | Celular e computador, como hoje                                     |
+| Painel da Zupt        | O dono da Zupt                                    | `/admin`                                                             | dono@exemplo.com                        | Computador em tela cheia, como hoje                                 |
+| **App do entregador** | Quem entrega (motoboy, mototáxi, de bicicleta...) | `/entregador` (no app do cliente: Perfil → **Quero fazer entregas**) | entregador@exemplo.com (Rafael)         | Celular (até 480 px), com barra embaixo; instalável separado (15.8) |
+
+- Cada área tem **a sua conta, o seu Entrar e o seu Sair**; entrar ou sair de uma não mexe nas outras. No mesmo aparelho dá para estar nas quatro ao mesmo tempo.
+- Atalhos entre áreas, além dos de 14.2: **Quero fazer entregas** (Perfil do app → app do entregador) e **Ir para o app de compras** (Entrar e Conta do entregador → Início do app).
+- O app do entregador é de celular: no computador, a coluna de celular no meio da tela, como o app do cliente. Usa as mesmas peças das outras telas (cabeçalho, cartões, campos, janelas, botões e etiquetas) e só os tokens de cor.
+
+### 15.3 Mapa das telas da versão 5 (lista fechada: 66 telas)
+
+As 55 telas de 14.3 continuam, com as mudanças desta seção. Entram 11 telas novas:
+
+| #   | Tela                      | Endereço                      | Área              | Etapa  |
+| --- | ------------------------- | ----------------------------- | ----------------- | ------ |
+| 56  | Entrar (entregador)       | `/entregador/entrar`          | App do entregador | 26     |
+| 57  | Criar conta de entregador | `/entregador/criar-conta`     | App do entregador | 26     |
+| 58  | Entregas                  | `/entregador`                 | App do entregador | 26, 27 |
+| 59  | Entrega                   | `/entregador/entrega/:numero` | App do entregador | 27, 28 |
+| 60  | Ganhos                    | `/entregador/ganhos`          | App do entregador | 29     |
+| 61  | Ganhos da loja            | `/entregador/ganhos/:loja`    | App do entregador | 29     |
+| 62  | Lojas (entregador)        | `/entregador/lojas`           | App do entregador | 26     |
+| 63  | Procurar loja             | `/entregador/lojas/procurar`  | App do entregador | 26     |
+| 64  | Conta (entregador)        | `/entregador/conta`           | App do entregador | 26, 30 |
+| 65  | Pagar entregadores        | `/painel/:loja/entregadores`  | Painel da loja    | 29     |
+| 66  | Avaliações (dono)         | `/admin/avaliacoes`           | Painel da Zupt    | 30     |
+
+Telas que mudam (os botões estão em 15.7):
+
+- Etapa 26: 14, 34, 35 e 39.
+- Etapa 27: 9, 26, 27, 39 (Disponível agora), 43 e 44.
+- Etapa 28: 5 e 8 só nas regras (o pedido guarda o endereço completo; as telas não mudam), 27 e 44 (endereço completo).
+- Etapa 29: 32 e 39.
+- Etapa 30: 9, 10, 11, 27, 33, 34, 35, 39 (a nota), 44 e o menu do Painel da Zupt.
+
+### 15.4 Desenho do app do entregador
+
+- **Moldura**: cabeçalho com o título da tela (como nas telas do app do cliente) e **barra embaixo** com 4 opções, ícone e nome: **Entregas** (bolinha `primary` com o número de pedidos para pegar), **Ganhos**, **Lojas** (bolinha com o número de convites) e **Conta**. A opção aberta fica destacada como na barra do app do cliente.
+- **Cartões** arredondados `card`, um por entrega, com o botão principal grande (pelo menos 44 px) embaixo. Uma ação principal por tela.
+- **Etiquetas** das etapas: as mesmas do app (seção 3.1), com a nova "Pronto para retirar".
+- **Faixas** (ativar o aviso, chamado novo): as mesmas peças da faixa "Toque para ativar o som de pedido novo" do Painel da loja.
+- **Cores, fonte e logo**: só os tokens de sempre (regra de ouro 3). Nenhuma cor nova, nenhum ícone de app novo.
+
+### 15.5 Palavras novas (versão 5)
+
+| Palavra                   | Significado                                                                           |
+| ------------------------- | ------------------------------------------------------------------------------------- |
+| App do entregador         | A área de quem entrega, com conta própria                                             |
+| Conta de entregador       | A conta usada só no app do entregador                                                 |
+| Pronto para retirar       | A loja terminou o pedido; esperando o entregador buscar                               |
+| Chamar                    | A loja avisa os entregadores (todos os disponíveis ou um) de que o pedido está pronto |
+| Para pegar                | Os pedidos prontos esperando entregador, na lista do entregador                       |
+| Peguei o pedido           | O entregador pegou o pedido na loja: o pedido sai para entrega com o nome dele        |
+| Comigo                    | As entregas que estão com o entregador agora                                          |
+| Disponível / Indisponível | Se o entregador está trabalhando agora (só quem está Disponível é chamado)            |
+| Loja vinculada            | Loja em que o entregador trabalha pelo app (os dois aceitaram)                        |
+| Convite                   | A loja chamou o entregador para trabalhar com ela pelo app                            |
+| No app / Sem app          | Entregador da loja que usa / que não usa o app do entregador                          |
+| Ganhos                    | O que o entregador ganhou com as entregas                                             |
+| A receber                 | O que a loja ainda não pagou ao entregador (visto pelo entregador)                    |
+| Recebido                  | O que a loja já pagou ao entregador                                                   |
+| Falta pagar               | O "A receber" visto pela loja (não é o "A pagar" da comissão)                         |
+| Pagamento ao entregador   | Quando a loja marca como pago o que devia ao entregador                               |
+| Valor por entrega         | Quanto a loja com entrega grátis paga ao entregador por entrega                       |
+| Avaliação tirada          | Avaliação que o dono da Zupt tirou; não conta na nota e não aparece                   |
+
+Muda o sentido de uma palavra da seção 4: **Entregue** = a loja **ou o entregador** confirmou a entrega com o código.
+
+### 15.6 Fluxos novos
+
+**F22 — Entregador pelo convite (Etapa 26).** Painel da loja → Configurações da loja → Entrega e entregadores → Adicionar entregador (nome e celular) → "Convite enviado" (se já existe conta com esse celular) ou "Sem app". App: Perfil → Quero fazer entregas → Criar conta de entregador com esse celular → Lojas → Convites → Aceitar → a loja vê "No app".
+
+**F23 — Pedir para entrar (Etapa 26).** App do entregador → Lojas → Pedir para entrar numa loja → Procurar loja → Pedir para entregar → "Aguardando a loja" → Painel da loja → Entrega e entregadores → Pedidos para entregar → Aprovar → a loja aparece em Minhas lojas.
+
+**F24 — Pedido pronto (Etapa 27).** Painel da loja: pedido em Preparando → Pronto para retirar → Chamar quem? → Confirmar → app do entregador (Disponível e aberto): toca, vibra e mostra a faixa → Para pegar → Peguei o pedido → Saiu para entrega com o nome dele, para a loja e para o cliente; o pedido some da lista dos outros. Sem entregador no app: a loja toca em Saiu para entrega e escolhe o nome, como hoje.
+
+**F25 — Entrega na rua (Etapa 28).** Comigo → Entrega → Abrir no mapa → Google Maps ou Waze → Cheguei → cobrar e levar o troco → Confirmar entrega com o código que o cliente fala → Entregue nos três lados.
+
+**F26 — Pagar o entregador (Etapa 29).** Painel da loja → Financeiro da loja → Pagar entregadores → Marcar como pago (Pix ou Dinheiro) → no app do entregador, Ganhos: o valor sai de "A receber" e entra em "Recebido". Desfazer pagamento volta tudo.
+
+**F27 — Avaliações (Etapa 30).** Cliente: pedido entregue → Avaliar → loja e entregador → Enviar. Loja: pedido entregue → Avaliar o entregador. Entregador: entrega feita → Avaliar a loja. Dono: Avaliações → Tirar avaliação → Devolver.
+
+**F28 — Quatro áreas no mesmo aparelho (Etapas 26 a 31).** Quatro abas no mesmo navegador: o app na conta da Marina faz o pedido; o Painel da loja (`loja@exemplo.com`) aceita, prepara e chama; o app do entregador (`entregador@exemplo.com`) pega, chega e confirma com o código; o Painel da Zupt (`dono@exemplo.com`) vê o pedido e as avaliações. O que muda numa aba aparece nas outras.
+
+### 15.7 Mapa de botões (telas novas e telas que mudam)
+
+**App do entregador — o que vale em todas as telas (Etapa 26)**
+
+| Item          | O que faz                                                                                                     |
+| ------------- | ------------------------------------------------------------------------------------------------------------- |
+| Fora da conta | Toda tela do app do entregador abre o Entrar (entregador); entrando, volta para a tela que estava abrindo     |
+| Barra embaixo | Entregas, Ganhos, Lojas e Conta (15.4). Ganhos entra na Etapa 29; até lá, a barra tem Entregas, Lojas e Conta |
+| Título da aba | Com entregas para pegar, o número entre parênteses na frente, por exemplo "(1) Entregas" (Etapa 27)           |
+
+**Tela 56 — Entrar (entregador) 🆕 (Etapa 26)**
+
+| Botão                     | O que faz                                                                                                                                                                                                                                   |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Topo                      | Logo, "App do entregador" e a frase "Pegue as entregas das lojas onde você trabalha."                                                                                                                                                       |
+| E-mail / Senha / olho     | Como no Entrar do cliente                                                                                                                                                                                                                   |
+| Esqueci a senha           | Abre Esqueci a senha, que volta para cá                                                                                                                                                                                                     |
+| Entrar                    | Confere o e-mail e a senha (as mesmas regras) e entra na conta de entregador daquele e-mail; abre Entregas (ou a tela de onde veio). E-mail sem conta de entregador: "Este e-mail ainda não tem conta de entregador. Toque em Criar conta." |
+| Criar conta de entregador | Abre a tela 57                                                                                                                                                                                                                              |
+| Para testar               | Quadro: "Para testar: entregador@exemplo.com e qualquer senha com 6 letras ou mais."                                                                                                                                                        |
+| E-mail do dono            | "Este e-mail é do Painel da Zupt."                                                                                                                                                                                                          |
+| Ir para o app de compras  | Link no pé da tela: abre o Início do app do cliente                                                                                                                                                                                         |
+| Sem                       | Entrar com Google                                                                                                                                                                                                                           |
+
+**Tela 57 — Criar conta de entregador 🆕 (Etapa 26)**
+
+| Botão                                                    | O que faz                                                                                                          |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Nome / Celular / E-mail / Senha                          | As mesmas conferências do Criar conta do cliente. O celular é obrigatório: "As lojas acham você por este celular." |
+| Li e aceito os Termos de uso e a Política de privacidade | Caixinha obrigatória; os nomes abrem as telas 34 e 35 e o Voltar delas volta para cá                               |
+| Criar conta de entregador                                | Cria a conta, entra e abre Entregas. Se alguma loja já tinha esse celular na lista, o convite aparece em Lojas     |
+| Entrar                                                   | Abre a tela 56                                                                                                     |
+| E-mail ou celular que já tem conta                       | "Este e-mail já tem conta. Toque em Entrar." / "Este celular já tem conta de entregador. Toque em Entrar."         |
+| E-mail do dono                                           | "Este e-mail é do Painel da Zupt."                                                                                 |
+
+**Tela 58 — Entregas 🆕 (Etapas 26 e 27)**
+
+| Botão                     | O que faz                                                                                                                                                                                                                         | Etapa |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| Sem loja vinculada        | "Você ainda não trabalha com nenhuma loja pelo app." com o botão Ver lojas (abre a tela 62)                                                                                                                                       | 26    |
+| Olá                       | "Olá, [primeiro nome]" no topo                                                                                                                                                                                                    | 26    |
+| Disponível / Indisponível | Interruptor no topo (15.8)                                                                                                                                                                                                        | 27    |
+| Ativar o aviso            | Faixa "Toque para ativar o aviso de entrega", enquanto ainda não houve nenhum toque nesta abertura; qualquer toque ativa e a faixa some                                                                                           | 27    |
+| Para pegar / Comigo       | Abas com a contagem                                                                                                                                                                                                               | 27    |
+| Cartão de "Para pegar"    | Loja e bairro da loja, "Pedido 1043", bairro do cliente, "Você ganha R$ 4,90", forma de pagamento e valor a cobrar (com dinheiro: "cobrar R$ 41,70 e levar R$ 8,30 de troco") e "Pronto há 3 min". Tocar no cartão abre a tela 59 | 27    |
+| Peguei o pedido           | No cartão: pega a entrega (15.8) e abre a tela 59. Se outro já pegou: "Outro entregador já pegou este pedido."                                                                                                                    | 27    |
+| Abrir a loja no mapa      | No cartão: abre a janela do mapa com o endereço da loja (Etapa 28)                                                                                                                                                                | 28    |
+| Cartão de "Comigo"        | Loja, pedido, etapa (Saiu para entrega ou Chegou) e bairro do cliente; abre a tela 59                                                                                                                                             | 27    |
+| Faixa de chamado          | Chegou entrega para pegar: "Pedido pronto na [loja]" com o botão Ver (abre a aba Para pegar)                                                                                                                                      | 27    |
+| Silenciar                 | Com o aviso tocando: para o som até chegar outro chamado                                                                                                                                                                          | 27    |
+| Vazio                     | Para pegar: "Nenhuma entrega para pegar agora. Quando uma loja chamar, o celular toca." Comigo: "Nenhuma entrega com você agora." Indisponível: "Você está indisponível. Ligue o Disponível para receber chamados."               | 27    |
+
+**Tela 59 — Entrega 🆕 (Etapas 27 e 28)**
+
+| Botão             | O que faz                                                                                                                                                                        | Etapa |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| Voltar            | Volta para Entregas                                                                                                                                                              | 27    |
+| Topo              | "Pedido 1043", nome da loja e a etiqueta da etapa                                                                                                                                | 27    |
+| Loja              | Endereço da loja, **Abrir no mapa** e **Ligar para a loja** (janela com o celular e "Ligar")                                                                                     | 28    |
+| Cliente           | Antes de pegar: só o bairro e "O endereço aparece quando você pegar o pedido." Depois: nome, endereço completo, ponto de referência, **Abrir no mapa**, **Ligar** e **WhatsApp** | 28    |
+| Abrir no mapa     | Janela "Abrir com" com **Google Maps**, **Waze** e Cancelar; abre o aplicativo escolhido com o endereço e a rota (15.8)                                                          | 28    |
+| WhatsApp          | Abre o WhatsApp com o celular do cliente e a mensagem "Olá! Sou o [nome], entregador do seu pedido da [loja]."                                                                   | 28    |
+| Cobrar na entrega | Valor a cobrar, forma de pagamento, troco a levar e, na conta rachada, "Já pago no Pix: R$ …" (as mesmas contas da comanda)                                                      | 28    |
+| Você ganha        | O valor desta entrega (15.8)                                                                                                                                                     | 27    |
+| Peguei o pedido   | Em Pronto para retirar, se ele foi chamado: pega a entrega                                                                                                                       | 27    |
+| Cheguei           | Em Saiu para entrega com ele: → Chegou (o cliente recebe o aviso "[nome] chegou")                                                                                                | 28    |
+| Confirmar entrega | Em Chegou: janela com o campo dos 4 números; código certo → Entregue; errado: "O código não confere."                                                                            | 28    |
+| Entrega feita     | "Entrega feita! Você ganhou R$ 4,90", **Avaliar a loja** (Etapa 30) e **Voltar para Entregas**. Depois de entregue, a tela mostra só a loja, o dia, o bairro e o valor           | 28    |
+| Pedido de outro   | Pedido que ele não pegou e para o qual não foi chamado: "Entrega não encontrada" com Voltar para Entregas                                                                        | 27    |
+
+**Tela 60 — Ganhos 🆕 (Etapa 29)**
+
+| Botão                | O que faz                                                                                                                            |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Período              | Hoje (começa nele), 7 dias, Este mês e Mês passado (as regras de período de 14.8)                                                    |
+| Números              | **Ganhou** e **Entregas** (do período), **Recebido** (pagamentos do período) e **A receber** (tudo o que as lojas ainda não pagaram) |
+| Por loja             | Cada loja com entregas e ganhou (do período), a receber e recebido; tocar abre a tela 61                                             |
+| Dinheiro de clientes | Só em Hoje e se houver: "Dinheiro recebido de clientes hoje: R$ 85,40. Esse dinheiro é da loja."                                     |
+| Vazio                | "Nenhuma entrega neste período."                                                                                                     |
+
+**Tela 61 — Ganhos da loja 🆕 (Etapa 29)**
+
+| Botão             | O que faz                                                                       |
+| ----------------- | ------------------------------------------------------------------------------- |
+| Voltar            | Volta para Ganhos                                                               |
+| A receber         | O total e cada entrega ainda não paga (dia, pedido e valor)                     |
+| Pagamentos        | Cada pagamento recebido: dia, forma (Pix ou Dinheiro), valor e quantas entregas |
+| Ligar para a loja | Janela com o celular da loja e "Ligar"                                          |
+
+**Tela 62 — Lojas (entregador) 🆕 (Etapa 26)**
+
+| Botão                       | O que faz                                                                                                                             |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Convites                    | Cada loja que convidou, com **Aceitar** (vira loja vinculada) e **Recusar** (o convite some; na loja, o entregador volta a "Sem app") |
+| Minhas lojas                | Nome, bairro e cidade de cada loja vinculada, com **Ligar para a loja**                                                               |
+| Sair da loja                | Janela "Sair da [loja]?" (com o que falta receber, se houver: "A loja ainda vai te pagar R$ …") e Confirmar: desfaz o vínculo         |
+| Pedidos enviados            | "Aguardando a loja", com **Cancelar pedido**. Recusado pela loja: o pedido some da lista e dá para pedir de novo                      |
+| Pedir para entrar numa loja | Abre a tela 63                                                                                                                        |
+| Vazio                       | "Você ainda não trabalha com nenhuma loja pelo app. Peça para entrar numa loja ou espere o convite."                                  |
+
+**Tela 63 — Procurar loja 🆕 (Etapa 26)**
+
+| Botão               | O que faz                                                                                                                                                         |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Voltar              | Volta para Lojas                                                                                                                                                  |
+| Buscar              | Filtra pelo nome da loja                                                                                                                                          |
+| Lista               | As lojas que o cliente vê (aprovadas e com pelo menos um item), com logo, nome e bairro                                                                           |
+| Pedir para entregar | Envia o pedido, mostra "Pedido enviado. Aguarde a loja aprovar." e volta para Lojas. Loja vinculada: "Você já trabalha aqui"; pedido já enviado: "Pedido enviado" |
+| Vazio               | "Nenhuma loja com esse nome."                                                                                                                                     |
+
+**Tela 64 — Conta (entregador) 🆕 (Etapas 26, 27 e 30)**
+
+| Botão                    | O que faz                                                                                                                                         | Etapa |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| Nome / Celular / E-mail  | Campos com conferência (as mensagens da tela 57); embaixo do celular: "As lojas acham você por este celular."                                     | 26    |
+| Salvar                   | Guarda; os vínculos continuam                                                                                                                     | 26    |
+| Manter a tela ligada     | Interruptor (começa desligado): enquanto Disponível e com o app aberto, a tela do celular não apaga. Onde o celular não deixa, não aparece        | 27    |
+| Sua nota                 | A nota (com 5 avaliações ou mais; antes: "Sua nota aparece depois de 5 avaliações.") e quantas vezes cada botão foi escolhido, sem dizer quem deu | 30    |
+| Baixar o app             | Instala o "Zupt Entregador" (como o "Baixar o app" do Perfil do cliente); não aparece com o app já aberto pelo ícone                              | 26    |
+| Termos de uso / Política | Abrem as telas 34 e 35                                                                                                                            | 26    |
+| Ir para o app de compras | Abre o Início do app do cliente (a conta de entregador continua aberta)                                                                           | 26    |
+| Sair                     | Sai só do app do entregador e abre a tela 56                                                                                                      | 26    |
+| Excluir minha conta      | Janela "Excluir sua conta?" com o que acontece (15.8) e Excluir                                                                                   | 26    |
+
+**Tela 65 — Pagar entregadores 🆕 (Painel da loja, Etapa 29)**
+
+| Botão             | O que faz                                                                                                                                              |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Voltar            | Volta para a tela de onde veio (Financeiro da loja ou Entrega e entregadores)                                                                          |
+| Entregadores      | Cada entregador com valor a pagar, com ou sem app (também quem foi removido e ainda tem valor): **Falta pagar** R$ …, quantas entregas e "desde [dia]" |
+| Ver entregas      | Mostra as entregas que faltam pagar (dia, pedido e valor)                                                                                              |
+| Marcar como pago  | Janela com o entregador, o valor, a forma (Pix ou Dinheiro) e Confirmar: registra o pagamento de hoje                                                  |
+| Pagamentos feitos | Dia, entregador, forma e valor de cada pagamento, com **Desfazer pagamento** (janela "Desfazer pagamento?")                                            |
+| Vazio             | "Nenhum valor para pagar aos entregadores."                                                                                                            |
+| Computador        | Tabela, como nas outras telas do painel (14.4)                                                                                                         |
+
+**Tela 66 — Avaliações 🆕 (Painel da Zupt, Etapa 30)**
+
+| Botão           | O que faz                                                                                                                           |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Menu            | Opção **Avaliações**, depois de Problemas                                                                                           |
+| Filtros         | Todas, Lojas, Entregadores, Notas baixas (1 e 2) e Tiradas, com a contagem                                                          |
+| Tabela          | Dia, pedido, quem avaliou (Cliente, Loja ou Entregador), quem foi avaliado, nota, botões, comentário e situação (Visível ou Tirada) |
+| Pedido          | Abre o Pedido (lado do dono)                                                                                                        |
+| Tirar avaliação | Janela com os motivos ("Ofensiva", "Não tem a ver com o pedido", "Outro motivo" com texto) e Confirmar                              |
+| Devolver        | Na avaliação tirada: volta a valer                                                                                                  |
+| Vazio           | "Nenhuma avaliação."                                                                                                                |
+
+**Telas que mudam**
+
+| Tela                         | Botão                 | O que faz                                                                                                                                                                                                                                                                    | Etapa  |
+| ---------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 9 — Acompanhar pedido        | Etapa do pedido       | Em Pronto para retirar: "O pedido está pronto. O entregador vai buscar." As 4 bolinhas e o "Chega às" continuam iguais. Não cria aviso novo                                                                                                                                  | 27     |
+| 9 — Acompanhar pedido        | Avaliar               | Depois do prazo: "O prazo para avaliar acabou."                                                                                                                                                                                                                              | 30     |
+| 10 — Resumo                  | Avaliação             | Mostra a nota da loja e a do entregador                                                                                                                                                                                                                                      | 30     |
+| 11 — Avaliar                 | Loja                  | "Como foi a [loja]?": estrelas (obrigatório), botões rápidos (15.8) e comentário opcional                                                                                                                                                                                    | 30     |
+| 11 — Avaliar                 | Entregador            | Só se o pedido teve entregador: "Como foi o [nome]?": estrelas e botões, opcional, sem comentário                                                                                                                                                                            | 30     |
+| 11 — Avaliar                 | Nota baixa            | Com 1 ou 2 estrelas, só os botões de problema, e é preciso escolher um: "Escolha o que deu errado."                                                                                                                                                                          | 30     |
+| 11 — Avaliar                 | Fora do prazo         | "O prazo para avaliar acabou." com Voltar para pedidos                                                                                                                                                                                                                       | 30     |
+| 14 — Perfil                  | Quero fazer entregas  | Linha nova, depois de "Quero vender no Zupt": abre Entregas; fora da conta de entregador, abre o Entrar (entregador)                                                                                                                                                         | 26     |
+| 33 — Sobre a loja            | Avaliações            | A nota aparece com 5 avaliações ou mais; antes: "Nova no Zupt, ainda sem avaliações". Avaliação tirada não aparece                                                                                                                                                           | 30     |
+| 34 — Termos de uso           | Tópicos               | Os textos de 15.8                                                                                                                                                                                                                                                            | 26, 30 |
+| 35 — Política de privacidade | Tópicos               | Os textos de 15.8                                                                                                                                                                                                                                                            | 26, 30 |
+| 26 — Pedidos da loja         | Em preparo            | Inclui Pronto para retirar, com a etiqueta "Esperando o entregador"                                                                                                                                                                                                          | 27     |
+| 27 — Pedido (lado da loja)   | Pronto para retirar   | Em Preparando, no lugar de "Saiu para entrega": janela "Chamar quem?" com "Todos os disponíveis" e os entregadores no app que estão Disponíveis (com a nota, a partir da Etapa 30). Sem nenhum: "Nenhum entregador disponível no app agora." Confirmar → Pronto para retirar | 27     |
+| 27 — Pedido (lado da loja)   | Chamado               | Em Pronto para retirar: "Chamado: todos os disponíveis" ou "Chamado: [nome]", com **Chamar de novo** (a mesma janela)                                                                                                                                                        | 27     |
+| 27 — Pedido (lado da loja)   | Saiu para entrega     | Em Pronto para retirar: a janela de hoje, para escolher qualquer entregador da loja (com ou sem app)                                                                                                                                                                         | 27     |
+| 27 — Pedido (lado da loja)   | Quem pegou            | "[nome] pegou o pedido às 19:20" quando foi pelo app do entregador                                                                                                                                                                                                           | 27     |
+| 27 — Pedido (lado da loja)   | Endereço              | Endereço completo, com bairro, cidade e ponto de referência                                                                                                                                                                                                                  | 28     |
+| 27 — Pedido (lado da loja)   | Avaliar o entregador  | No pedido entregue com entregador, até 7 dias: estrelas e os botões do entregador; depois de enviada, mostra a nota dada                                                                                                                                                     | 30     |
+| 32 — Financeiro da loja      | Por entregador        | Mostra o que cada entregador ganhou (15.8) e o botão **Pagar entregadores** (abre a tela 65)                                                                                                                                                                                 | 29     |
+| 39 — Entrega e entregadores  | Entregadores          | Cada um com "No app", "Sem app" ou "Convite enviado"; "Disponível agora" (Etapa 27); a nota (Etapa 30)                                                                                                                                                                       | 26     |
+| 39 — Entrega e entregadores  | Adicionar entregador  | Como hoje; com celular de uma conta de entregador, envia o convite                                                                                                                                                                                                           | 26     |
+| 39 — Entrega e entregadores  | Pedidos para entregar | Cada pedido com nome e celular, **Aprovar** e **Recusar**                                                                                                                                                                                                                    | 26     |
+| 39 — Entrega e entregadores  | Remover               | Pergunta "Remover [nome]?"; com valor a pagar, avisa "Ainda falta pagar R$ … para [nome]." (o valor continua em Pagar entregadores)                                                                                                                                          | 26     |
+| 39 — Entrega e entregadores  | Valor por entrega     | Só com a taxa de entrega R$ 0,00: campo "Quanto o entregador ganha por entrega" (obrigatório, maior que zero e até R$ 100,00)                                                                                                                                                | 29     |
+| 39 — Entrega e entregadores  | Pagar entregadores    | Link que abre a tela 65                                                                                                                                                                                                                                                      | 29     |
+| 43 — Pedidos (lado do dono)  | Em andamento          | Inclui Pronto para retirar, com a etiqueta nova                                                                                                                                                                                                                              | 27     |
+| 44 — Pedido (lado do dono)   | Entregador            | Quem foi chamado e quem pegou; endereço completo (Etapa 28); a nota da loja, a do entregador e a que o entregador deu à loja (Etapa 30)                                                                                                                                      | 27     |
+
+### 15.8 Regras de funcionamento (versão 5, sem banco de dados)
+
+**Conta de entregador** (Etapa 26, regras em `src/lib/account.ts` e `src/lib/courier.ts`, com testes):
+
+- Fica guardada no aparelho, separada das outras três. O app começa **fora da conta** no app do entregador.
+- Entrar: aceita qualquer senha válida e entra na conta de entregador do e-mail digitado (feita neste aparelho, ou a de exemplo). E-mail sem conta: "Este e-mail ainda não tem conta de entregador. Toque em Criar conta."
+- Criar conta: nome, celular com 11 números, e-mail, senha e o aceite. Um e-mail e um celular só podem ter uma conta de entregador. O e-mail do dono não entra.
+- **Conta de exemplo**: Rafael, celular (35) 99812-3401 (o entregador de exemplo da Brasa do Bairro), e-mail `entregador@exemplo.com`. Começa vinculado à Brasa do Bairro e à Cantina da Nona (que ganha o Rafael na lista de entregadores), com um convite do Mercado Sol. Júlia e Carlos continuam "Sem app". O Rafael começa Disponível, com uma nota de exemplo de 4,9 em 48 avaliações.
+- Sair: sai só do app do entregador. **Recomeçar com os dados de exemplo** volta as quatro áreas ao começo; o app do entregador fica fora da conta (quem tocou continua na área em que estava, como em 14.8).
+- **Excluir minha conta** (LGPD): tira a conta, os vínculos, os convites e os pedidos para entregar. As entregas feitas e os pagamentos continuam nas lojas, com o nome, porque são o registro da loja; na loja, ele volta a "Sem app". Com valor a receber, a janela avisa: "Você ainda tem R$ … a receber de [loja]. Combine com a loja antes de excluir."
+
+**Vínculo com as lojas** (Etapa 26):
+
+- O elo é o celular. Adicionar entregador (tela 39) com o celular de uma conta de entregador cria o convite; sem conta, fica "Sem app" e, quando a conta for criada com esse celular, o convite aparece.
+- Aceitar o convite ou ter o pedido para entregar aprovado vincula: a loja passa a ter o entregador (nome e celular da conta) na lista, como "No app".
+- Sair da loja ou Remover desfaz o vínculo e tira o entregador da lista da loja. O que falta pagar continua para os dois até a loja marcar como pago.
+- Sem limite de lojas por entregador e de entregadores por loja.
+
+**Pronto para retirar e quem muda o pedido** (Etapa 27, regras em `src/lib/orders.ts`, com testes). A tabela "Mudanças permitidas" da seção 8 passa a ser:
+
+| De                  | Para                               | Quem                                             |
+| ------------------- | ---------------------------------- | ------------------------------------------------ |
+| Aguardando a loja   | Aceito                             | Loja                                             |
+| Aguardando a loja   | Recusado (com motivo)              | Loja                                             |
+| Aguardando a loja   | Cancelado                          | Cliente                                          |
+| Aceito              | Preparando                         | Loja                                             |
+| Preparando          | Pronto para retirar                | Loja                                             |
+| Pronto para retirar | Saiu para entrega (com entregador) | Loja (escolhe) ou Entregador ("Peguei o pedido") |
+| Saiu para entrega   | Chegou                             | Loja ou o entregador do pedido ("Cheguei")       |
+| Chegou              | Entregue (com o código certo)      | Loja ou o entregador do pedido                   |
+
+- O horário de cada etapa é guardado, também o do Pronto. Pedidos que estavam em Preparando continuam lá e passam pelo Pronto; os que já saíram não mudam.
+- **Chamar**: "Todos os disponíveis" = os entregadores vinculados à loja que estão Disponíveis (quem ficar Disponível depois também vê); ou um entregador vinculado e Disponível. Chamar de novo troca quem foi chamado. Pronto sem ninguém no app: fica "Chamado: ninguém no app", e a loja usa Saiu para entrega.
+- **Peguei o pedido**: só vale com o pedido ainda em Pronto para retirar, com o entregador chamado, vinculado e Disponível. Leva o pedido para Saiu para entrega com o nome e o celular da conta. Quem pega primeiro leva.
+- **Avisos ao cliente**: o Pronto não cria aviso. Cheguei e Confirmar entrega criam os mesmos avisos de quando a loja faz.
+
+**Entregas, Disponível e o aviso** (Etapa 27, regras em `src/lib/courier.ts`, com testes):
+
+- Para pegar: pedidos em Pronto para retirar em que ele foi chamado, das lojas vinculadas, com ele Disponível; o pronto há mais tempo primeiro.
+- Comigo: pedidos em Saiu para entrega ou Chegou com o celular dele.
+- Disponível: começa ligado na primeira entrada e o app lembra a escolha. Indisponível não é chamado e não vê Para pegar; continua vendo Comigo.
+- Sem limite de entregas ao mesmo tempo.
+- **Aviso**: com o app do entregador aberto (em qualquer tela dele), Disponível e com entrega em Para pegar, toca um aviso curto a cada 10 segundos (som feito pelo app, como o da loja) e vibra onde o celular deixa (Android), até não haver mais entrega para pegar. Silenciar para até chegar outro chamado. O celular só deixa tocar depois do primeiro toque: por isso a faixa "Toque para ativar o aviso de entrega".
+- Com a tela apagada ou o app fechado, não toca (precisa do banco e da notificação; seção 11). Manter a tela ligada (tela 64) ajuda enquanto o app está aberto.
+
+**Endereço completo e Abrir no mapa** (Etapa 28, regras em `src/lib/maps.ts`, com testes):
+
+- Ao fazer o pedido, ele guarda (congelado) rua, número, complemento, bairro, cidade e ponto de referência do endereço escolhido. Os pedidos de antes guardam só o que tinham. Os pedidos de exemplo ganham bairro e cidade (os dos outros clientes, um bairro de Pouso Alegre).
+- O endereço que vai para o mapa: rua, número, bairro, cidade e "Brasil" (o complemento e o ponto de referência aparecem só na tela).
+- Google Maps: `https://www.google.com/maps/dir/?api=1&destination=<endereço>&dir_action=navigate`. Waze: `https://waze.com/ul?q=<endereço>&navigate=yes`. WhatsApp: `https://wa.me/55<DDD><número>?text=<mensagem>`. Ligar: `tel:`.
+- O Zupt não mostra mapa e não usa o GPS: só abre o aplicativo que o entregador escolheu. O Waze pode mostrar uma lista para escolher o endereço certo.
+
+**O que o entregador vê do cliente** (Etapa 28, LGPD):
+
+- Antes de pegar: só o bairro. Depois de pegar e até entregar: nome, celular, endereço completo e ponto de referência. Depois de entregue: só a loja, o dia, o bairro e o valor.
+- A conversa do app continua só entre a loja e o cliente.
+
+**Cobrar na entrega** (Etapa 28): o entregador vê o valor a cobrar na entrega, a forma, o troco e o "Já pago no Pix" pelas mesmas regras da comanda (`chargeAtDelivery` e o troco de hoje). Quem recebe o quê não muda.
+
+**Ganhos e pagamentos** (Etapa 29, regras em `src/lib/courier.ts`, com testes, dinheiro sempre em centavos):
+
+- **Valor da entrega para o entregador**: a taxa de entrega do pedido; se a taxa é R$ 0,00, o valor por entrega da loja (tela 39). Fica congelado no pedido quando ele sai para entrega. Exemplo: a Cantina da Nona paga R$ 5,00 por entrega.
+- Contam só os pedidos Entregue com o celular do entregador. Os períodos são os de 14.8, pelo dia em que o pedido foi feito.
+- **A receber** de uma loja = as entregas dele naquela loja que não estão em nenhum pagamento. **Recebido** = a soma dos pagamentos.
+- **Marcar como pago**: cria um pagamento com a loja, o entregador (nome e celular), as entregas que faltavam pagar, o valor (a soma delas), a forma (Pix ou Dinheiro) e o dia de hoje. Um pagamento nunca é editado. **Desfazer pagamento** apaga o pagamento, e as entregas voltam a faltar pagar.
+- Entregador sem app: a loja controla do mesmo jeito, pelo celular.
+- Financeiro da loja, "Por entregador": entregas e o valor que cada entregador ganhou no período (o número "Taxas de entrega (do entregador)" continua sendo a soma das taxas cobradas dos clientes).
+- **Dinheiro de clientes**: a soma do valor cobrado na entrega dos pedidos dele entregues hoje com "Dinheiro na entrega". Só lembrete.
+- **Exemplo**: nos 90 dias dos pedidos de exemplo, cada loja pagou o seu entregador toda segunda-feira, por Pix, as entregas da semana anterior (segunda a domingo); as entregas da semana atual faltam pagar.
+- Sem banco, o "Recebido" aparece na hora nas outras abas do mesmo aparelho; em outro celular, só com banco.
+
+**Avaliações** (Etapa 30, regras em `src/lib/ratings.ts`, com testes):
+
+- **Cliente → loja**: estrelas de 1 a 5 (obrigatório), botões e comentário opcional (com comentário, aparece em Sobre a loja, como hoje). **Cliente → entregador** (pedido com entregador): estrelas e botões, opcional, sem comentário.
+- **Loja → entregador**: no pedido entregue, estrelas e botões do entregador. **Entregador → loja**: depois de entregar, estrelas e botões da loja para entregador, opcional; **só a Zupt vê**.
+- Botões:
+
+| Para quem                            | Bons                                      | Problemas                                                 |
+| ------------------------------------ | ----------------------------------------- | --------------------------------------------------------- |
+| Entregador (do cliente e da loja)    | Rápido, Educado, Cuidadoso com o pedido   | Atrasou, Pedido amassado, Foi grosso                      |
+| Loja de comida (do cliente)          | Comida boa, Pedido certo, Bem embalado    | Veio frio, Veio faltando, Veio errado                     |
+| Mercado, farmácia e pet (do cliente) | Pedido certo, Bem embalado, Boa qualidade | Veio faltando, Veio errado, Produto com problema          |
+| Loja (do entregador)                 | Pedido pronto na hora, Bem embalado       | Demorou para ficar pronto, Mal embalado, Fui mal atendido |
+
+- Nota de 1 ou 2: só os botões de problema, e pelo menos um. Nota de 3 a 5: todos os botões, nenhum obrigatório.
+- Cada avaliação: uma vez por pedido, por quem pode dar (o cliente da conta que fez o pedido, a loja do pedido, o entregador do pedido), até 7 dias depois do dia da entrega (o próprio dia conta como o dia 0). Os pedidos de exemplo seguem a mesma regra.
+- **Nota da loja**: como hoje (avaliações de exemplo + as do app), sem as tiradas; aparece com 5 avaliações ou mais. **Nota do entregador**: a média das notas dos clientes e das lojas (com a nota de exemplo do Rafael), sem as tiradas; aparece com 5 ou mais. O entregador vê a nota e a contagem de cada botão, sem saber quem deu nem em qual pedido; as lojas vinculadas veem a nota em Entrega e entregadores e na janela Chamar quem?.
+- Pedidos guardados antes da Etapa 30: a nota antiga vale como a nota da loja (sem botões).
+- **Tirar avaliação** (dono): com motivo; sai das notas, de Sobre a loja e da contagem do entregador. Devolver volta tudo.
+
+**App instalável do entregador** (Etapa 26):
+
+- Um segundo manifesto, `/entregador.webmanifest`, com nome "Zupt Entregador", abre em `/entregador` e vale só para as telas do app do entregador; os mesmos ícones e a mesma abertura do Zupt (nenhum desenho novo). As telas do app do entregador usam esse manifesto; as outras, o de hoje.
+- No Android, o "Zupt Entregador" e o "Zupt" podem ficar instalados lado a lado. Se o celular não deixar instalar os dois, vale um só ícone, e cada área abre pelo seu endereço (anotar no checklist).
+- Tela inteira, sempre a versão mais nova, como o app de hoje (seção 8).
+
+**Termos de uso e Política de privacidade** (Etapas 26 e 30), com os mesmos avisos de texto provisório:
+
+- Termos, tópico 2 (Sua conta), ganha: "A conta de entregador também pode ser excluída quando você quiser, em Conta." Novo tópico depois do 5, **Entregadores**: "O entregador combina o trabalho e o pagamento direto com cada loja. A Zupt não contrata nem paga o entregador e não fica com parte da taxa de entrega: o app só organiza os chamados, as entregas e os valores." (os tópicos seguintes passam um número para baixo). Etapa 30, no tópico de Problemas: "As avaliações ficam no app; a Zupt pode tirar uma avaliação ofensiva ou que não tem a ver com o pedido."
+- Privacidade, tópico 1, ganha: "Dos entregadores: nome, celular, e-mail, entregas, ganhos, pagamentos, avaliações e se está disponível." Tópico 3 (Quem vê) ganha: "O entregador vê o seu nome, celular e endereço só depois de pegar o seu pedido e até entregá-lo." Etapa 30, tópico 3: "A nota do entregador aparece sem dizer quem avaliou; a avaliação que o entregador dá à loja é vista só pela Zupt."
+- **Ponto para o advogado** (pendência do dono): conferir que fica claro que a Zupt não é patrão do entregador.
+
+**Limites do protótipo (somem quando houver banco de dados):** o chamado, o "quem pega primeiro" e o "Recebido" só aparecem em outro celular com o banco; sem banco, tudo vale para as abas do mesmo aparelho. O aviso só toca com o app aberto e a tela ligada.
+
+### 15.9 Etapas 26 a 31 (nesta ordem, uma por vez)
+
+O ciclo de cada etapa é o da seção 9. Nos testes no navegador, o app do entregador é conferido no celular (360 px e 320 px) e como app instalado; os painéis, também no computador (1366 px e 1920 px).
+
+| Etapa | Nome                        | O que entrega                                                                                                                                                                                                                                                                                                                                                  |
+| ----- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 26    | Conta do entregador e lojas | Área nova (telas 56, 57, 58 vazia, 62, 63 e 64, moldura e barra embaixo); app instalável "Zupt Entregador"; convites, pedidos para entregar, Sair da loja; tela 39 com No app, Sem app, Convite enviado, Pedidos para entregar e Remover; Quero fazer entregas no Perfil; Excluir minha conta; Termos e Privacidade (parte do entregador); o Rafael de exemplo |
+| 27    | Pronto para retirar         | Etapa nova e quem muda o pedido; Chamar e Peguei o pedido; Entregas (Para pegar, Comigo, Disponível, aviso com som e vibração, Silenciar); tela 59 (Peguei o pedido); Manter a tela ligada; telas 9, 26, 27, 39 (Disponível agora), 43 e 44                                                                                                                    |
+| 28    | Entrega na rua              | Endereço completo no pedido; tela 59 completa (Abrir no mapa da loja e do cliente, Ligar, WhatsApp, Cobrar na entrega, Cheguei, Confirmar entrega, Entrega feita); o que o entregador vê do cliente; endereço completo nas telas 27 e 44                                                                                                                       |
+| 29    | Ganhos e pagamentos         | Telas 60, 61 e 65; valor por entrega (tela 39); Por entregador e Pagar entregadores no Financeiro da loja; dinheiro de clientes; pagamentos de exemplo                                                                                                                                                                                                         |
+| 30    | Avaliações                  | Avaliar com loja e entregador; botões; nota baixa; prazo de 7 dias; loja avalia o entregador; entregador avalia a loja; notas com 5 avaliações; Sua nota; tela 66; telas 9, 10, 27, 33 e 44; textos das avaliações nos Termos e na Privacidade                                                                                                                 |
+| 31    | Revisão final 4             | Todos os fluxos (F1 a F28); todos os botões das 66 telas; nenhum "Em breve"; palavras e cores; celular (360 e 320 px), computador (1366 e 1920 px) e app instalado (o Zupt e o Zupt Entregador); testes e build                                                                                                                                                |
+
+**O que consultar em cada etapa** (ler tudo antes de começar e conferir tudo no fim):
+
+| Etapa | Telas (seções 5, 7, 14 e 15)          | Regras (seções 8, 14.8 e 15.8)                                                                                       | Fluxos             |
+| ----- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| 26    | 14, 34, 35, 39, 56 a 58, 62 a 64      | Conta de entregador; Vínculo com as lojas; App instalável do entregador; Termos e Privacidade; Contas das três áreas | F14, F22, F23, F28 |
+| 27    | 9, 26, 27, 39, 43, 44, 58, 59, 64     | Pronto para retirar e quem muda o pedido; Entregas, Disponível e o aviso; Pedido; Som de pedido novo                 | F2, F20, F24       |
+| 28    | 5, 8, 27, 44, 58, 59                  | Endereço completo e Abrir no mapa; O que o entregador vê do cliente; Cobrar na entrega; Impressora térmica (comanda) | F1, F25            |
+| 29    | 32, 39, 60, 61, 65                    | Ganhos e pagamentos; Financeiro; Períodos                                                                            | F26                |
+| 30    | 9, 10, 11, 27, 33, 34, 35, 44, 64, 66 | Avaliações; Avaliação (seção 8); Termos e Privacidade                                                                | F4, F27            |
+| 31    | Todas (1 a 66)                        | Todas                                                                                                                | F1 a F28           |
+
+### 15.10 Testes da versão 5
+
+- **Automáticos** (`bun run test`), além dos que já existem: conta de entregador separada (entrar, criar, celular e e-mail repetidos, e-mail do dono, sair, excluir, recomeçar); convites, pedidos para entregar, vínculo, sair e remover; mudanças permitidas com o Pronto e o entregador; chamar, Para pegar e Comigo; quem pega primeiro leva; Disponível; endereço completo congelado e os links do mapa, do WhatsApp e do Ligar; o que o entregador vê do cliente em cada etapa; valor da entrega (taxa ou valor por entrega); a receber, pagamentos e desfazer; dinheiro de clientes; avaliações (quem, prazo, nota baixa, botões por tipo, médias com mínimo de 5, tirar e devolver); as 66 telas abrem.
+- **Build** (`bun run build`) sempre passando.
+- **No navegador**: cada tela da etapa no celular (360 px e 320 px) e como app instalado; os painéis também no computador (1366 px e 1920 px); o roteiro com quatro abas (F28).
+- **Pelo dono**: o checklist de cada etapa traz o "Como testar". Os testes com dois celulares (loja num, entregador no outro) só existem depois do banco.
+
+### 15.11 O que muda nas seções anteriores
+
+| Onde             | O que muda                                                                                                                                                                                                        |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Seção 1, regra 1 | Continua sem mapa dentro do Zupt e sem GPS; "Abrir no mapa" só abre o Google Maps ou o Waze do celular com o endereço (15.8)                                                                                      |
+| Seção 2 e 14.2   | Quatro áreas (15.2). O entregador continua sendo da loja, de uma ou de várias; a taxa de entrega continua com o entregador (na loja com entrega grátis, o valor por entrega)                                      |
+| Seção 4 e 14.5   | Entram as palavras de 15.5; muda o sentido de "Entregue"                                                                                                                                                          |
+| Seção 5 e 14.3   | 66 telas (15.3)                                                                                                                                                                                                   |
+| Seção 6          | F2: entra o Pronto para retirar entre Começar a preparar e Saiu para entrega; F4: a avaliação tem loja e entregador; entram F22 a F28                                                                             |
+| Seção 7 e 14.7   | Telas 9, 10, 11, 14, 26, 27, 32, 33, 34, 35, 39, 43, 44 e o menu do Painel da Zupt, como em 15.7                                                                                                                  |
+| Seção 8 e 14.8   | "Mudanças permitidas" (15.8); "Avaliação" (15.8); "Dados de exemplo iniciais" (conta de entregador, Rafael na Cantina, pagamentos de exemplo, bairros); Termos e Privacidade; "Contas das três áreas" vira quatro |
+| Seção 9 e 14.9   | As Etapas 26 a 31 e a tabela "O que consultar" delas estão em 15.9                                                                                                                                                |
+| Seção 10 e 14.10 | Ganha os testes de 15.10                                                                                                                                                                                          |
+| Seção 11         | Sai "App separado do entregador". Fica claro que continuam fora o mapa dentro do app, o GPS e o aviso com o app fechado (push)                                                                                    |
+| Seção 12         | Entram: entregador livre da cidade; ponto exato do endereço; esconder o número do cliente; o app do entregador nas lojas de aplicativos (todos com banco de dados)                                                |

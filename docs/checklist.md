@@ -33,6 +33,12 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 23    | Financeiro da loja                  | feita e publicada em 20/12/2026 |
 | 24    | Impressora térmica                  | feita e publicada em 20/12/2026 |
 | 25    | Revisão final 3                     | feita e publicada em 20/12/2026 |
+| 26    | Conta do entregador e lojas         | a fazer                         |
+| 27    | Pronto para retirar                 | a fazer                         |
+| 28    | Entrega na rua                      | a fazer                         |
+| 29    | Ganhos e pagamentos                 | a fazer                         |
+| 30    | Avaliações                          | a fazer                         |
+| 31    | Revisão final 4                     | a fazer                         |
 
 ---
 
@@ -480,6 +486,71 @@ Antes de cada uma, ler a seção 14 da fonte da verdade (que manda a partir da E
 - [x] 25.5 Telas conferidas no celular (360 e 320 px), no computador (1366 e 1920 px) e no app instalado
 - [x] 25.6 Testes e build passando
 
+## Etapas 26 a 31 — plano da fonte da verdade, versão 5 (20/12/2026)
+
+Antes de cada uma, ler a seção 15 da fonte da verdade (que manda a partir da Etapa 26), a linha da etapa e a tabela "O que consultar" na seção 15.9. A análise que deu origem à versão 5 está em [`analise-entregador.md`](analise-entregador.md). Nos testes no navegador, o app do entregador é conferido no celular (360 e 320 px) e como app instalado; os painéis, também no computador (1366 e 1920 px).
+
+## Etapa 26 — Conta do entregador e lojas
+
+- [ ] 26.1 App do entregador como quarta área: conta separada (entrar ou sair não mexe nas outras três); fora da conta, toda tela abre o Entrar (entregador) e depois volta para ela
+- [ ] 26.2 Entrar (entregador) com o quadro "Para testar" e "Ir para o app de compras"; Criar conta de entregador com celular obrigatório, aceite dos termos e as mensagens de e-mail e celular repetidos e do e-mail do dono
+- [ ] 26.3 Moldura com a barra embaixo (Entregas, Lojas e Conta; Ganhos entra na Etapa 29) e a bolinha de convites; Entregas sem loja vinculada com "Ver lojas"
+- [ ] 26.4 Lojas: Convites (Aceitar e Recusar), Minhas lojas (Ligar para a loja e Sair da loja), Pedidos enviados (Cancelar pedido) e Procurar loja (Pedir para entregar)
+- [ ] 26.5 Tela 39: No app, Sem app e Convite enviado; Adicionar entregador com o celular de uma conta envia o convite; Pedidos para entregar (Aprovar e Recusar); Remover com aviso
+- [ ] 26.6 Conta (entregador): dados com Salvar, Baixar o app, Termos, Privacidade, Ir para o app de compras, Sair e Excluir minha conta (com o aviso do valor a receber)
+- [ ] 26.7 App instalável "Zupt Entregador" (manifesto próprio, mesmos ícones), com o resultado no Android anotado
+- [ ] 26.8 Perfil do app com "Quero fazer entregas"; Termos e Privacidade com a parte do entregador
+- [ ] 26.9 Dados de exemplo: Rafael (entregador@exemplo.com) vinculado à Brasa do Bairro e à Cantina da Nona, convite do Mercado Sol, Júlia e Carlos "Sem app"; Recomeçar volta as quatro áreas ao começo
+- [ ] Testes e build passando; telas conferidas no celular (360 e 320 px), no app instalado e, nos painéis, no computador (1366 e 1920 px)
+
+## Etapa 27 — Pronto para retirar
+
+- [ ] 27.1 Etapa nova Pronto para retirar e a tabela nova de quem muda o pedido (seção 15.8), com o horário do Pronto
+- [ ] 27.2 Pedido da loja: Pronto para retirar com "Chamar quem?", Chamado, Chamar de novo, Saiu para entrega e "[nome] pegou o pedido às …"
+- [ ] 27.3 Quadro da loja (Pronto na coluna Em preparo, "Esperando o entregador"), acompanhamento do cliente (mensagem do Pronto, sem aviso novo) e Painel da Zupt (Em andamento e Pedido)
+- [ ] 27.4 Entregas: Disponível, Para pegar e Comigo, cartões, Peguei o pedido (quem pega primeiro leva; "Outro entregador já pegou este pedido.")
+- [ ] 27.5 Aviso: faixa para ativar, toque a cada 10 segundos, vibração onde o celular deixa, faixa do chamado, Silenciar e o número no título da aba; Manter a tela ligada na Conta
+- [ ] 27.6 Tela 39 com "Disponível agora"
+- [ ] Testes e build passando; telas conferidas no celular, no app instalado e no computador
+
+## Etapa 28 — Entrega na rua
+
+- [ ] 28.1 O pedido guarda o endereço completo (bairro, cidade e ponto de referência), congelado; pedidos de exemplo com bairro e cidade
+- [ ] 28.2 Tela Entrega: loja (Abrir no mapa, Ligar para a loja) e cliente (Abrir no mapa, Ligar, WhatsApp com a mensagem pronta)
+- [ ] 28.3 Abrir no mapa com Google Maps e Waze, também no cartão de Para pegar
+- [ ] 28.4 Cobrar na entrega (valor, forma, troco e "Já pago no Pix"), Cheguei e Confirmar entrega com o código ("O código não confere.")
+- [ ] 28.5 O que o entregador vê do cliente: só o bairro antes de pegar; tudo até entregar; depois, só a loja, o dia, o bairro e o valor
+- [ ] 28.6 Endereço completo no Pedido da loja e no Pedido (lado do dono)
+- [ ] Testes e build passando; telas conferidas no celular, no app instalado e no computador
+
+## Etapa 29 — Ganhos e pagamentos
+
+- [ ] 29.1 Valor da entrega para o entregador (a taxa, ou o valor por entrega da loja com entrega grátis), congelado quando o pedido sai
+- [ ] 29.2 Ganhos: períodos, números, por loja e o dinheiro de clientes de hoje; Ganhos da loja com a receber e pagamentos
+- [ ] 29.3 Pagar entregadores: Falta pagar, Ver entregas, Marcar como pago (Pix ou Dinheiro), Pagamentos feitos e Desfazer pagamento; o "Recebido" aparece no app do entregador
+- [ ] 29.4 Financeiro da loja: Por entregador com o valor ganho e o botão Pagar entregadores; tela 39 com o valor por entrega e o link Pagar entregadores
+- [ ] 29.5 Pagamentos de exemplo (toda segunda-feira, a semana anterior, por Pix)
+- [ ] Testes e build passando; telas conferidas no celular, no app instalado e no computador
+
+## Etapa 30 — Avaliações
+
+- [ ] 30.1 Avaliar: loja (estrelas, botões e comentário) e entregador (estrelas e botões); nota baixa pede um problema; fora do prazo, "O prazo para avaliar acabou."
+- [ ] 30.2 Prazo de 7 dias e uma avaliação por pedido para o cliente, a loja e o entregador
+- [ ] 30.3 A loja avalia o entregador (Pedido da loja); o entregador avalia a loja (Entrega feita), visto só pela Zupt
+- [ ] 30.4 Notas com 5 avaliações ou mais (loja e entregador); Sua nota na Conta; a nota do entregador na tela 39 e no "Chamar quem?"
+- [ ] 30.5 Tela Avaliações do dono: filtros, Tirar avaliação (com motivo) e Devolver; Resumo, Sobre a loja e Pedido (lado do dono) com as notas
+- [ ] 30.6 Termos e Privacidade com os textos das avaliações
+- [ ] Testes e build passando; telas conferidas no celular, no app instalado e no computador
+
+## Etapa 31 — Revisão final 4
+
+- [ ] 31.1 Todos os fluxos (F1 a F28) percorridos do começo ao fim, com as quatro abas
+- [ ] 31.2 Todos os botões das 66 telas conferidos, um por um
+- [ ] 31.3 Nenhum "Em breve" no app
+- [ ] 31.4 Palavras das seções 4, 14.5 e 15.5 iguais em todas as telas; cores só pelos tokens
+- [ ] 31.5 Telas conferidas no celular (360 e 320 px), no computador (1366 e 1920 px) e nos apps instalados (Zupt e Zupt Entregador)
+- [ ] 31.6 Testes e build passando
+
 ---
 
 ## Não pode quebrar (conferido em toda etapa)
@@ -510,12 +581,19 @@ A partir da Etapa 16, também (versão 4 da fonte da verdade):
 
 Toda a lista acima foi conferida de novo na Etapa 25 (revisão final 3), em 20/12/2026.
 
+A partir da Etapa 26, também (versão 5 da fonte da verdade):
+
+- [ ] As quatro áreas separadas: entrar ou sair de uma não mexe nas outras (F14 e F28)
+- [ ] A loja continua podendo fazer todas as etapas do pedido sozinha, para entregador sem app (F2)
+
 ## Pendências do dono
 
 - [x] Liberar acesso de escrita ao repositório para a conta conectada ao Claude (liberado em 18/12/2026)
 - [ ] Contato do responsável pelos dados (nome, e-mail e telefone) para a Política de privacidade; até lá, aparece "(a definir)" (Etapa 14)
 - [ ] Revisão dos Termos de uso e da Política de privacidade por um advogado antes de lançar ao público
 - [ ] Marca e modelo da impressora térmica da loja (58 ou 80 mm; Bluetooth, USB ou instalada no computador), para a Etapa 24; o teste de verdade é feito pelo dono, com essa impressora
+- [ ] Na revisão do advogado, conferir a parte do entregador nos Termos: deixar claro que a Zupt não contrata nem paga o entregador (versão 5)
+- [ ] Testar o "Zupt Entregador" instalado num celular Android, ao lado do "Zupt" (Etapa 26)
 
 ## Anotações
 
@@ -899,3 +977,4 @@ Toda a lista acima foi conferida de novo na Etapa 25 (revisão final 3), em 20/1
 - Achados e correções da Etapa 25:
   - no Pedido da loja, sem entregador cadastrado, a frase dizia "Cadastre um em Dados da loja"; desde a Etapa 22 a tela se chama Configurações da loja, e a frase agora diz "Cadastre um em Configurações da loja";
   - no quadro das etapas, no começo deste checklist, as Etapas 18 a 24 continuavam como "a fazer"; agora mostram o dia em que foram feitas e publicadas.
+- 20/12/2026 — Versão 5 da fonte da verdade (seção 15), aprovada pelo dono com "pode seguir com as recomendações", a partir da análise [`analise-entregador.md`](analise-entregador.md): app do entregador (quarta área), Pronto para retirar, entrega na rua, ganhos e pagamentos, avaliações; Etapas 26 a 31 acrescentadas acima, todas a fazer. Só documentos: o app não mudou.

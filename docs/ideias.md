@@ -131,3 +131,5 @@ aprovar, vira a versão 5 do plano (com telas, botões, regras e etapas), como f
 
 **20/12/2026:** a análise foi feita, em [`analise-entregador.md`](analise-entregador.md). Falta o dono
 aprovar (e responder às decisões da seção 12 da análise) para virar a versão 5 do plano.
+
+**20/12/2026:** o dono aprovou "com as recomendações". As ideias viraram a versão 5 do plano ([seção 15 da fonte da verdade](fonte-da-verdade.md)).

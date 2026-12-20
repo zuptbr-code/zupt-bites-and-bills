@@ -4,6 +4,8 @@
 >
 > **Nada daqui foi feito no app.** Só vira trabalho se o dono aprovar. Aí entra na fonte da verdade como **versão 5** (telas, botões, regras e etapas), como foi feito na versão 4.
 >
+> **Aprovada em 20/12/2026**, com as recomendações ("pode seguir com as recomendações"): virou a versão 5 da fonte da verdade (seção 15). Daqui para a frente, vale o que está na fonte da verdade.
+>
 > **Continua sem banco de dados.** Tudo fica pronto e testado num aparelho só. O banco entra só quando o dono mandar.
 
 ---
