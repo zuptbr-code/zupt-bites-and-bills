@@ -128,6 +128,7 @@ import {
   cleanSettings,
   checkSettings,
   closings as closingsRule,
+  informClosing as informClosingRule,
   commissionWays,
   dueDays,
   entryCategories,
@@ -276,6 +277,8 @@ type AppValue = {
   receiveCommission: (key: string, way: CommissionWay) => boolean;
   /** Desfazer recebimento; false when the closing is not paid. */
   undoCommission: (key: string) => boolean;
+  /** Avisar que paguei (Etapa 23, the store): once; false when it cannot. */
+  informCommission: (key: string) => boolean;
   /** Configurações do dono (tela 52). */
   ownerSettings: OwnerSettings;
   /** Salvar: false when a field is wrong. */
@@ -1288,6 +1291,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
     },
     [closings, commissions],
   );
+  const informCommission = useCallback(
+    (key: string) => {
+      const closing = closings.find((one) => one.key === key);
+      const next = closing && informClosingRule(commissions, closing, new Date());
+      if (!next) return false;
+      setState((current) => ({ ...current, commissions: next }));
+      return true;
+    },
+    [closings, commissions],
+  );
   const entries = useMemo(() => ledgerEntries(manualEntries, closings), [manualEntries, closings]);
   const addEntry = useCallback((form: EntryForm) => {
     const id = `lanc-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
@@ -1393,6 +1406,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       closings,
       receiveCommission,
       undoCommission,
+      informCommission,
       ownerSettings,
       saveOwnerSettings,
       entries,
@@ -1474,6 +1488,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       closings,
       receiveCommission,
       undoCommission,
+      informCommission,
       ownerSettings,
       saveOwnerSettings,
       entries,

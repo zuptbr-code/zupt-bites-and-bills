@@ -22,11 +22,11 @@ import type { Store } from "@/lib/sample-data";
 
 export type PanelTab = "pedidos" | "itens" | "vendas" | "dados";
 
-// Etapa 22 (seção 14.4): Pedidos, Itens, Vendas (Financeiro in Etapa 23) and Configurações.
+// Seção 14.4: Pedidos, Itens, Financeiro (Vendas until Etapa 22) and Configurações.
 const panelTabs = [
   { id: "pedidos", to: "/painel/$slug", name: "Pedidos", icon: ClipboardList },
   { id: "itens", to: "/painel/$slug/itens", name: "Itens", icon: UtensilsCrossed },
-  { id: "vendas", to: "/painel/$slug/vendas", name: "Vendas", icon: Wallet },
+  { id: "vendas", to: "/painel/$slug/vendas", name: "Financeiro", icon: Wallet },
   { id: "dados", to: "/painel/$slug/dados", name: "Configurações", icon: Settings },
 ] as const;
 
@@ -188,19 +188,22 @@ function NewOrderSound({ store }: { store: Store }) {
 /**
  * The frame of every screen of the Painel da loja (Etapa 22, seção 14.4). Computer (1024 px
  * or wider): the menu fixed on the left and the screen in a card; `wide` uses the width up
- * to 1280 px (Pedidos and Pedido), the other screens keep a narrower card. Phone: the same
- * column as before, with the bottom bar on the 4 main screens (`active`).
+ * to 1280 px (Pedidos and Pedido), the other screens keep a narrower card; `cards` drops the
+ * card around the screen, for a screen made of its own cards (Financeiro da loja). Phone: the
+ * same column as before, with the bottom bar on the 4 main screens (`active`).
  */
 export function StoreFrame({
   store,
   active,
   wide = false,
+  cards = false,
   className = "",
   children,
 }: {
   store?: Store | undefined;
   active?: PanelTab;
   wide?: boolean;
+  cards?: boolean;
   className?: string;
   children: ReactNode;
 }) {
@@ -212,7 +215,7 @@ export function StoreFrame({
       <div className="lg:pl-64">
         <div className="lg:px-8 lg:py-8">
           <div
-            className={`mx-auto min-h-screen w-full max-w-[480px] bg-card ${className} lg:min-h-0 lg:rounded-3xl lg:border lg:border-border lg:pb-2 ${wide ? "lg:max-w-[1280px]" : "lg:max-w-[720px]"}`}
+            className={`mx-auto min-h-screen w-full max-w-[480px] bg-card ${className} lg:min-h-0 ${cards ? "lg:bg-transparent lg:pb-0" : "lg:rounded-3xl lg:border lg:border-border lg:pb-2"} ${wide || cards ? "lg:max-w-[1280px]" : "lg:max-w-[720px]"}`}
           >
             {children}
           </div>

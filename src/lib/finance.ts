@@ -755,3 +755,60 @@ export function entriesCsvName(month: string) {
 export function signedBRL(cents: number) {
   return cents < 0 ? `−${formatBRL(-cents)}` : formatBRL(cents);
 }
+
+// ---- Etapa 23: Financeiro da loja (tela 32, seção 14.8: "Financeiro" and "Comissões") ----
+
+/** The periods of the Financeiro da loja: Hoje, 7 dias, 30 dias, Este mês and Mês passado. */
+export const storePeriods = periods.filter((period) => period.id !== "tudo");
+
+export type StorePeriodId = Exclude<PeriodId, "tudo">;
+
+/**
+ * The numbers of one store in a period: Vendido em itens, Comissão da Zupt (8%), Fica com a
+ * loja (items − commission), Taxas de entrega (they go to the courier), Pedidos entregues
+ * and Ticket médio (null when nothing was delivered).
+ */
+export function storeNumbers(orders: Order[]) {
+  const totals = salesTotals(orders);
+  return {
+    ...totals,
+    storeCents: totals.itemsCents - totals.zuptCents,
+    deliveryCents: orders
+      .filter((order) => order.status === "entregue")
+      .reduce((sum, order) => sum + order.deliveryCents, 0),
+  };
+}
+
+/** Por entregador: deliveries and delivery fees of each courier, most deliveries first. */
+export function salesByCourier(orders: Order[]) {
+  const byName = new Map<string, { name: string; deliveries: number; feesCents: number }>();
+  for (const order of orders) {
+    if (order.status !== "entregue" || !order.courier) continue;
+    const one = byName.get(order.courier.name) ?? {
+      name: order.courier.name,
+      deliveries: 0,
+      feesCents: 0,
+    };
+    one.deliveries += 1;
+    one.feesCents += order.deliveryCents;
+    byName.set(order.courier.name, one);
+  }
+  return [...byName.values()].sort(
+    (a, b) => b.deliveries - a.deliveries || a.name.localeCompare(b.name),
+  );
+}
+
+/** Pagar com Pix and Avisar que paguei show only in A pagar or Vencida. */
+export function canPayClosing(closing: Pick<Closing, "status">) {
+  return closing.status === "a-pagar" || closing.status === "vencida";
+}
+
+/** Avisar que paguei: once, only in A pagar or Vencida; the day is today. Null when it cannot. */
+export function informClosing(
+  records: CommissionRecords,
+  closing: Closing,
+  now: Date,
+): CommissionRecords | null {
+  if (!canPayClosing(closing) || closing.informed) return null;
+  return { ...records, [closing.key]: { ...records[closing.key], informed: dayKey(now) } };
+}

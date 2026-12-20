@@ -443,12 +443,12 @@ Antes de cada uma, ler a seção 14 da fonte da verdade (que manda a partir da E
 
 ## Etapa 23 — Financeiro da loja
 
-- [ ] 23.1 Financeiro da loja (antes Vendas): períodos, números e gráfico
-- [ ] 23.2 Recebido por forma de pagamento, Por entregador e Pedidos entregues do período
-- [ ] 23.3 Comissão da Zupt: fechamentos da loja; Pagar com Pix (valor, chave, nome e Copiar chave); Avisar que paguei (uma vez)
-- [ ] 23.4 O dono vê "Pagamento informado" em Comissões
-- [ ] 23.5 No menu e na barra, Vendas passa a se chamar Financeiro
-- [ ] Testes e build passando; telas conferidas no computador e no celular
+- [x] 23.1 Financeiro da loja (antes Vendas): períodos, números e gráfico
+- [x] 23.2 Recebido por forma de pagamento, Por entregador e Pedidos entregues do período
+- [x] 23.3 Comissão da Zupt: fechamentos da loja; Pagar com Pix (valor, chave, nome e Copiar chave); Avisar que paguei (uma vez)
+- [x] 23.4 O dono vê "Pagamento informado" em Comissões
+- [x] 23.5 No menu e na barra, Vendas passa a se chamar Financeiro
+- [x] Testes e build passando; telas conferidas no computador e no celular
 
 **Como testar:**
 
@@ -843,3 +843,21 @@ A partir da Etapa 16, também (versão 4 da fonte da verdade):
   - a faixa de ativar o som é um botão (dá para ativar também pelo teclado); com o "Som de pedido novo" desligado, a faixa não aparece e o título da aba continua mostrando o número;
   - salvar as Formas de pagamento mostra o mesmo aviso das outras telas da loja ("Dados salvos");
   - na Forma de pagamento do cliente, se a forma guardada não é aceita pela loja da sacola, a tela já começa em Pix; com a sacola vazia aparecem as três.
+- 20/12/2026 — Etapa 23 (Financeiro da loja) feita na branch `etapa-23` e publicada na `main`:
+  - a tela 32 (antes Vendas) passa a se chamar Financeiro da loja; no menu lateral e na barra de baixo, Vendas virou Financeiro (o endereço continua `/painel/:loja/vendas`);
+  - períodos Hoje, 7 dias, 30 dias, Este mês e Mês passado; números do período: Vendido em itens, Comissão da Zupt (8%), Fica com a loja, Taxas de entrega (do entregador), Pedidos entregues e Ticket médio; gráfico do vendido em itens por dia;
+  - Recebido por forma de pagamento (Pix, Cartão, Dinheiro e Pix dos amigos), Por entregador (entregas e taxas) e a lista dos Pedidos entregues do período, que abre o Pedido;
+  - Comissão da Zupt: os fechamentos da loja, com valor, vencimento e situação; em A pagar ou Vencida, "Pagar com Pix" (valor, chave Pix e nome de quem recebe, das Configurações do dono, com Copiar chave) e "Avisar que paguei" (uma vez, com confirmação); depois aparece "Pagamento informado em [dia]";
+  - o dono vê "Pagamento informado" em Comissões, e a bolinha do menu conta o aviso novo; quando o dono marca como recebida, a loja vê Paga;
+  - regras novas em `src/lib/finance.ts` (períodos da loja, números, por entregador, quando dá para pagar e o aviso de pagamento), com testes;
+  - 246 testes automáticos passando; build passando; lint sem erros nos arquivos da etapa;
+  - roteiro novo da etapa no navegador (1366 px, 1920 px, 360 px e 320 px), com os números de cada período conferidos com os dados guardados e a chave copiada de verdade: todas as conferências passando, sem rolar para o lado;
+  - os roteiros das etapas anteriores continuam passando; o que mudou de propósito: o nome Vendas virou Financeiro, e as conferências da antiga tela Vendas passaram a olhar a tela nova (que começa em Este mês).
+- Decisões da Etapa 23 (dentro do que o plano pede):
+  - o período começa em Este mês e fica no endereço (por exemplo `?periodo=30-dias`), para voltar no mesmo período;
+  - no computador a tela é feita de cartões, com "Recebido por forma de pagamento" e "Por entregador" lado a lado; no celular fica tudo um embaixo do outro;
+  - a parte Comissão da Zupt mostra todos os fechamentos da loja, qualquer que seja o período escolhido;
+  - "Avisar que paguei" some depois de usado; "Pagar com Pix" continua até o dono marcar como recebida;
+  - se o navegador não deixar copiar, aparece um aviso com a chave, para copiar à mão;
+  - em Por entregador só entram os pedidos entregues que têm entregador;
+  - sem fechamentos, aparece "Nenhum fechamento aqui."; sem pedidos entregues no período, "Nenhum pedido entregue neste período.".
