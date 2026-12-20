@@ -11,7 +11,7 @@ import { useShareStore } from "@/components/useShareStore";
 import { getStore, storeAddressLine, storeShows } from "@/lib/catalog";
 import { dayIndex, dayNames, dayText } from "@/lib/hours";
 import { previewFrom, type PreviewFrom } from "@/lib/preview";
-import { storeComments } from "@/lib/sales";
+import { MIN_RATINGS, storeComments } from "@/lib/sales";
 import type { Store } from "@/lib/sample-data";
 
 export const Route = createFileRoute("/loja/$slug_/sobre")({
@@ -116,7 +116,7 @@ function StoreAbout({ store, from }: { store: Store; from: PreviewFrom | null })
           <h1 className="text-[28px] leading-tight font-bold">{store.name}</h1>
           <p className="mt-1 text-[15px] text-muted-foreground">{store.kind}</p>
           <p className="mt-1 flex items-center gap-1.5 text-[15px] text-muted-foreground">
-            {store.reviews > 0 ? (
+            {store.reviews >= MIN_RATINGS ? (
               <>
                 <Star className="size-4 fill-rating text-rating" />
                 <span className="font-bold text-foreground">{store.rating}</span>
@@ -194,7 +194,7 @@ function StoreAbout({ store, from }: { store: Store; from: PreviewFrom | null })
             Avaliações
           </h2>
           <p className="mt-1 text-[15px] text-muted-foreground">
-            {store.reviews > 0
+            {store.reviews >= MIN_RATINGS
               ? `Nota ${store.rating} · ${store.reviews} avaliações`
               : "Nova no Zupt, ainda sem avaliações"}
           </p>

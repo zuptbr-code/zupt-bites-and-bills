@@ -1,7 +1,7 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Star } from "lucide-react";
 
 import { useApp } from "@/components/AppProvider";
+import { StarsShown } from "@/components/Rating";
 import { ZuptAnswer } from "@/components/ZuptAnswer";
 import { SplitSummary } from "@/components/SplitSummary";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
@@ -10,6 +10,7 @@ import { useMyOrder } from "@/components/useOrder";
 import { formatBRL, formatFee } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
 import { isActive, statusName } from "@/lib/orders";
+import { ratingOf } from "@/lib/ratings";
 import { getItem, getStore } from "@/lib/catalog";
 import { Picture } from "@/components/Picture";
 
@@ -44,6 +45,7 @@ function OrderSummaryPage() {
 
   const store = getStore(order.storeSlug);
   const rating = order.rating;
+  const courierRating = ratingOf(order, "cliente-entregador");
   const active = isActive(order);
   const delivered = order.status === "entregue";
   const params = { numero };
@@ -121,17 +123,18 @@ function OrderSummaryPage() {
         )}
 
         {rating && (
-          <p className="mt-5 flex items-center gap-1.5 rounded-3xl bg-background p-[18px] text-base font-semibold">
-            <span className="mr-1.5">Sua nota</span>
-            {[1, 2, 3, 4, 5].map((value) => (
-              <Star
-                key={value}
-                aria-hidden
-                className={`size-5 ${value <= rating.stars ? "fill-rating text-rating" : "text-muted-foreground/50"}`}
-              />
-            ))}
-            <span className="sr-only">{rating.stars} de 5</span>
-          </p>
+          <section className="mt-5 space-y-2 rounded-3xl bg-background p-[18px] text-base font-semibold">
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span>Sua nota para {store?.name ?? "a loja"}</span>
+              <StarsShown stars={rating.stars} />
+            </p>
+            {courierRating && order.courier && (
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span>Sua nota para {order.courier.name}</span>
+                <StarsShown stars={courierRating.stars} />
+              </p>
+            )}
+          </section>
         )}
 
         <ZuptAnswer problem={order.problem} />

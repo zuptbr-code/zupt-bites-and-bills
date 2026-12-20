@@ -14,6 +14,7 @@ import {
   courierMainButton,
 } from "@/components/Courier";
 import { boxClass } from "@/components/Field";
+import { RatingDialog, StarsShown, TagList } from "@/components/Rating";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import {
   AlertDialog,
@@ -37,6 +38,7 @@ import {
   wasCalled,
 } from "@/lib/courier";
 import { pageHead } from "@/lib/head";
+import { buttonsFor, canRate, ratingOf } from "@/lib/ratings";
 import { courierHello, orderMapAddress, storeMapAddress, whatsappLink } from "@/lib/maps";
 import { chargeAtDelivery, districtOf, placeLines, statusName, type Order } from "@/lib/orders";
 
@@ -60,13 +62,14 @@ const smallButton = `flex h-12 items-center justify-center gap-2 rounded-full bo
 /**
  * Tela 59 — Entrega (Etapas 27 and 28): the store and the customer (what the courier may see,
  * seção 15.8), Abrir no mapa, Ligar, WhatsApp, Cobrar na entrega, Você ganha and the next step
- * (Peguei o pedido, Cheguei, Confirmar entrega). Avaliar a loja comes in Etapa 30.
+ * (Peguei o pedido, Cheguei, Confirmar entrega). After the delivery, Avaliar a loja (Etapa 30).
  */
 function DeliveryPage() {
   const { numero } = Route.useLoaderData();
-  const { ready, orders, courierApp, courierAccount, catalog, pickUpOrder, courierArrive } =
+  const { ready, orders, courierApp, courierAccount, catalog, pickUpOrder, courierArrive, rate } =
     useApp();
   const [taken, setTaken] = useState<string | null>(null);
+  const [rateStore, setRateStore] = useState(false);
   const [dialog, setDialog] = useState<
     "mapa-loja" | "mapa-cliente" | "ligar-loja" | "ligar-cliente" | "codigo" | null
   >(null);
@@ -109,6 +112,8 @@ function DeliveryPage() {
   const earn = earnCents(order, store);
   const view = customerView(order, courierAccount);
   const district = districtOf(order);
+  // Avaliar a loja (Etapa 30): only the Zupt sees it.
+  const courierRated = ratingOf(order, "entregador-loja");
 
   // Depois de entregue: only the store, the day, the bairro and the value (LGPD).
   if (view === "depois") {
@@ -132,10 +137,37 @@ function DeliveryPage() {
             {district && <Line label="Bairro" value={district} />}
             {earn !== null && <Line label="Valor" value={formatBRL(earn)} />}
           </dl>
+          {courierRated ? (
+            <section className={sectionClass}>
+              <h2 className={sectionTitle}>Sua nota para {storeName}</h2>
+              <div className="mt-1">
+                <StarsShown stars={courierRated.stars} size="size-6" />
+              </div>
+              <TagList tags={courierRated.tags ?? []} />
+            </section>
+          ) : (
+            canRate(order, "entregador-loja", new Date()) && (
+              <button
+                type="button"
+                onClick={() => setRateStore(true)}
+                className="mt-5 flex h-[52px] w-full items-center justify-center rounded-full border-2 border-brand text-[17px] font-bold text-brand"
+              >
+                Avaliar a loja
+              </button>
+            )
+          )}
           <Link to="/entregador" className={`mt-5 ${courierMainButton}`}>
             Voltar para Entregas
           </Link>
         </main>
+        <RatingDialog
+          open={rateStore}
+          onOpenChange={setRateStore}
+          title={`Como foi a ${storeName}?`}
+          name={storeName}
+          buttons={buttonsFor("entregador-loja")}
+          onSend={(draft) => rate(order.number, { "entregador-loja": draft })}
+        />
       </CourierFrame>
     );
   }

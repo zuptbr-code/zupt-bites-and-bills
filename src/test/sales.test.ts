@@ -25,18 +25,18 @@ describe("nota da loja", () => {
   });
 
   it("averages the example reviews with the new ratings", () => {
-    const store = { slug: "brasa-do-bairro", rating: "4,0", reviews: 2 };
-    // (4 × 2 + 1) / 3 = 3,0
-    expect(storeRating(store, [rated("1031", 1)])).toEqual({ rating: "3,0", reviews: 3 });
-    // (4 × 2 + 1 + 5) / 4 = 3,5
+    const store = { slug: "brasa-do-bairro", rating: "4,0", reviews: 4 };
+    // (4 × 4 + 1) / 5 = 3,4
+    expect(storeRating(store, [rated("1031", 1)])).toEqual({ rating: "3,4", reviews: 5 });
+    // (4 × 4 + 1 + 5) / 6 = 3,67
     expect(
       storeRating(store, [rated("1031", 1), { ...rated("1042", 5), storeSlug: "brasa-do-bairro" }]),
-    ).toEqual({ rating: "3,5", reviews: 4 });
+    ).toEqual({ rating: "3,7", reviews: 6 });
   });
 
-  it("gives a new store its first rating", () => {
+  it("keeps a new store 'Nova' until 5 avaliações (Etapa 30)", () => {
     const store = { slug: "cantina-da-nona", rating: "Nova", reviews: 0 };
-    expect(storeRating(store, [rated("1024", 4)])).toEqual({ rating: "4,0", reviews: 1 });
+    expect(storeRating(store, [rated("1024", 4)])).toEqual({ rating: "Nova", reviews: 1 });
   });
 
   it("only counts ratings of the same store", () => {

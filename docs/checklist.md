@@ -37,7 +37,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 27    | Pronto para retirar                 | feita e publicada em 20/12/2026 |
 | 28    | Entrega na rua                      | feita e publicada em 20/12/2026 |
 | 29    | Ganhos e pagamentos                 | feita e publicada em 20/12/2026 |
-| 30    | Avaliações                          | a fazer                         |
+| 30    | Avaliações                          | feita e publicada em 20/12/2026 |
 | 31    | Revisão final 4                     | a fazer                         |
 
 ---
@@ -566,13 +566,21 @@ Antes de cada uma, ler a seção 15 da fonte da verdade (que manda a partir da E
 
 ## Etapa 30 — Avaliações
 
-- [ ] 30.1 Avaliar: loja (estrelas, botões e comentário) e entregador (estrelas e botões); nota baixa pede um problema; fora do prazo, "O prazo para avaliar acabou."
-- [ ] 30.2 Prazo de 7 dias e uma avaliação por pedido para o cliente, a loja e o entregador
-- [ ] 30.3 A loja avalia o entregador (Pedido da loja); o entregador avalia a loja (Entrega feita), visto só pela Zupt
-- [ ] 30.4 Notas com 5 avaliações ou mais (loja e entregador); Sua nota na Conta; a nota do entregador na tela 39 e no "Chamar quem?"
-- [ ] 30.5 Tela Avaliações do dono: filtros, Tirar avaliação (com motivo) e Devolver; Resumo, Sobre a loja e Pedido (lado do dono) com as notas
-- [ ] 30.6 Termos e Privacidade com os textos das avaliações
-- [ ] Testes e build passando; telas conferidas no celular, no app instalado e no computador
+- [x] 30.1 Avaliar: loja (estrelas, botões e comentário) e entregador (estrelas e botões); nota baixa pede um problema; fora do prazo, "O prazo para avaliar acabou."
+- [x] 30.2 Prazo de 7 dias e uma avaliação por pedido para o cliente, a loja e o entregador
+- [x] 30.3 A loja avalia o entregador (Pedido da loja); o entregador avalia a loja (Entrega feita), visto só pela Zupt
+- [x] 30.4 Notas com 5 avaliações ou mais (loja e entregador); Sua nota na Conta; a nota do entregador na tela 39 e no "Chamar quem?"
+- [x] 30.5 Tela Avaliações do dono: filtros, Tirar avaliação (com motivo) e Devolver; Resumo, Sobre a loja e Pedido (lado do dono) com as notas
+- [x] 30.6 Termos e Privacidade com os textos das avaliações
+- [x] Testes e build passando; telas conferidas no celular, no app instalado e no computador
+
+**Como testar (no celular ou no computador):**
+
+1. No app, toque em **Recomeçar com os dados de exemplo** (Perfil).
+2. Em **Pedidos**, abra o pedido entregue há 7 dias (Brasa do Bairro) e toque em **Avaliar pedido**. Escolha 1 ou 2 estrelas: só aparecem os botões de problema, e Enviar pede "Escolha o que deu errado.". Escolha um problema, dê uma nota para o Rafael e toque em **Enviar avaliação**. O pedido de 11 dias atrás mostra "O prazo para avaliar acabou.".
+3. Noutra aba, entre no Painel da loja (`loja@exemplo.com`) → Brasa do Bairro → abra o mesmo pedido → **Avaliar o entregador**. Em Configurações → Entrega e entregadores, o Rafael aparece com a nota.
+4. Entre no app do entregador (`entregador@exemplo.com`), abra a entrega feita desse pedido → **Avaliar a loja**. Em **Conta**, veja **Sua nota** e quantas vezes cada botão foi escolhido.
+5. Entre no Painel da Zupt (`dono@exemplo.com`) → **Avaliações**. Use os filtros, toque em **Tirar avaliação** (escolha o motivo) e depois em **Devolver**. A avaliação tirada some de Sobre a loja e da nota; devolvida, volta.
 
 ## Etapa 31 — Revisão final 4
 
@@ -1057,3 +1065,21 @@ A partir da Etapa 26, também (versão 5 da fonte da verdade):
   - em Ganhos, o "Recebido" de cada loja também é do período; aparecem as lojas com entrega no período, algo a receber ou pagamento no período; com o período sem entregas, os números continuam e aparece "Nenhuma entrega neste período.";
   - em Pagar entregadores, só aparece quem tem valor maior que zero; Ver entregas abre a lista embaixo do cartão (no celular) ou da tabela (no computador); Marcar como pago e Desfazer pagamento mostram um aviso, como em Comissões;
   - o botão Pagar entregadores do Financeiro aparece também quando o período não tem pedidos entregues.
+- 20/12/2026 — Etapa 30 feita na branch `etapa-30` e publicada na `main`:
+  - Avaliar (tela 11): "Como foi a [loja]?" com estrelas, botões e comentário, e "Como foi o [nome]?" (só no pedido com entregador, opcional) com estrelas e botões; com 1 ou 2 estrelas, só os botões de problema, e é preciso escolher um ("Escolha o que deu errado."); fora dos 7 dias, "O prazo para avaliar acabou." com Voltar para os pedidos; o acompanhamento (tela 9) também avisa o fim do prazo;
+  - a loja avalia o entregador no Pedido da loja (tela 27) e o entregador avalia a loja na Entrega feita (tela 59); a avaliação do entregador para a loja só aparece no Painel da Zupt;
+  - notas: a da loja e a do entregador só aparecem com 5 avaliações ou mais; a do entregador (com a nota de exemplo do Rafael, 4,9 em 48) aparece em Entrega e entregadores (tela 39), na janela Chamar quem? e em Sua nota, na Conta do entregador, com a contagem de cada botão;
+  - Painel da Zupt: tela nova Avaliações (tela 66, no menu depois de Problemas) com os filtros e a contagem, Tirar avaliação (com motivo) e Devolver; a avaliação tirada sai das notas, de Sobre a loja e da contagem do entregador; o Pedido (lado do dono) mostra todas as avaliações do pedido;
+  - Resumo do pedido (tela 10) com a nota dada à loja e ao entregador; Termos e Privacidade com os textos das avaliações;
+  - regras em `src/lib/ratings.ts`, com testes; 326 testes automáticos passando e build passando; conferência no navegador: 104 de 104 itens (celular de 360 e 320 px, app instalado, painéis em 1366 e 1920 px); os roteiros das Etapas 10 a 29 e os dois do app instalável rodaram de novo e passaram (oito foram atualizados para as mudanças aprovadas: Avaliações no menu do Painel da Zupt, a tela Avaliar com as estrelas da loja e do entregador, o prazo de 7 dias para o pedido de 11 dias atrás e a nota do Rafael no Chamar quem?).
+- Decisões da Etapa 30 (dentro do que o plano pede):
+  - os títulos seguem o plano ao pé da letra: "Como foi a [loja]?" e "Como foi o [nome]?"; o entregador tem "(opcional)" embaixo do título;
+  - os botões só aparecem depois de escolher as estrelas; ao baixar a nota para 1 ou 2, os botões bons escolhidos saem;
+  - a avaliação do entregador vai junto com a da loja, no mesmo Enviar avaliação; se o cliente não der nota ao entregador, não dá para voltar e dar depois (uma avaliação por pedido);
+  - o dia da entrega é o dia do pedido; o próprio dia conta como dia 0 e o 7º dia ainda vale;
+  - os pedidos de exemplo começam sem avaliações, então a tela Avaliações começa em "Nenhuma avaliação."; o pedido de 7 dias atrás pode ser avaliado no dia em que se recomeça;
+  - loja com menos de 5 avaliações aparece como "Nova" na lista de lojas e "Nova no Zupt, ainda sem avaliações" na página da loja e em Sobre a loja; entregador com menos de 5 não mostra nota para as lojas;
+  - depois de enviar, as telas 27 e 59 mostram "Sua nota para [nome]" com as estrelas e os botões; o Pedido da loja também mostra os botões que o cliente escolheu;
+  - a loja continua vendo, no próprio pedido, a avaliação que o cliente deu, mesmo tirada pela Zupt (é o registro da loja); a tirada sai de Sobre a loja, das notas e da contagem do entregador, como o plano manda;
+  - "Outro motivo" sem texto mostra "Escreva o motivo."; Devolver volta na hora, sem janela; a coluna Dia é o dia em que a avaliação foi dada (as antigas usam o dia do pedido);
+  - abrir o Avaliar de um pedido que ainda não foi entregue volta para o acompanhamento.

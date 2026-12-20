@@ -14,6 +14,7 @@ import { CountBadge } from "@/components/CountBadge";
 import { boxClass } from "@/components/Field";
 import { BackIcon, ChoiceDot, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { StoreFrame, StoreNotFound } from "@/components/Panel";
+import { CourierScore, RatingDialog, StarsShown, TagList } from "@/components/Rating";
 import { PanelSignIn } from "@/components/SignInPrompt";
 import { SplitSummary } from "@/components/SplitSummary";
 import { ZuptAnswer } from "@/components/ZuptAnswer";
@@ -44,6 +45,7 @@ import {
 } from "@/lib/orders";
 import { couriersOf, getItem, getStore } from "@/lib/catalog";
 import { availableCouriersOf, samePhone } from "@/lib/courier";
+import { buttonsFor, canRate, ratingOf } from "@/lib/ratings";
 
 export const Route = createFileRoute("/painel/$slug_/pedido/$numero")({
   // The store is looked up on the screen: stores made in this tab only exist there.
@@ -81,6 +83,7 @@ function StoreOrderPage() {
     ready,
     moveOrder,
     callOrder,
+    rate,
     storeSignedIn,
     catalog,
     courierApp,
@@ -100,6 +103,7 @@ function StoreOrderPage() {
   const [courierName, setCourierName] = useState(couriers[0]?.name ?? "");
   const [code, setCode] = useState("");
   const [codeError, setCodeError] = useState(false);
+  const [rateCourier, setRateCourier] = useState(false);
   const { printOrder } = usePrint();
 
   if (!ready) return null;
@@ -131,6 +135,9 @@ function StoreOrderPage() {
   const customerName = order.customer?.name ?? "Cliente";
   const available = availableCouriersOf(courierApp, catalog, slug);
   const picked = pickedLabel(order);
+  // Avaliar o entregador (Etapa 30): delivered with a courier, up to 7 days, one time.
+  const storeRated = ratingOf(order, "loja-entregador");
+  const canRateCourier = canRate(order, "loja-entregador", new Date());
 
   const openCall = () => {
     setCallChoice("todos");
@@ -283,8 +290,30 @@ function StoreOrderPage() {
                     />
                   ))}
                 </p>
+                <TagList tags={order.rating.tags ?? []} />
                 {order.rating.comment && (
                   <p className="mt-1.5 text-base break-words">“{order.rating.comment}”</p>
+                )}
+              </section>
+            )}
+            {order.courier && (storeRated || canRateCourier) && (
+              <section className="mt-3 rounded-3xl bg-background p-[18px]">
+                {storeRated ? (
+                  <>
+                    <h2 className={sectionTitle}>Sua nota para {order.courier.name}</h2>
+                    <div className="mt-1">
+                      <StarsShown stars={storeRated.stars} size="size-6" />
+                    </div>
+                    <TagList tags={storeRated.tags ?? []} />
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setRateCourier(true)}
+                    className="flex h-12 w-full items-center justify-center rounded-full border-2 border-brand text-base font-bold text-brand"
+                  >
+                    Avaliar o entregador
+                  </button>
                 )}
               </section>
             )}
@@ -418,6 +447,17 @@ function StoreOrderPage() {
         </div>
       </main>
 
+      {order.courier && (
+        <RatingDialog
+          open={rateCourier}
+          onOpenChange={setRateCourier}
+          title={`Como foi o ${order.courier.name}?`}
+          name={order.courier.name}
+          buttons={buttonsFor("loja-entregador")}
+          onSend={(draft) => rate(numero, { "loja-entregador": draft })}
+        />
+      )}
+
       {order.customer?.phone && (
         <CallDialog
           open={dialog === "ligar"}
@@ -501,6 +541,7 @@ function StoreOrderPage() {
                 >
                   <ChoiceDot chosen={callChoice === one.phone} />
                   {one.name}
+                  {one.phone !== "todos" && <CourierScore phone={one.phone} className="ml-auto" />}
                 </button>
               ))}
             </div>

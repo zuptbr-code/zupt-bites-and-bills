@@ -28,6 +28,7 @@ import { formatBRL } from "@/lib/cart";
 import { newMessagesText } from "@/lib/chat";
 import type { OrderStatus } from "@/lib/orders";
 import { getStore } from "@/lib/catalog";
+import { RATE_TIME_OVER, rateTimeOver } from "@/lib/ratings";
 
 export const Route = createFileRoute("/pedido/$numero")({
   loader: ({ params }) => ({ numero: params.numero }),
@@ -84,6 +85,8 @@ function OrderPage() {
   const situation = order.status;
   const step = trackSteps[situation];
   const rating = order.rating;
+  // Avaliar até 7 dias depois do dia da entrega (Etapa 30).
+  const timeOver = rateTimeOver(order, new Date());
   const store = getStore(order.storeSlug);
   const storeName = store?.name ?? "A loja";
   const courier = order.courier?.name;
@@ -242,12 +245,16 @@ function OrderPage() {
                 {rating ? "Obrigado pela avaliação" : "Como foi o pedido?"}
               </h2>
               <p className="mt-0.5 text-[15px] leading-snug">
-                {rating ? `Você deu nota ${rating.stars} de 5.` : `Dê uma nota para ${storeName}.`}
+                {rating
+                  ? `Você deu nota ${rating.stars} de 5.`
+                  : timeOver
+                    ? RATE_TIME_OVER
+                    : `Dê uma nota para ${storeName}.`}
               </p>
             </div>
             {rating ? (
               <Star aria-hidden className="size-9 fill-rating text-rating" />
-            ) : (
+            ) : timeOver ? null : (
               <Link
                 to="/pedido/$numero/avaliar"
                 params={{ numero }}

@@ -343,6 +343,12 @@ export const sampleCouriers: Record<string, Courier[]> = {
   "mercado-sol": [{ name: "Carlos", phone: "(35) 99655-7788" }, sampleCourier],
 };
 
+// EXEMPLO: the example avaliações of the couriers (Etapa 30, seção 15.8): Rafael starts with
+// 4,9 in 48. They count in the courier's rating, with no buttons.
+export const sampleCourierRatings: { phone: string; rating: number; reviews: number }[] = [
+  { phone: sampleCourier.phone, rating: 4.9, reviews: 48 },
+];
+
 // EXEMPLO: the conta de entregador (Etapa 26, seção 15.8). Rafael starts linked to the Brasa
 // do Bairro and the Cantina da Nona, with an invite from the Mercado Sol, and Disponível.
 export const COURIER_ACCOUNT_EMAIL = "entregador@exemplo.com";

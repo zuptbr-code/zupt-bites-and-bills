@@ -10,6 +10,7 @@ import {
 } from "@/components/AppProvider";
 import { MoneyField, TextField } from "@/components/Field";
 import { panelBarClass, StoreFrame, StoreNotFound } from "@/components/Panel";
+import { CourierScore } from "@/components/Rating";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { PanelSignIn } from "@/components/SignInPrompt";
 import {
@@ -237,7 +238,10 @@ function DeliveryForm({ store, couriers: startCouriers }: { store: Store; courie
                   className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2.5"
                 >
                   <span className="min-w-0 leading-snug">
-                    <span className="block truncate text-[17px] font-semibold">{one.name}</span>
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span className="truncate text-[17px] font-semibold">{one.name}</span>
+                      <CourierScore phone={one.phone} className="shrink-0" />
+                    </span>
                     <span className="block text-[15px] text-muted-foreground">{one.phone}</span>
                     <span className="mt-1 flex flex-wrap gap-1.5">
                       <span

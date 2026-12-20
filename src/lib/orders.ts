@@ -58,7 +58,24 @@ export type Place = {
  * a Courier is one of them, and "ninguem" means nobody was in the app to call.
  */
 export type Called = "todos" | "ninguem" | Courier;
-export type Rating = { stars: number; comment: string };
+/**
+ * An avaliação (seção 8; Etapa 30, seção 15.8): the stars, the comment (only from the customer
+ * to the store), the buttons chosen and the day it was sent. Ratings saved before Etapa 30 have
+ * no buttons and no day. "removed" is the reason the Zupt gave for Tirar avaliação.
+ */
+export type Rating = {
+  stars: number;
+  comment: string;
+  tags?: string[];
+  day?: string;
+  removed?: string;
+};
+/** The other avaliações of an order (Etapa 30); `rating` stays the customer's to the store. */
+export type OrderRatings = {
+  "cliente-entregador"?: Rating;
+  "loja-entregador"?: Rating;
+  "entregador-loja"?: Rating;
+};
 /**
  * What the customer reported (tela 12). From Etapa 13 the photo is kept, made smaller, and
  * the Zupt's answer ("Respondido") stays with it; null means "Sem resposta".
@@ -113,7 +130,10 @@ export type Order = {
    */
   courierCents?: number;
   refusalReason: string | null;
+  /** The customer's avaliação of the store. */
   rating: Rating | null;
+  /** The avaliações of the courier and the courier's of the store (Etapa 30). */
+  ratings?: OrderRatings;
   problem: Problem | null;
   split?: OrderSplit;
   /** Who placed the order, for "Ligar para o cliente". Frozen when the order is placed. */

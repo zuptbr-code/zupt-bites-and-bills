@@ -1,5 +1,15 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ChevronRight, Download, FileText, LogOut, Mail, Phone, Shield, User } from "lucide-react";
+import {
+  ChevronRight,
+  Download,
+  FileText,
+  LogOut,
+  Mail,
+  Phone,
+  Shield,
+  Star,
+  User,
+} from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { appDialogClass, appQuietButtonClass, useApp } from "@/components/AppProvider";
@@ -25,6 +35,7 @@ import {
 import { canKeepScreenOn } from "@/components/useCourierAlert";
 import { useInstallApp } from "@/hooks/use-install-app";
 import { formatBRL } from "@/lib/cart";
+import { courierRating, courierTagCounts } from "@/lib/ratings";
 import {
   COURIER_PHONE_HINT,
   courierAccountErrors,
@@ -85,6 +96,10 @@ function AccountForm({ start }: { start: CourierAccount }) {
   // Etapa 29: what the stores still have to pay him, for the Excluir minha conta warning.
   const toReceive = toReceiveByStore(orders, courierApp.payments, catalog, start.phone);
   const { installed, install } = useInstallApp();
+  // Sua nota (Etapa 30): the rating and how many times each button was chosen, not who gave it.
+  const myPhone = courierAccount?.phone ?? start.phone;
+  const score = courierRating(orders, myPhone);
+  const tagCounts = courierTagCounts(orders, myPhone);
   // Manter a tela ligada only shows where the phone allows it (read after the page opens).
   const [screenOnWorks, setScreenOnWorks] = useState(false);
   useEffect(() => setScreenOnWorks(canKeepScreenOn()), []);
@@ -170,6 +185,34 @@ function AccountForm({ start }: { start: CourierAccount }) {
             </div>
           </Row>
         )}
+        <Row>
+          <section aria-labelledby="sua-nota" className="py-3">
+            <h2 id="sua-nota" className="text-[17px] font-semibold">
+              Sua nota
+            </h2>
+            {score.rating ? (
+              <p className="mt-0.5 flex items-center gap-1.5 text-[15px] text-muted-foreground">
+                <Star aria-hidden className="size-4 fill-rating text-rating" />
+                <span className="font-bold text-foreground">{score.rating}</span>
+                {score.reviews} avaliações
+              </p>
+            ) : (
+              <p className="mt-0.5 text-[15px] text-muted-foreground">
+                Sua nota aparece depois de 5 avaliações.
+              </p>
+            )}
+            <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Botões escolhidos">
+              {tagCounts.map((one) => (
+                <li
+                  key={one.tag}
+                  className="rounded-full bg-background px-3 py-1 text-[14px] font-semibold"
+                >
+                  {one.tag}: {one.count}
+                </li>
+              ))}
+            </ul>
+          </section>
+        </Row>
         {!installed && (
           <Row>
             <button

@@ -20,6 +20,7 @@ import { formatBRL, formatFee } from "@/lib/cart";
 import { type MenuItem, type Store } from "@/lib/sample-data";
 import { canOrderItem, getStore, itemsOfStore, sectionsWithItems, storeShows } from "@/lib/catalog";
 import { searchStore } from "@/lib/search";
+import { MIN_RATINGS } from "@/lib/sales";
 import { Picture } from "@/components/Picture";
 import { useShareStore } from "@/components/useShareStore";
 import { todayText } from "@/lib/hours";
@@ -280,7 +281,7 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
           )}
         </div>
         <p className="mt-1.5 flex items-center gap-1.5 text-[15px] text-muted-foreground">
-          {store.reviews > 0 ? (
+          {store.reviews >= MIN_RATINGS ? (
             <>
               <Star className="size-4 fill-rating text-rating" />
               <span className="font-bold text-foreground">{store.rating}</span>

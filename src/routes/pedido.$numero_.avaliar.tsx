@@ -1,14 +1,23 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
-import { Star } from "lucide-react";
+import { Link, Navigate, createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { useApp } from "@/components/AppProvider";
 import { boxClass } from "@/components/Field";
+import { RatingPicker, StarsShown, TagList, type Draft } from "@/components/Rating";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { useMyOrder } from "@/components/useOrder";
 import { pageHead } from "@/lib/head";
 import { getStore } from "@/lib/catalog";
+import {
+  RATE_TIME_OVER,
+  buttonsFor,
+  ratingError,
+  ratingOf,
+  rateTimeOver,
+  type RatingDraft,
+  type RatingKind,
+} from "@/lib/ratings";
 
 export const Route = createFileRoute("/pedido/$numero_/avaliar")({
   loader: ({ params }) => ({ numero: params.numero }),
@@ -17,17 +26,19 @@ export const Route = createFileRoute("/pedido/$numero_/avaliar")({
   errorComponent: ScreenError,
 });
 
-const starNames = ["Muito ruim", "Ruim", "Regular", "Bom", "Excelente"];
+const emptyDraft: Draft = { stars: 0, tags: [] };
+
+const backToOrders =
+  "mt-6 flex h-[58px] w-full items-center justify-center rounded-full bg-primary text-[17px] font-bold text-primary-foreground";
 
 function RateOrderPage() {
   const { numero } = Route.useLoaderData();
   const { ready, rate } = useApp();
   const order = useMyOrder(numero);
-  const [stars, setStars] = useState(0);
+  const [storeDraft, setStoreDraft] = useState<Draft>(emptyDraft);
+  const [courierDraft, setCourierDraft] = useState<Draft>(emptyDraft);
   const [comment, setComment] = useState("");
-  const saved = order?.rating ?? null;
-  const store = order ? getStore(order.storeSlug) : undefined;
-  const shown = saved?.stars ?? stars;
+  const [errors, setErrors] = useState<{ store?: string | null; courier?: string | null }>({});
 
   if (!ready) return null;
   if (!order) {
@@ -35,6 +46,30 @@ function RateOrderPage() {
       <ScreenNotFound title="Pedido não encontrado" text="Não achamos um pedido com esse número." />
     );
   }
+
+  const store = getStore(order.storeSlug);
+  const storeName = store?.name ?? "loja";
+  const saved = order.rating;
+  const savedCourier = ratingOf(order, "cliente-entregador");
+  const storeButtons = buttonsFor("cliente-loja", store);
+  const courierButtons = buttonsFor("cliente-entregador");
+  // Only a delivered order is rated (tela 9 opens this screen).
+  if (!saved && order.status !== "entregue") {
+    return <Navigate to="/pedido/$numero" params={{ numero }} replace />;
+  }
+
+  const send = () => {
+    const storeError = ratingError(storeDraft, storeButtons);
+    const courierError =
+      order.courier && courierDraft.stars > 0 ? ratingError(courierDraft, courierButtons) : null;
+    setErrors({ store: storeError, courier: courierError });
+    if (storeError || courierError) return;
+    const given: Partial<Record<RatingKind, RatingDraft>> = {
+      "cliente-loja": { ...storeDraft, comment },
+    };
+    if (order.courier && courierDraft.stars > 0) given["cliente-entregador"] = courierDraft;
+    rate(numero, given);
+  };
 
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col bg-card pb-10">
@@ -50,69 +85,97 @@ function RateOrderPage() {
       </ScreenHeader>
 
       <main className="px-5 pt-4">
-        <h2 className="text-[22px] font-bold">
-          {saved ? "Obrigado pela avaliação" : `Como foi o pedido em ${store?.name ?? "a loja"}?`}
-        </h2>
-        <p className="mt-1.5 text-base text-muted-foreground">
-          {saved ? "A sua nota ajuda a loja a melhorar." : "Toque em uma estrela para dar a nota."}
-        </p>
-
-        <div role="radiogroup" aria-label="Nota de 1 a 5" className="mt-5 flex justify-between">
-          {[1, 2, 3, 4, 5].map((value) => (
-            <button
-              key={value}
-              type="button"
-              role="radio"
-              aria-checked={shown === value}
-              aria-label={`${value} de 5, ${starNames[value - 1] ?? ""}`}
-              disabled={saved !== null}
-              onClick={() => setStars(value)}
-              className="flex size-[58px] items-center justify-center rounded-full"
-            >
-              <Star
-                size={42}
-                strokeWidth={1.5}
-                className={value <= shown ? "fill-rating text-rating" : "text-muted-foreground/60"}
-              />
-            </button>
-          ))}
-        </div>
-        <p role="status" className="mt-2 h-6 text-center text-base font-bold">
-          {shown > 0 ? starNames[shown - 1] : ""}
-        </p>
-
         {saved ? (
           <>
-            {saved.comment && (
-              <p className="mt-4 rounded-3xl bg-background p-[18px] text-base break-words">
-                {saved.comment}
-              </p>
+            <h2 className="text-[22px] font-bold">Obrigado pela avaliação</h2>
+            <p className="mt-1.5 text-base text-muted-foreground">
+              A sua nota ajuda a loja a melhorar.
+            </p>
+            <section className="mt-5 rounded-3xl bg-background p-[18px]">
+              <h3 className="text-[17px] font-bold">{storeName}</h3>
+              <div className="mt-1.5">
+                <StarsShown stars={saved.stars} size="size-6" />
+              </div>
+              <TagList tags={saved.tags ?? []} />
+              {saved.comment && <p className="mt-2 text-base break-words">{saved.comment}</p>}
+            </section>
+            {savedCourier && order.courier && (
+              <section className="mt-3 rounded-3xl bg-background p-[18px]">
+                <h3 className="text-[17px] font-bold">{order.courier.name}</h3>
+                <div className="mt-1.5">
+                  <StarsShown stars={savedCourier.stars} size="size-6" />
+                </div>
+                <TagList tags={savedCourier.tags ?? []} />
+              </section>
             )}
-            <Link
-              to="/pedidos"
-              className="mt-6 flex h-[58px] w-full items-center justify-center rounded-full bg-primary text-[17px] font-bold text-primary-foreground"
-            >
+            <Link to="/pedidos" className={backToOrders}>
+              Voltar para os pedidos
+            </Link>
+          </>
+        ) : rateTimeOver(order, new Date()) ? (
+          <>
+            <h2 className="text-[22px] font-bold">{RATE_TIME_OVER}</h2>
+            <Link to="/pedidos" className={backToOrders}>
               Voltar para os pedidos
             </Link>
           </>
         ) : (
           <>
-            <label htmlFor="comentario" className="mt-5 block text-base font-bold">
-              Quer contar mais? (opcional)
-            </label>
-            <textarea
-              id="comentario"
-              rows={3}
-              maxLength={300}
-              placeholder="O que você achou da comida e da entrega"
-              value={comment}
-              onChange={(event) => setComment(event.target.value)}
-              className={`mt-2.5 block h-[110px] w-full resize-none px-[18px] py-4 ${boxClass}`}
-            />
+            <section aria-labelledby="avaliar-loja">
+              <h2 id="avaliar-loja" className="text-[22px] font-bold">
+                Como foi a {storeName}?
+              </h2>
+              <p className="mt-1.5 mb-4 text-base text-muted-foreground">
+                Toque em uma estrela para dar a nota.
+              </p>
+              <RatingPicker
+                big
+                name={storeName}
+                buttons={storeButtons}
+                value={storeDraft}
+                onChange={(draft) => {
+                  setStoreDraft(draft);
+                  setErrors((current) => ({ ...current, store: null }));
+                }}
+                error={errors.store}
+              />
+              <label htmlFor="comentario" className="mt-5 block text-base font-bold">
+                Quer contar mais? (opcional)
+              </label>
+              <textarea
+                id="comentario"
+                rows={3}
+                maxLength={300}
+                placeholder="O que você achou da comida e da entrega"
+                value={comment}
+                onChange={(event) => setComment(event.target.value)}
+                className={`mt-2.5 block h-[110px] w-full resize-none px-[18px] py-4 ${boxClass}`}
+              />
+            </section>
+
+            {order.courier && (
+              <section aria-labelledby="avaliar-entregador" className="mt-7">
+                <h2 id="avaliar-entregador" className="text-[22px] font-bold">
+                  Como foi o {order.courier.name}?
+                </h2>
+                <p className="mt-1.5 mb-3 text-base text-muted-foreground">(opcional)</p>
+                <RatingPicker
+                  name={order.courier.name}
+                  buttons={courierButtons}
+                  value={courierDraft}
+                  onChange={(draft) => {
+                    setCourierDraft(draft);
+                    setErrors((current) => ({ ...current, courier: null }));
+                  }}
+                  error={errors.courier}
+                />
+              </section>
+            )}
+
             <button
               type="button"
-              disabled={stars === 0}
-              onClick={() => rate(numero, { stars, comment: comment.trim() })}
+              disabled={storeDraft.stars === 0}
+              onClick={send}
               className="mt-6 h-[58px] w-full rounded-full bg-primary text-[17px] font-bold text-primary-foreground disabled:bg-muted disabled:text-muted-foreground"
             >
               Enviar avaliação

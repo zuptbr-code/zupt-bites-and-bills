@@ -49,7 +49,6 @@ import {
   type Order,
   type OrderStatus,
   type Problem,
-  type Rating,
 } from "@/lib/orders";
 import {
   STORE_ACCOUNT_EMAIL,
@@ -165,6 +164,13 @@ import {
 import { STATE_KEY, deviceStore, loadSaved, saveSaved, tabStore } from "@/lib/storage";
 import { withRatings } from "@/lib/sales";
 import {
+  rateOrder,
+  removeRating as removeRatingRule,
+  restoreRating as restoreRatingRule,
+  type RatingDraft,
+  type RatingKind,
+} from "@/lib/ratings";
+import {
   cleanSettings,
   checkSettings,
   closings as closingsRule,
@@ -215,7 +221,14 @@ type AppValue = {
   ) => boolean;
   /** Chamar de novo (Etapa 27): only while the order is Pronto para retirar. */
   callOrder: (orderNumber: string, called: Called) => boolean;
-  rate: (orderNumber: string, rating: Rating) => void;
+  /**
+   * Sends avaliações of the order (Etapa 30): tela 11 sends the store's and the courier's,
+   * tela 27 the store's of the courier, tela 59 the courier's of the store. False when not allowed.
+   */
+  rate: (orderNumber: string, given: Partial<Record<RatingKind, RatingDraft>>) => boolean;
+  /** Tirar avaliação and Devolver (tela 66). */
+  removeRating: (orderNumber: string, kind: RatingKind, reason: string) => boolean;
+  restoreRating: (orderNumber: string, kind: RatingKind) => boolean;
   /** Conversa com a loja / com o cliente, by order number. */
   chats: Chats;
   /** Sends a message in the order's conversation; false when it cannot go. */
@@ -1048,9 +1061,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const rate = useCallback(
-    (orderNumber: string, rating: Rating) => {
-      updateOrder(orderNumber, (order) => ({ ...order, rating }));
-    },
+    (orderNumber: string, given: Partial<Record<RatingKind, RatingDraft>>) =>
+      updateOrder(orderNumber, (order) =>
+        rateOrder(order, given, new Date(), getStore(order.storeSlug)),
+      ) !== null,
+    [updateOrder],
+  );
+
+  const removeRating = useCallback(
+    (orderNumber: string, kind: RatingKind, reason: string) =>
+      updateOrder(orderNumber, (order) => removeRatingRule(order, kind, reason)) !== null,
+    [updateOrder],
+  );
+
+  const restoreRating = useCallback(
+    (orderNumber: string, kind: RatingKind) =>
+      updateOrder(orderNumber, (order) => restoreRatingRule(order, kind)) !== null,
     [updateOrder],
   );
 
@@ -1618,6 +1644,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       moveOrder,
       callOrder,
       rate,
+      removeRating,
+      restoreRating,
       chats,
       sendMessage,
       unseenMessages,
@@ -1724,6 +1752,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       moveOrder,
       callOrder,
       rate,
+      removeRating,
+      restoreRating,
       chats,
       sendMessage,
       unseenMessages,

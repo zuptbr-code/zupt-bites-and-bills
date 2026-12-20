@@ -1,5 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ClipboardList, Phone, Star } from "lucide-react";
+import { ClipboardList, Phone } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
 
@@ -13,6 +13,7 @@ import {
 import { CallDialog } from "@/components/Chat";
 import { boxClass } from "@/components/Field";
 import { BackIcon, backButtonClass } from "@/components/ScreenHeader";
+import { StarsShown, TagList } from "@/components/Rating";
 import { SplitSummary } from "@/components/SplitSummary";
 import {
   AlertDialog,
@@ -38,10 +39,14 @@ import { pageHead } from "@/lib/head";
 import { calledLabel, pickedLabel, statusName, type Order } from "@/lib/orders";
 import { AddressLines } from "@/components/AddressLines";
 import { ZUPT_PERCENT } from "@/lib/sales";
+import { raterName, ratingEntries } from "@/lib/ratings";
 
 export const Route = createFileRoute("/admin/pedidos_/$numero")({
   // "?de=problemas": opened from Problemas, so Voltar goes back there (tela 44).
-  validateSearch: z.object({ de: z.enum(["problemas"]).optional().catch(undefined) }),
+  // "?de=avaliacoes": opened from Avaliações (Etapa 30).
+  validateSearch: z.object({
+    de: z.enum(["problemas", "avaliacoes"]).optional().catch(undefined),
+  }),
   head: () => pageHead("Pedido | Painel da Zupt", "Um pedido visto pelo dono da Zupt.", true),
   component: AdminOrderPage,
 });
@@ -69,9 +74,14 @@ function AdminOrder({ numero }: { numero: string }) {
   const [answering, setAnswering] = useState(false);
   const order = orders.find((one) => one.number === numero);
 
+  const active = de ?? "pedidos";
   const back =
     de === "problemas" ? (
       <Link to="/admin/problemas" aria-label="Voltar" className={backButtonClass}>
+        <BackIcon />
+      </Link>
+    ) : de === "avaliacoes" ? (
+      <Link to="/admin/avaliacoes" aria-label="Voltar" className={backButtonClass}>
         <BackIcon />
       </Link>
     ) : (
@@ -82,11 +92,7 @@ function AdminOrder({ numero }: { numero: string }) {
 
   if (!order) {
     return (
-      <AdminLayout
-        active={de === "problemas" ? "problemas" : "pedidos"}
-        title="Pedido não encontrado"
-        back={back}
-      >
+      <AdminLayout active={active} title="Pedido não encontrado" back={back}>
         <EmptyList
           icon={<ClipboardList className="size-8" strokeWidth={1.75} />}
           text="Não achamos um pedido com esse número."
@@ -98,17 +104,15 @@ function AdminOrder({ numero }: { numero: string }) {
   const store = getStore(order.storeSlug, catalog);
   const storeName = store?.name ?? "Loja";
   const customerName = order.customer?.name ?? "Cliente";
+  // Etapa 30: the store's rating, the courier's and the one the courier gave the store.
+  const ratings = ratingEntries([order], catalog);
   const timeline = orderTimeline(order);
   const shares = orderShares(order);
   const messages = messagesOf(chats, numero);
   const canAnswer = order.problem !== null && !isAnswered(order.problem);
 
   return (
-    <AdminLayout
-      active={de === "problemas" ? "problemas" : "pedidos"}
-      title={`Pedido ${numero}`}
-      back={back}
-    >
+    <AdminLayout active={active} title={`Pedido ${numero}`} back={back}>
       {/*
         Etapa 18 (tela 44): two columns on the computer. On the phone the two columns open up
         (display: contents) and `order-*` keeps the parts in the order they had before.
@@ -180,24 +184,32 @@ function AdminOrder({ numero }: { numero: string }) {
             </section>
           )}
 
-          {order.rating && (
-            <section className={`order-9 ${card}`}>
-              <h2 className={sectionTitle}>Avaliação do cliente</h2>
-              <p
-                className="mt-1 flex items-center gap-1"
-                aria-label={`Nota ${order.rating.stars} de 5`}
-              >
-                {[1, 2, 3, 4, 5].map((value) => (
-                  <Star
-                    key={value}
-                    aria-hidden
-                    className={`size-6 ${value <= (order.rating?.stars ?? 0) ? "fill-rating text-rating" : "text-muted-foreground/40"}`}
-                  />
+          {ratings.length > 0 && (
+            <section aria-labelledby="avaliacoes" className={`order-9 ${card}`}>
+              <h2 id="avaliacoes" className={sectionTitle}>
+                Avaliações
+              </h2>
+              <ul className="mt-1 divide-y divide-border">
+                {ratings.map((entry) => (
+                  <li key={entry.kind} className="py-2.5">
+                    <p className="text-[15px] font-semibold">
+                      {raterName[entry.kind]} → {entry.rated}
+                    </p>
+                    <div className="mt-1">
+                      <StarsShown stars={entry.stars} size="size-6" />
+                    </div>
+                    <TagList tags={entry.tags} />
+                    {entry.comment && (
+                      <p className="mt-1.5 text-base break-words">“{entry.comment}”</p>
+                    )}
+                    {entry.removed && (
+                      <p className="mt-1.5 text-[15px] text-muted-foreground">
+                        Tirada: {entry.removed}
+                      </p>
+                    )}
+                  </li>
                 ))}
-              </p>
-              {order.rating.comment && (
-                <p className="mt-1.5 text-base break-words">“{order.rating.comment}”</p>
-              )}
+              </ul>
             </section>
           )}
 

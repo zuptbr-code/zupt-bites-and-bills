@@ -54,7 +54,10 @@ const sections = [
   },
   {
     title: "Problemas",
-    text: ["Relate pelo pedido, em Tive um problema. A Zupt responde pelo app."],
+    text: [
+      "Relate pelo pedido, em Tive um problema. A Zupt responde pelo app.",
+      "As avaliações ficam no app; a Zupt pode tirar uma avaliação ofensiva ou que não tem a ver com o pedido.",
+    ],
   },
   {
     title: "Mudanças nestes termos",

@@ -9,6 +9,7 @@ import {
   Menu,
   MessageCircleWarning,
   Settings,
+  Star,
   Store as StoreIcon,
   Wallet,
   X,
@@ -42,6 +43,7 @@ const adminTabs = [
   { id: "lojas", to: "/admin/lojas", name: "Lojas", icon: StoreIcon },
   { id: "pedidos", to: "/admin/pedidos", name: "Pedidos", icon: ClipboardList },
   { id: "problemas", to: "/admin/problemas", name: "Problemas", icon: MessageCircleWarning },
+  { id: "avaliacoes", to: "/admin/avaliacoes", name: "Avaliações", icon: Star },
 ] as const;
 
 // Each option enters with its screen (seção 14.7, never "Em breve"): Resumo in Etapa 19,
