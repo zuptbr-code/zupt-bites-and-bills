@@ -440,7 +440,7 @@ function StoreOrderPage() {
                 params={{ slug }}
                 className="font-bold text-secondary-foreground"
               >
-                Cadastre um em Dados da loja
+                Cadastre um em Configurações da loja
               </Link>
               .
             </p>

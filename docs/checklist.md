@@ -25,14 +25,14 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 15    | Revisão final 2                     | feita e publicada em 19/12/2026 |
 | 16    | Três áreas separadas                | feita e publicada em 19/12/2026 |
 | 17    | Datas e pedidos de exemplo          | feita e publicada em 19/12/2026 |
-| 18    | Painel da Zupt no computador        | a fazer                         |
-| 19    | Financeiro do dono                  | a fazer                         |
-| 20    | Comissões                           | a fazer                         |
-| 21    | Lançamentos                         | a fazer                         |
-| 22    | Painel da loja no computador        | a fazer                         |
-| 23    | Financeiro da loja                  | a fazer                         |
-| 24    | Impressora térmica                  | a fazer                         |
-| 25    | Revisão final 3                     | a fazer                         |
+| 18    | Painel da Zupt no computador        | feita e publicada em 19/12/2026 |
+| 19    | Financeiro do dono                  | feita e publicada em 19/12/2026 |
+| 20    | Comissões                           | feita e publicada em 19/12/2026 |
+| 21    | Lançamentos                         | feita e publicada em 19/12/2026 |
+| 22    | Painel da loja no computador        | feita e publicada em 19/12/2026 |
+| 23    | Financeiro da loja                  | feita e publicada em 20/12/2026 |
+| 24    | Impressora térmica                  | feita e publicada em 20/12/2026 |
+| 25    | Revisão final 3                     | feita e publicada em 20/12/2026 |
 
 ---
 
@@ -473,12 +473,12 @@ Antes de cada uma, ler a seção 14 da fonte da verdade (que manda a partir da E
 
 ## Etapa 25 — Revisão final 3
 
-- [ ] 25.1 Todos os fluxos (F1 a F21) percorridos do começo ao fim
-- [ ] 25.2 Todos os botões das 55 telas conferidos, um por um
-- [ ] 25.3 Nenhum "Em breve" no app (busca no código sem resultado)
-- [ ] 25.4 Palavras das seções 4 e 14.5 iguais em todas as telas; cores só pelos tokens
-- [ ] 25.5 Telas conferidas no celular (360 e 320 px), no computador (1366 e 1920 px) e no app instalado
-- [ ] 25.6 Testes e build passando
+- [x] 25.1 Todos os fluxos (F1 a F21) percorridos do começo ao fim
+- [x] 25.2 Todos os botões das 55 telas conferidos, um por um
+- [x] 25.3 Nenhum "Em breve" no app (busca no código sem resultado)
+- [x] 25.4 Palavras das seções 4 e 14.5 iguais em todas as telas; cores só pelos tokens
+- [x] 25.5 Telas conferidas no celular (360 e 320 px), no computador (1366 e 1920 px) e no app instalado
+- [x] 25.6 Testes e build passando
 
 ---
 
@@ -506,7 +506,9 @@ A partir da Etapa 9, também (conferido por último na Etapa 9, em 19/12/2026):
 A partir da Etapa 16, também (versão 4 da fonte da verdade):
 
 - [x] As três áreas separadas: entrar ou sair de uma não mexe nas outras (F14)
-- [ ] A largura máxima de 480 px vale para o app do cliente e para os painéis no celular; no computador, os painéis seguem a seção 14.4 da fonte da verdade
+- [x] A largura máxima de 480 px vale para o app do cliente e para os painéis no celular; no computador, os painéis seguem a seção 14.4 da fonte da verdade
+
+Toda a lista acima foi conferida de novo na Etapa 25 (revisão final 3), em 20/12/2026.
 
 ## Pendências do dono
 
@@ -885,3 +887,15 @@ A partir da Etapa 16, também (versão 4 da fonte da verdade):
   - as letras do português vão na página de letras 850, que as impressoras térmicas conhecem; com "Imprimir sem acentos", só letras sem acento;
   - na janela de impressão, a página tem a altura da comanda, para não sair papel em branco;
   - a linha "Impressora" fica no fim da lista das Configurações da loja, depois do Som de pedido novo.
+- 20/12/2026 — Etapa 25 (revisão final 3) feita na branch `etapa-25` e publicada na `main`:
+  - roteiro novo da revisão: os fluxos F1 a F13 de ponta a ponta no celular (360 px) e, em seguida, os fluxos novos F14 a F21 de ponta a ponta no computador (1366 px): três áreas, lojista novo com loja cadastrada, dono no computador (atenção, lojas, loja, pedidos, pedido, problemas e resposta), financeiro do dono com planilha, fechar o mês (a loja avisa que pagou, o dono marca como recebida, fica Paga para os dois e entra em Lançamentos), despesa com planilha, loja no computador (som, pedido novo feito pelo cliente em outra aba, todas as etapas até Confirmar entrega, formas de pagamento) e impressora (Imprimir teste, Imprimir ao aceitar e Imprimir pedido);
+  - as 55 telas (e mais 6 variações) abertas em 360 px, 320 px, 1366 px e 1920 px e como app instalado (no celular e no computador): todas abrem com título e conteúdo, nenhuma passa da largura e nenhuma mostra "Em breve" ou texto quebrado; o Voltar de 22 telas leva para a tela que o plano diz: 161 de 161 conferências;
+  - os botões das 55 telas conferidos de novo pelos roteiros das Etapas 2 a 7 e 10 a 24, que continuam passando (29, 44, 39, 52, 39, 124, 96, 51, 67, 55, 50, 107, 73, 37, 148, 61, 86, 53, 166, 84 e 109), e o do app instalável (13); o roteiro da Etapa 4 (conta rachada) falhou uma vez numa conferência por lentidão do teste e passou nas três vezes seguintes, sem mudança no app;
+  - 261 testes automáticos passando (o teste das telas abre as 55 telas do plano); build passando; lint sem erros no arquivo mudado;
+  - busca no código por "Em breve": nenhum resultado (só um comentário que diz que não pode haver);
+  - palavras das seções 4 e 14.5: busca no código e nas telas sem "carrinho", "produto", "cupom" ou outra palavra no lugar das do plano;
+  - cores: as telas usam só os tokens; as exceções são as mesmas da Etapa 15, mais o preto e branco da comanda na janela de impressão (o papel da impressora térmica é sempre preto no branco);
+  - a lista "Não pode quebrar" foi conferida de novo e continua valendo.
+- Achados e correções da Etapa 25:
+  - no Pedido da loja, sem entregador cadastrado, a frase dizia "Cadastre um em Dados da loja"; desde a Etapa 22 a tela se chama Configurações da loja, e a frase agora diz "Cadastre um em Configurações da loja";
+  - no quadro das etapas, no começo deste checklist, as Etapas 18 a 24 continuavam como "a fazer"; agora mostram o dia em que foram feitas e publicadas.
