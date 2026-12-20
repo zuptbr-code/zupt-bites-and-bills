@@ -34,10 +34,13 @@ import { newMessagesText } from "@/lib/chat";
 import { pageHead } from "@/lib/head";
 import {
   calledLabel,
+  cancelReasons,
+  cancelledByStore,
   chargeAtDelivery,
   pickedLabel,
   refusalReasons,
   statusName,
+  storeCanCancel,
   tabOf,
   type Called,
   type OrderStatus,
@@ -92,9 +95,9 @@ function StoreOrderPage() {
   const order = useOrder(numero);
   const unseen = unseenMessages(numero, "loja");
   const couriers = couriersOf(slug, catalog);
-  const [dialog, setDialog] = useState<"recusar" | "chamar" | "saiu" | "entregue" | "ligar" | null>(
-    null,
-  );
+  const [dialog, setDialog] = useState<
+    "recusar" | "cancelar" | "chamar" | "saiu" | "entregue" | "ligar" | null
+  >(null);
   // Chamar quem? (Etapa 27): "todos" or the phone of one courier.
   const [callChoice, setCallChoice] = useState("todos");
   const [reason, setReason] = useState<string | null>(null);
@@ -128,7 +131,9 @@ function StoreOrderPage() {
       ? `Entregue às ${order.times.entregue}.`
       : `Entregue em ${order.date}.`,
     recusado: `Recusado: ${order.refusalReason ?? ""}`,
-    cancelado: "Cancelado pelo cliente antes de a loja aceitar.",
+    cancelado: cancelledByStore(order)
+      ? `Cancelado pela loja: ${order.cancelReason ?? ""}`
+      : "Cancelado pelo cliente antes de a loja aceitar.",
   };
   const refusal = reason === "Outro motivo" ? otherReason.trim() : reason;
   const customerName = order.customer?.name ?? "Cliente";
@@ -407,6 +412,19 @@ function StoreOrderPage() {
                     Recusar
                   </button>
                 )}
+                {storeCanCancel(order.status) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setReason(null);
+                      setOtherReason("");
+                      setDialog("cancelar");
+                    }}
+                    className="flex h-[52px] w-full items-center justify-center rounded-full border-2 border-border bg-card text-[17px] font-semibold text-destructive"
+                  >
+                    Cancelar pedido
+                  </button>
+                )}
               </div>
             )}
           </div>
@@ -496,6 +514,58 @@ function StoreOrderPage() {
               disabled={!refusal}
               onClick={() => {
                 if (refusal && moveOrder(numero, "recusado", { reason: refusal })) setDialog(null);
+              }}
+              className={confirmButton}
+            >
+              Confirmar
+            </button>
+            <AlertDialogCancel className={appQuietButtonClass}>Voltar</AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={dialog === "cancelar"} onOpenChange={(open) => !open && setDialog(null)}>
+        <AlertDialogContent className={appDialogClass}>
+          <AlertDialogHeader className="space-y-2 text-left">
+            <AlertDialogTitle className="text-[22px] font-bold">
+              Cancelar o pedido?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-base text-muted-foreground">
+              O cliente vai ver o motivo. O pedido não entra nas vendas.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div role="radiogroup" aria-label="Motivo" className="space-y-2">
+            {cancelReasons.map((name) => (
+              <button
+                key={name}
+                type="button"
+                role="radio"
+                aria-checked={reason === name}
+                onClick={() => setReason(name)}
+                className="flex h-12 w-full items-center gap-3 text-left text-base font-semibold"
+              >
+                <ChoiceDot chosen={reason === name} />
+                {name}
+              </button>
+            ))}
+            {reason === "Outro motivo" && (
+              <input
+                type="text"
+                aria-label="Escreva o motivo"
+                placeholder="Escreva o motivo"
+                maxLength={120}
+                value={otherReason}
+                onChange={(event) => setOtherReason(event.target.value)}
+                className={`h-12 w-full px-4 ${boxClass}`}
+              />
+            )}
+          </div>
+          <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
+            <button
+              type="button"
+              disabled={!refusal}
+              onClick={() => {
+                if (refusal && moveOrder(numero, "cancelado", { reason: refusal })) setDialog(null);
               }}
               className={confirmButton}
             >

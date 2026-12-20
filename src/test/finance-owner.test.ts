@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { sampleCatalog } from "@/lib/catalog";
+import { deliveriesOf } from "@/lib/courier";
 import { csvBlob } from "@/lib/download";
 import {
   checkDates,
@@ -19,13 +20,31 @@ import {
   salesSeries,
   toCsv,
 } from "@/lib/finance";
-import type { Order } from "@/lib/orders";
+import { moveOrder, type Order } from "@/lib/orders";
 import { sampleOrdersFor } from "@/lib/sample-data";
 
 const now = new Date(2026, 11, 19, 20, 0);
 const orders = sampleOrdersFor(now);
 const base = orders.find((order) => order.number === "1042")!;
 const make = (over: Partial<Order>): Order => ({ ...base, ...over });
+
+describe("pedido cancelado pela loja (Etapa 33)", () => {
+  it("não entra em vendas, comissão nem nos ganhos do entregador", () => {
+    const onTheWay = make({ number: "2001", status: "saiu" });
+    const cancelled = moveOrder(onTheWay, "cancelado", "loja", now, {
+      reason: "Cliente não atendeu",
+    })!;
+    const delivered = make({ number: "2002", status: "entregue" });
+    const numbers = financeNumbers([cancelled, delivered]);
+    expect(numbers.delivered).toBe(1);
+    expect(numbers.itemsCents).toBe(delivered.itemsCents);
+    expect(numbers.zuptCents).toBe(orderCommission(delivered));
+    expect(numbers.lost).toBe(1);
+    expect(salesByPayment([cancelled]).every((row) => row.cents === 0)).toBe(true);
+    const phone = cancelled.courier!.phone;
+    expect(deliveriesOf([cancelled], phone)).toEqual([]);
+  });
+});
 
 describe("períodos do Financeiro (tela 50)", () => {
   it("sem Tudo e com Escolher datas", () => {

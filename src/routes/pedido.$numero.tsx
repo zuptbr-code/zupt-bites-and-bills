@@ -26,7 +26,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { formatBRL } from "@/lib/cart";
 import { newMessagesText } from "@/lib/chat";
-import type { OrderStatus } from "@/lib/orders";
+import { cancelledByStore, type OrderStatus } from "@/lib/orders";
 import { getStore } from "@/lib/catalog";
 import { RATE_TIME_OVER, rateTimeOver } from "@/lib/ratings";
 
@@ -108,7 +108,9 @@ function OrderPage() {
     saiu: `${courier ?? "O entregador"} saiu da loja com o seu pedido.`,
     chegou: "Diga o código de entrega para receber o pedido.",
     recusado: `${storeName} não pôde aceitar o seu pedido.`,
-    cancelado: "Você cancelou este pedido.",
+    cancelado: cancelledByStore(order)
+      ? `${storeName} cancelou o seu pedido.`
+      : "Você cancelou este pedido.",
     // The example orders only keep the day they arrived.
     entregue: order.times.entregue
       ? `Chegou às ${order.times.entregue}. Bom apetite!`
@@ -141,10 +143,12 @@ function OrderPage() {
           </p>
         </header>
         <main className="flex-1 rounded-t-[32px] bg-card px-5 pt-5 pb-8">
-          {situation === "recusado" && (
+          {(situation === "recusado" || cancelledByStore(order)) && (
             <section className="rounded-3xl bg-tint-pink px-[18px] py-5">
               <h2 className="text-[17px] font-bold">Motivo</h2>
-              <p className="mt-0.5 text-base leading-snug">{order.refusalReason}</p>
+              <p className="mt-0.5 text-base leading-snug">
+                {situation === "recusado" ? order.refusalReason : order.cancelReason}
+              </p>
             </section>
           )}
           <p className="mt-4 text-[15px] text-muted-foreground">

@@ -28,9 +28,11 @@ import {
 import { changeCents, formatBRL, paymentLabel } from "@/lib/cart";
 import { getStore, storeAddressLine } from "@/lib/catalog";
 import {
+  CANCELLED_BY_STORE,
   TAKEN_BY_OTHER,
   WRONG_CODE,
   canPickUp,
+  cancelledForHim,
   customerView,
   earnCents,
   samePhone,
@@ -92,12 +94,19 @@ function DeliveryPage() {
       order.courier !== null &&
       !samePhone(order.courier.phone, courierAccount.phone) &&
       wasCalled(order, courierAccount);
+    const cancelled = order !== undefined && cancelledForHim(order, courierAccount);
     return (
       <CourierFrame active="entregas">
         {top()}
         <CourierEmpty
           icon={Package}
-          text={takenByOther ? TAKEN_BY_OTHER : "Entrega não encontrada"}
+          text={
+            cancelled
+              ? CANCELLED_BY_STORE
+              : takenByOther
+                ? TAKEN_BY_OTHER
+                : "Entrega não encontrada"
+          }
         >
           <Link to="/entregador" className={`mt-7 ${courierMainButton}`}>
             Voltar para Entregas

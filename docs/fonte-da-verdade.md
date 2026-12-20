@@ -11,7 +11,7 @@ Acompanhe o andamento em [`docs/checklist.md`](checklist.md).
 
 **A partir da Etapa 26 (versão 5)**, a linha da etapa e a tabela "O que consultar" estão na seção 15.9, e a seção 15 manda onde muda alguma coisa das seções 1 a 14 (a lista está em 15.11).
 
-**A partir da Etapa 32 (versão 6)**, a linha da etapa e a tabela "O que consultar" estão na seção 16.4, e a seção 16 manda onde muda alguma coisa das seções 1 a 15 (a lista está em 16.6).
+**A partir da Etapa 32 (versão 6)**, a linha da etapa e a tabela "O que consultar" estão na seção 16.4 (a da Etapa 33, em 16.7), e a seção 16 manda onde muda alguma coisa das seções 1 a 15 (a lista está em 16.6).
 
 ---
 
@@ -95,24 +95,24 @@ Nenhuma tela nova ganha um visual próprio: todas são montadas com as peças qu
 
 ## 4. Palavras do app (sempre com o mesmo sentido)
 
-| Palavra           | Significado                                                    |
-| ----------------- | -------------------------------------------------------------- |
-| Sacola            | Itens escolhidos antes de fazer o pedido                       |
-| Fazer pedido      | Enviar a sacola para a loja                                    |
-| Item              | Qualquer coisa vendida pela loja (prato ou produto de mercado) |
-| Aguardando a loja | Pedido enviado, a loja ainda não aceitou                       |
-| Aceito            | A loja aceitou                                                 |
-| Preparando        | A loja está preparando                                         |
-| Saiu para entrega | O entregador saiu com o pedido                                 |
-| Chegou            | O entregador chegou ao endereço                                |
-| Entregue          | A loja confirmou a entrega com o código                        |
-| Recusado          | A loja não aceitou (sempre com motivo)                         |
-| Cancelado         | O cliente cancelou antes de a loja aceitar                     |
-| Código de entrega | 4 números que o cliente diz ao entregador                      |
-| Conta rachada     | Pedido dividido entre amigos                                   |
-| Aberta / Fechada  | Se a loja está recebendo pedidos                               |
-| Indisponível      | Item que a loja pausou                                         |
-| Painel da loja    | O lado da loja dentro do app                                   |
+| Palavra           | Significado                                                                                                       |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Sacola            | Itens escolhidos antes de fazer o pedido                                                                          |
+| Fazer pedido      | Enviar a sacola para a loja                                                                                       |
+| Item              | Qualquer coisa vendida pela loja (prato ou produto de mercado)                                                    |
+| Aguardando a loja | Pedido enviado, a loja ainda não aceitou                                                                          |
+| Aceito            | A loja aceitou                                                                                                    |
+| Preparando        | A loja está preparando                                                                                            |
+| Saiu para entrega | O entregador saiu com o pedido                                                                                    |
+| Chegou            | O entregador chegou ao endereço                                                                                   |
+| Entregue          | A loja confirmou a entrega com o código                                                                           |
+| Recusado          | A loja não aceitou (sempre com motivo)                                                                            |
+| Cancelado         | O cliente cancelou antes de a loja aceitar, ou a loja cancelou depois de aceitar (sempre com motivo) (versão 6.1) |
+| Código de entrega | 4 números que o cliente diz ao entregador                                                                         |
+| Conta rachada     | Pedido dividido entre amigos                                                                                      |
+| Aberta / Fechada  | Se a loja está recebendo pedidos                                                                                  |
+| Indisponível      | Item que a loja pausou                                                                                            |
+| Painel da loja    | O lado da loja dentro do app                                                                                      |
 
 Palavras novas (Etapas 10 a 13):
 
@@ -1052,14 +1052,15 @@ Qualquer ideia que surgir durante as etapas é anotada aqui e só vira trabalho 
 
 ## 13. Registro de mudanças deste arquivo
 
-| Versão | Data       | O que mudou                                                                                                                                                                                                                                                                                                                                               | Aprovado por                                          |
-| ------ | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| 1      | 18/12/2026 | Criação do plano completo                                                                                                                                                                                                                                                                                                                                 | Dono (pedido de 18/12/2026)                           |
-| 2      | 19/12/2026 | Etapa 8: app instalável (PWA) em tela inteira, com "Baixar o app" no Perfil                                                                                                                                                                                                                                                                               | Dono (pedido de 19/12/2026)                           |
-| 3      | 19/12/2026 | Plano das Etapas 9 a 15 (45 telas): dados guardados no aparelho, mensagens novas, perfil da loja (logo, capa, endereço, horário), a loja como site próprio com link, Painel da Zupt (lojas, pedidos e problemas), termos, privacidade e excluir conta; seção 3.1 (desenho das telas novas)                                                                | Dono (pedido de 19/12/2026)                           |
-| 4      | 19/12/2026 | Plano das Etapas 16 a 25 (55 telas), na seção 14: três áreas separadas (app do cliente, Painel da loja e Painel da Zupt), cada uma com a sua conta; painéis no computador; datas completas e pedidos de exemplo; financeiro do dono, comissões e lançamentos; Painel da loja com formas de pagamento, som de pedido novo e financeiro; impressora térmica | Dono (pedido de 19/12/2026)                           |
-| 5      | 20/12/2026 | Plano das Etapas 26 a 31 (66 telas), na seção 15: app do entregador (quarta área, instalável), etapa Pronto para retirar, entrega na rua com Google Maps ou Waze, várias lojas por entregador, ganhos e pagamentos ao entregador, avaliações da loja e do entregador                                                                                      | Dono ("pode seguir com as recomendações", 20/12/2026) |
-| 6      | 20/12/2026 | Etapa 32, na seção 16: o Rache a conta vira uma calculadora (os amigos pagam a parte deles para quem fez o pedido, e quem fez o pedido paga o total na entrega); sai o "Já pago no Pix" e o "Pix dos amigos"; o n8n não entra                                                                                                                             | Dono ("Faça o primeiro ajuste então", 20/12/2026)     |
+| Versão | Data       | O que mudou                                                                                                                                                                                                                                                                                                                                               | Aprovado por                                              |
+| ------ | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| 1      | 18/12/2026 | Criação do plano completo                                                                                                                                                                                                                                                                                                                                 | Dono (pedido de 18/12/2026)                               |
+| 2      | 19/12/2026 | Etapa 8: app instalável (PWA) em tela inteira, com "Baixar o app" no Perfil                                                                                                                                                                                                                                                                               | Dono (pedido de 19/12/2026)                               |
+| 3      | 19/12/2026 | Plano das Etapas 9 a 15 (45 telas): dados guardados no aparelho, mensagens novas, perfil da loja (logo, capa, endereço, horário), a loja como site próprio com link, Painel da Zupt (lojas, pedidos e problemas), termos, privacidade e excluir conta; seção 3.1 (desenho das telas novas)                                                                | Dono (pedido de 19/12/2026)                               |
+| 4      | 19/12/2026 | Plano das Etapas 16 a 25 (55 telas), na seção 14: três áreas separadas (app do cliente, Painel da loja e Painel da Zupt), cada uma com a sua conta; painéis no computador; datas completas e pedidos de exemplo; financeiro do dono, comissões e lançamentos; Painel da loja com formas de pagamento, som de pedido novo e financeiro; impressora térmica | Dono (pedido de 19/12/2026)                               |
+| 5      | 20/12/2026 | Plano das Etapas 26 a 31 (66 telas), na seção 15: app do entregador (quarta área, instalável), etapa Pronto para retirar, entrega na rua com Google Maps ou Waze, várias lojas por entregador, ganhos e pagamentos ao entregador, avaliações da loja e do entregador                                                                                      | Dono ("pode seguir com as recomendações", 20/12/2026)     |
+| 6      | 20/12/2026 | Etapa 32, na seção 16: o Rache a conta vira uma calculadora (os amigos pagam a parte deles para quem fez o pedido, e quem fez o pedido paga o total na entrega); sai o "Já pago no Pix" e o "Pix dos amigos"; o n8n não entra                                                                                                                             | Dono ("Faça o primeiro ajuste então", 20/12/2026)         |
+| 6.1    | 20/12/2026 | Etapa 33, na seção 16.7: a loja pode cancelar o pedido depois de aceitar, sempre com motivo; o cliente vê o motivo; o pedido cancelado não entra em vendas, ganhos nem comissão                                                                                                                                                                           | Dono ("vamos fazer [...] a próxima correção", 20/12/2026) |
 
 ---
 
@@ -2073,3 +2074,34 @@ O ciclo é o da seção 9. No navegador: as telas no celular (360 px e 320 px); 
 | 14.8, Comanda e Financeiro | Sai "Já pago no Pix" da comanda e "Pix dos amigos" do financeiro                            |
 | 15.7, tela 59, e 15.8      | Cobrar na entrega sem "Já pago no Pix"                                                      |
 | Seção 11                   | Entra: n8n                                                                                  |
+
+### 16.7 Etapa 33 — a loja cancela depois de aceitar (aprovada em 20/12/2026)
+
+O segundo ajuste da análise geral (seção 4.1, item 2). O dono aprovou: "vamos fazer [...] a próxima correção".
+
+**Decisão:** depois de aceitar, a loja pode cancelar o pedido, sempre com o motivo. Na vida real acontece: acabou um item, o cliente não atende, o entregador não acha o endereço. O cliente continua sem poder cancelar depois do aceite (ele fala com a loja pela Conversa).
+
+**Telas:**
+
+| Tela                             | O que muda                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 27 — Pedido (lado da loja)       | Em Aceito, Preparando, Pronto para retirar, Saiu para entrega e Chegou, um botão **Cancelar pedido** (embaixo do botão da etapa, como o Recusar). Abre a janela "Cancelar o pedido?" ("O cliente vai ver o motivo. O pedido não entra nas vendas.") com os motivos "Acabou um item", "Cliente não atendeu", "Endereço não encontrado" e "Outro motivo" (com texto), Confirmar e Voltar. Depois, a faixa "Cancelado pela loja: [motivo]" |
+| 9 — Acompanhar pedido            | Cancelado pela loja: "Pedido cancelado", "[Loja] cancelou o seu pedido." e o quadro "Motivo"; o resto igual ao de hoje ("Nada foi cobrado", Escolher outra loja, Voltar ao início)                                                                                                                                                                                                                                                      |
+| 15 — Avisos                      | Aviso novo para o cliente: "Pedido cancelado" com "[Loja] cancelou o pedido [número]: [motivo]"                                                                                                                                                                                                                                                                                                                                         |
+| 44 — Pedido (lado do dono)       | "Motivo: [motivo]" também no pedido cancelado pela loja                                                                                                                                                                                                                                                                                                                                                                                 |
+| 59 — Entrega (app do entregador) | Se a loja cancelar um pedido que o entregador pegou ou para o qual foi chamado, a tela mostra "A loja cancelou este pedido." com Voltar para Entregas. O pedido sai de Para pegar e de Comigo                                                                                                                                                                                                                                           |
+
+**Regras:**
+
+- Mudanças permitidas: Aceito, Preparando, Pronto para retirar, Saiu para entrega e Chegou → **Cancelado**, só pela **loja** e sempre com motivo. Aguardando a loja → Cancelado continua só pelo cliente (sem motivo). Entregue, Recusado e Cancelado não mudam mais.
+- O motivo fica guardado no pedido. O pedido cancelado não entra em vendas, comissão, ganhos do entregador nem pagamentos ao entregador (só contam os entregues, como hoje). A conversa fica só para ler, como nos outros pedidos encerrados.
+- No Painel da Zupt, os cancelados pela loja aparecem no filtro "Recusados e cancelados", como os outros.
+- Palavra "Cancelado" (seção 4): "O cliente cancelou antes de a loja aceitar, ou a loja cancelou depois de aceitar (sempre com motivo)".
+
+**Etapa 33:**
+
+| Etapa | Nome                      | O que entrega                                                                                           | Telas             | Regras                                  | Fluxos  |
+| ----- | ------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------- | --------------------------------------- | ------- |
+| 33    | Cancelar depois de aceito | Cancelar pedido na tela 27, com motivo; telas 9, 15, 44 e 59; regras em `src/lib/orders.ts`, com testes | 9, 15, 27, 44, 59 | Mudanças permitidas; Avisos; Financeiro | F2, F20 |
+
+**Testes:** a loja cancela em cada etapa de Aceito a Chegou, só com motivo; o cliente não cancela depois do aceite; o entregador não cancela; o pedido cancelado sai das vendas, da comissão e dos ganhos; o aviso do cliente com o motivo. No navegador: a loja cancela, o cliente vê o motivo e o aviso, o entregador vê "A loja cancelou este pedido.".

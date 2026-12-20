@@ -8,6 +8,8 @@ import {
   calledLabel,
   calledOf,
   canMove,
+  cancelReasons,
+  cancelledByStore,
   chargeAtDelivery,
   isActive,
   lastDelivered,
@@ -25,6 +27,7 @@ import {
   pickedLabel,
   districtOf,
   placeLines,
+  storeCanCancel,
   storeMoves,
   type Order,
   type PanelTabId,
@@ -70,14 +73,19 @@ describe("order steps (fonte da verdade, seção 8)", () => {
       "aguardando>recusado:loja",
       "aguardando>cancelado:cliente",
       "aceito>preparando:loja",
+      "aceito>cancelado:loja",
       // Etapa 27 (seção 15.8): Pronto para retirar, and the courier moves his own order.
       "preparando>pronto:loja",
+      "preparando>cancelado:loja",
       "pronto>saiu:loja",
       "pronto>saiu:entregador",
+      "pronto>cancelado:loja",
       "saiu>chegou:loja",
       "saiu>chegou:entregador",
+      "saiu>cancelado:loja",
       "chegou>entregue:loja",
       "chegou>entregue:entregador",
+      "chegou>cancelado:loja",
     ]);
   });
 
@@ -85,6 +93,17 @@ describe("order steps (fonte da verdade, seção 8)", () => {
     expect(storeMoves("aguardando")).toEqual(["aceito", "recusado"]);
     expect(storeMoves("entregue")).toEqual([]);
     expect(storeMoves("cancelado")).toEqual([]);
+  });
+
+  it("lets the store cancel after accepting, until delivery (Etapa 33)", () => {
+    for (const status of ["aceito", "preparando", "pronto", "saiu", "chegou"] as const) {
+      expect(storeCanCancel(status)).toBe(true);
+      expect(canMove(status, "cancelado", "cliente")).toBe(false);
+      expect(canMove(status, "cancelado", "entregador")).toBe(false);
+    }
+    for (const status of ["aguardando", "entregue", "recusado", "cancelado"] as const) {
+      expect(storeCanCancel(status)).toBe(false);
+    }
   });
 
   it("creates the order waiting for the store, with prices, notes and totals frozen", () => {
@@ -148,6 +167,34 @@ describe("order steps (fonte da verdade, seção 8)", () => {
     expect(moveOrder(order, "cancelado", "cliente", at("20:06"))?.status).toBe("cancelado");
     const accepted = moveOrder(order, "aceito", "loja", at("20:06"), { minutes: 25 });
     expect(accepted && moveOrder(accepted, "cancelado", "cliente", at("20:07"))).toBeNull();
+  });
+
+  it("lets the store cancel an accepted order only with a reason (Etapa 33)", () => {
+    const accepted = moveOrder(placed(), "aceito", "loja", at("20:06"), { minutes: 25 })!;
+    expect(moveOrder(accepted, "cancelado", "loja", at("20:08"))).toBeNull();
+    expect(moveOrder(accepted, "cancelado", "loja", at("20:08"), { reason: "  " })).toBeNull();
+    const cancelled = moveOrder(accepted, "cancelado", "loja", at("20:08"), {
+      reason: " Acabou um item ",
+    });
+    expect(cancelled?.status).toBe("cancelado");
+    expect(cancelled?.cancelReason).toBe("Acabou um item");
+    expect(cancelled && cancelledByStore(cancelled)).toBe(true);
+    expect(cancelled && noticesFor(cancelled, "Brasa do Bairro")).toEqual([
+      expect.objectContaining({
+        title: "Pedido cancelado",
+        text: `Brasa do Bairro cancelou o pedido ${accepted.number}: Acabou um item`,
+      }),
+    ]);
+    // The customer's own cancel keeps no reason and creates no notice.
+    const own = moveOrder(placed(), "cancelado", "cliente", at("20:06"))!;
+    expect(cancelledByStore(own)).toBe(false);
+    expect(noticesFor(own, "Brasa do Bairro")).toEqual([]);
+    expect(cancelReasons).toEqual([
+      "Acabou um item",
+      "Cliente não atendeu",
+      "Endereço não encontrado",
+      "Outro motivo",
+    ]);
   });
 
   it("keeps the refusal reason", () => {

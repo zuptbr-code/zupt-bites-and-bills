@@ -40,6 +40,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 30    | Avaliações                          | feita e publicada em 20/12/2026 |
 | 31    | Revisão final 4                     | feita e publicada em 20/12/2026 |
 | 32    | Rache a conta: calculadora          | feita e publicada em 20/12/2026 |
+| 33    | Cancelar depois de aceito           | feita e publicada em 20/12/2026 |
 
 ---
 
@@ -623,6 +624,19 @@ Antes, ler a seção 16 da fonte da verdade (que manda a partir da Etapa 32), a 
 3. Faça o pedido. No Painel da loja, o pedido cobra o total, sem "Já pago no Pix". A comanda também.
 4. No Financeiro da loja, "Recebido por forma de pagamento" mostra só Pix, Cartão e Dinheiro.
 
+## Etapa 33 — Cancelar depois de aceito
+
+Antes, ler a seção 16.7 da fonte da verdade (versão 6.1). O dono aprovou este segundo ajuste da análise geral ("vamos fazer [...] a próxima correção").
+
+- [x] 33.1 Pedido (loja): botão **Cancelar pedido** em Aceito, Preparando, Pronto para retirar, Saiu para entrega e Chegou; janela "Cancelar o pedido?" com os quatro motivos (o "Outro motivo" com texto), Confirmar (só com motivo) e Voltar; depois, "Cancelado pela loja: [motivo]"
+- [x] 33.2 Acompanhar pedido (cliente): "[Loja] cancelou o seu pedido." e o quadro "Motivo"; aviso "Pedido cancelado" com o motivo
+- [x] 33.3 Pedido (Painel da Zupt): "Cancelado pela loja. Motivo: [motivo]"
+- [x] 33.4 App do entregador: o pedido sai de Para pegar e de Comigo; a tela da entrega mostra "A loja cancelou este pedido."
+- [x] 33.5 O cliente continua sem cancelar depois do aceite, e o entregador nunca cancela; o pedido cancelado não entra em vendas, comissão nem ganhos
+- [x] Testes e build passando; telas conferidas no celular (360 px) e no computador (1366 px)
+
+**Como testar:** no Painel da loja, abra um pedido aceito e toque em **Cancelar pedido**. Escolha o motivo e confirme. No app do cliente, o pedido mostra o motivo; no app do entregador, ele some das entregas.
+
 ## Não pode quebrar (conferido em toda etapa)
 
 Conferido por último na Etapa 7, em 19/12/2026.
@@ -1134,3 +1148,8 @@ Toda a lista acima, desde o começo, foi conferida de novo na Etapa 31 (revisão
   - os pedidos guardados antes (de exemplo e do aparelho) também passam a ser cobrados e somados pelo total;
   - regras em `src/lib` (`cart.ts`, `orders.ts`, `print.ts` e `finance.ts`), com testes; 326 testes automáticos passando e build passando; conferência no navegador: os roteiros da conta rachada (40 de 40, com a loja e o Painel da Zupt cobrando o total), do Financeiro do dono (61 de 61), do Painel da loja (166 de 166), do Financeiro da loja (84 de 84) e da impressora (109 de 109), atualizados para a regra nova, e as telas da conta rachada em 360 e 320 px (11 de 11).
 - Decisões da Etapa 32 (dentro do que a seção 16 manda): o "Marcar como pago" continua na janela do Pix, só para a pessoa lembrar quem já pagou para ela; na tela Rachar a conta, a sua linha ficou sem o "Na entrega", como no Resumo, para não parecer que você paga só a sua parte (anotado em 16.2); o n8n entrou na seção 11 (fora do escopo), como o dono decidiu.
+- 20/12/2026 — Etapa 33 (versão 6.1, segundo ajuste da análise geral) feita na branch `etapa-33` e publicada na `main`:
+  - a loja pode cancelar o pedido depois de aceitar (de Aceito até Chegou), sempre com motivo: "Acabou um item", "Cliente não atendeu", "Endereço não encontrado" ou "Outro motivo" (com texto);
+  - o cliente vê "[Loja] cancelou o seu pedido." com o motivo e recebe o aviso "Pedido cancelado"; o Painel da Zupt mostra o motivo; no app do entregador, o pedido sai de Para pegar e de Comigo, e a tela da entrega diz "A loja cancelou este pedido.";
+  - o pedido cancelado continua fora das vendas, da comissão e dos ganhos (só os entregues contam);
+  - regras em `src/lib` (`orders.ts` e `courier.ts`), com testes; testes automáticos e build passando; conferência no navegador: roteiro novo da Etapa 33 (53 de 53, em 360 e 1366 px) e 19 roteiros antigos da loja, do cliente, do Painel da Zupt e do entregador rodados de novo, todos passando (no celular, a barra de baixo do Pedido da loja agora tem dois botões, a etapa e o Cancelar pedido, como já acontecia com o Recusar; nada fica escondido atrás dela).

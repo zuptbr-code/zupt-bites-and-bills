@@ -131,6 +131,11 @@ export type Order = {
    */
   courierCents?: number;
   refusalReason: string | null;
+  /**
+   * Why the store cancelled the order after accepting it (Etapa 33, seção 16.7). Missing when
+   * the customer cancelled it before the store accepted.
+   */
+  cancelReason?: string;
   /** The customer's avaliação of the store. */
   rating: Rating | null;
   /** The avaliações of the courier and the courier's of the store (Etapa 30). */
@@ -174,10 +179,21 @@ const moves: { from: OrderStatus; to: OrderStatus; by: Actor }[] = [
   { from: "saiu", to: "chegou", by: "entregador" },
   { from: "chegou", to: "entregue", by: "loja" },
   { from: "chegou", to: "entregue", by: "entregador" },
+  // Etapa 33: after accepting, only the store cancels, always with a reason.
+  { from: "aceito", to: "cancelado", by: "loja" },
+  { from: "preparando", to: "cancelado", by: "loja" },
+  { from: "pronto", to: "cancelado", by: "loja" },
+  { from: "saiu", to: "cancelado", by: "loja" },
+  { from: "chegou", to: "cancelado", by: "loja" },
 ];
 
 export function canMove(from: OrderStatus, to: OrderStatus, by: Actor) {
   return moves.some((move) => move.from === from && move.to === to && move.by === by);
+}
+
+/** Cancelar pedido (Etapa 33): the store can cancel it in this step. */
+export function storeCanCancel(status: OrderStatus) {
+  return canMove(status, "cancelado", "loja");
 }
 
 /** What the store can do next with an order in this step. */
@@ -286,7 +302,8 @@ export function chargeAtDelivery(order: Order) {
 
 /**
  * Moves an order one step, or returns null when the move is not allowed.
- * Saiu para entrega needs a courier, Recusado a reason, and Entregue the right code.
+ * Saiu para entrega needs a courier, Recusado a reason, Cancelado by the store a reason
+ * (Etapa 33), and Entregue the right code.
  */
 export function moveOrder(
   order: Order,
@@ -306,6 +323,8 @@ export function moveOrder(
   if (!canMove(order.status, to, by)) return null;
   if (to === "saiu" && !extra.courier) return null;
   if (to === "recusado" && !extra.reason?.trim()) return null;
+  const storeCancels = to === "cancelado" && by === "loja";
+  if (storeCancels && !extra.reason?.trim()) return null;
   if (to === "entregue" && extra.code !== order.deliveryCode) return null;
   const time = clockTime(now);
   return {
@@ -315,6 +334,7 @@ export function moveOrder(
     arrival: to === "aceito" ? addMinutes(time, extra.minutes ?? 0) : order.arrival,
     courier: to === "saiu" ? (extra.courier ?? null) : order.courier,
     refusalReason: to === "recusado" ? (extra.reason?.trim() ?? null) : order.refusalReason,
+    ...(storeCancels && extra.reason ? { cancelReason: extra.reason.trim() } : {}),
     ...(to === "pronto" ? { called: extra.called ?? "ninguem" } : {}),
     ...(to === "saiu" && by === "entregador" ? { picked: true as const } : {}),
     ...(to === "saiu" ? { courierCents: extra.courierCents ?? order.deliveryCents } : {}),
@@ -396,6 +416,16 @@ export function noticesFor(order: Order, storeName: string): Notice[] {
       ];
     case "recusado":
       return [one("Pedido recusado", order.refusalReason ?? `Pedido ${order.number}`)];
+    case "cancelado":
+      // Only the store's cancel (Etapa 33) tells the customer: he cancelled the other himself.
+      return order.cancelReason
+        ? [
+            one(
+              "Pedido cancelado",
+              `${storeName} cancelou o pedido ${order.number}: ${order.cancelReason}`,
+            ),
+          ]
+        : [];
     default:
       return [];
   }
@@ -461,6 +491,19 @@ export function ordersInTab(
 export function newOrdersCount(orders: Order[], storeSlug: string) {
   return orders.filter((order) => order.storeSlug === storeSlug && order.status === "aguardando")
     .length;
+}
+
+/** Why a store can cancel an order after accepting it (Etapa 33). "Outro motivo" needs text. */
+export const cancelReasons = [
+  "Acabou um item",
+  "Cliente não atendeu",
+  "Endereço não encontrado",
+  "Outro motivo",
+] as const;
+
+/** Who cancelled: the store, with its reason (Etapa 33), or the customer before acceptance. */
+export function cancelledByStore(order: Pick<Order, "status" | "cancelReason">) {
+  return order.status === "cancelado" && typeof order.cancelReason === "string";
 }
 
 /** Why a store can refuse an order. "Outro motivo" needs a written reason. */

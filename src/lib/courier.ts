@@ -6,7 +6,14 @@ import { changeCents, formatBRL, paymentLabel } from "./cart";
 import { couriersOf, getStore, type Catalog } from "./catalog";
 import { addDays, dateLabel, dayKey } from "./dates";
 import { periodRange, periods } from "./finance";
-import { calledOf, chargeAtDelivery, moveOrder, type Courier, type Order } from "./orders";
+import {
+  calledOf,
+  cancelledByStore,
+  chargeAtDelivery,
+  moveOrder,
+  type Courier,
+  type Order,
+} from "./orders";
 import type { Store } from "./sample-data";
 import { checkEmail, checkProfile, cleanProfile, phoneDigits, type Profile } from "./validation";
 
@@ -376,6 +383,15 @@ export function linksAfterStoreSave(state: Couriers, slug: string, list: Courier
 // --- Pronto para retirar, Entregas e o aviso (Etapa 27) -----------------------------------
 
 export const TAKEN_BY_OTHER = "Outro entregador já pegou este pedido.";
+
+/** Etapa 33: the store cancelled an order the courier took or was called for. */
+export const CANCELLED_BY_STORE = "A loja cancelou este pedido.";
+
+export function cancelledForHim(order: Order, account: CourierAccount) {
+  if (!cancelledByStore(order)) return false;
+  if (order.courier && samePhone(order.courier.phone, account.phone)) return true;
+  return wasCalled(order, account);
+}
 
 function isLinked(state: Couriers, catalog: Catalog, slug: string, phone: string) {
   return inList(catalog, slug, phone) && linkOf(state, slug, phone)?.state === "vinculado";

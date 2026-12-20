@@ -11,6 +11,7 @@ import {
   type Catalog,
 } from "@/lib/catalog";
 import {
+  CANCELLED_BY_STORE,
   COURIER_PHONE_TAKEN,
   NO_COURIER_ACCOUNT,
   TAKEN_BY_OTHER,
@@ -35,6 +36,7 @@ import {
   withMe,
   approveRequest,
   cancelRequest,
+  cancelledForHim,
   catalogWithSampleCourier,
   courierAccountErrors,
   courierAccountOf,
@@ -400,6 +402,29 @@ describe("Entregas e Peguei o pedido (Etapa 27, seção 15.8)", () => {
       order("1063", { status: "entregue", courier: sampleCourier }),
     ];
     expect(withMe(orders, rafael()).map((o) => o.number)).toEqual(["1060", "1061"]);
+  });
+
+  it("a loja cancelou: some de Para pegar e Comigo e a entrega avisa (Etapa 33)", () => {
+    const mine = moveOrder(
+      order("1080", { status: "saiu", courier: sampleCourier }),
+      "cancelado",
+      "loja",
+      now,
+      {
+        reason: "Cliente não atendeu",
+      },
+    )!;
+    const called = moveOrder(order("1081"), "cancelado", "loja", now, {
+      reason: "Acabou um item",
+    })!;
+    expect(withMe([mine], rafael())).toEqual([]);
+    expect(toPickUp(signedIn, sampleCatalog, [called], rafael())).toEqual([]);
+    expect(cancelledForHim(mine, rafael())).toBe(true);
+    expect(cancelledForHim(called, rafael())).toBe(true);
+    expect(cancelledForHim({ ...called, called: julia }, rafael())).toBe(false);
+    // The customer cancelled before the store accepted: no courier saw it.
+    expect(cancelledForHim({ ...order("1082"), status: "cancelado" }, rafael())).toBe(false);
+    expect(CANCELLED_BY_STORE).toBe("A loja cancelou este pedido.");
   });
 
   it("Peguei o pedido: quem pega primeiro leva", () => {
