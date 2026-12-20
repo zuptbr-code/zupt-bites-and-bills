@@ -11,7 +11,7 @@ Acompanhe o andamento em [`docs/checklist.md`](checklist.md).
 
 **A partir da Etapa 26 (versão 5)**, a linha da etapa e a tabela "O que consultar" estão na seção 15.9, e a seção 15 manda onde muda alguma coisa das seções 1 a 14 (a lista está em 15.11).
 
-**A partir da Etapa 32 (versão 6)**, a linha da etapa e a tabela "O que consultar" estão na seção 16.4 (a da Etapa 33, em 16.7, a da Etapa 34, em 16.8, a da Etapa 35, em 16.9, a da Etapa 36, em 16.10, a da Etapa 37, em 16.11, e a da Etapa 38, em 16.12), e a seção 16 manda onde muda alguma coisa das seções 1 a 15 (a lista está em 16.6).
+**A partir da Etapa 32 (versão 6)**, a linha da etapa e a tabela "O que consultar" estão na seção 16.4 (a da Etapa 33, em 16.7, a da Etapa 34, em 16.8, a da Etapa 35, em 16.9, a da Etapa 36, em 16.10, a da Etapa 37, em 16.11, a da Etapa 38, em 16.12, e a da Etapa 39, em 16.13), e a seção 16 manda onde muda alguma coisa das seções 1 a 15 (a lista está em 16.6).
 
 ---
 
@@ -258,6 +258,7 @@ A coluna **Etapa** só aparece quando o botão é novo ou muda; sem etapa, o bot
 | Uma loja da lista                 | Abre a loja                                                                                                                                             |       |
 | Um item da lista (na busca)       | Abre o item                                                                                                                                             |       |
 | Barra inferior                    | Início / Buscar / Pedidos / Perfil                                                                                                                      |       |
+| Faixa da busca (ao rolar)         | Aparece presa no topo quando o campo de busca sai da tela; tocar na busca volta ao topo, pronto para digitar; Filtros abre Buscar (seção 16.13)         | 39    |
 | Conta excluída                    | Os pedidos de uma conta excluída não contam para "Seu último pedido"                                                                                    | 14    |
 
 ### Tela 2 — Buscar
@@ -1066,6 +1067,7 @@ Qualquer ideia que surgir durante as etapas é anotada aqui e só vira trabalho 
 | 6.4    | 20/12/2026 | Etapa 36, na seção 16.10: a loja abre e fecha sozinha pelo horário que cadastrou; o botão Aberta / Fechada vale até a próxima mudança do horário                                                                                                                                                                                                          | Dono ("Pode fazer a próxima", 20/12/2026)                 |
 | 6.5    | 20/12/2026 | Etapa 37, na seção 16.11: em Procurar loja, a loja que já convidou o entregador mostra "Esta loja já te convidou" com Ver convite, no lugar de Pedir para entregar                                                                                                                                                                                        | Dono ("Sim pode fazer", 20/12/2026)                       |
 | 6.6    | 20/12/2026 | Etapa 38, na seção 16.12: três textos do plano acertados para dizer o que o app já faz ("Voltar para os pedidos", "Adicionar endereço" e o Baixar planilha dos Lançamentos)                                                                                                                                                                               | Dono ("Pode fazer a próxima", 20/12/2026)                 |
+| 6.7    | 20/12/2026 | Etapa 39, na seção 16.13: no Início do app do cliente, ao rolar, uma faixa fina com a busca e os Filtros fica presa no topo                                                                                                                                                                                                                               | Dono ("Sim poderia melhorar ela agora?", 20/12/2026)      |
 
 ---
 
@@ -2239,3 +2241,23 @@ O sétimo e último ajuste da análise geral (seção 4.1, item 7; seção 2, it
 | 38    | Três textos do plano | Só este plano; o app continua como está | 7, 11, 12, 53 | —      | —      |
 
 **Conferência:** os textos novos batem com o que as telas mostram (busca no código e no navegador); testes e build continuam passando.
+
+### 16.13 Etapa 39 — faixa da busca no Início (aprovada em 20/12/2026)
+
+Pedido do dono, ao ver que o Início rola inteiro, com o cabeçalho junto: "Sim poderia melhorar ela agora?".
+
+**Decisão:** o Início continua rolando, com o cabeçalho verde subindo junto (a lista de lojas pode ser comprida). Quando o campo de busca sai da tela, aparece no topo uma **faixa fina**, verde como o cabeçalho, com a busca e os Filtros, para buscar sem voltar lá em cima. O cabeçalho, as cores e a barra de baixo não mudam.
+
+**Telas:**
+
+| Tela       | O que muda                                                                                                                                                                                                                                                                                                |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 — Início | Ao rolar, a faixa da busca fica presa no topo (fundo `brand`, na largura da coluna do app). Tocar na busca da faixa volta ao topo com o campo de busca pronto para digitar (a faixa some); a faixa mostra o que já foi digitado. Filtros abre Buscar, como o do cabeçalho. Voltando ao topo, a faixa some |
+
+**Etapa 39:**
+
+| Etapa | Nome           | O que entrega                     | Telas | Regras | Fluxos |
+| ----- | -------------- | --------------------------------- | ----- | ------ | ------ |
+| 39    | Faixa da busca | A faixa na tela 1; só a tela muda | 1     | —      | F1     |
+
+**Testes:** no navegador, em 360, 320 e 1366 px: sem faixa no topo da tela; ao rolar, a faixa aparece presa no topo e fina, na largura da coluna, com Filtros; a barra de baixo continua; tocar na faixa volta ao topo com o campo pronto para digitar; Filtros abre Buscar; sem rolagem para o lado.

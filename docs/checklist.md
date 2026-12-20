@@ -46,6 +46,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 36    | Abrir e fechar pelo horário         | feita e publicada em 20/12/2026 |
 | 37    | Loja que já convidou                | feita e publicada em 20/12/2026 |
 | 38    | Três textos do plano                | feita e publicada em 20/12/2026 |
+| 39    | Faixa da busca no Início            | feita e publicada em 20/12/2026 |
 
 ---
 
@@ -701,6 +702,17 @@ Antes, ler a seção 16.12 da fonte da verdade (versão 6.6). O dono aprovou est
 
 **Como testar:** nada muda nas telas. Em Meus endereços, o botão é "Adicionar endereço"; em Lançamentos, num mês sem lançamentos, o Baixar planilha não aparece.
 
+## Etapa 39 — Faixa da busca no Início
+
+Antes, ler a seção 16.13 da fonte da verdade (versão 6.7). O dono pediu ("Sim poderia melhorar ela agora?").
+
+- [x] 39.1 No topo do Início, nada muda; ao rolar, aparece presa no topo uma faixa fina e verde com a busca e os Filtros
+- [x] 39.2 Tocar na busca da faixa volta ao topo, com o campo de busca pronto para digitar; Filtros abre Buscar
+- [x] 39.3 O cabeçalho, as cores e a barra de baixo continuam iguais
+- [x] Testes e build passando; tela conferida no celular (360 e 320 px) e no computador (1366 px)
+
+**Como testar:** no Início, role a tela para baixo. A faixa com a busca aparece no topo; toque nela para buscar.
+
 ## Não pode quebrar (conferido em toda etapa)
 
 Conferido por último na Etapa 7, em 19/12/2026.
@@ -1239,3 +1251,6 @@ Toda a lista acima, desde o começo, foi conferida de novo na Etapa 31 (revisão
   - o plano passou a dizer o que o app já mostra: "Voltar para os pedidos" (telas 11 e 12), "Adicionar endereço" (tela 7) e o Baixar planilha dos Lançamentos (os lançamentos da tabela; não aparece com a lista vazia); o app não mudou;
   - testes automáticos e build passando; conferência no navegador: roteiro novo da Etapa 38 (15 de 15: o botão Adicionar endereço abrindo Novo endereço e o Baixar planilha em 4 meses e 3 filtros).
 - Com a Etapa 38, os 7 ajustes da análise geral estão feitos. Continuam opcionais, só se o dono pedir: opções do item e taxa de entrega por bairro (análise geral, seção 4.2). O banco de dados só começa quando o dono der a ordem.
+- 20/12/2026 — Etapa 39 (versão 6.7, pedido do dono) feita na branch `etapa-39` e publicada na `main`:
+  - no Início do app do cliente, ao rolar, uma faixa fina e verde com a busca e os Filtros fica presa no topo; tocar nela volta ao topo, pronto para digitar; o cabeçalho e a barra de baixo não mudaram;
+  - só a tela `src/routes/index.tsx` mudou (nenhuma regra nova); testes automáticos e build passando; conferência no navegador: roteiro novo da Etapa 39 (42 de 42, em 360, 320 e 1366 px) e os roteiros antigos que usam o Início rodados de novo (107, 124, 40 e 161), todos passando.

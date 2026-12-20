@@ -1,6 +1,6 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Bell, ChevronDown, MapPin, Search, SlidersHorizontal } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 
 import { useApp } from "@/components/AppProvider";
@@ -49,6 +49,25 @@ function Index() {
     ? (lastOrder.cardPhoto ?? getItem(lastOrder.lines[0]?.itemId ?? "")?.photo)
     : undefined;
   const [text, setText] = useState(q ?? "");
+  const searchBox = useRef<HTMLDivElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const [pinned, setPinned] = useState(false);
+
+  // A faixa da busca (Etapa 39): aparece no topo quando o campo de busca sai da tela.
+  useEffect(() => {
+    const box = searchBox.current;
+    if (!box || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) =>
+      setPinned(entry ? !entry.isIntersecting : false),
+    );
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, []);
+
+  const backToSearch = () => {
+    window.scrollTo({ top: 0 });
+    searchInput.current?.focus();
+  };
 
   const category = categories.find((item) => item.id === categoria);
   const term = plain(text.trim());
@@ -124,9 +143,13 @@ function Index() {
 
           <h1 className="mt-2 text-[29px] leading-tight font-bold">O que vai ser hoje?</h1>
 
-          <div className="mt-4 flex h-[54px] items-center gap-3 rounded-full bg-card pr-[5px] pl-5 text-foreground">
+          <div
+            ref={searchBox}
+            className="mt-4 flex h-[54px] items-center gap-3 rounded-full bg-card pr-[5px] pl-5 text-foreground"
+          >
             <Search className="size-5 shrink-0" strokeWidth={2} />
             <input
+              ref={searchInput}
               type="text"
               inputMode="search"
               enterKeyHint="search"
@@ -146,6 +169,30 @@ function Index() {
           </div>
         </div>
       </header>
+
+      {pinned && (
+        <div className="fixed top-0 left-1/2 z-20 w-full max-w-[480px] -translate-x-1/2 animate-in bg-brand px-5 pt-[max(0.625rem,env(safe-area-inset-top))] pb-2.5 shadow-md duration-200 slide-in-from-top">
+          <div className="flex h-12 items-center gap-3 rounded-full bg-card pr-1 pl-4 text-foreground">
+            <button
+              type="button"
+              onClick={backToSearch}
+              className="flex h-full min-w-0 flex-1 items-center gap-3 text-left text-base"
+            >
+              <Search className="size-5 shrink-0" strokeWidth={2} />
+              <span className={`min-w-0 truncate ${text ? "" : "text-muted-foreground"}`}>
+                {text || "Buscar prato ou loja"}
+              </span>
+            </button>
+            <Link
+              to="/buscar"
+              aria-label="Filtros"
+              className="flex size-10 shrink-0 items-center justify-center rounded-full bg-tint-mint text-brand"
+            >
+              <SlidersHorizontal className="size-5" strokeWidth={2} />
+            </Link>
+          </div>
+        </div>
+      )}
 
       <main className="px-5">
         <nav aria-label="Categorias" className="mt-5 grid grid-cols-4 gap-2">
