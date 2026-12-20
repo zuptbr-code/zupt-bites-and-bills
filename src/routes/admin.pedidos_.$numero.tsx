@@ -35,7 +35,14 @@ import { formatBRL, formatFee, paymentLabel } from "@/lib/cart";
 import { getItem, getStore } from "@/lib/catalog";
 import { messagesOf } from "@/lib/chat";
 import { pageHead } from "@/lib/head";
-import { calledLabel, cancelledByStore, pickedLabel, statusName, type Order } from "@/lib/orders";
+import {
+  calledLabel,
+  cancelledByStore,
+  deliveredWithoutCode,
+  pickedLabel,
+  statusName,
+  type Order,
+} from "@/lib/orders";
 import { AddressLines } from "@/components/AddressLines";
 import { ZUPT_PERCENT } from "@/lib/sales";
 import { raterName, ratingEntries } from "@/lib/ratings";
@@ -136,6 +143,9 @@ function AdminOrder({ numero }: { numero: string }) {
               <p className="mt-1 text-base">Feito em {order.date}</p>
             )}
             {order.refusalReason && <p className="mt-2 text-base">Motivo: {order.refusalReason}</p>}
+            {deliveredWithoutCode(order) && (
+              <p className="mt-2 text-base">Entregue sem código. Motivo: {order.noCodeReason}</p>
+            )}
             {cancelledByStore(order) && (
               <p className="mt-2 text-base">Cancelado pela loja. Motivo: {order.cancelReason}</p>
             )}

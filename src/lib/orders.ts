@@ -136,6 +136,8 @@ export type Order = {
    * the customer cancelled it before the store accepted.
    */
   cancelReason?: string;
+  /** Etapa 34: the store confirmed the delivery without the code, and why. */
+  noCodeReason?: string;
   /** The customer's avaliação of the store. */
   rating: Rating | null;
   /** The avaliações of the courier and the courier's of the store (Etapa 30). */
@@ -303,7 +305,7 @@ export function chargeAtDelivery(order: Order) {
 /**
  * Moves an order one step, or returns null when the move is not allowed.
  * Saiu para entrega needs a courier, Recusado a reason, Cancelado by the store a reason
- * (Etapa 33), and Entregue the right code.
+ * (Etapa 33), and Entregue the right code (or, only by the store, a reason: Etapa 34).
  */
 export function moveOrder(
   order: Order,
@@ -315,6 +317,8 @@ export function moveOrder(
     courier?: Courier;
     reason?: string;
     code?: string;
+    /** Etapa 34: the store confirms the delivery without the code, with this reason. */
+    noCodeReason?: string;
     called?: Called;
     /** The value of the delivery for the courier (Etapa 29); the fee when it is not given. */
     courierCents?: number;
@@ -325,7 +329,8 @@ export function moveOrder(
   if (to === "recusado" && !extra.reason?.trim()) return null;
   const storeCancels = to === "cancelado" && by === "loja";
   if (storeCancels && !extra.reason?.trim()) return null;
-  if (to === "entregue" && extra.code !== order.deliveryCode) return null;
+  const noCode = to === "entregue" && by === "loja" ? extra.noCodeReason?.trim() : undefined;
+  if (to === "entregue" && !noCode && extra.code !== order.deliveryCode) return null;
   const time = clockTime(now);
   return {
     ...order,
@@ -335,6 +340,7 @@ export function moveOrder(
     courier: to === "saiu" ? (extra.courier ?? null) : order.courier,
     refusalReason: to === "recusado" ? (extra.reason?.trim() ?? null) : order.refusalReason,
     ...(storeCancels && extra.reason ? { cancelReason: extra.reason.trim() } : {}),
+    ...(noCode ? { noCodeReason: noCode } : {}),
     ...(to === "pronto" ? { called: extra.called ?? "ninguem" } : {}),
     ...(to === "saiu" && by === "entregador" ? { picked: true as const } : {}),
     ...(to === "saiu" ? { courierCents: extra.courierCents ?? order.deliveryCents } : {}),
@@ -504,6 +510,18 @@ export const cancelReasons = [
 /** Who cancelled: the store, with its reason (Etapa 33), or the customer before acceptance. */
 export function cancelledByStore(order: Pick<Order, "status" | "cancelReason">) {
   return order.status === "cancelado" && typeof order.cancelReason === "string";
+}
+
+/** Etapa 34: why the store confirms the delivery without the code. */
+export const noCodeReasons = [
+  "Cliente sem o celular",
+  "Outra pessoa recebeu",
+  "Outro motivo",
+] as const;
+
+/** Etapa 34: delivered, and the store confirmed it without the code. */
+export function deliveredWithoutCode(order: Pick<Order, "status" | "noCodeReason">) {
+  return order.status === "entregue" && typeof order.noCodeReason === "string";
 }
 
 /** Why a store can refuse an order. "Outro motivo" needs a written reason. */

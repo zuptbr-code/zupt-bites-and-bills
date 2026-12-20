@@ -41,6 +41,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 31    | Revisão final 4                     | feita e publicada em 20/12/2026 |
 | 32    | Rache a conta: calculadora          | feita e publicada em 20/12/2026 |
 | 33    | Cancelar depois de aceito           | feita e publicada em 20/12/2026 |
+| 34    | Confirmar sem código                | feita e publicada em 20/12/2026 |
 
 ---
 
@@ -637,6 +638,18 @@ Antes, ler a seção 16.7 da fonte da verdade (versão 6.1). O dono aprovou este
 
 **Como testar:** no Painel da loja, abra um pedido aceito e toque em **Cancelar pedido**. Escolha o motivo e confirme. No app do cliente, o pedido mostra o motivo; no app do entregador, ele some das entregas.
 
+## Etapa 34 — Confirmar sem código
+
+Antes, ler a seção 16.8 da fonte da verdade (versão 6.2). O dono aprovou este terceiro ajuste da análise geral ("Pode fazer a próxima").
+
+- [x] 34.1 Pedido (loja): na janela "Código de entrega", o botão **Confirmar sem código** embaixo de Confirmar e Voltar; a janela "Confirmar sem código?" com os três motivos (o "Outro motivo" com texto), Confirmar (só com motivo) e Voltar (volta para o código); depois, "Entregue às [hora], sem código: [motivo]"
+- [x] 34.2 Pedido (Painel da Zupt): "Entregue sem código. Motivo: [motivo]"
+- [x] 34.3 O entregador e o cliente nunca confirmam sem o código; sem motivo, continua pedindo o código certo
+- [x] 34.4 A entrega sem código conta nas vendas, na comissão e nos ganhos, e o cliente recebe os mesmos avisos
+- [x] Testes e build passando; telas conferidas no celular (360 e 320 px) e no computador (1366 px)
+
+**Como testar:** no Painel da loja, abra um pedido em Chegou e toque em **Confirmar entrega** → **Confirmar sem código**. Escolha o motivo e confirme. No Painel da Zupt, o pedido mostra o motivo.
+
 ## Não pode quebrar (conferido em toda etapa)
 
 Conferido por último na Etapa 7, em 19/12/2026.
@@ -1153,3 +1166,8 @@ Toda a lista acima, desde o começo, foi conferida de novo na Etapa 31 (revisão
   - o cliente vê "[Loja] cancelou o seu pedido." com o motivo e recebe o aviso "Pedido cancelado"; o Painel da Zupt mostra o motivo; no app do entregador, o pedido sai de Para pegar e de Comigo, e a tela da entrega diz "A loja cancelou este pedido.";
   - o pedido cancelado continua fora das vendas, da comissão e dos ganhos (só os entregues contam);
   - regras em `src/lib` (`orders.ts` e `courier.ts`), com testes; testes automáticos e build passando; conferência no navegador: roteiro novo da Etapa 33 (53 de 53, em 360 e 1366 px) e 19 roteiros antigos da loja, do cliente, do Painel da Zupt e do entregador rodados de novo, todos passando (no celular, a barra de baixo do Pedido da loja agora tem dois botões, a etapa e o Cancelar pedido, como já acontecia com o Recusar; nada fica escondido atrás dela).
+- 20/12/2026 — Etapa 34 (versão 6.2, terceiro ajuste da análise geral) feita na branch `etapa-34` e publicada na `main`:
+  - quando o cliente está sem o código, a loja pode confirmar a entrega sem ele, sempre com motivo: "Cliente sem o celular", "Outra pessoa recebeu" ou "Outro motivo" (com texto); o botão fica na janela do código, embaixo de Confirmar e Voltar;
+  - o Pedido da loja mostra "Entregue às [hora], sem código: [motivo]" e o Pedido do Painel da Zupt mostra "Entregue sem código. Motivo: [motivo]"; o entregador continua só com o código;
+  - a entrega sem código conta como as outras nas vendas, na comissão e nos ganhos, e o cliente recebe os mesmos avisos;
+  - regras em `src/lib/orders.ts`, com testes; testes automáticos e build passando; conferência no navegador: roteiro novo da Etapa 34 (50 de 50, em 360, 320 e 1366 px) e os roteiros antigos da loja, do entregador, do Painel da Zupt e da impressora rodados de novo, todos passando.

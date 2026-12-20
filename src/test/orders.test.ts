@@ -11,6 +11,8 @@ import {
   cancelReasons,
   cancelledByStore,
   chargeAtDelivery,
+  deliveredWithoutCode,
+  noCodeReasons,
   isActive,
   lastDelivered,
   moveOrder,
@@ -193,6 +195,51 @@ describe("order steps (fonte da verdade, seção 8)", () => {
       "Acabou um item",
       "Cliente não atendeu",
       "Endereço não encontrado",
+      "Outro motivo",
+    ]);
+  });
+
+  it("lets only the store confirm the delivery without the code, with a reason (Etapa 34)", () => {
+    const arrived = { ...placed(), status: "chegou" as const, courier: rafael };
+    // Without a reason, the right code is still needed.
+    expect(moveOrder(arrived, "entregue", "loja", at("20:33"), { noCodeReason: " " })).toBeNull();
+    expect(moveOrder(arrived, "entregue", "loja", at("20:33"))).toBeNull();
+    // The courier and the customer never confirm without the code.
+    expect(
+      moveOrder(arrived, "entregue", "entregador", at("20:33"), {
+        noCodeReason: "Cliente sem o celular",
+      }),
+    ).toBeNull();
+    expect(
+      moveOrder(arrived, "entregue", "cliente", at("20:33"), {
+        noCodeReason: "Cliente sem o celular",
+      }),
+    ).toBeNull();
+    // Only from Chegou.
+    expect(
+      moveOrder({ ...arrived, status: "saiu" }, "entregue", "loja", at("20:33"), {
+        noCodeReason: "Cliente sem o celular",
+      }),
+    ).toBeNull();
+    const done = moveOrder(arrived, "entregue", "loja", at("20:33"), {
+      noCodeReason: " Outra pessoa recebeu ",
+    });
+    expect(done?.status).toBe("entregue");
+    expect(done?.noCodeReason).toBe("Outra pessoa recebeu");
+    expect(done && deliveredWithoutCode(done)).toBe(true);
+    // The same notices as a delivery with the code.
+    expect(done && noticesFor(done, "Brasa do Bairro").map((n) => n.title)).toEqual([
+      "Como foi a Brasa do Bairro?",
+      "Pedido entregue",
+    ]);
+    // With the code, nothing is written down.
+    const withCode = moveOrder(arrived, "entregue", "loja", at("20:33"), {
+      code: arrived.deliveryCode,
+    });
+    expect(withCode && deliveredWithoutCode(withCode)).toBe(false);
+    expect(noCodeReasons).toEqual([
+      "Cliente sem o celular",
+      "Outra pessoa recebeu",
       "Outro motivo",
     ]);
   });

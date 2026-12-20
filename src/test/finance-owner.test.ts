@@ -46,6 +46,19 @@ describe("pedido cancelado pela loja (Etapa 33)", () => {
   });
 });
 
+describe("entrega confirmada sem o código (Etapa 34)", () => {
+  it("conta nas vendas, na comissão e nos ganhos como as outras", () => {
+    const arrived = make({ number: "2003", status: "chegou" });
+    const done = moveOrder(arrived, "entregue", "loja", now, {
+      noCodeReason: "Cliente sem o celular",
+    })!;
+    const numbers = financeNumbers([done]);
+    expect(numbers.delivered).toBe(1);
+    expect(numbers.zuptCents).toBe(orderCommission(done));
+    expect(deliveriesOf([done], done.courier!.phone)).toHaveLength(1);
+  });
+});
+
 describe("períodos do Financeiro (tela 50)", () => {
   it("sem Tudo e com Escolher datas", () => {
     expect(financePeriods.map((one) => one.name)).toEqual([

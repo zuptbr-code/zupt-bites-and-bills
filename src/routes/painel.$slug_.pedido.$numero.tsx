@@ -37,6 +37,8 @@ import {
   cancelReasons,
   cancelledByStore,
   chargeAtDelivery,
+  deliveredWithoutCode,
+  noCodeReasons,
   pickedLabel,
   refusalReasons,
   statusName,
@@ -96,7 +98,7 @@ function StoreOrderPage() {
   const unseen = unseenMessages(numero, "loja");
   const couriers = couriersOf(slug, catalog);
   const [dialog, setDialog] = useState<
-    "recusar" | "cancelar" | "chamar" | "saiu" | "entregue" | "ligar" | null
+    "recusar" | "cancelar" | "chamar" | "saiu" | "entregue" | "semcodigo" | "ligar" | null
   >(null);
   // Chamar quem? (Etapa 27): "todos" or the phone of one courier.
   const [callChoice, setCallChoice] = useState("todos");
@@ -127,9 +129,11 @@ function StoreOrderPage() {
       : null;
   const finalText: Partial<Record<OrderStatus, string>> = {
     // The example orders only keep the day they were delivered.
-    entregue: order.times.entregue
-      ? `Entregue às ${order.times.entregue}.`
-      : `Entregue em ${order.date}.`,
+    entregue: deliveredWithoutCode(order)
+      ? `Entregue às ${order.times.entregue ?? ""}, sem código: ${order.noCodeReason ?? ""}`
+      : order.times.entregue
+        ? `Entregue às ${order.times.entregue}.`
+        : `Entregue em ${order.date}.`,
     recusado: `Recusado: ${order.refusalReason ?? ""}`,
     cancelado: cancelledByStore(order)
       ? `Cancelado pela loja: ${order.cancelReason ?? ""}`
@@ -710,6 +714,82 @@ function StoreOrderPage() {
               Confirmar
             </button>
             <AlertDialogCancel className={appQuietButtonClass}>Voltar</AlertDialogCancel>
+            {/* Etapa 34: only the store confirms without the code, with a reason. */}
+            <button
+              type="button"
+              onClick={() => {
+                setReason(null);
+                setOtherReason("");
+                setDialog("semcodigo");
+              }}
+              className="flex h-11 w-full items-center justify-center text-base font-bold text-secondary-foreground"
+            >
+              Confirmar sem código
+            </button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={dialog === "semcodigo"} onOpenChange={(open) => !open && setDialog(null)}>
+        <AlertDialogContent className={appDialogClass}>
+          <AlertDialogHeader className="space-y-2 text-left">
+            <AlertDialogTitle className="text-[22px] font-bold">
+              Confirmar sem código?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-base text-muted-foreground">
+              Use só quando o cliente estiver sem o código. O motivo fica anotado no pedido.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div role="radiogroup" aria-label="Motivo" className="space-y-2">
+            {noCodeReasons.map((name) => (
+              <button
+                key={name}
+                type="button"
+                role="radio"
+                aria-checked={reason === name}
+                onClick={() => setReason(name)}
+                className="flex h-12 w-full items-center gap-3 text-left text-base font-semibold"
+              >
+                <ChoiceDot chosen={reason === name} />
+                {name}
+              </button>
+            ))}
+            {reason === "Outro motivo" && (
+              <input
+                type="text"
+                aria-label="Escreva o motivo"
+                placeholder="Escreva o motivo"
+                maxLength={120}
+                value={otherReason}
+                onChange={(event) => setOtherReason(event.target.value)}
+                className={`h-12 w-full px-4 ${boxClass}`}
+              />
+            )}
+          </div>
+          <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
+            <button
+              type="button"
+              disabled={!refusal}
+              onClick={() => {
+                if (refusal && moveOrder(numero, "entregue", { noCodeReason: refusal })) {
+                  setDialog(null);
+                }
+              }}
+              className={confirmButton}
+            >
+              Confirmar
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setCode("");
+                setCodeError(false);
+                setDialog("entregue");
+              }}
+              className={`w-full ${appQuietButtonClass}`}
+            >
+              Voltar
+            </button>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

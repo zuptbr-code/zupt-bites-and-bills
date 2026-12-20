@@ -11,7 +11,7 @@ Acompanhe o andamento em [`docs/checklist.md`](checklist.md).
 
 **A partir da Etapa 26 (versão 5)**, a linha da etapa e a tabela "O que consultar" estão na seção 15.9, e a seção 15 manda onde muda alguma coisa das seções 1 a 14 (a lista está em 15.11).
 
-**A partir da Etapa 32 (versão 6)**, a linha da etapa e a tabela "O que consultar" estão na seção 16.4 (a da Etapa 33, em 16.7), e a seção 16 manda onde muda alguma coisa das seções 1 a 15 (a lista está em 16.6).
+**A partir da Etapa 32 (versão 6)**, a linha da etapa e a tabela "O que consultar" estão na seção 16.4 (a da Etapa 33, em 16.7, e a da Etapa 34, em 16.8), e a seção 16 manda onde muda alguma coisa das seções 1 a 15 (a lista está em 16.6).
 
 ---
 
@@ -108,7 +108,7 @@ Nenhuma tela nova ganha um visual próprio: todas são montadas com as peças qu
 | Entregue          | A loja confirmou a entrega com o código                                                                           |
 | Recusado          | A loja não aceitou (sempre com motivo)                                                                            |
 | Cancelado         | O cliente cancelou antes de a loja aceitar, ou a loja cancelou depois de aceitar (sempre com motivo) (versão 6.1) |
-| Código de entrega | 4 números que o cliente diz ao entregador                                                                         |
+| Código de entrega | 4 números que o cliente diz ao entregador; sem ele, só a loja confirma a entrega, com motivo (versão 6.2)         |
 | Conta rachada     | Pedido dividido entre amigos                                                                                      |
 | Aberta / Fechada  | Se a loja está recebendo pedidos                                                                                  |
 | Indisponível      | Item que a loja pausou                                                                                            |
@@ -1061,6 +1061,7 @@ Qualquer ideia que surgir durante as etapas é anotada aqui e só vira trabalho 
 | 5      | 20/12/2026 | Plano das Etapas 26 a 31 (66 telas), na seção 15: app do entregador (quarta área, instalável), etapa Pronto para retirar, entrega na rua com Google Maps ou Waze, várias lojas por entregador, ganhos e pagamentos ao entregador, avaliações da loja e do entregador                                                                                      | Dono ("pode seguir com as recomendações", 20/12/2026)     |
 | 6      | 20/12/2026 | Etapa 32, na seção 16: o Rache a conta vira uma calculadora (os amigos pagam a parte deles para quem fez o pedido, e quem fez o pedido paga o total na entrega); sai o "Já pago no Pix" e o "Pix dos amigos"; o n8n não entra                                                                                                                             | Dono ("Faça o primeiro ajuste então", 20/12/2026)         |
 | 6.1    | 20/12/2026 | Etapa 33, na seção 16.7: a loja pode cancelar o pedido depois de aceitar, sempre com motivo; o cliente vê o motivo; o pedido cancelado não entra em vendas, ganhos nem comissão                                                                                                                                                                           | Dono ("vamos fazer [...] a próxima correção", 20/12/2026) |
+| 6.2    | 20/12/2026 | Etapa 34, na seção 16.8: a loja pode confirmar a entrega sem o código, sempre com motivo; o motivo fica no pedido, e o dono vê no Painel da Zupt                                                                                                                                                                                                          | Dono ("Pode fazer a próxima", 20/12/2026)                 |
 
 ---
 
@@ -2105,3 +2106,31 @@ O segundo ajuste da análise geral (seção 4.1, item 2). O dono aprovou: "vamos
 | 33    | Cancelar depois de aceito | Cancelar pedido na tela 27, com motivo; telas 9, 15, 44 e 59; regras em `src/lib/orders.ts`, com testes | 9, 15, 27, 44, 59 | Mudanças permitidas; Avisos; Financeiro | F2, F20 |
 
 **Testes:** a loja cancela em cada etapa de Aceito a Chegou, só com motivo; o cliente não cancela depois do aceite; o entregador não cancela; o pedido cancelado sai das vendas, da comissão e dos ganhos; o aviso do cliente com o motivo. No navegador: a loja cancela, o cliente vê o motivo e o aviso, o entregador vê "A loja cancelou este pedido.".
+
+### 16.8 Etapa 34 — confirmar a entrega sem o código (aprovada em 20/12/2026)
+
+O terceiro ajuste da análise geral (seção 4.1, item 3). O dono aprovou: "Pode fazer a próxima".
+
+**Decisão:** quando o cliente está sem o código (esqueceu o celular, a bateria acabou, outra pessoa recebeu), a **loja** pode confirmar a entrega sem o código, sempre com o motivo. O entregador continua só com o código: quem não tem o código liga para a loja.
+
+**Telas:**
+
+| Tela                             | O que muda                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 27 — Pedido (lado da loja)       | Na janela "Código de entrega", embaixo de Confirmar e Voltar, o botão **Confirmar sem código**. Ele troca a janela por "Confirmar sem código?" ("Use só quando o cliente estiver sem o código. O motivo fica anotado no pedido.") com os motivos "Cliente sem o celular", "Outra pessoa recebeu" e "Outro motivo" (com texto), Confirmar e Voltar (volta para o código). Depois, a faixa "Entregue às [hora], sem código: [motivo]" |
+| 44 — Pedido (lado do dono)       | No pedido entregue sem código: "Entregue sem código. Motivo: [motivo]"                                                                                                                                                                                                                                                                                                                                                              |
+| 59 — Entrega (app do entregador) | Nada muda: o entregador confirma só com o código                                                                                                                                                                                                                                                                                                                                                                                    |
+
+**Regras:**
+
+- Chegou → Entregue continua pedindo o código certo. A única exceção é a **loja** com motivo: aí não precisa do código. O entregador e o cliente nunca confirmam sem o código.
+- O motivo fica guardado no pedido. O resto é igual a uma entrega com código: entra nas vendas, na comissão e nos ganhos do entregador; o cliente recebe os mesmos avisos ("Pedido entregue" e "Como foi a [loja]?").
+- A comanda continua sem o código de entrega.
+
+**Etapa 34:**
+
+| Etapa | Nome                 | O que entrega                                                                                             | Telas  | Regras                                 | Fluxos  |
+| ----- | -------------------- | --------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------- | ------- |
+| 34    | Confirmar sem código | Confirmar sem código na tela 27, com motivo; motivo na tela 44; regras em `src/lib/orders.ts`, com testes | 27, 44 | Mudanças permitidas; Código de entrega | F2, F20 |
+
+**Testes:** a loja confirma sem código só com motivo e só em Chegou; o entregador e o cliente não confirmam sem o código; sem motivo, continua pedindo o código certo; o pedido entregue sem código conta nas vendas e nos ganhos. No navegador: a loja confirma sem código, a faixa mostra o motivo, o Painel da Zupt mostra o motivo.

@@ -217,7 +217,13 @@ type AppValue = {
   moveOrder: (
     orderNumber: string,
     to: OrderStatus,
-    extra?: { courier?: Courier; reason?: string; code?: string; called?: Called },
+    extra?: {
+      courier?: Courier;
+      reason?: string;
+      code?: string;
+      noCodeReason?: string;
+      called?: Called;
+    },
   ) => boolean;
   /** Chamar de novo (Etapa 27): only while the order is Pronto para retirar. */
   callOrder: (orderNumber: string, called: Called) => boolean;
@@ -1037,7 +1043,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     (
       orderNumber: string,
       to: OrderStatus,
-      extra: { courier?: Courier; reason?: string; code?: string; called?: Called } = {},
+      extra: {
+        courier?: Courier;
+        reason?: string;
+        code?: string;
+        noCodeReason?: string;
+        called?: Called;
+      } = {},
     ) => {
       const moved = updateOrder(orderNumber, (order) =>
         moveOrderRule(order, to, "loja", new Date(), {
