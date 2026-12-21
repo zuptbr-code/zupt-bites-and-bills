@@ -42,10 +42,6 @@ export function setCurrentCatalog(catalog: Catalog) {
   current = catalog;
 }
 
-export function currentCatalog() {
-  return current;
-}
-
 export function getStore(slug: string, catalog: Catalog = current) {
   return catalog.stores.find((store) => store.slug === slug);
 }

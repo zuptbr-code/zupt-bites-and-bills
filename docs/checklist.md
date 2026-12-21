@@ -792,6 +792,18 @@ Antes, ler a seção 16.19 da fonte da verdade (versão 6.13) e a seção 4 da [
 
 **Como testar:** abra um endereço que não existe, como `/painel/nao-existe` ou `/admin/qualquer`, e toque em Voltar ao início: volta para o início da mesma área. No Painel da Zupt, abra uma loja e um pedido e veja o nome na aba do navegador. Na loja Brasa do Bairro do app do cliente, veja "Hoje: 18:00 às 23:30" em qualquer dia.
 
+## Etapa 45 — Limpeza do código
+
+Antes, ler a seção 16.20 da fonte da verdade (versão 6.14) e a seção 5 da [análise antes do banco](analise-pre-banco.md). O dono aprovou ("Pode seguir com a Etapa 45").
+
+- [x] 45.1 Saem as 43 peças de tela prontas sem uso e o ajudante `use-mobile`
+- [x] 45.2 Saem os 34 pacotes sem uso (33 do app e 1 dos testes)
+- [x] 45.3 Saem as 2 funções que ninguém chamava
+- [x] 45.4 Ficam `components.json`, `src/routes/README.md` e os 3 pacotes dos estilos e das rotas
+- [x] Testes e build passando; telas conferidas no celular e no computador
+
+**Como testar:** use o app como sempre: nada muda para quem usa.
+
 ## Não pode quebrar (conferido em toda etapa)
 
 Conferido por último na Etapa 7, em 19/12/2026.
@@ -1383,3 +1395,7 @@ Toda a lista acima, desde o começo, foi conferida de novo na Etapa 44, em 21/12
   - a Brasa do Bairro dos exemplos abre todos os dias (antes, numa segunda, aparecia fechada com o pedido 1042 saindo); o vermelho dos botões Apagar fica como está (cores não mudam);
   - formatação das telas de endereço; três textos do plano; a lista "Não pode quebrar" ganhou os itens das Etapas 32 a 43;
   - 406 testes automáticos e build passando; verificação do código sem erros; no navegador: 143 aberturas de tela sem erro, 1.962 toques (os únicos diferentes da análise são os nomes novos, com o mesmo destino; "Abrir no mapa" só não abre aqui porque a internet do teste bloqueia o Google Maps e o Waze), os 42 passos dos caminhos completos e a acessibilidade (só fica o vermelho do Apagar, como decidido).
+- 21/12/2026 — Etapa 45 (versão 6.14, limpeza do código) feita na branch `etapa-45` e publicada na `main`:
+  - saíram 44 arquivos sem uso (43 peças de tela prontas do modelo do Lovable e o ajudante `use-mobile`), 34 pacotes sem uso e 2 funções que ninguém chamava; nada muda para quem usa o app;
+  - ficaram `components.json`, `src/routes/README.md` e os pacotes dos estilos e das rotas;
+  - 406 testes automáticos e build passando; verificação do código sem erros (os avisos caíram de 12 para 7); no navegador: as 143 aberturas de tela sem erro (o endereço que não existe continua respondendo "não encontrado"), os 42 passos dos caminhos completos e a acessibilidade, iguais aos da Etapa 44.

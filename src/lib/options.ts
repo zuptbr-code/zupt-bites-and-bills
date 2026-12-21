@@ -37,10 +37,6 @@ export function optionsOf(item: WithOptions): OptionGroup[] {
   return item.options ?? [];
 }
 
-export function hasOptions(item: WithOptions) {
-  return optionsOf(item).length > 0;
-}
-
 /**
  * The item has a group the customer must pick (Escolhe 1 or Meio a meio): its "+" on the menu
  * opens the item instead of adding it.

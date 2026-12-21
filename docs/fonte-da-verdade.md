@@ -11,7 +11,7 @@ Acompanhe o andamento em [`docs/checklist.md`](checklist.md).
 
 **A partir da Etapa 26 (versão 5)**, a linha da etapa e a tabela "O que consultar" estão na seção 15.9, e a seção 15 manda onde muda alguma coisa das seções 1 a 14 (a lista está em 15.11).
 
-**A partir da Etapa 32 (versão 6)**, a linha da etapa e a tabela "O que consultar" estão na seção 16.4 (a da Etapa 33, em 16.7, a da Etapa 34, em 16.8, a da Etapa 35, em 16.9, a da Etapa 36, em 16.10, a da Etapa 37, em 16.11, a da Etapa 38, em 16.12, a da Etapa 39, em 16.13, a da Etapa 40, em 16.14, a da Etapa 41, em 16.15, a da Etapa 42, em 16.16, a da Etapa 43, em 16.17, e a da Etapa 44, em 16.19; o plano do pagamento pelo app, para depois do banco, está em 16.18), e a seção 16 manda onde muda alguma coisa das seções 1 a 15 (a lista está em 16.6).
+**A partir da Etapa 32 (versão 6)**, a linha da etapa e a tabela "O que consultar" estão na seção 16.4 (a da Etapa 33, em 16.7, a da Etapa 34, em 16.8, a da Etapa 35, em 16.9, a da Etapa 36, em 16.10, a da Etapa 37, em 16.11, a da Etapa 38, em 16.12, a da Etapa 39, em 16.13, a da Etapa 40, em 16.14, a da Etapa 41, em 16.15, a da Etapa 42, em 16.16, a da Etapa 43, em 16.17, a da Etapa 44, em 16.19, e a da Etapa 45, em 16.20; o plano do pagamento pelo app, para depois do banco, está em 16.18), e a seção 16 manda onde muda alguma coisa das seções 1 a 15 (a lista está em 16.6).
 
 ---
 
@@ -1080,6 +1080,7 @@ Qualquer ideia que surgir durante as etapas é anotada aqui e só vira trabalho 
 | 6.11   | 21/12/2026 | Etapa 43, na seção 16.17: a base do WhatsApp automático, sem enviar nada; a loja escolhe os avisos e o atendimento automático (tela 68), o cliente autoriza no Perfil; o envio começa depois do banco de dados ([docs/whatsapp.md](whatsapp.md))                                                                                                                                                                           | Dono ("vamos fazer então a configuração… faça aí que seja coerente", 21/12/2026) |
 | 6.12   | 21/12/2026 | Seção 16.18: plano do pagamento pelo app com o Mercado Pago, para depois do banco de dados; o dinheiro vai direto para a loja e a parte da Zupt sai sozinha; nada muda no app agora ([docs/pagamentos.md](pagamentos.md))                                                                                                                                                                                                  | Dono ("Sim, pode fazer, eu quero sim", 21/12/2026)                               |
 | 6.13   | 21/12/2026 | Etapa 44, na seção 16.19: acertos pequenos da análise antes do banco ([docs/analise-pre-banco.md](analise-pre-banco.md)); nome da aba igual dentro de cada área, com o nome da loja e o número do pedido no Painel da Zupt; "Voltar ao início" leva para o início da área do endereço; nomes falados dos menus com número e da lista de endereços; a Brasa do Bairro dos exemplos abre todos os dias; três textos do plano | Dono ("Pode seguir com as duas recomendações", 21/12/2026)                       |
+| 6.14   | 21/12/2026 | Etapa 45, na seção 16.20: limpeza do código, sem mudança para quem usa o app; saem 43 peças de tela prontas que nenhuma tela usava, 1 ajudante, 34 pacotes sem uso e 2 funções que ninguém chamava                                                                                                                                                                                                                         | Dono ("Pode seguir com a Etapa 45", 21/12/2026)                                  |
 
 ---
 
@@ -2476,3 +2477,26 @@ A análise antes do banco ([docs/analise-pre-banco.md](analise-pre-banco.md)) te
 | 44    | Acertos pequenos antes do banco | Abas, "Voltar ao início" da área certa, nomes falados, exemplos da Brasa, formatação, textos do plano e a lista "Não pode quebrar" atualizada | 7, 9, 42, 44, 46, 48, 57 e as do entregador | Áreas  | F14, F28 |
 
 **Testes:** `areaHome` (as quatro áreas e os endereços parecidos); o horário da Brasa de exemplo; no navegador, as 68 telas no celular e no computador, todos os botões, a acessibilidade e os nomes das abas.
+
+### 16.20 Etapa 45 — limpeza do código (aprovada em 21/12/2026)
+
+A seção 5 da análise antes do banco ([docs/analise-pre-banco.md](analise-pre-banco.md)) achou código que nada usa. O dono aprovou: "Pode seguir com a Etapa 45".
+
+**Decisão:** tirar o que nenhuma tela usa, antes do banco, para o código ficar menor justamente quando ele vai mudar mais. **Nada muda para quem usa o app.**
+
+| O que sai                                                                                                                               | Quanto                             |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| Peças de tela prontas que vieram com o modelo do Lovable e nenhuma tela usava (ficam só `accordion`, `alert-dialog` e `button`)         | 43 arquivos de `src/components/ui` |
+| Ajudante usado só por uma dessas peças (`src/hooks/use-mobile.tsx`)                                                                     | 1 arquivo                          |
+| Pacotes instalados que nada usava (gráficos, avisos, formulários, datas, calendário, carrossel e outros), mais 1 que era para os testes | 34 pacotes                         |
+| Funções que ninguém chamava (`currentCatalog` e `hasOptions`)                                                                           | 2                                  |
+
+**Ficam:** `components.json` (para o Lovable acrescentar peças quando uma tela precisar); `src/routes/README.md` (instruções das rotas para o Lovable); e os pacotes `tailwindcss`, `tw-animate-css` e `@tanstack/router-plugin`, que parecem sem uso mas são usados pelos estilos e pelas rotas.
+
+**Etapa 45:**
+
+| Etapa | Nome              | O que entrega                                               | Telas | Regras | Fluxos |
+| ----- | ----------------- | ----------------------------------------------------------- | ----- | ------ | ------ |
+| 45    | Limpeza do código | Só o código sem uso sai; o app continua igual para quem usa | —     | —      | —      |
+
+**Conferência:** testes, build e a verificação do código passando; no navegador, as 68 telas, os caminhos completos e a acessibilidade iguais aos da Etapa 44.

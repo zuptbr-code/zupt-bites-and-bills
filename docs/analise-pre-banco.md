@@ -8,6 +8,8 @@ Data: 21/12/2026. Versão conferida: a mais nova da `main` (`cefb268`, "Plano: p
 
 **Atualização (21/12/2026):** os acertos da seção 4 foram feitos na **Etapa 44** (seção 16.19 da fonte da verdade). O vermelho dos botões Apagar ficou como está, por decisão do dono, e a Brasa do Bairro dos exemplos passou a abrir todos os dias.
 
+**Atualização (21/12/2026):** a limpeza da seção 5 foi feita na **Etapa 45** (seção 16.20 da fonte da verdade).
+
 ---
 
 ## 1. Resumo em 1 minuto
