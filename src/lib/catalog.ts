@@ -1,7 +1,8 @@
 // The stores, their items and their couriers as the stores edit them (fonte da verdade, F6).
-// Everything starts from the examples in sample-data.ts and lives in this browser tab:
-// there is no database. The AppProvider keeps the current catalog here, so every rule
-// (bag, orders, search) reads the same stores and items the screens show.
+// Etapa 50: the stores and items come from the banco (src/lib/catalog-db.ts); the device keeps a
+// copy, which starts from the examples in sample-data.ts. The AppProvider keeps the current
+// catalog here, so every rule (bag, orders, search) reads the same stores and items the screens
+// show.
 import { centsFromDigits, type PaymentMethod } from "./cart";
 import type { WeekHours } from "./hours";
 import type { OptionGroup } from "./options";

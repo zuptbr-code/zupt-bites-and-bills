@@ -2,6 +2,8 @@
 // same sample data the app uses. `bun scripts/dados-de-teste.ts` writes them to
 // supabase/dados-de-teste.sql, and a test checks that file is up to date.
 import { OWNER_EMAIL } from "./admin";
+import { sampleCatalog } from "./catalog";
+import { catalogRows, type CatalogRows } from "./catalog-db";
 import {
   customer,
   sampleAddresses,
@@ -53,15 +55,32 @@ export function exampleAccounts(): ExampleAccount[] {
   ];
 }
 
-/** The SQL that keeps the example accounts in the banco de teste (no password in it). */
+/** Etapa 50: the example stores and items, as rows of the banco (the printer stays out). */
+export function exampleCatalog(): CatalogRows {
+  return catalogRows(sampleCatalog);
+}
+
+function exampleInsert(key: string, value: unknown) {
+  const data = JSON.stringify(value, null, 2).replaceAll("'", "''");
+  return [
+    "insert into public.test_examples (key, data)",
+    `values ('${key}', '${data}'::jsonb)`,
+    "on conflict (key) do update set data = excluded.data;",
+  ];
+}
+
+/**
+ * The SQL that keeps the examples in the banco de teste (no password in it): the accounts
+ * (Etapa 49) and the stores with their items (Etapa 50).
+ */
 export function seedSql(): string {
-  const data = JSON.stringify({ accounts: exampleAccounts() }, null, 2).replaceAll("'", "''");
   return [
     "-- Gerado por `bun scripts/dados-de-teste.ts` a partir de src/lib/sample-data.ts. Não editar à mão.",
-    "-- As contas de exemplo do banco de TESTE (Etapa 49). A função reload_test_data() as recria.",
-    "insert into public.test_examples (key, data)",
-    `values ('contas', '${data}'::jsonb)`,
-    "on conflict (key) do update set data = excluded.data;",
+    "-- Os exemplos do banco de TESTE. A função reload_test_data() os recria.",
+    "-- As contas de exemplo (Etapa 49).",
+    ...exampleInsert("contas", { accounts: exampleAccounts() }),
+    "-- As lojas e os itens de exemplo (Etapa 50).",
+    ...exampleInsert("catalogo", exampleCatalog()),
     "",
   ].join("\n");
 }

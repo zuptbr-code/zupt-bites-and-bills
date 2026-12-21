@@ -1,0 +1,297 @@
+// Etapa 50 (B2, plano do banco): as lojas, os itens, as favoritas e as fotos no banco de TESTE.
+// The app keeps working with the same Catalog (src/lib/catalog.ts); this file turns it into the
+// rows of public.stores and public.menu_items and back, and finds what changed to save.
+// What stays on the device: the store's printer (plano do banco, seção 8) and the couriers of
+// each store (Etapa 52).
+import type { Catalog } from "./catalog";
+import type { WeekHours } from "./hours";
+import type { OptionGroup } from "./options";
+import type { PrinterSettings } from "./print";
+import type {
+  CategoryId,
+  DistrictFee,
+  MenuItem,
+  Store,
+  StoreAddress,
+  StorePayments,
+  StoreStatus,
+} from "./sample-data";
+import type { StoreBilling } from "./billing";
+import { supabaseFor, type SupabaseArea } from "./supabase";
+import { isWeightStep } from "./weight";
+import type { StoreWhatsapp } from "./whatsapp";
+
+export type StoreRow = {
+  slug: string;
+  owner_email: string;
+  position: number;
+  name: string;
+  kind: string;
+  category: string;
+  rating: string;
+  reviews: number;
+  minutes: number;
+  delivery_cents: number;
+  min_order_cents: number;
+  courier_cents: number;
+  photo: string;
+  cover: string;
+  alt: string;
+  sections: string[];
+  open: boolean;
+  open_until: string | null;
+  about: string;
+  address: StoreAddress | null;
+  phone: string;
+  hours: WeekHours | null;
+  status: string;
+  status_reason: string;
+  payments: StorePayments;
+  new_order_sound: boolean;
+  district_fees: DistrictFee[] | null;
+  billing: StoreBilling | null;
+  whatsapp: StoreWhatsapp | null;
+};
+
+export type ItemRow = {
+  id: string;
+  store_slug: string;
+  position: number;
+  section: string;
+  name: string;
+  description: string;
+  price_cents: number;
+  photo: string;
+  alt: string;
+  available: boolean;
+  removed: boolean;
+  options: OptionGroup[] | null;
+  weight_step: number | null;
+};
+
+const STORE_COLUMNS =
+  "slug, owner_email, position, name, kind, category, rating, reviews, minutes, delivery_cents, min_order_cents, courier_cents, photo, cover, alt, sections, open, open_until, about, address, phone, hours, status, status_reason, payments, new_order_sound, district_fees, billing, whatsapp";
+const ITEM_COLUMNS =
+  "id, store_slug, position, section, name, description, price_cents, photo, alt, available, removed, options, weight_step";
+
+export function storeRow(store: Store, position: number): StoreRow {
+  return {
+    slug: store.slug,
+    owner_email: store.ownerEmail,
+    position,
+    name: store.name,
+    kind: store.kind,
+    category: store.category,
+    rating: store.rating,
+    reviews: store.reviews,
+    minutes: store.minutes,
+    delivery_cents: store.deliveryCents,
+    min_order_cents: store.minOrderCents,
+    courier_cents: store.courierCents,
+    photo: store.photo,
+    cover: store.cover,
+    alt: store.alt,
+    sections: store.sections,
+    open: store.open,
+    open_until: store.openUntil ?? null,
+    about: store.about,
+    address: store.address,
+    phone: store.phone,
+    hours: store.hours,
+    status: store.status,
+    status_reason: store.statusReason,
+    payments: store.payments,
+    new_order_sound: store.newOrderSound,
+    district_fees: store.districtFees ?? null,
+    billing: store.billing ?? null,
+    whatsapp: store.whatsapp ?? null,
+  };
+}
+
+const statuses: StoreStatus[] = ["aguardando", "aprovada", "nao-aprovada", "suspensa"];
+
+/** The store of a row; the printer comes from this device. */
+export function storeOfRow(row: StoreRow, printer: PrinterSettings | null = null): Store {
+  return {
+    slug: row.slug,
+    name: row.name,
+    kind: row.kind ?? "",
+    category: row.category as CategoryId,
+    rating: row.rating ?? "",
+    reviews: row.reviews ?? 0,
+    minutes: row.minutes,
+    deliveryCents: row.delivery_cents ?? 0,
+    minOrderCents: row.min_order_cents ?? 0,
+    photo: row.photo ?? "",
+    cover: row.cover ?? "",
+    alt: row.alt ?? "",
+    sections: row.sections ?? [],
+    open: row.open === true,
+    ...(row.open_until ? { openUntil: row.open_until } : {}),
+    about: row.about ?? "",
+    address: row.address ?? null,
+    phone: row.phone ?? "",
+    hours: row.hours ?? null,
+    status: statuses.includes(row.status as StoreStatus)
+      ? (row.status as StoreStatus)
+      : "aguardando",
+    statusReason: row.status_reason ?? "",
+    ownerEmail: row.owner_email ?? "",
+    payments: row.payments ?? { cartao: true, dinheiro: true },
+    newOrderSound: row.new_order_sound !== false,
+    printer,
+    courierCents: row.courier_cents ?? 0,
+    ...(row.district_fees ? { districtFees: row.district_fees } : {}),
+    ...(row.billing ? { billing: row.billing } : {}),
+    ...(row.whatsapp ? { whatsapp: row.whatsapp } : {}),
+  };
+}
+
+export function itemRow(item: MenuItem, position: number): ItemRow {
+  return {
+    id: item.id,
+    store_slug: item.storeSlug,
+    position,
+    section: item.section,
+    name: item.name,
+    description: item.description,
+    price_cents: item.priceCents,
+    photo: item.photo,
+    alt: item.alt,
+    available: item.available,
+    removed: item.removed === true,
+    options: item.options ?? null,
+    weight_step: item.weightStep ?? null,
+  };
+}
+
+export function itemOfRow(row: ItemRow): MenuItem {
+  const step = row.weight_step;
+  return {
+    id: row.id,
+    storeSlug: row.store_slug,
+    section: row.section ?? "",
+    name: row.name,
+    description: row.description ?? "",
+    priceCents: row.price_cents,
+    photo: row.photo ?? "",
+    alt: row.alt ?? "",
+    available: row.available !== false,
+    ...(row.removed ? { removed: true } : {}),
+    ...(row.options && row.options.length > 0 ? { options: row.options } : {}),
+    ...(isWeightStep(step) ? { weightStep: step } : {}),
+  };
+}
+
+export type CatalogRows = { stores: StoreRow[]; items: ItemRow[] };
+
+export function catalogRows(catalog: Catalog): CatalogRows {
+  return {
+    stores: catalog.stores.map(storeRow),
+    items: catalog.items.map(itemRow),
+  };
+}
+
+/**
+ * The catalog of the banco. The printer of each store and the couriers stay as this device has
+ * them.
+ */
+export function catalogOfRows(rows: CatalogRows, local: Catalog): Catalog {
+  const printers = new Map(local.stores.map((store) => [store.slug, store.printer]));
+  return {
+    stores: [...rows.stores]
+      .sort((a, b) => a.position - b.position)
+      .map((row) => storeOfRow(row, printers.get(row.slug) ?? null)),
+    items: [...rows.items].sort((a, b) => a.position - b.position).map(itemOfRow),
+    couriers: local.couriers,
+  };
+}
+
+/** The rows that are new or different in `after`: only these are sent to the banco. */
+export function changedRows(before: Catalog, after: Catalog): CatalogRows {
+  const was = catalogRows(before);
+  const now = catalogRows(after);
+  const oldStores = new Map(was.stores.map((row) => [row.slug, JSON.stringify(row)]));
+  const oldItems = new Map(was.items.map((row) => [row.id, JSON.stringify(row)]));
+  return {
+    stores: now.stores.filter((row) => oldStores.get(row.slug) !== JSON.stringify(row)),
+    items: now.items.filter((row) => oldItems.get(row.id) !== JSON.stringify(row)),
+  };
+}
+
+export function noChanges(rows: CatalogRows) {
+  return rows.stores.length === 0 && rows.items.length === 0;
+}
+
+// --- The banco ---------------------------------------------------------------------------
+
+/** Reads every store and item (anyone can read them); null when the banco does not answer. */
+export async function loadCatalogDb(): Promise<CatalogRows | null> {
+  const db = supabaseFor("cliente");
+  const [stores, items] = await Promise.all([
+    db.from("stores").select(STORE_COLUMNS),
+    db.from("menu_items").select(ITEM_COLUMNS),
+  ]);
+  if (stores.error || items.error) return null;
+  return { stores: stores.data as StoreRow[], items: items.data as ItemRow[] };
+}
+
+/**
+ * Saves the changed rows with the session of the area that made the change: the conta de loja
+ * for its stores, the dono for the Situação da loja and the cobrança.
+ */
+export async function saveCatalogDb(rows: CatalogRows, area: SupabaseArea): Promise<boolean> {
+  const db = supabaseFor(area);
+  if (rows.stores.length > 0) {
+    const { error } = await db.from("stores").upsert(rows.stores, { onConflict: "slug" });
+    if (error) return false;
+  }
+  if (rows.items.length > 0) {
+    const { error } = await db.from("menu_items").upsert(rows.items, { onConflict: "id" });
+    if (error) return false;
+  }
+  return true;
+}
+
+/** Marks or unmarks a favorite store of the customer. */
+export async function saveFavoriteDb(storeSlug: string, on: boolean): Promise<boolean> {
+  const db = supabaseFor("cliente");
+  const { data } = await db.auth.getSession();
+  const userId = data.session?.user.id;
+  if (!userId) return false;
+  const { error } = on
+    ? await db
+        .from("favorite_stores")
+        .upsert(
+          { user_id: userId, store_slug: storeSlug },
+          { onConflict: "user_id,store_slug", ignoreDuplicates: true },
+        )
+    : await db.from("favorite_stores").delete().eq("user_id", userId).eq("store_slug", storeSlug);
+  return !error;
+}
+
+/** The bytes of a photo kept as text ("data:image/jpeg;base64,…"). */
+export function photoBytes(dataUrl: string): { type: string; bytes: Uint8Array } | null {
+  const match = /^data:([^;,]+);base64,(.*)$/.exec(dataUrl);
+  if (!match) return null;
+  const text = atob(match[2] ?? "");
+  const bytes = new Uint8Array(text.length);
+  for (let index = 0; index < text.length; index += 1) bytes[index] = text.charCodeAt(index);
+  return { type: match[1] ?? "image/jpeg", bytes };
+}
+
+/**
+ * Sends a store photo (logo, capa or item) to the Supabase and returns its address, or null
+ * when it could not be sent. It needs the conta de loja inside the Painel.
+ */
+export async function uploadStorePhoto(dataUrl: string): Promise<string | null> {
+  const photo = photoBytes(dataUrl);
+  if (!photo) return null;
+  const db = supabaseFor("loja");
+  const name = `lojas/${crypto.randomUUID()}.jpg`;
+  const { error } = await db.storage
+    .from("fotos")
+    .upload(name, photo.bytes, { contentType: photo.type, upsert: false });
+  if (error) return null;
+  return db.storage.from("fotos").getPublicUrl(name).data.publicUrl;
+}

@@ -9,7 +9,8 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
  * - A chave secreta NUNCA entra no app nem no GitHub (plano do banco, seção 2).
  * - O Lovable não liga nem muda este banco (decisão do dono, 21/12/2026).
  *
- * Nesta etapa nenhuma tela usa o banco ainda: as telas continuam com os dados no aparelho.
+ * Etapa 49: as contas. Etapa 50: as lojas, os cardápios, as favoritas e as fotos das lojas.
+ * O resto continua no aparelho até a sua etapa.
  */
 export const SUPABASE_PROJECT = "ajgludnzgjplxvoaltom";
 export const SUPABASE_URL = `https://${SUPABASE_PROJECT}.supabase.co`;

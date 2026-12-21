@@ -1,8 +1,15 @@
 import { ImagePlus, ImageOff } from "lucide-react";
 import { useId, useState } from "react";
 
+import { uploadStorePhoto } from "@/lib/catalog-db";
 import { deviceStore, roomFor } from "@/lib/storage";
-import { NO_ROOM, reducePhoto, type PhotoKind } from "@/lib/upload";
+import {
+  NO_ROOM,
+  PHOTO_NOT_SENT,
+  photoGoesToBanco,
+  reducePhoto,
+  type PhotoKind,
+} from "@/lib/upload";
 
 const pillClass =
   "inline-flex h-11 w-fit items-center gap-2 rounded-full border-2 border-border bg-card px-4 text-base font-semibold text-foreground";
@@ -10,7 +17,7 @@ const pillClass =
 /**
  * "Enviar do celular": opens the gallery or the camera, makes the photo smaller and hands
  * it over to be shown at once (seção 8, Fotos). A file that is not a photo, or a photo
- * that does not fit on the device, gives the message instead.
+ * that could not be sent (Etapa 50) or kept, gives the message instead.
  */
 export function SendPhotoButton({
   kind,
@@ -42,8 +49,17 @@ export function SendPhotoButton({
           if (!file) return;
           setBusy(true);
           const result = await reducePhoto(file, kind);
+          if (!result.ok) {
+            setBusy(false);
+            return onError(result.error);
+          }
+          // Etapa 50: the store photos go to the Supabase, without the limit of the phone.
+          if (photoGoesToBanco(kind)) {
+            const address = await uploadStorePhoto(result.url);
+            setBusy(false);
+            return address ? onPhoto(address) : onError(PHOTO_NOT_SENT);
+          }
           setBusy(false);
-          if (!result.ok) return onError(result.error);
           if (!roomFor(deviceStore(), result.url)) return onError(NO_ROOM);
           onPhoto(result.url);
         }}

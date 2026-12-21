@@ -147,9 +147,10 @@ function AdminSettings() {
               Recarregar os dados de teste?
             </AlertDialogTitle>
             <AlertDialogDescription className="text-base text-muted-foreground">
-              As contas de exemplo voltam ao começo no banco de teste, com a senha 123456, e o app
-              deste aparelho volta aos dados de exemplo. O app do cliente, o Painel da loja e o app
-              do entregador deste aparelho saem da conta. Você continua no Painel da Zupt.
+              As contas, as lojas e os cardápios de exemplo voltam ao começo no banco de teste, com
+              a senha 123456; as lojas criadas nos testes saem. O app deste aparelho volta aos dados
+              de exemplo. O app do cliente, o Painel da loja e o app do entregador deste aparelho
+              saem da conta. Você continua no Painel da Zupt.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">

@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type { ReactNode } from "react";
 
 import {
@@ -184,6 +192,15 @@ import {
   type AuthResult,
 } from "@/lib/auth";
 import { supabaseFor, type SupabaseArea } from "@/lib/supabase";
+import {
+  catalogOfRows,
+  changedRows,
+  loadCatalogDb,
+  noChanges,
+  saveCatalogDb,
+  saveFavoriteDb,
+  type CatalogRows,
+} from "@/lib/catalog-db";
 import { withRatings } from "@/lib/sales";
 import {
   rateOrder,
@@ -955,6 +972,7 @@ function withAccount(current: Saved, area: SupabaseArea, account: AccountData | 
       addresses: account.addresses,
       addressId,
       customerWhatsapp: account.whatsapp,
+      favorites: account.favorites,
     };
   }
   if (area === "loja") {
@@ -1082,6 +1100,38 @@ export function AppProvider({ children }: { children: ReactNode }) {
       for (const watcher of watchers) watcher.data.subscription.unsubscribe();
     };
   }, [ready]);
+
+  // Etapa 50: the stores and items come from the banco. `synced` is the catalog the banco has;
+  // what the app changes after it is saved there (the effect below). While a save is on its
+  // way, or a change is not sent yet, a new reading waits, so it never undoes a change.
+  const synced = useRef<Catalog | null>(null);
+  const saving = useRef(0);
+  const latestCatalog = useRef(savedCatalog);
+  latestCatalog.current = savedCatalog;
+  const refreshCatalog = useCallback(async () => {
+    const rows = await loadCatalogDb().catch(() => null);
+    if (!rows || rows.stores.length === 0 || saving.current > 0) return;
+    const base = latestCatalog.current;
+    if (synced.current && base !== synced.current) return;
+    const next = catalogOfRows(rows, base);
+    synced.current = next;
+    setState((current) => (current.catalog === base ? { ...current, catalog: next } : current));
+  }, []);
+  useEffect(() => {
+    if (!ready) return;
+    void refreshCatalog();
+    // The changes made on another device show when the app comes back to the screen, and
+    // every 30 s while it is open.
+    const timer = setInterval(() => void refreshCatalog(), 30_000);
+    const onShow = () => {
+      if (document.visibilityState === "visible") void refreshCatalog();
+    };
+    document.addEventListener("visibilitychange", onShow);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", onShow);
+    };
+  }, [ready, refreshCatalog]);
 
   const setCart = useCallback((update: (current: Cart) => Cart) => {
     setState((current) => ({ ...current, cart: update(current.cart) }));
@@ -1327,6 +1377,36 @@ export function AppProvider({ children }: { children: ReactNode }) {
     },
     [notify],
   );
+  // Etapa 50: each change of a store or an item is saved in the banco, by the conta de loja
+  // that owns the store or, for the Situação da loja and the cobrança, by the dono.
+  useEffect(() => {
+    if (!ready || !synced.current || synced.current === savedCatalog) return;
+    const rows = changedRows(synced.current, savedCatalog);
+    synced.current = savedCatalog;
+    if (noChanges(rows)) return;
+    const areaOf = (slug: string): SupabaseArea => {
+      const store = getStore(slug, savedCatalog);
+      if (storeSignedIn && store && sameEmail(store.ownerEmail, storeProfile.email)) return "loja";
+      return ownerSignedIn ? "dono" : "loja";
+    };
+    const byArea = new Map<SupabaseArea, CatalogRows>();
+    const rowsOf = (area: SupabaseArea) => {
+      const found = byArea.get(area) ?? { stores: [], items: [] };
+      byArea.set(area, found);
+      return found;
+    };
+    for (const row of rows.stores) rowsOf(areaOf(row.slug)).stores.push(row);
+    for (const row of rows.items) rowsOf(areaOf(row.store_slug)).items.push(row);
+    for (const [area, part] of byArea) {
+      saving.current += 1;
+      persist(() =>
+        saveCatalogDb(part, area).finally(() => {
+          saving.current -= 1;
+        }),
+      );
+    }
+  }, [ready, savedCatalog, storeSignedIn, storeProfile.email, ownerSignedIn, persist]);
+
   const enterWith = useCallback((area: SupabaseArea, result: AuthResult) => {
     if ("error" in result) return result.error;
     setState((current) => withAccount(current, area, result.account));
@@ -1451,14 +1531,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
     },
     [signedIn, persist],
   );
-  const toggleFavorite = useCallback((storeSlug: string) => {
-    setState((current) => ({
-      ...current,
-      favorites: current.favorites.includes(storeSlug)
-        ? current.favorites.filter((slug) => slug !== storeSlug)
-        : [...current.favorites, storeSlug],
-    }));
-  }, []);
+  const toggleFavorite = useCallback(
+    (storeSlug: string) => {
+      const on = !favorites.includes(storeSlug);
+      setState((current) => ({
+        ...current,
+        favorites: current.favorites.includes(storeSlug)
+          ? current.favorites.filter((slug) => slug !== storeSlug)
+          : [...current.favorites, storeSlug],
+      }));
+      if (signedIn) persist(() => saveFavoriteDb(storeSlug, on));
+    },
+    [favorites, signedIn, persist],
+  );
 
   const addFriend = useCallback(
     (name: string) => {
@@ -1822,9 +1907,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!(await reloadTestDataDb())) return false;
     await Promise.all((["cliente", "loja", "entregador"] as const).map(signOutArea));
     setPending(null);
+    synced.current = null;
     setState({ ...initialState(), ownerSignedIn: true });
+    void refreshCatalog();
     return true;
-  }, []);
+  }, [refreshCatalog]);
 
   const closings = useMemo(
     () => closingsRule(orders, catalog, commissions, ownerSettings, new Date(), billing),

@@ -26,6 +26,8 @@ export type AccountData = {
   addresses: Address[];
   whatsapp: boolean;
   courier: { name: string; phone: string; available: boolean; screenOn: boolean } | null;
+  /** Etapa 50: the customer's favorite stores, in the order they were marked. */
+  favorites: string[];
 };
 
 type ProfileRow = { name: string | null; phone: string | null; email: string | null };
@@ -116,7 +118,7 @@ export async function loadAccount(area: SupabaseArea): Promise<AccountData | nul
   const { data } = await db.auth.getSession();
   const user = data.session?.user;
   if (!user) return null;
-  const [profile, roles, addresses, consent, courier] = await Promise.all([
+  const [profile, roles, addresses, consent, courier, favorites] = await Promise.all([
     db.from("profiles").select("name, phone, email").eq("id", user.id).maybeSingle(),
     db.from("user_roles").select("role").eq("user_id", user.id),
     db
@@ -134,8 +136,20 @@ export async function loadAccount(area: SupabaseArea): Promise<AccountData | nul
       .select("name, phone, available, screen_on")
       .eq("user_id", user.id)
       .maybeSingle(),
+    db
+      .from("favorite_stores")
+      .select("store_slug")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: true }),
   ]);
-  if (profile.error || roles.error || addresses.error || consent.error || courier.error) {
+  if (
+    profile.error ||
+    roles.error ||
+    addresses.error ||
+    consent.error ||
+    courier.error ||
+    favorites.error
+  ) {
     throw new Error(NO_CONNECTION);
   }
   const c = courier.data as {
@@ -153,6 +167,7 @@ export async function loadAccount(area: SupabaseArea): Promise<AccountData | nul
     courier: c
       ? { name: c.name, phone: c.phone, available: c.available, screenOn: c.screen_on }
       : null,
+    favorites: (favorites.data ?? []).map((row: { store_slug: string }) => row.store_slug),
   };
 }
 

@@ -821,7 +821,7 @@ Antes, ler a seção 16.21 da fonte da verdade (versão 6.15). O dono pediu ("Po
 
 ## Versão 7 — Banco de dados (plano; aguardando o "pode seguir")
 
-Antes, ler a seção 17 da fonte da verdade (versão 7.4) e o [plano do banco](plano-banco.md), que diz, para cada etapa, o que o dono faz, o que o Claude faz, como testar e quando está pronta. Regra do dono: primeiro o banco todo funcional, testado só pelo dono com dados de teste; a segurança é a última fase.
+Antes, ler a seção 17 da fonte da verdade (versão 7.5) e o [plano do banco](plano-banco.md), que diz, para cada etapa, o que o dono faz, o que o Claude faz, como testar e quando está pronta. Regra do dono: primeiro o banco todo funcional, testado só pelo dono com dados de teste; a segurança é a última fase.
 
 - [x] Etapa 47 — Plano do banco, etapa por etapa (só documentos)
 - [x] Etapa 48 — B0: ligar o Supabase do Zupt ao app (sem o Lovable)
@@ -844,7 +844,18 @@ Antes, ler a seção 17 da fonte da verdade (versão 7.4) e o [plano do banco](p
 
 **Como testar:** no celular, crie uma conta no app; no computador, entre com o mesmo e-mail e senha e veja o mesmo nome e os mesmos endereços. No Painel da loja, entre com loja@exemplo.com e a senha 123456; saia do Painel e veja que o app continua com a sua conta. Teste "Esqueci a senha" com o seu e-mail (o que você usa no Supabase).
 
-- [ ] Etapa 50 — B2: lojas e cardápio
+- [x] Etapa 50 — B2: lojas e cardápio
+  - feita em 21/12/2026, na branch `etapa-50` (fonte da verdade 17.9):
+    - [x] tabelas no banco de teste: lojas, itens (com opções e peso), favoritas e a pasta das fotos; lojas e itens de exemplo;
+    - [x] tudo o que a loja muda no Painel e o que o dono decide (Situação da loja, cobrança) fica no banco e aparece nos outros aparelhos;
+    - [x] "Cadastrar loja" grava no banco; o dono aprova e a loja aparece para os clientes;
+    - [x] fotos das lojas no Supabase, sem o limite do celular;
+    - [x] favoritas da cliente na conta;
+    - [x] "Recarregar dados de teste" volta também as lojas e o cardápio;
+    - [x] 438 testes e build passando; conferido no navegador com aparelhos separados (loja, cliente e dono).
+
+**Como testar:** no computador, entre no Painel da loja com loja@exemplo.com (senha 123456), mude o preço e a foto de um item da Brasa do Bairro e salve; no celular, abra a loja no app e veja o preço e a foto novos. Cadastre uma loja nova, crie um item, aprove a loja no Painel da Zupt (dono@exemplo.com) e veja a loja aparecer no app. Desligue "Receber pedidos" de uma loja e veja "Fechada" no celular. No fim, use "Recarregar dados de teste" no Painel da Zupt para voltar tudo ao começo.
+
 - [ ] Etapa 51 — B3: pedidos ao vivo
 - [ ] Etapa 52 — B4: entregadores
 - [ ] Etapa 53 — B5: dinheiro da Zupt e avaliações
