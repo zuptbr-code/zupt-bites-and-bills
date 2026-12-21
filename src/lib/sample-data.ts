@@ -6,6 +6,7 @@ import type { CommissionRecords, ManualEntry, OwnerSettings } from "./finance";
 import type { CourierAccount, Couriers } from "./courier";
 import type { Courier, Order, Place } from "./orders";
 import type { PrinterSettings, Ticket } from "./print";
+import type { OptionGroup, Picks } from "./options";
 import type { Profile } from "./validation";
 import { photos } from "./photos";
 
@@ -90,6 +91,8 @@ export type MenuItem = {
   available: boolean;
   /** Deleted by the store: hidden everywhere, kept only so past orders still read. */
   removed?: boolean;
+  /** Opções do item (Etapa 40): tamanho, sabores, adicionais. */
+  options?: OptionGroup[];
 };
 
 const closed = { open: false, from: "", to: "" };
@@ -212,6 +215,20 @@ export const menuItems: MenuItem[] = [
     photo: photos.hamburguer,
     alt: "Hambúrguer artesanal",
     available: true,
+    // EXEMPLO: adicionais pagos (Etapa 40).
+    options: [
+      {
+        id: "adicionais",
+        name: "Adicionais",
+        kind: "varios",
+        max: 3,
+        choices: [
+          { id: "bacon", name: "Bacon", priceCents: 400 },
+          { id: "cheddar", name: "Cheddar", priceCents: 300 },
+          { id: "ovo", name: "Ovo", priceCents: 250 },
+        ],
+      },
+    ],
   },
   {
     id: "brasa-duplo",
@@ -223,6 +240,20 @@ export const menuItems: MenuItem[] = [
     photo: photos.hamburguerDuplo,
     alt: "Hambúrguer duplo com bacon",
     available: true,
+    // EXEMPLO: uma escolha obrigatória, sem custo (Etapa 40).
+    options: [
+      {
+        id: "ponto",
+        name: "Ponto da carne",
+        kind: "um",
+        max: 1,
+        choices: [
+          { id: "mal", name: "Mal passada", priceCents: 0 },
+          { id: "ponto", name: "Ao ponto", priceCents: 0 },
+          { id: "bem", name: "Bem passada", priceCents: 0 },
+        ],
+      },
+    ],
   },
   {
     id: "batata-rustica",
@@ -256,6 +287,19 @@ export const menuItems: MenuItem[] = [
     photo: photos.massa,
     alt: "Espaguete com molho de tomate e manjericão",
     available: true,
+    // EXEMPLO: tamanho com preço diferente (Etapa 40).
+    options: [
+      {
+        id: "tamanho",
+        name: "Tamanho",
+        kind: "um",
+        max: 1,
+        choices: [
+          { id: "individual", name: "Individual", priceCents: 0 },
+          { id: "dois", name: "Para dois", priceCents: 2500 },
+        ],
+      },
+    ],
   },
   {
     id: "lasanha-da-casa",
@@ -336,7 +380,16 @@ export const menuItems: MenuItem[] = [
   },
 ];
 
-export type OrderLine = { itemId: string; qty: number; note?: string; unitCents?: number };
+export type OrderLine = {
+  itemId: string;
+  qty: number;
+  note?: string;
+  /** The price of one unit when ordered, options included. */
+  unitCents?: number;
+  /** Etapa 40: the options as the customer saw them, and what was picked (for Repetir). */
+  options?: string;
+  picks?: Picks;
+};
 
 // EXEMPLO: the couriers of each store, chosen when the order leaves the store. Rafael is
 // also in the Cantina da Nona and in the Mercado Sol (Etapa 26, seção 15.8).

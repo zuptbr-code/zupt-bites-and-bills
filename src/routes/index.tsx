@@ -9,10 +9,10 @@ import { categories } from "@/components/categories";
 import { StoreRow } from "@/components/StoreRow";
 import { ZuptLogo } from "@/components/ZuptLogo";
 import { addressLine } from "@/lib/addresses";
-import { formatBRL } from "@/lib/cart";
+import { formatBRL, menuPrice } from "@/lib/cart";
 import { photos } from "@/lib/photos";
 import { myOrders } from "@/lib/account";
-import { lastDelivered, orderTitle } from "@/lib/orders";
+import { lastDelivered, orderTitle, repeatEntries } from "@/lib/orders";
 import type { CategoryId } from "@/lib/sample-data";
 import { getItem, getStore, itemsOfStore, visibleStores } from "@/lib/catalog";
 import { plain } from "@/lib/search";
@@ -242,7 +242,7 @@ function Index() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => add(lastOrder.lines, () => void goTo({ to: "/sacola" }))}
+                  onClick={() => add(repeatEntries(lastOrder), () => void goTo({ to: "/sacola" }))}
                   className="h-11 rounded-full bg-secondary px-5 text-[15px] font-bold text-secondary-foreground"
                 >
                   Repetir
@@ -344,9 +344,7 @@ function Index() {
                           {!item.available && " · Indisponível"}
                         </p>
                       </div>
-                      <span className="shrink-0 text-base font-bold">
-                        {formatBRL(item.priceCents)}
-                      </span>
+                      <span className="shrink-0 text-base font-bold">{menuPrice(item)}</span>
                     </Link>
                   </li>
                 ))}

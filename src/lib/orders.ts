@@ -11,6 +11,7 @@ import {
 } from "./cart";
 import { type Notice, type OrderLine } from "./sample-data";
 import { getItem, getStore } from "./catalog";
+import { lineKey } from "./options";
 import { addMinutes, clockTime, dateLabel, dayFromLabel, dayKey } from "./dates";
 
 export { addMinutes, clockTime, dateLabel, dayKey };
@@ -256,11 +257,16 @@ export function newOrder(input: {
     status: "aguardando",
     times: { aguardando: clockTime(input.now) },
     arrival: null,
-    lines: cartLines(input.cart).map(({ item, qty }) => {
-      const note = input.notes[item.id];
-      return note
-        ? { itemId: item.id, qty, note, unitCents: item.priceCents }
-        : { itemId: item.id, qty, unitCents: item.priceCents };
+    lines: cartLines(input.cart).map((line) => {
+      const note = input.notes[line.key];
+      // Etapa 40: the options go with the line, as the customer saw them.
+      return {
+        itemId: line.item.id,
+        qty: line.qty,
+        ...(note ? { note } : {}),
+        unitCents: line.unitCents,
+        ...(line.optionsText ? { options: line.optionsText, picks: line.picks } : {}),
+      };
     }),
     itemCount: totals.count,
     itemsCents: totals.itemsCents,
@@ -588,4 +594,13 @@ export function placeLines(order: Pick<Order, "address" | "place">) {
     area: place ? [place.district, place.city].filter(Boolean).join(", ") : "",
     reference: place?.reference ?? "",
   };
+}
+
+/**
+ * Repetir (Etapa 40): the lines of an order as bag entries, with the options picked then. The
+ * bag still checks them (`fitEntries`): an option the store took out is dropped, and a line
+ * missing an option it must have stays out.
+ */
+export function repeatEntries(order: Pick<Order, "lines">) {
+  return order.lines.map((line) => ({ itemId: lineKey(line.itemId, line.picks), qty: line.qty }));
 }

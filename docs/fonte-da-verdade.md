@@ -11,7 +11,7 @@ Acompanhe o andamento em [`docs/checklist.md`](checklist.md).
 
 **A partir da Etapa 26 (versão 5)**, a linha da etapa e a tabela "O que consultar" estão na seção 15.9, e a seção 15 manda onde muda alguma coisa das seções 1 a 14 (a lista está em 15.11).
 
-**A partir da Etapa 32 (versão 6)**, a linha da etapa e a tabela "O que consultar" estão na seção 16.4 (a da Etapa 33, em 16.7, a da Etapa 34, em 16.8, a da Etapa 35, em 16.9, a da Etapa 36, em 16.10, a da Etapa 37, em 16.11, a da Etapa 38, em 16.12, e a da Etapa 39, em 16.13), e a seção 16 manda onde muda alguma coisa das seções 1 a 15 (a lista está em 16.6).
+**A partir da Etapa 32 (versão 6)**, a linha da etapa e a tabela "O que consultar" estão na seção 16.4 (a da Etapa 33, em 16.7, a da Etapa 34, em 16.8, a da Etapa 35, em 16.9, a da Etapa 36, em 16.10, a da Etapa 37, em 16.11, a da Etapa 38, em 16.12, a da Etapa 39, em 16.13, e a da Etapa 40, em 16.14), e a seção 16 manda onde muda alguma coisa das seções 1 a 15 (a lista está em 16.6).
 
 ---
 
@@ -308,14 +308,15 @@ A coluna **Etapa** só aparece quando o botão é novo ou muda; sem etapa, o bot
 
 ### Tela 4 — Item
 
-| Botão                             | O que faz                                                    | Etapa |
-| --------------------------------- | ------------------------------------------------------------ | ----- |
-| Voltar                            | Volta para a loja                                            |       |
-| − / +                             | Muda a quantidade (de 1 a 99)                                |       |
-| Observação                        | Texto de até 140 letras                                      |       |
-| Adicionar R$ …                    | Põe na sacola com a observação e volta para a loja           |       |
-| Item indisponível ou loja fechada | Botão desligado com o texto "Indisponível" ou "Loja fechada" | 5     |
-| Item de loja não aprovada         | Mostra "Item não encontrado", como já acontece hoje          | 12    |
+| Botão                             | O que faz                                                                                   | Etapa |
+| --------------------------------- | ------------------------------------------------------------------------------------------- | ----- |
+| Voltar                            | Volta para a loja                                                                           |       |
+| − / +                             | Muda a quantidade (de 1 a 99)                                                               |       |
+| Observação                        | Texto de até 140 letras                                                                     |       |
+| Adicionar R$ …                    | Põe na sacola com a observação e volta para a loja                                          |       |
+| Item indisponível ou loja fechada | Botão desligado com o texto "Indisponível" ou "Loja fechada"                                | 5     |
+| Item de loja não aprovada         | Mostra "Item não encontrado", como já acontece hoje                                         | 12    |
+| Opções do item                    | Tamanho, sabores (meio a meio) e adicionais, como em 16.14; o preço do botão soma as opções | 40    |
 
 ### Tela 5 — Sacola
 
@@ -606,6 +607,7 @@ Igual à tela 23, do lado da loja, com as mensagens prontas "Já saiu para entre
 | Nome, descrição (até 120 letras), preço, seção (existente ou nova) | Campos com conferência (nome e preço maior que zero são obrigatórios)                                   | 5     |
 | Foto                                                               | Escolhe uma das fotos de exemplo ou "Sem foto". Na Etapa 10, ganha "Enviar do celular" (seção 8, Fotos) | 5, 10 |
 | Disponível                                                         | Interruptor                                                                                             | 5     |
+| Opções                                                             | Adicionar opções, Editar e Apagar, como em 16.14; valem quando o item é salvo                           | 40    |
 | Salvar item                                                        | Guarda e volta para Itens da loja                                                                       | 5     |
 | Apagar item                                                        | Pergunta "Apagar item?"; confirmando, apaga                                                             | 5     |
 
@@ -1068,6 +1070,7 @@ Qualquer ideia que surgir durante as etapas é anotada aqui e só vira trabalho 
 | 6.5    | 20/12/2026 | Etapa 37, na seção 16.11: em Procurar loja, a loja que já convidou o entregador mostra "Esta loja já te convidou" com Ver convite, no lugar de Pedir para entregar                                                                                                                                                                                        | Dono ("Sim pode fazer", 20/12/2026)                       |
 | 6.6    | 20/12/2026 | Etapa 38, na seção 16.12: três textos do plano acertados para dizer o que o app já faz ("Voltar para os pedidos", "Adicionar endereço" e o Baixar planilha dos Lançamentos)                                                                                                                                                                               | Dono ("Pode fazer a próxima", 20/12/2026)                 |
 | 6.7    | 20/12/2026 | Etapa 39, na seção 16.13: no Início do app do cliente, ao rolar, uma faixa fina com a busca e os Filtros fica presa no topo                                                                                                                                                                                                                               | Dono ("Sim poderia melhorar ela agora?", 20/12/2026)      |
+| 6.8    | 20/12/2026 | Etapa 40, na seção 16.14: opções do item (tamanho, meio a meio e adicionais pagos), cadastradas pela loja e escolhidas pelo cliente antes de adicionar                                                                                                                                                                                                    | Dono ("Pode fazer esses 2 extras", 20/12/2026)            |
 
 ---
 
@@ -2261,3 +2264,44 @@ Pedido do dono, ao ver que o Início rola inteiro, com o cabeçalho junto: "Sim 
 | 39    | Faixa da busca | A faixa na tela 1; só a tela muda | 1     | —      | F1     |
 
 **Testes:** no navegador, em 360, 320 e 1366 px: sem faixa no topo da tela; ao rolar, a faixa aparece presa no topo e fina, na largura da coluna, com Filtros; a barra de baixo continua; tocar na faixa volta ao topo com o campo pronto para digitar; Filtros abre Buscar; sem rolagem para o lado.
+
+### 16.14 Etapa 40 — opções do item (aprovada em 20/12/2026)
+
+O primeiro extra da análise geral (seção 4.2, item 8). O dono aprovou: "Pode fazer esses 2 extras".
+
+**Decisão:** a loja pode dar **opções** a um item, para não cadastrar o mesmo item várias vezes ("Pizza P", "Pizza M"...) nem cobrar o adicional por fora. Cada item pode ter até 5 grupos de opções, e cada grupo é de um destes 3 tipos:
+
+| Tipo           | Como o cliente escolhe                                                                  | Exemplo                   |
+| -------------- | --------------------------------------------------------------------------------------- | ------------------------- |
+| Escolhe 1      | Exatamente 1 (obrigatório)                                                              | Tamanho, ponto da carne   |
+| Escolhe vários | De nenhuma até o número que a loja escolher (de 1 a 4); cada uma soma                   | Adicionais (bacon, borda) |
+| Meio a meio    | De 1 até o número de sabores que a loja escolher (de 2 a 4); conta só o sabor mais caro | Pizza meio a meio         |
+
+Cada opção tem um nome e um **preço a mais** (vazio quando não muda o preço). O preço do item é o preço de base mais as opções escolhidas.
+
+**Telas:**
+
+| Tela                                                                                      | O que muda                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 30 — Item da loja                                                                         | Bloco **Opções**, embaixo do preço: a lista dos grupos (nome, como escolhe e as opções com o preço a mais), com Editar e Apagar, e o botão **Adicionar opções**. A janela "Adicionar opções" (ou "Editar opções") tem Nome, "Como o cliente escolhe" (Escolhe 1, Escolhe vários ou Meio a meio), "Até quantos" (−/+), as opções (nome e preço a mais, com Tirar e Adicionar opção, até 12), Salvar opções e Voltar. As opções valem quando o item é salvo |
+| 3 — Loja, 1 — Início, 2 — Buscar e 29 — Itens da loja                                     | O item com opção que muda o preço mostra "A partir de R$ …" (o menor preço possível). Na Loja e na Buscar, o "+" de um item com escolha obrigatória (Escolhe 1 ou Meio a meio) abre o item (tela 4), para o cliente escolher; o item só com adicionais vai direto para a sacola, sem adicionais; o número no "+" soma as linhas do mesmo item                                                                                                             |
+| 4 — Item                                                                                  | Cada grupo com o nome, a dica ("Escolha 1", "Escolha até 3", "Escolha até 2 sabores. Você paga o mais caro.") e a etiqueta "Obrigatório" quando é preciso escolher. Escolhe 1 marca uma bolinha; os outros marcam caixinhas, até o limite (as outras ficam desligadas). O botão Adicionar mostra o preço com as opções e a quantidade. Sem escolher o obrigatório, Adicionar mostra "Escolha uma opção para continuar." no grupo e não põe na sacola      |
+| 5 — Sacola e 22 — Rachar a conta                                                          | O mesmo item com opções diferentes fica em linhas separadas; cada linha mostra as opções ("Tamanho: Grande · Sabores: Mussarela e Camarão") e o preço com elas                                                                                                                                                                                                                                                                                            |
+| 10 — Resumo do pedido, 27 — Pedido (lado da loja), 44 — Pedido (lado do dono) e a comanda | As opções de cada item, embaixo do nome (na comanda, uma por linha), antes da observação                                                                                                                                                                                                                                                                                                                                                                  |
+
+**Regras** (em `src/lib/options.ts`, com testes):
+
+- O pedido guarda as opções como o cliente viu e o preço de cada item com elas: se a loja mudar as opções depois, os pedidos feitos não mudam.
+- **Repetir** põe na sacola as mesmas opções. Uma opção que a loja tirou sai; se faltar uma escolha obrigatória (por exemplo, a loja criou um grupo novo), aquele item não volta, como já acontece com o item apagado.
+- A observação vale para a linha (o item com aquelas opções).
+- A comissão, os ganhos e os financeiros continuam somando o valor dos itens do pedido, agora com as opções.
+
+**Exemplos:** Brasa Clássico com Adicionais (Bacon + R$ 4,00, Cheddar + R$ 3,00, Ovo + R$ 2,50, até 3); Brasa Duplo com Ponto da carne (Mal passada, Ao ponto, Bem passada, sem custo); Espaguete ao sugo com Tamanho (Individual ou Para dois + R$ 25,00). O meio a meio é testado criando uma pizza no Painel da loja.
+
+**Etapa 40:**
+
+| Etapa | Nome           | O que entrega                                                                                                 | Telas                                 | Regras         | Fluxos     |
+| ----- | -------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------- | -------------- | ---------- |
+| 40    | Opções do item | Opções na tela 30 e escolha na tela 4; sacola, pedido e comanda com as opções; regras em `src/lib/options.ts` | 1, 2, 3, 4, 5, 10, 22, 27, 29, 30, 44 | Sacola; pedido | F1, F2, F3 |
+
+**Testes:** preço com tamanho, adicionais e meio a meio (conta o sabor mais caro); "A partir de"; o que é obrigatório; o texto das opções; uma linha por item e opções; Repetir com as opções; Rache a conta por linha; o pedido guarda as opções e o preço; a comanda; o formulário da loja (nome, opções, limites). No navegador: escolher e pedir, a sacola, o resumo, o pedido da loja, Repetir e cadastrar uma pizza meio a meio, em 360, 320 e 1366 px.

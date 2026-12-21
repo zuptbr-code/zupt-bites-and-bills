@@ -205,14 +205,19 @@ function SplitPage() {
                 </p>
               )}
               <ul className="mt-2 divide-y divide-border">
-                {lines.map(({ item, qty }) => {
-                  const mine = yourUnits(fitted, cart, item.id);
+                {lines.map(({ key, item, qty, optionsText }) => {
+                  const mine = yourUnits(fitted, cart, key);
                   return (
-                    <li key={item.id} className="py-3.5">
+                    <li key={key} className="py-3.5">
                       <p className="flex justify-between gap-3 text-[17px] font-bold">
                         <span className="min-w-0 truncate">{item.name}</span>
                         <span className="shrink-0 text-muted-foreground">{qty} no total</span>
                       </p>
+                      {optionsText && (
+                        <p className="line-clamp-2 text-sm break-words text-muted-foreground">
+                          {optionsText}
+                        </p>
+                      )}
                       <div className="mt-2 flex items-center justify-between gap-3 text-base">
                         <span>Você</span>
                         <span
@@ -223,7 +228,7 @@ function SplitPage() {
                         </span>
                       </div>
                       {split.friends.map((friend) => {
-                        const theirs = fitted.units[item.id]?.[friend.id] ?? 0;
+                        const theirs = fitted.units[key]?.[friend.id] ?? 0;
                         return (
                           <div
                             key={friend.id}
@@ -235,7 +240,7 @@ function SplitPage() {
                                 type="button"
                                 aria-label={`Tirar um ${item.name} de ${friend.name}`}
                                 disabled={theirs === 0}
-                                onClick={() => setFriendUnits(item.id, friend.id, theirs - 1)}
+                                onClick={() => setFriendUnits(key, friend.id, theirs - 1)}
                                 className={stepButton}
                               >
                                 <Minus className="size-5" strokeWidth={2.25} />
@@ -250,7 +255,7 @@ function SplitPage() {
                                 type="button"
                                 aria-label={`Passar um ${item.name} para ${friend.name}`}
                                 disabled={mine === 0}
-                                onClick={() => setFriendUnits(item.id, friend.id, theirs + 1)}
+                                onClick={() => setFriendUnits(key, friend.id, theirs + 1)}
                                 className={stepButton}
                               >
                                 <Plus className="size-5" strokeWidth={2.25} />

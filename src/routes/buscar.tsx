@@ -3,12 +3,13 @@ import { History, Plus, Search, X } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
 
+import { needsChoice } from "@/lib/options";
 import { useApp } from "@/components/AppProvider";
 import { BagLink } from "@/components/BagLink";
 import { BottomNav } from "@/components/BottomNav";
 import { categories } from "@/components/categories";
 import { StoreRow } from "@/components/StoreRow";
-import { formatBRL } from "@/lib/cart";
+import { itemCount, menuPrice } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
 import { canOrderItem, getStore } from "@/lib/catalog";
 import { searchCatalog, storeFilters } from "@/lib/search";
@@ -234,7 +235,7 @@ function SearchPage() {
             <h2 className="text-[22px] font-bold">Itens</h2>
             <ul className="mt-1 divide-y divide-border">
               {found.items.map((item) => {
-                const qty = cart.items[item.id] ?? 0;
+                const qty = itemCount(cart, item.id);
                 return (
                   <li key={item.id} className="flex items-center gap-3.5 py-3.5">
                     <Link
@@ -257,7 +258,7 @@ function SearchPage() {
                           {getStore(item.storeSlug)?.name}
                         </span>
                         <span className="mt-0.5 block text-base font-bold">
-                          {formatBRL(item.priceCents)}
+                          {menuPrice(item)}
                           {!item.available && (
                             <span className="font-semibold text-muted-foreground">
                               {" "}
@@ -275,7 +276,15 @@ function SearchPage() {
                           : `Adicionar ${item.name}`
                       }
                       disabled={!canOrderItem(item)}
-                      onClick={() => add([{ itemId: item.id, qty: 1 }])}
+                      onClick={() =>
+                        // Etapa 40: an item with a choice to make opens, so the customer picks it.
+                        needsChoice(item)
+                          ? void navigate({
+                              to: "/loja/$slug/$itemId",
+                              params: { slug: item.storeSlug, itemId: item.id },
+                            })
+                          : add([{ itemId: item.id, qty: 1 }])
+                      }
                       className={`flex size-11 shrink-0 items-center justify-center rounded-full text-base font-bold disabled:opacity-40 ${qty > 0 ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}
                     >
                       {qty > 0 ? qty : <Plus className="size-5" strokeWidth={2.5} />}

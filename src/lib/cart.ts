@@ -1,11 +1,28 @@
 // Cart and money rules. All amounts are integer cents.
 import { type MenuItem } from "./sample-data";
 import { getItem, getStore } from "./catalog";
+import {
+  cleanPicks,
+  fromCents,
+  lineItemId,
+  lineKey,
+  missingPick,
+  parseLineKey,
+  picksText,
+  priceVaries,
+  unitCents,
+  type Picks,
+} from "./options";
 
 /** Zupt keeps this share of the items; the store keeps the rest. */
 export const ZUPT_SHARE_PERCENT = 8;
 
+/**
+ * The bag. Each key of `items` is a line: the item id, or the item id with the chosen options
+ * (Etapa 40, see `lineKey` in options.ts); the value is the quantity.
+ */
 export type Cart = { storeSlug: string | null; items: Record<string, number> };
+/** `itemId` is the line key: the item id, with the options when it has them. */
 export type CartEntry = { itemId: string; qty: number };
 
 export const emptyCart: Cart = { storeSlug: null, items: {} };
@@ -15,6 +32,13 @@ export function formatBRL(cents: number) {
     .toString()
     .replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   return `R$ ${reais},${(cents % 100).toString().padStart(2, "0")}`;
+}
+
+/** The price on the menu: "A partir de" when an option changes it (Etapa 40). */
+export function menuPrice(item: Pick<MenuItem, "id" | "priceCents" | "options">) {
+  return priceVaries(item)
+    ? `A partir de ${formatBRL(fromCents(item))}`
+    : formatBRL(item.priceCents);
 }
 
 export function formatFee(cents: number) {
@@ -31,7 +55,7 @@ export function addToCart(
   entries: CartEntry[],
 ): { ok: true; cart: Cart } | { ok: false; storeSlug: string } {
   const first = entries[0];
-  const firstItem = first ? getItem(first.itemId) : undefined;
+  const firstItem = first ? getItem(lineItemId(first.itemId)) : undefined;
   if (!firstItem) return { ok: true, cart };
   if (cart.storeSlug && cart.storeSlug !== firstItem.storeSlug && countItems(cart) > 0) {
     return { ok: false, storeSlug: firstItem.storeSlug };
@@ -57,15 +81,51 @@ export function setQuantity(cart: Cart, itemId: string, qty: number): Cart {
   return Object.keys(items).length > 0 ? { storeSlug: cart.storeSlug, items } : emptyCart;
 }
 
-export type CartLine = { item: MenuItem; qty: number; totalCents: number };
+export type CartLine = {
+  /** The line key in the bag (item id and options). */
+  key: string;
+  item: MenuItem;
+  picks: Picks;
+  /** "Tamanho: Grande · Adicionais: Bacon"; "" without options. */
+  optionsText: string;
+  qty: number;
+  unitCents: number;
+  totalCents: number;
+};
 
 export function cartLines(cart: Cart): CartLine[] {
   const lines: CartLine[] = [];
-  for (const [itemId, qty] of Object.entries(cart.items)) {
+  for (const [key, qty] of Object.entries(cart.items)) {
+    const { itemId, picks } = parseLineKey(key);
     const item = getItem(itemId);
-    if (item && qty > 0) lines.push({ item, qty, totalCents: item.priceCents * qty });
+    if (!item || qty <= 0) continue;
+    const unit = unitCents(item, picks);
+    lines.push({
+      key,
+      item,
+      picks,
+      optionsText: picksText(item, picks),
+      qty,
+      unitCents: unit,
+      totalCents: unit * qty,
+    });
   }
   return lines;
+}
+
+/**
+ * Entries that can go into the bag: the item still exists and every option it must have is
+ * picked (options the store took out are dropped). Used by Adicionar and by Repetir.
+ */
+export function fitEntries(entries: CartEntry[]): CartEntry[] {
+  const kept: CartEntry[] = [];
+  for (const entry of entries) {
+    const { itemId, picks } = parseLineKey(entry.itemId);
+    const item = getItem(itemId);
+    if (!item || item.removed || missingPick(item, picks)) continue;
+    kept.push({ itemId: lineKey(itemId, cleanPicks(item, picks)), qty: entry.qty });
+  }
+  return kept;
 }
 
 export function cartTotals(cart: Cart) {
@@ -89,9 +149,19 @@ export function cartTotals(cart: Cart) {
   };
 }
 
-/** Price of one cart line. */
-export function itemTotalCents(itemId: string, qty: number) {
-  return (getItem(itemId)?.priceCents ?? 0) * qty;
+/** How many of an item the bag has, adding its lines with different options (Etapa 40). */
+export function itemCount(cart: Cart, itemId: string) {
+  return Object.entries(cart.items).reduce(
+    (sum, [key, qty]) => (lineItemId(key) === itemId ? sum + qty : sum),
+    0,
+  );
+}
+
+/** Price of one cart line (the key may carry options). */
+export function itemTotalCents(key: string, qty: number) {
+  const { itemId, picks } = parseLineKey(key);
+  const item = getItem(itemId);
+  return item ? unitCents(item, picks) * qty : 0;
 }
 
 /** Totals of a finished order, from its lines. */

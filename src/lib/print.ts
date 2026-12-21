@@ -116,7 +116,7 @@ export type Ticket = {
   when: string;
   customer: { name: string; phone: string };
   address: string;
-  items: { qty: number; name: string; cents: number; note?: string }[];
+  items: { qty: number; name: string; cents: number; options?: string; note?: string }[];
   itemsCents: number;
   deliveryCents: number;
   totalCents: number;
@@ -139,6 +139,7 @@ export function ticketOf(order: Order, storeName: string): Ticket {
         qty: line.qty,
         name: item?.name ?? "Item",
         cents: (line.unitCents ?? item?.priceCents ?? 0) * line.qty,
+        ...(line.options ? { options: line.options } : {}),
         ...(line.note ? { note: line.note } : {}),
       };
     }),
@@ -194,6 +195,10 @@ export function ticketLines(ticket: Ticket, paper: PaperWidth, noAccents = false
   for (const item of ticket.items) {
     for (const text of sides(`${item.qty}x ${item.name}`, money(item.cents), width)) {
       out.push({ text });
+    }
+    // Etapa 40: each option on its own line, under the item.
+    for (const part of item.options ? item.options.split(" · ") : []) {
+      for (const text of wrapText(part, width - 2)) out.push({ text: `  ${text}` });
     }
     if (item.note) {
       for (const text of wrapText(`Obs.: ${item.note}`, width - 2)) out.push({ text: `  ${text}` });

@@ -206,14 +206,20 @@ function StoreOrderPage() {
           <div className="order-6 lg:[&>*:first-child]:mt-0">
             <h2 className={`mt-5 ${sectionTitle}`}>Itens</h2>
             <ul className="mt-1 divide-y divide-border border-b border-border">
-              {order.lines.map((line) => {
+              {order.lines.map((line, index) => {
                 const item = getItem(line.itemId);
                 return (
-                  <li key={line.itemId} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 py-3">
+                  <li
+                    key={`${line.itemId}-${index}`}
+                    className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 py-3"
+                  >
                     <div className="min-w-0 leading-snug">
                       <p className="text-[17px] font-bold">
                         {line.qty} {item?.name ?? "Item"}
                       </p>
+                      {line.options && (
+                        <p className="text-sm break-words text-muted-foreground">{line.options}</p>
+                      )}
                       {line.note && (
                         <p className="text-sm break-words text-muted-foreground">
                           Obs.: {line.note}

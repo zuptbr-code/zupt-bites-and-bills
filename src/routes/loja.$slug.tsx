@@ -1,4 +1,4 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
   Bike,
@@ -14,9 +14,10 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 
+import { needsChoice } from "@/lib/options";
 import { useApp } from "@/components/AppProvider";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
-import { formatBRL, formatFee } from "@/lib/cart";
+import { formatBRL, formatFee, itemCount, menuPrice } from "@/lib/cart";
 import { type MenuItem, type Store } from "@/lib/sample-data";
 import { canOrderItem, getStore, itemsOfStore, sectionsWithItems, storeShows } from "@/lib/catalog";
 import { searchStore } from "@/lib/search";
@@ -80,6 +81,7 @@ function StorePage() {
 function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }) {
   const preview = from !== null;
   const { cart, totals, add, favorites, toggleFavorite, catalog } = useApp();
+  const navigate = useNavigate();
   const share = useShareStore();
   const today = todayText(store.hours, new Date());
   const items = itemsOfStore(store.slug, catalog);
@@ -123,7 +125,7 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
   };
 
   const renderItem = (item: MenuItem) => {
-    const qty = cart.items[item.id] ?? 0;
+    const qty = itemCount(cart, item.id);
     const orderable = canOrderItem(item, catalog);
     const body = (
       <>
@@ -133,7 +135,7 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
             {item.description}
           </span>
           <span className="mt-2 block text-[17px] font-bold">
-            {formatBRL(item.priceCents)}
+            {menuPrice(item)}
             {!item.available && (
               <span className="ml-2 inline-flex h-7 items-center rounded-full bg-background px-3 align-middle text-sm font-semibold text-muted-foreground">
                 Indisponível
@@ -174,7 +176,15 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
                 ? `Adicionar mais um ${item.name}, ${qty} na sacola`
                 : `Adicionar ${item.name}`
             }
-            onClick={() => add([{ itemId: item.id, qty: 1 }])}
+            onClick={() =>
+              // Etapa 40: an item with a choice to make opens, so the customer picks it.
+              needsChoice(item)
+                ? void navigate({
+                    to: "/loja/$slug/$itemId",
+                    params: { slug: item.storeSlug, itemId: item.id },
+                  })
+                : add([{ itemId: item.id, qty: 1 }])
+            }
             className={`absolute -right-1 -bottom-1 flex size-11 items-center justify-center rounded-full text-base font-bold ring-[3px] ring-card disabled:opacity-40 ${qty > 0 ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}
           >
             {qty > 0 ? qty : <Plus className="size-5" strokeWidth={2.5} />}

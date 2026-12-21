@@ -1,13 +1,22 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Minus, Plus } from "lucide-react";
-import { useState } from "react";
+import { ArrowLeft, Check, Minus, Plus } from "lucide-react";
+import { useRef, useState } from "react";
 
 import { NOTE_LENGTH, useApp } from "@/components/AppProvider";
 import { boxClass } from "@/components/Field";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
-import { formatBRL, itemTotalCents } from "@/lib/cart";
+import { formatBRL, menuPrice } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
 import { canOrderItem, getItem, getStore, storeShows } from "@/lib/catalog";
+import {
+  groupHint,
+  lineKey,
+  missingPick,
+  optionsOf,
+  unitCents,
+  type OptionGroup,
+  type Picks,
+} from "@/lib/options";
 import type { MenuItem, Store } from "@/lib/sample-data";
 import { Picture } from "@/components/Picture";
 
@@ -62,7 +71,37 @@ function ItemScreen({ store, item }: { store: Store; item: MenuItem }) {
   const orderable = canOrderItem(item, catalog);
   const navigate = useNavigate();
   const [qty, setQty] = useState(1);
-  const [note, setNoteText] = useState(notes[item.id] ?? "");
+  const groups = optionsOf(item);
+  const [picks, setPicks] = useState<Picks>({});
+  const [tried, setTried] = useState(false);
+  const groupRefs = useRef<Record<string, HTMLFieldSetElement | null>>({});
+  const [note, setNoteText] = useState(groups.length === 0 ? (notes[item.id] ?? "") : "");
+  const missing = missingPick(item, picks);
+
+  // Etapa 40: tapping a choice; "um" swaps, the others turn on and off up to the max.
+  const toggle = (group: OptionGroup, choiceId: string) =>
+    setPicks((current) => {
+      const now = current[group.id] ?? [];
+      if (group.kind === "um") return { ...current, [group.id]: [choiceId] };
+      if (now.includes(choiceId)) {
+        return { ...current, [group.id]: now.filter((id) => id !== choiceId) };
+      }
+      if (now.length >= group.max) return current;
+      return { ...current, [group.id]: [...now, choiceId] };
+    });
+
+  const addToBag = () => {
+    if (missing) {
+      setTried(true);
+      groupRefs.current[missing.groupId]?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    const key = lineKey(item.id, picks);
+    add([{ itemId: key, qty }], () => {
+      setNote(key, note);
+      void navigate({ to: "/loja/$slug", params: { slug: store.slug } });
+    });
+  };
 
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col bg-card pb-24">
@@ -85,8 +124,79 @@ function ItemScreen({ store, item }: { store: Store; item: MenuItem }) {
 
       <main className="relative -mt-7 flex-1 rounded-t-[28px] bg-card px-5 pt-6">
         <h1 className="text-[28px] leading-tight font-bold">{item.name}</h1>
-        <p className="mt-1.5 text-xl font-bold">{formatBRL(item.priceCents)}</p>
+        <p className="mt-1.5 text-xl font-bold">{menuPrice(item)}</p>
         <p className="mt-2.5 text-base leading-relaxed text-muted-foreground">{item.description}</p>
+
+        {groups.map((group) => {
+          const chosen = picks[group.id] ?? [];
+          const required = group.kind !== "varios";
+          const full = group.kind !== "um" && chosen.length >= group.max;
+          const showMissing = tried && missing?.groupId === group.id;
+          return (
+            <fieldset
+              key={group.id}
+              ref={(element) => {
+                groupRefs.current[group.id] = element;
+              }}
+              className="mt-6"
+            >
+              <legend className="flex w-full items-start justify-between gap-3">
+                <span className="min-w-0">
+                  <span className="block text-[17px] font-bold">{group.name}</span>
+                  <span className="block text-sm text-muted-foreground">{groupHint(group)}</span>
+                </span>
+                {required && (
+                  <span className="shrink-0 rounded-full bg-tint-cream px-3 py-1 text-sm font-semibold">
+                    Obrigatório
+                  </span>
+                )}
+              </legend>
+              {showMissing && (
+                <p role="alert" className="mt-2 text-sm font-semibold text-secondary-foreground">
+                  Escolha uma opção para continuar.
+                </p>
+              )}
+              <div
+                role={group.kind === "um" ? "radiogroup" : "group"}
+                aria-label={group.name}
+                className="mt-2 divide-y divide-border"
+              >
+                {group.choices.map((choice) => {
+                  const on = chosen.includes(choice.id);
+                  return (
+                    <button
+                      key={choice.id}
+                      type="button"
+                      role={group.kind === "um" ? "radio" : "checkbox"}
+                      aria-checked={on}
+                      disabled={!on && full}
+                      onClick={() => toggle(group, choice.id)}
+                      className="flex min-h-14 w-full items-center gap-3 py-3 text-left disabled:opacity-50"
+                    >
+                      <span className="min-w-0 flex-1 text-base">{choice.name}</span>
+                      {choice.priceCents > 0 && (
+                        <span className="shrink-0 text-[15px] text-muted-foreground">
+                          + {formatBRL(choice.priceCents)}
+                        </span>
+                      )}
+                      <span
+                        aria-hidden
+                        className={`flex size-6 shrink-0 items-center justify-center border-2 ${group.kind === "um" ? "rounded-full" : "rounded-md"} ${on ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}
+                      >
+                        {on &&
+                          (group.kind === "um" ? (
+                            <span className="size-2.5 rounded-full bg-primary-foreground" />
+                          ) : (
+                            <Check className="size-4" strokeWidth={3} />
+                          ))}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+          );
+        })}
 
         <label htmlFor="observacao" className="mt-5 block text-base font-bold">
           Alguma observação?
@@ -143,16 +253,11 @@ function ItemScreen({ store, item }: { store: Store; item: MenuItem }) {
         <button
           type="button"
           disabled={!orderable}
-          onClick={() =>
-            add([{ itemId: item.id, qty }], () => {
-              setNote(item.id, note);
-              void navigate({ to: "/loja/$slug", params: { slug: store.slug } });
-            })
-          }
+          onClick={addToBag}
           className="flex h-[58px] min-w-0 flex-1 items-center justify-between gap-2 rounded-full bg-primary px-5 text-[17px] font-bold whitespace-nowrap text-primary-foreground disabled:bg-muted disabled:text-muted-foreground"
         >
           <span>{orderable ? "Adicionar" : item.available ? "Loja fechada" : "Indisponível"}</span>
-          <span>{formatBRL(itemTotalCents(item.id, qty))}</span>
+          <span>{formatBRL(unitCents(item, picks) * qty)}</span>
         </button>
       </div>
     </div>

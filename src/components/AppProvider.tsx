@@ -15,6 +15,7 @@ import { addressLine } from "@/lib/addresses";
 import {
   addFriend as addFriendRule,
   addToCart,
+  fitEntries,
   cartLines,
   cartTotals,
   emptyCart,
@@ -34,6 +35,7 @@ import {
   type PaymentMethod,
   type Split,
 } from "@/lib/cart";
+import { lineItemId, readGroups } from "@/lib/options";
 import {
   callAgain,
   clockTime,
@@ -620,7 +622,12 @@ function readCatalog(value: unknown): Catalog | null {
   if (!storesOk || !itemsOk || !couriers) return null;
   return {
     stores: (raw.stores as Catalog["stores"]).map(readStoreProfile),
-    items: raw.items as Catalog["items"],
+    // Etapa 40: damaged options are left out.
+    items: (raw.items as Catalog["items"]).map((item) => {
+      const { options, ...rest } = item;
+      const groups = readGroups(options);
+      return groups ? { ...rest, options: groups } : rest;
+    }),
     couriers: couriers as Catalog["couriers"],
   };
 }
@@ -642,23 +649,19 @@ function readState(text: string | null): Saved {
     }
     setCurrentCatalog(catalog);
 
-    const entries: CartEntry[] = [];
+    const saved: CartEntry[] = [];
     const items = loose<string>(loose<"items">(raw.cart)?.items);
     for (const [itemId, qty] of Object.entries(items ?? {})) {
-      if (
-        typeof qty === "number" &&
-        Number.isInteger(qty) &&
-        qty > 0 &&
-        getItem(itemId) &&
-        !getItem(itemId)?.removed
-      ) {
-        entries.push({ itemId, qty });
+      if (typeof qty === "number" && Number.isInteger(qty) && qty > 0) {
+        saved.push({ itemId, qty });
       }
     }
+    // Etapa 40: each line keeps its options; a line the store's changes made wrong stays out.
+    const entries = fitEntries(saved);
 
     const notes: Record<string, string> = {};
     for (const [itemId, note] of Object.entries(loose<string>(raw.notes) ?? {})) {
-      if (typeof note === "string" && note && getItem(itemId)) {
+      if (typeof note === "string" && note && getItem(lineItemId(itemId))) {
         notes[itemId] = note.slice(0, NOTE_LENGTH);
       }
     }
@@ -931,11 +934,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const add = useCallback(
     (all: CartEntry[], onDone?: () => void) => {
-      // Items the store deleted cannot come back (for example with "Repetir").
-      const entries = all.filter((entry) => {
-        const item = getItem(entry.itemId);
-        return item !== undefined && !item.removed;
-      });
+      // Items the store deleted cannot come back (for example with "Repetir"), nor a line
+      // missing an option it must have (Etapa 40).
+      const entries = fitEntries(all);
       if (entries.length === 0) return;
       const result = addToCart(cart, entries);
       if (result.ok) {
@@ -1872,7 +1873,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const currentStore = cart.storeSlug ? getStore(cart.storeSlug) : undefined;
-  const pendingItem = pending?.entries[0] ? getItem(pending.entries[0].itemId) : undefined;
+  const pendingItem = pending?.entries[0]
+    ? getItem(lineItemId(pending.entries[0].itemId))
+    : undefined;
   const nextStore = pendingItem ? getStore(pendingItem.storeSlug) : undefined;
 
   return (

@@ -9,6 +9,7 @@ import {
   useApp,
 } from "@/components/AppProvider";
 import { MoneyField, TextField, boxClass } from "@/components/Field";
+import { OptionsEditor } from "@/components/OptionsEditor";
 import { OnOff, panelBarClass, StoreFrame, StoreNotFound } from "@/components/Panel";
 import { PhotoError, SendPhotoButton } from "@/components/PhotoUpload";
 import { Picture } from "@/components/Picture";
@@ -70,6 +71,7 @@ function StoreItemPage() {
         section: store.sections[0] ?? "",
         photo: "",
         available: true,
+        options: [],
       };
 
   return (
@@ -170,6 +172,8 @@ function ItemFormScreen({
           onDigits={(digits) => set("price", digits)}
           error={errors.price}
         />
+
+        <OptionsEditor groups={form.options ?? []} onChange={(groups) => set("options", groups)} />
 
         <div role="radiogroup" aria-label="Seção">
           <p className="text-[15px] font-bold">Seção</p>

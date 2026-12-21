@@ -6,7 +6,7 @@ import { OnOff, StatusBanner, StoreFrame, StoreNotFound } from "@/components/Pan
 import { Picture } from "@/components/Picture";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { PanelSignIn } from "@/components/SignInPrompt";
-import { formatBRL } from "@/lib/cart";
+import { menuPrice } from "@/lib/cart";
 import { getStore, itemsOfStore } from "@/lib/catalog";
 import { pageHead } from "@/lib/head";
 
@@ -102,7 +102,7 @@ function StoreItemsPage() {
                               {item.name}
                             </span>
                             <span className="block text-[15px] text-muted-foreground">
-                              {formatBRL(item.priceCents)}
+                              {menuPrice(item)}
                               {!item.available && (
                                 <span className="font-semibold text-secondary-foreground">
                                   {" "}

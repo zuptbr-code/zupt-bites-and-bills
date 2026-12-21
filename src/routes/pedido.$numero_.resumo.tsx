@@ -9,7 +9,7 @@ import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { useMyOrder } from "@/components/useOrder";
 import { formatBRL, formatFee } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
-import { isActive, statusName } from "@/lib/orders";
+import { isActive, repeatEntries, statusName } from "@/lib/orders";
 import { ratingOf } from "@/lib/ratings";
 import { getItem, getStore } from "@/lib/catalog";
 import { Picture } from "@/components/Picture";
@@ -66,12 +66,12 @@ function OrderSummaryPage() {
         </p>
 
         <ul className="mt-3 divide-y divide-border border-b border-border">
-          {order.lines.map((line) => {
+          {order.lines.map((line, index) => {
             const item = getItem(line.itemId);
             if (!item) return null;
             return (
               <li
-                key={line.itemId}
+                key={`${line.itemId}-${index}`}
                 className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-3"
               >
                 <Picture
@@ -86,6 +86,11 @@ function OrderSummaryPage() {
                   <h2 className="truncate text-[17px] font-bold">
                     {line.qty} {item.name}
                   </h2>
+                  {line.options && (
+                    <p className="line-clamp-2 text-sm break-words text-muted-foreground">
+                      {line.options}
+                    </p>
+                  )}
                   {line.note && (
                     <p className="line-clamp-2 text-sm break-words text-muted-foreground">
                       Obs.: {line.note}
@@ -143,7 +148,7 @@ function OrderSummaryPage() {
           {!active ? (
             <button
               type="button"
-              onClick={() => add(order.lines, () => void navigate({ to: "/sacola" }))}
+              onClick={() => add(repeatEntries(order), () => void navigate({ to: "/sacola" }))}
               className="flex h-[58px] w-full items-center justify-center rounded-full bg-primary text-[17px] font-bold text-primary-foreground"
             >
               Repetir pedido

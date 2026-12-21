@@ -7,7 +7,7 @@ import { ZMark } from "@/components/ZMark";
 import { formatBRL } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
 import { myOrders } from "@/lib/account";
-import { byNewest, isActive, statusName, type Order } from "@/lib/orders";
+import { byNewest, isActive, repeatEntries, statusName, type Order } from "@/lib/orders";
 import { getItem, getStore } from "@/lib/catalog";
 import { Picture } from "@/components/Picture";
 
@@ -142,7 +142,9 @@ function OrdersPage() {
                   <button
                     type="button"
                     aria-label={`Repetir o pedido de ${order.date}`}
-                    onClick={() => add(order.lines, () => void navigate({ to: "/sacola" }))}
+                    onClick={() =>
+                      add(repeatEntries(order), () => void navigate({ to: "/sacola" }))
+                    }
                     className="h-11 rounded-full bg-secondary px-[18px] text-[15px] font-bold text-secondary-foreground"
                   >
                     Repetir

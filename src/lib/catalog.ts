@@ -4,6 +4,7 @@
 // (bag, orders, search) reads the same stores and items the screens show.
 import { centsFromDigits, type PaymentMethod } from "./cart";
 import type { WeekHours } from "./hours";
+import type { OptionGroup } from "./options";
 import { nextHoursChange, openByHours, weekIsRight } from "./hours";
 import type { Courier } from "./orders";
 import type { PrinterSettings } from "./print";
@@ -102,6 +103,8 @@ export type ItemForm = {
   section: string;
   photo: string;
   available: boolean;
+  /** Etapa 40: tamanho, sabores, adicionais (already checked in their window). */
+  options?: OptionGroup[];
 };
 
 export function checkItemForm(form: ItemForm) {
@@ -301,6 +304,7 @@ export function itemFormOf(item: MenuItem): ItemForm {
     section: item.section,
     photo: item.photo,
     available: item.available,
+    options: item.options ?? [],
   };
 }
 
@@ -568,6 +572,7 @@ export function saveItem(
     photo: form.photo,
     alt: label,
     available: form.available,
+    ...(form.options && form.options.length > 0 ? { options: form.options } : {}),
   };
   return {
     catalog: {

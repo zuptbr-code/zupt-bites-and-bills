@@ -47,6 +47,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 37    | Loja que já convidou                | feita e publicada em 20/12/2026 |
 | 38    | Três textos do plano                | feita e publicada em 20/12/2026 |
 | 39    | Faixa da busca no Início            | feita e publicada em 20/12/2026 |
+| 40    | Opções do item                      | feita e publicada em 21/12/2026 |
 
 ---
 
@@ -713,6 +714,21 @@ Antes, ler a seção 16.13 da fonte da verdade (versão 6.7). O dono pediu ("Sim
 
 **Como testar:** no Início, role a tela para baixo. A faixa com a busca aparece no topo; toque nela para buscar.
 
+## Etapa 40 — Opções do item
+
+Antes, ler a seção 16.14 da fonte da verdade (versão 6.8). O dono aprovou ("Pode fazer esses 2 extras").
+
+- [x] 40.1 Item da loja (tela 30): bloco Opções com Adicionar opções, Editar e Apagar; janela com Nome, Escolhe 1 / Escolhe vários / Meio a meio, Até quantos e as opções com preço a mais
+- [x] 40.2 Item (tela 4): cada grupo com a dica e "Obrigatório"; bolinha no Escolhe 1, caixinhas até o limite nos outros; o botão soma as opções; sem o obrigatório, "Escolha uma opção para continuar."
+- [x] 40.3 Meio a meio conta só o sabor mais caro
+- [x] 40.4 "A partir de R$ …" na Loja, no Início, na Buscar e em Itens da loja; o "+" do item com escolha obrigatória abre o item
+- [x] 40.5 Sacola e Rachar a conta: uma linha por item e opções, com as opções escritas
+- [x] 40.6 Resumo do pedido, Pedido da loja, Pedido do dono e comanda com as opções
+- [x] 40.7 Repetir põe as mesmas opções; o pedido feito não muda se a loja mudar as opções
+- [x] Testes e build passando; telas conferidas no celular (360 e 320 px) e no computador (1366 px)
+
+**Como testar:** no app do cliente, abra o Brasa Duplo (escolha o ponto da carne) e o Brasa Clássico (marque adicionais). Na sacola, cada um aparece com as opções. No Painel da loja, em Itens, abra um item e toque em Adicionar opções; para pizza, use Meio a meio.
+
 ## Não pode quebrar (conferido em toda etapa)
 
 Conferido por último na Etapa 7, em 19/12/2026.
@@ -1254,3 +1270,9 @@ Toda a lista acima, desde o começo, foi conferida de novo na Etapa 31 (revisão
 - 20/12/2026 — Etapa 39 (versão 6.7, pedido do dono) feita na branch `etapa-39` e publicada na `main`:
   - no Início do app do cliente, ao rolar, uma faixa fina e verde com a busca e os Filtros fica presa no topo; tocar nela volta ao topo, pronto para digitar; o cabeçalho e a barra de baixo não mudaram;
   - só a tela `src/routes/index.tsx` mudou (nenhuma regra nova); testes automáticos e build passando; conferência no navegador: roteiro novo da Etapa 39 (42 de 42, em 360, 320 e 1366 px) e os roteiros antigos que usam o Início rodados de novo (107, 124, 40 e 161), todos passando.
+- 21/12/2026 — Etapa 40 (versão 6.8, primeiro extra da análise geral) feita na branch `etapa-40` e publicada na `main`:
+  - opções do item: a loja cadastra grupos de opções (Escolhe 1, Escolhe vários ou Meio a meio, com preço a mais) e o cliente escolhe antes de adicionar; meio a meio conta o sabor mais caro;
+  - a sacola, o Rachar a conta, o pedido (dos três lados) e a comanda mostram as opções; o pedido guarda as opções e o preço com elas; Repetir põe as mesmas opções;
+  - exemplos: Brasa Clássico (adicionais), Brasa Duplo (ponto da carne) e Espaguete ao sugo (tamanho);
+  - regras em `src/lib/options.ts` (e `cart.ts`, `orders.ts`, `print.ts`), com testes; 360 testes automáticos e build passando; conferência no navegador: roteiro novo da Etapa 40 (49 de 49, em 360, 320 e 1366 px, com pedido, Repetir e uma pizza meio a meio cadastrada no Painel) e 17 roteiros antigos rodados de novo, todos passando (3 foram ajustados porque usavam o "+" de um item que agora pede uma escolha).
+- Decisão da Etapa 40 (dentro do que a seção 16.14 manda): o "+" da lista abre o item só quando há escolha obrigatória; o item só com adicionais vai direto para a sacola, sem adicionais (quem quiser adicionais toca no item).

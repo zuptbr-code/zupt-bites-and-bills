@@ -135,9 +135,9 @@ function BagPage() {
 
       <main className="px-5">
         <ul className="mt-2 divide-y divide-border border-b border-border">
-          {lines.map(({ item, qty, totalCents }) => (
+          {lines.map(({ key, item, qty, totalCents, optionsText }) => (
             <li
-              key={item.id}
+              key={key}
               className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-3"
             >
               <Picture
@@ -149,15 +149,20 @@ function BagPage() {
               />
               <div className="min-w-0">
                 <h2 className="truncate text-[17px] font-bold">{item.name}</h2>
+                {optionsText && (
+                  <p className="line-clamp-2 text-sm break-words text-muted-foreground">
+                    {optionsText}
+                  </p>
+                )}
                 <p className="text-[15px] text-muted-foreground">
                   {formatBRL(totalCents)}
                   {!closed && !canOrderItem(item) && (
                     <span className="font-semibold text-secondary-foreground"> · Indisponível</span>
                   )}
                 </p>
-                {notes[item.id] && (
+                {notes[key] && (
                   <p className="line-clamp-2 text-sm break-words text-muted-foreground">
-                    Obs.: {notes[item.id]}
+                    Obs.: {notes[key]}
                   </p>
                 )}
               </div>
@@ -165,7 +170,7 @@ function BagPage() {
                 <button
                   type="button"
                   aria-label={`Tirar um ${item.name}`}
-                  onClick={() => setQty(item.id, qty - 1)}
+                  onClick={() => setQty(key, qty - 1)}
                   className={stepButton}
                 >
                   <Minus className="size-5" strokeWidth={2.25} />
@@ -179,7 +184,7 @@ function BagPage() {
                 <button
                   type="button"
                   aria-label={`Adicionar um ${item.name}`}
-                  onClick={() => setQty(item.id, qty + 1)}
+                  onClick={() => setQty(key, qty + 1)}
                   className={stepButton}
                 >
                   <Plus className="size-5" strokeWidth={2.25} />
