@@ -15,6 +15,7 @@ import { addressLine } from "@/lib/addresses";
 import { changeCents, formatBRL, formatFee, paymentLabel, paymentNotAccepted } from "@/lib/cart";
 import { acceptedMethods, canOrderItem, districtFeeFor, getStore } from "@/lib/catalog";
 import { Picture } from "@/components/Picture";
+import { MAX_STEPS, weightText } from "@/lib/weight";
 
 export const Route = createFileRoute("/sacola")({
   head: () => ({
@@ -135,7 +136,7 @@ function BagPage() {
 
       <main className="px-5">
         <ul className="mt-2 divide-y divide-border border-b border-border">
-          {lines.map(({ key, item, qty, totalCents, optionsText }) => (
+          {lines.map(({ key, item, qty, totalCents, optionsText, grams, kgCents }) => (
             <li
               key={key}
               className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-3"
@@ -160,6 +161,9 @@ function BagPage() {
                     <span className="font-semibold text-secondary-foreground"> · Indisponível</span>
                   )}
                 </p>
+                {grams && kgCents !== undefined && (
+                  <p className="text-sm text-muted-foreground">{formatBRL(kgCents)} o kg</p>
+                )}
                 {notes[key] && (
                   <p className="line-clamp-2 text-sm break-words text-muted-foreground">
                     Obs.: {notes[key]}
@@ -169,23 +173,34 @@ function BagPage() {
               <div className="flex items-center">
                 <button
                   type="button"
-                  aria-label={`Tirar um ${item.name}`}
+                  aria-label={
+                    item.weightStep
+                      ? `Tirar ${item.weightStep} g de ${item.name}`
+                      : `Tirar um ${item.name}`
+                  }
                   onClick={() => setQty(key, qty - 1)}
                   className={stepButton}
                 >
                   <Minus className="size-5" strokeWidth={2.25} />
                 </button>
                 <span
-                  aria-label={`${qty} ${item.name}`}
-                  className="w-9 text-center text-[17px] font-bold"
+                  aria-label={
+                    grams ? `${weightText(grams)} de ${item.name}` : `${qty} ${item.name}`
+                  }
+                  className={`text-center text-[17px] font-bold ${grams ? "min-w-14 px-1 whitespace-nowrap" : "w-9"}`}
                 >
-                  {qty}
+                  {grams ? weightText(grams) : qty}
                 </span>
                 <button
                   type="button"
-                  aria-label={`Adicionar um ${item.name}`}
+                  aria-label={
+                    item.weightStep
+                      ? `Adicionar ${item.weightStep} g de ${item.name}`
+                      : `Adicionar um ${item.name}`
+                  }
+                  disabled={grams !== undefined && qty >= MAX_STEPS}
                   onClick={() => setQty(key, qty + 1)}
-                  className={stepButton}
+                  className={`${stepButton} disabled:opacity-50`}
                 >
                   <Plus className="size-5" strokeWidth={2.25} />
                 </button>

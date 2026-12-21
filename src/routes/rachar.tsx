@@ -33,6 +33,7 @@ import {
 } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
 import { getStore } from "@/lib/catalog";
+import { gramsOf, weightText } from "@/lib/weight";
 
 export const Route = createFileRoute("/rachar")({
   validateSearch: z.object({ de: z.string().optional() }),
@@ -207,11 +208,21 @@ function SplitPage() {
               <ul className="mt-2 divide-y divide-border">
                 {lines.map(({ key, item, qty, optionsText }) => {
                   const mine = yourUnits(fitted, cart, key);
+                  // Etapa 46: an item sold by weight is split by steps of weight.
+                  const step = item.weightStep;
+                  const amount = (units: number) =>
+                    step ? weightText(gramsOf(step, units)) : String(units);
+                  const one = step ? `${step} g de ${item.name}` : `um ${item.name}`;
+                  const amountClass = step
+                    ? "min-w-16 px-1 text-center font-bold whitespace-nowrap"
+                    : "w-9 text-center font-bold";
                   return (
                     <li key={key} className="py-3.5">
                       <p className="flex justify-between gap-3 text-[17px] font-bold">
                         <span className="min-w-0 truncate">{item.name}</span>
-                        <span className="shrink-0 text-muted-foreground">{qty} no total</span>
+                        <span className="shrink-0 text-muted-foreground">
+                          {amount(qty)} no total
+                        </span>
                       </p>
                       {optionsText && (
                         <p className="line-clamp-2 text-sm break-words text-muted-foreground">
@@ -221,10 +232,10 @@ function SplitPage() {
                       <div className="mt-2 flex items-center justify-between gap-3 text-base">
                         <span>Você</span>
                         <span
-                          aria-label={`${mine} de ${item.name} com você`}
-                          className="w-9 text-center font-bold"
+                          aria-label={`${amount(mine)} de ${item.name} com você`}
+                          className={amountClass}
                         >
-                          {mine}
+                          {amount(mine)}
                         </span>
                       </div>
                       {split.friends.map((friend) => {
@@ -238,7 +249,7 @@ function SplitPage() {
                             <span className="flex items-center">
                               <button
                                 type="button"
-                                aria-label={`Tirar um ${item.name} de ${friend.name}`}
+                                aria-label={`Tirar ${one} de ${friend.name}`}
                                 disabled={theirs === 0}
                                 onClick={() => setFriendUnits(key, friend.id, theirs - 1)}
                                 className={stepButton}
@@ -246,14 +257,14 @@ function SplitPage() {
                                 <Minus className="size-5" strokeWidth={2.25} />
                               </button>
                               <span
-                                aria-label={`${theirs} de ${item.name} com ${friend.name}`}
-                                className="w-9 text-center font-bold"
+                                aria-label={`${amount(theirs)} de ${item.name} com ${friend.name}`}
+                                className={amountClass}
                               >
-                                {theirs}
+                                {amount(theirs)}
                               </span>
                               <button
                                 type="button"
-                                aria-label={`Passar um ${item.name} para ${friend.name}`}
+                                aria-label={`Passar ${one} para ${friend.name}`}
                                 disabled={mine === 0}
                                 onClick={() => setFriendUnits(key, friend.id, theirs + 1)}
                                 className={stepButton}

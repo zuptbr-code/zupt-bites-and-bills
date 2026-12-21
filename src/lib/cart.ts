@@ -8,12 +8,14 @@ import {
   lineItemId,
   lineKey,
   missingPick,
+  needsChoice,
   parseLineKey,
   picksText,
   priceVaries,
   unitCents,
   type Picks,
 } from "./options";
+import { byWeight, gramsOf, stepCents, weightText } from "./weight";
 
 /**
  * The bag. Each key of `items` is a line: the item id, or the item id with the chosen options
@@ -32,11 +34,26 @@ export function formatBRL(cents: number) {
   return `R$ ${reais},${(cents % 100).toString().padStart(2, "0")}`;
 }
 
-/** The price on the menu: "A partir de" when an option changes it (Etapa 40). */
-export function menuPrice(item: Pick<MenuItem, "id" | "priceCents" | "options">) {
+/**
+ * The price on the menu: "A partir de" when an option changes it (Etapa 40); "o kg" for an
+ * item sold by weight (Etapa 46).
+ */
+export function menuPrice(item: Pick<MenuItem, "id" | "priceCents" | "options" | "weightStep">) {
+  const kg = byWeight(item) ? " o kg" : "";
   return priceVaries(item)
-    ? `A partir de ${formatBRL(fromCents(item))}`
-    : formatBRL(item.priceCents);
+    ? `A partir de ${formatBRL(fromCents(item))}${kg}`
+    : `${formatBRL(item.priceCents)}${kg}`;
+}
+
+/** How many things a line counts in the bag: an item sold by weight counts as one. */
+function lineCount(item: Pick<MenuItem, "weightStep"> | undefined, qty: number) {
+  return byWeight(item) ? 1 : qty;
+}
+
+/** The price of one step of the bag: one unit, or one step of weight (Etapa 46). */
+export function stepPrice(item: MenuItem, picks: Picks) {
+  const unit = unitCents(item, picks);
+  return item.weightStep ? stepCents(unit, item.weightStep) : unit;
 }
 
 export function formatFee(cents: number) {
@@ -44,7 +61,10 @@ export function formatFee(cents: number) {
 }
 
 export function countItems(cart: Cart) {
-  return Object.values(cart.items).reduce((sum, qty) => sum + qty, 0);
+  return Object.entries(cart.items).reduce(
+    (sum, [key, qty]) => sum + lineCount(getItem(lineItemId(key)), qty),
+    0,
+  );
 }
 
 /** Adds entries to the cart. A cart holds one store: another store's item is a conflict. */
@@ -86,9 +106,14 @@ export type CartLine = {
   picks: Picks;
   /** "Tamanho: Grande · Adicionais: Bacon"; "" without options. */
   optionsText: string;
+  /** Units, or the number of steps of weight for an item sold by weight. */
   qty: number;
+  /** The price of one unit, or of one step of weight. */
   unitCents: number;
   totalCents: number;
+  /** Etapa 46, an item sold by weight: the weight chosen and the price per kg. */
+  grams?: number;
+  kgCents?: number;
 };
 
 export function cartLines(cart: Cart): CartLine[] {
@@ -97,7 +122,7 @@ export function cartLines(cart: Cart): CartLine[] {
     const { itemId, picks } = parseLineKey(key);
     const item = getItem(itemId);
     if (!item || qty <= 0) continue;
-    const unit = unitCents(item, picks);
+    const unit = stepPrice(item, picks);
     lines.push({
       key,
       item,
@@ -106,6 +131,9 @@ export function cartLines(cart: Cart): CartLine[] {
       qty,
       unitCents: unit,
       totalCents: unit * qty,
+      ...(item.weightStep
+        ? { grams: gramsOf(item.weightStep, qty), kgCents: unitCents(item, picks) }
+        : {}),
     });
   }
   return lines;
@@ -129,7 +157,7 @@ export function fitEntries(entries: CartEntry[]): CartEntry[] {
 /** `district` is the bairro of the delivery address (Etapa 41: taxa por bairro). */
 export function cartTotals(cart: Cart, district?: string | null) {
   const lines = cartLines(cart);
-  const count = lines.reduce((sum, line) => sum + line.qty, 0);
+  const count = lines.reduce((sum, line) => sum + lineCount(line.item, line.qty), 0);
   const itemsCents = lines.reduce((sum, line) => sum + line.totalCents, 0);
   const store = cart.storeSlug ? getStore(cart.storeSlug) : undefined;
   const deliveryCents = count > 0 && store ? deliveryFor(store, district) : 0;
@@ -159,11 +187,27 @@ export function itemCount(cart: Cart, itemId: string) {
   );
 }
 
+/**
+ * The round "+" of the menu and of Buscar. An item with a choice to make (Etapa 40) or sold
+ * by weight (Etapa 46) opens its page; an item sold by weight in the bag shows a check, not a
+ * number.
+ */
+export function addButton(item: MenuItem, qty: number) {
+  const weight = item.weightStep ? weightText(gramsOf(item.weightStep, qty)) : null;
+  let label = `Adicionar ${item.name}`;
+  if (qty > 0) {
+    label = weight
+      ? `Adicionar mais ${item.name}, ${weight} na sacola`
+      : `Adicionar mais um ${item.name}, ${qty} na sacola`;
+  }
+  return { label, opens: needsChoice(item) || byWeight(item), check: qty > 0 && weight !== null };
+}
+
 /** Price of one cart line (the key may carry options). */
 export function itemTotalCents(key: string, qty: number) {
   const { itemId, picks } = parseLineKey(key);
   const item = getItem(itemId);
-  return item ? unitCents(item, picks) * qty : 0;
+  return item ? stepPrice(item, picks) * qty : 0;
 }
 
 /** Totals of a finished order, from its lines. */

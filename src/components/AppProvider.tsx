@@ -36,6 +36,7 @@ import {
   type Split,
 } from "@/lib/cart";
 import { lineItemId, readGroups } from "@/lib/options";
+import { isWeightStep } from "@/lib/weight";
 import {
   callAgain,
   clockTime,
@@ -675,11 +676,15 @@ function readCatalog(value: unknown): Catalog | null {
   if (!storesOk || !itemsOk || !couriers) return null;
   return {
     stores: (raw.stores as Catalog["stores"]).map(readStoreProfile),
-    // Etapa 40: damaged options are left out.
+    // Etapa 40: damaged options are left out. Etapa 46: so is a damaged weight step.
     items: (raw.items as Catalog["items"]).map((item) => {
-      const { options, ...rest } = item;
+      const { options, weightStep, ...rest } = item;
       const groups = readGroups(options);
-      return groups ? { ...rest, options: groups } : rest;
+      return {
+        ...rest,
+        ...(groups ? { options: groups } : {}),
+        ...(isWeightStep(weightStep) ? { weightStep } : {}),
+      };
     }),
     couriers: couriers as Catalog["couriers"],
   };

@@ -16,6 +16,7 @@ import { Picture } from "@/components/Picture";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { ScreenNotFound } from "@/components/ScreenMessage";
 import { PanelSignIn } from "@/components/SignInPrompt";
+import { WEIGHT_STEPS, stepText, type WeightStep } from "@/lib/weight";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -36,6 +37,11 @@ import {
 } from "@/lib/catalog";
 import { pageHead } from "@/lib/head";
 import { photoChoices } from "@/lib/photos";
+
+// Etapa 46: the chips of "Vendido por" and "De quanto em quanto", like the Seção ones.
+const chipClass = "h-11 rounded-full border-2 px-4 text-base font-semibold";
+const chipOn = "border-primary bg-tint-pink text-foreground";
+const chipOff = "border-border bg-card text-muted-foreground";
 
 export const Route = createFileRoute("/painel/$slug_/itens_/$item")({
   head: ({ params }) =>
@@ -166,12 +172,65 @@ function ItemFormScreen({
           </p>
         </div>
 
+        <div role="radiogroup" aria-label="Vendido por">
+          <p className="text-[15px] font-bold">Vendido por</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {[
+              { label: "Unidade", step: undefined },
+              { label: "Peso (kg)", step: form.weightStep ?? 100 },
+            ].map((way) => {
+              const on = (way.step === undefined) === (form.weightStep === undefined);
+              return (
+                <button
+                  key={way.label}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => set("weightStep", way.step as WeightStep | undefined)}
+                  className={`${chipClass} ${on ? chipOn : chipOff}`}
+                >
+                  {way.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         <MoneyField
-          label="Preço"
+          label={form.weightStep ? "Preço do kg" : "Preço"}
           digits={form.price}
           onDigits={(digits) => set("price", digits)}
+          {...(form.weightStep
+            ? { hint: "O cliente escolhe o peso e paga pelo peso que escolheu" }
+            : {})}
           error={errors.price}
         />
+
+        {form.weightStep && (
+          <div role="radiogroup" aria-label="De quanto em quanto">
+            <p className="text-[15px] font-bold">De quanto em quanto</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {WEIGHT_STEPS.map((step) => {
+                const on = form.weightStep === step;
+                return (
+                  <button
+                    key={step}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    onClick={() => set("weightStep", step)}
+                    className={`${chipClass} ${on ? chipOn : chipOff}`}
+                  >
+                    {step} g
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-1.5 text-sm text-muted-foreground">
+              {stepText(form.weightStep)}. Opções com preço somam no preço do kg.
+            </p>
+          </div>
+        )}
 
         <OptionsEditor groups={form.options ?? []} onChange={(groups) => set("options", groups)} />
 

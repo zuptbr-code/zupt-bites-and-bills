@@ -1,15 +1,14 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { History, Plus, Search, X } from "lucide-react";
+import { Check, History, Plus, Search, X } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
 
-import { needsChoice } from "@/lib/options";
 import { useApp } from "@/components/AppProvider";
 import { BagLink } from "@/components/BagLink";
 import { BottomNav } from "@/components/BottomNav";
 import { categories } from "@/components/categories";
 import { StoreRow } from "@/components/StoreRow";
-import { itemCount, menuPrice } from "@/lib/cart";
+import { addButton, itemCount, menuPrice } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
 import { canOrderItem, getStore } from "@/lib/catalog";
 import { searchCatalog, storeFilters } from "@/lib/search";
@@ -237,6 +236,7 @@ function SearchPage() {
             <ul className="mt-1 divide-y divide-border">
               {found.items.map((item) => {
                 const qty = itemCount(cart, item.id);
+                const plus = addButton(item, qty);
                 return (
                   <li key={item.id} className="flex items-center gap-3.5 py-3.5">
                     <Link
@@ -271,15 +271,11 @@ function SearchPage() {
                     </Link>
                     <button
                       type="button"
-                      aria-label={
-                        qty > 0
-                          ? `Adicionar mais um ${item.name}, ${qty} na sacola`
-                          : `Adicionar ${item.name}`
-                      }
+                      aria-label={plus.label}
                       disabled={!canOrderItem(item)}
                       onClick={() =>
-                        // Etapa 40: an item with a choice to make opens, so the customer picks it.
-                        needsChoice(item)
+                        // Etapa 40 and 46: an item with a choice or sold by weight opens, to pick it.
+                        plus.opens
                           ? void navigate({
                               to: "/loja/$slug/$itemId",
                               params: { slug: item.storeSlug, itemId: item.id },
@@ -288,7 +284,13 @@ function SearchPage() {
                       }
                       className={`flex size-11 shrink-0 items-center justify-center rounded-full text-base font-bold disabled:opacity-40 ${qty > 0 ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}
                     >
-                      {qty > 0 ? qty : <Plus className="size-5" strokeWidth={2.5} />}
+                      {plus.check ? (
+                        <Check className="size-5" strokeWidth={2.5} />
+                      ) : qty > 0 ? (
+                        qty
+                      ) : (
+                        <Plus className="size-5" strokeWidth={2.5} />
+                      )}
                     </button>
                   </li>
                 );

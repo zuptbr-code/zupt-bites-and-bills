@@ -9,7 +9,7 @@ import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { useMyOrder } from "@/components/useOrder";
 import { formatBRL, formatFee } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
-import { isActive, repeatEntries, statusName } from "@/lib/orders";
+import { isActive, repeatEntries, statusName, lineAmount, lineKgText } from "@/lib/orders";
 import { ratingOf } from "@/lib/ratings";
 import { getItem, getStore } from "@/lib/catalog";
 import { Picture } from "@/components/Picture";
@@ -84,12 +84,15 @@ function OrderSummaryPage() {
                 />
                 <div className="min-w-0 leading-snug">
                   <h2 className="truncate text-[17px] font-bold">
-                    {line.qty} {item.name}
+                    {lineAmount(line)} {item.name}
                   </h2>
                   {line.options && (
                     <p className="line-clamp-2 text-sm break-words text-muted-foreground">
                       {line.options}
                     </p>
+                  )}
+                  {lineKgText(line) && (
+                    <p className="text-sm text-muted-foreground">{lineKgText(line)}</p>
                   )}
                   {line.note && (
                     <p className="line-clamp-2 text-sm break-words text-muted-foreground">

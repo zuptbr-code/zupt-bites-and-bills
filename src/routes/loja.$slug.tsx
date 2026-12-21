@@ -2,6 +2,7 @@ import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
   Bike,
+  Check,
   Clock,
   Heart,
   Plus,
@@ -14,10 +15,9 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 
-import { needsChoice } from "@/lib/options";
 import { useApp } from "@/components/AppProvider";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
-import { formatBRL, formatFee, itemCount, menuPrice } from "@/lib/cart";
+import { addButton, formatBRL, formatFee, itemCount, menuPrice } from "@/lib/cart";
 import { type MenuItem, type Store } from "@/lib/sample-data";
 import {
   canOrderItem,
@@ -133,6 +133,7 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
 
   const renderItem = (item: MenuItem) => {
     const qty = itemCount(cart, item.id);
+    const plus = addButton(item, qty);
     const orderable = canOrderItem(item, catalog);
     const body = (
       <>
@@ -178,14 +179,10 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
           <button
             type="button"
             disabled={!orderable}
-            aria-label={
-              qty > 0
-                ? `Adicionar mais um ${item.name}, ${qty} na sacola`
-                : `Adicionar ${item.name}`
-            }
+            aria-label={plus.label}
             onClick={() =>
-              // Etapa 40: an item with a choice to make opens, so the customer picks it.
-              needsChoice(item)
+              // Etapa 40 and 46: an item with a choice or sold by weight opens, to pick it.
+              plus.opens
                 ? void navigate({
                     to: "/loja/$slug/$itemId",
                     params: { slug: item.storeSlug, itemId: item.id },
@@ -194,7 +191,13 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
             }
             className={`absolute -right-1 -bottom-1 flex size-11 items-center justify-center rounded-full text-base font-bold ring-[3px] ring-card disabled:opacity-40 ${qty > 0 ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}
           >
-            {qty > 0 ? qty : <Plus className="size-5" strokeWidth={2.5} />}
+            {plus.check ? (
+              <Check className="size-5" strokeWidth={2.5} />
+            ) : qty > 0 ? (
+              qty
+            ) : (
+              <Plus className="size-5" strokeWidth={2.5} />
+            )}
           </button>
         </div>
       </li>

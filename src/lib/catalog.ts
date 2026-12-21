@@ -22,6 +22,7 @@ import {
 } from "./sample-data";
 import { checkPhone, formatPhone } from "./validation";
 import { cleanWhatsapp, type StoreWhatsapp } from "./whatsapp";
+import { isWeightStep, type WeightStep } from "./weight";
 
 export type Catalog = {
   stores: Store[];
@@ -103,6 +104,8 @@ export type ItemForm = {
   available: boolean;
   /** Etapa 40: tamanho, sabores, adicionais (already checked in their window). */
   options?: OptionGroup[];
+  /** Etapa 46: sold by weight, this many grams at a time; left out when sold by unit. */
+  weightStep?: WeightStep;
 };
 
 export function checkItemForm(form: ItemForm) {
@@ -359,6 +362,7 @@ export function itemFormOf(item: MenuItem): ItemForm {
     photo: item.photo,
     available: item.available,
     options: item.options ?? [],
+    ...(item.weightStep ? { weightStep: item.weightStep } : {}),
   };
 }
 
@@ -636,6 +640,7 @@ export function saveItem(
     alt: label,
     available: form.available,
     ...(form.options && form.options.length > 0 ? { options: form.options } : {}),
+    ...(isWeightStep(form.weightStep) ? { weightStep: form.weightStep } : {}),
   };
   return {
     catalog: {

@@ -804,6 +804,21 @@ Antes, ler a seção 16.20 da fonte da verdade (versão 6.14) e a seção 5 da [
 
 **Como testar:** use o app como sempre: nada muda para quem usa.
 
+## Etapa 46 — Vender por peso
+
+Antes, ler a seção 16.21 da fonte da verdade (versão 6.15). O dono pediu ("Pode preparar a etapa de vender por peso") e escolheu: o cliente paga o peso escolhido, e a loja escolhe de quanto em quanto.
+
+- [x] 46.1 A loja marca o item como "Vendido por: Peso (kg)", dá o preço do kg e escolhe de quanto em quanto (50, 100, 250 ou 500 g)
+- [x] 46.2 Cardápio, Início, Buscar e Itens da loja mostram "R$ 49,90 o kg"; o botão redondo abre o item
+- [x] 46.3 No item, o cliente escolhe o peso com − e + e vê o preço; "Adicionar 500 g"
+- [x] 46.4 Sacola com o peso e o preço do kg; o item por peso conta como 1 item
+- [x] 46.5 O pedido guarda o peso e o preço do kg; resumo, pedido da loja, pedido do dono e comanda mostram o peso
+- [x] 46.6 Repetir pede o mesmo peso; Rache a conta divide em pedaços de peso
+- [x] 46.7 Exemplos: Muçarela fatiada e Banana prata no Mercado Sol
+- [x] Testes e build passando; telas conferidas no celular e no computador
+
+**Como testar:** abra o Mercado Sol, toque em Muçarela fatiada, aumente para 500 g e toque em "Adicionar 500 g" (R$ 24,95). Na sacola aparece "500 g" e "R$ 49,90 o kg". Faça o pedido e veja "500 g Muçarela fatiada" no Painel da loja. No Painel da loja, abra um item e troque "Vendido por" para "Peso (kg)".
+
 ## Não pode quebrar (conferido em toda etapa)
 
 Conferido por último na Etapa 7, em 19/12/2026.
@@ -853,6 +868,7 @@ A partir da Etapa 32, também (versão 6, seção 16):
 - [x] Taxa de entrega do bairro do endereço escolhido (Etapa 41)
 - [x] Cobrança das lojas: o pedido guarda a porcentagem do dia; o fechamento soma comissão e mensalidade (Etapa 42)
 - [x] WhatsApp automático: a loja escolhe os avisos, o cliente autoriza, e nada é enviado antes do banco (Etapa 43)
+- [x] Vender por peso: o cliente paga o peso que escolheu, e o pedido guarda o peso e o preço do kg (Etapa 46)
 - [x] O dinheiro bate entre o Painel da Zupt e o Financeiro de cada loja
 
 Toda a lista acima, desde o começo, foi conferida de novo na Etapa 44, em 21/12/2026 (68 telas no celular e no computador, todos os botões e os caminhos completos com as quatro áreas abertas).
@@ -1399,3 +1415,8 @@ Toda a lista acima, desde o começo, foi conferida de novo na Etapa 44, em 21/12
   - saíram 44 arquivos sem uso (43 peças de tela prontas do modelo do Lovable e o ajudante `use-mobile`), 34 pacotes sem uso e 2 funções que ninguém chamava; nada muda para quem usa o app;
   - ficaram `components.json`, `src/routes/README.md` e os pacotes dos estilos e das rotas;
   - 406 testes automáticos e build passando; verificação do código sem erros (os avisos caíram de 12 para 7); no navegador: as 143 aberturas de tela sem erro (o endereço que não existe continua respondendo "não encontrado"), os 42 passos dos caminhos completos e a acessibilidade, iguais aos da Etapa 44.
+- 21/12/2026 — Etapa 46 (versão 6.15, vender por peso) feita na branch `etapa-46` e publicada na `main`:
+  - a loja marca o item como "Vendido por: Peso (kg)", dá o preço do kg e escolhe de quanto em quanto (50, 100, 250 ou 500 g); o cliente escolhe o peso e paga exatamente o peso escolhido (regras em `src/lib/weight.ts`, com testes);
+  - cardápio, item, sacola, Rache a conta, resumo, pedido da loja, pedido do dono, comanda e listas de pedidos mostram o peso ("500 g") e o preço do kg; o pedido guarda os dois; Repetir pede o mesmo peso;
+  - exemplos: Muçarela fatiada (R$ 49,90 o kg, de 100 em 100 g) e Banana prata (R$ 7,90 o kg, de 500 em 500 g) no Mercado Sol, com fotos que já estavam no app; os pedidos de exemplo não mudaram (conferido byte a byte com a `main`);
+  - 416 testes automáticos e build passando; verificação do código sem erros (7 avisos, os mesmos de antes); no navegador: a compra de 500 g de muçarela até o pedido na loja e no Painel da Zupt, o item da loja com "Peso (kg)", as 143 aberturas de tela sem erro, 1.978 toques (os novos são os botões de peso; os 4 "erros" continuam sendo os mapas, que o computador de teste não abre), os 42 passos dos caminhos completos e a acessibilidade (só o vermelho do Apagar, como combinado).

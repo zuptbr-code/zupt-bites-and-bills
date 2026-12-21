@@ -7,7 +7,14 @@ import { ZMark } from "@/components/ZMark";
 import { formatBRL } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
 import { myOrders } from "@/lib/account";
-import { byNewest, isActive, repeatEntries, statusName, type Order } from "@/lib/orders";
+import {
+  byNewest,
+  isActive,
+  repeatEntries,
+  statusName,
+  type Order,
+  lineAmount,
+} from "@/lib/orders";
 import { getItem, getStore } from "@/lib/catalog";
 import { Picture } from "@/components/Picture";
 
@@ -20,7 +27,7 @@ export const Route = createFileRoute("/pedidos")({
 function summaryOf(order: Order) {
   if (order.summary) return order.summary;
   return order.lines
-    .map((line) => `${line.qty} ${getItem(line.itemId)?.name ?? "item"}`)
+    .map((line) => `${lineAmount(line)} ${getItem(line.itemId)?.name ?? "item"}`)
     .join(", ");
 }
 

@@ -21,6 +21,7 @@ import {
   STALLED_MINUTES,
   type Order,
   type PanelTabId,
+  lineAmount,
 } from "@/lib/orders";
 
 export const Route = createFileRoute("/painel/$slug")({
@@ -51,7 +52,7 @@ const emptyText: Record<PanelTabId, string> = {
 function itemsSummary(order: Order) {
   if (order.summary) return order.summary;
   return order.lines
-    .map((line) => `${line.qty} ${getItem(line.itemId)?.name ?? "item"}`)
+    .map((line) => `${lineAmount(line)} ${getItem(line.itemId)?.name ?? "item"}`)
     .join(", ");
 }
 

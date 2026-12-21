@@ -13,6 +13,7 @@ import { type Notice, type OrderLine } from "./sample-data";
 import { getItem, getStore } from "./catalog";
 import { currentGeneral, rateFor } from "./billing";
 import { lineKey } from "./options";
+import { stepsFor, weightText } from "./weight";
 import { addMinutes, clockTime, dateLabel, dayFromLabel, dayKey } from "./dates";
 
 export { addMinutes, clockTime, dateLabel, dayKey };
@@ -275,6 +276,8 @@ export function newOrder(input: {
         ...(note ? { note } : {}),
         unitCents: line.unitCents,
         ...(line.optionsText ? { options: line.optionsText, picks: line.picks } : {}),
+        // Etapa 46: the weight and the price per kg stay with the order.
+        ...(line.grams ? { grams: line.grams, kgCents: line.kgCents } : {}),
       };
     }),
     itemCount: totals.count,
@@ -613,5 +616,27 @@ export function placeLines(order: Pick<Order, "address" | "place">) {
  * missing an option it must have stays out.
  */
 export function repeatEntries(order: Pick<Order, "lines">) {
-  return order.lines.map((line) => ({ itemId: lineKey(line.itemId, line.picks), qty: line.qty }));
+  const entries: { itemId: string; qty: number }[] = [];
+  for (const line of order.lines) {
+    const itemId = lineKey(line.itemId, line.picks);
+    if (!line.grams) {
+      entries.push({ itemId, qty: line.qty });
+      continue;
+    }
+    // Etapa 46: the same weight, in the steps the store uses now. An item the store no
+    // longer sells by weight stays out.
+    const step = getItem(line.itemId)?.weightStep;
+    if (step) entries.push({ itemId, qty: stepsFor(line.grams, step) });
+  }
+  return entries;
+}
+
+/** How much of a line was ordered (Etapa 46): "2", or "500 g" for an item sold by weight. */
+export function lineAmount(line: Pick<OrderLine, "qty" | "grams">) {
+  return line.grams ? weightText(line.grams) : String(line.qty);
+}
+
+/** "R$ 49,90 o kg" for a line sold by weight; null for units. */
+export function lineKgText(line: Pick<OrderLine, "grams" | "kgCents">) {
+  return line.grams && line.kgCents !== undefined ? `${formatBRL(line.kgCents)} o kg` : null;
 }

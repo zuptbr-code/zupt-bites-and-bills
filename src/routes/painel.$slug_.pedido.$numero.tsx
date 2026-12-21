@@ -46,6 +46,8 @@ import {
   tabOf,
   type Called,
   type OrderStatus,
+  lineAmount,
+  lineKgText,
 } from "@/lib/orders";
 import { couriersOf, getItem, getStore } from "@/lib/catalog";
 import { availableCouriersOf, samePhone } from "@/lib/courier";
@@ -215,10 +217,13 @@ function StoreOrderPage() {
                   >
                     <div className="min-w-0 leading-snug">
                       <p className="text-[17px] font-bold">
-                        {line.qty} {item?.name ?? "Item"}
+                        {lineAmount(line)} {item?.name ?? "Item"}
                       </p>
                       {line.options && (
                         <p className="text-sm break-words text-muted-foreground">{line.options}</p>
+                      )}
+                      {lineKgText(line) && (
+                        <p className="text-sm text-muted-foreground">{lineKgText(line)}</p>
                       )}
                       {line.note && (
                         <p className="text-sm break-words text-muted-foreground">

@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { NOTE_LENGTH, useApp } from "@/components/AppProvider";
 import { boxClass } from "@/components/Field";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
-import { formatBRL, menuPrice } from "@/lib/cart";
+import { formatBRL, menuPrice, stepPrice } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
 import { canOrderItem, getItem, getStore, storeShows } from "@/lib/catalog";
 import {
@@ -13,12 +13,12 @@ import {
   lineKey,
   missingPick,
   optionsOf,
-  unitCents,
   type OptionGroup,
   type Picks,
 } from "@/lib/options";
 import type { MenuItem, Store } from "@/lib/sample-data";
 import { Picture } from "@/components/Picture";
+import { MAX_STEPS, gramsOf, stepText, weightText } from "@/lib/weight";
 
 export const Route = createFileRoute("/loja/$slug_/$itemId")({
   // Looked up on the screen too: items made in this tab only exist there.
@@ -77,6 +77,9 @@ function ItemScreen({ store, item }: { store: Store; item: MenuItem }) {
   const groupRefs = useRef<Record<string, HTMLFieldSetElement | null>>({});
   const [note, setNoteText] = useState(groups.length === 0 ? (notes[item.id] ?? "") : "");
   const missing = missingPick(item, picks);
+  // Etapa 46: sold by weight, `qty` counts the steps of weight the store chose.
+  const step = item.weightStep;
+  const weight = step ? weightText(gramsOf(step, qty)) : null;
 
   // Etapa 40: tapping a choice; "um" swaps, the others turn on and off up to the max.
   const toggle = (group: OptionGroup, choiceId: string) =>
@@ -126,6 +129,42 @@ function ItemScreen({ store, item }: { store: Store; item: MenuItem }) {
         <h1 className="text-[28px] leading-tight font-bold">{item.name}</h1>
         <p className="mt-1.5 text-xl font-bold">{menuPrice(item)}</p>
         <p className="mt-2.5 text-base leading-relaxed text-muted-foreground">{item.description}</p>
+
+        {step && (
+          <section aria-labelledby="peso" className="mt-6">
+            <h2 id="peso" className="text-[17px] font-bold">
+              Quanto você quer?
+            </h2>
+            <p className="text-sm text-muted-foreground">Vendido por peso. {stepText(step)}.</p>
+            <div className="mt-3 flex items-center gap-3">
+              <button
+                type="button"
+                aria-label="Diminuir o peso"
+                disabled={qty <= 1}
+                onClick={() => setQty((value) => Math.max(1, value - 1))}
+                className={`${stepButton} disabled:opacity-50`}
+              >
+                <Minus className="size-5" strokeWidth={2.5} />
+              </button>
+              <span
+                aria-live="polite"
+                aria-label={`Peso: ${weight}`}
+                className="min-w-24 text-center text-xl font-bold"
+              >
+                {weight}
+              </span>
+              <button
+                type="button"
+                aria-label="Aumentar o peso"
+                disabled={qty >= MAX_STEPS}
+                onClick={() => setQty((value) => Math.min(MAX_STEPS, value + 1))}
+                className={`${stepButton} disabled:opacity-50`}
+              >
+                <Plus className="size-5" strokeWidth={2.5} />
+              </button>
+            </div>
+          </section>
+        )}
 
         {groups.map((group) => {
           const chosen = picks[group.id] ?? [];
@@ -224,7 +263,7 @@ function ItemScreen({ store, item }: { store: Store; item: MenuItem }) {
       </main>
 
       <div className="fixed bottom-0 left-1/2 z-20 flex w-full max-w-[480px] -translate-x-1/2 items-center gap-3 border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <div className="flex items-center">
+        <div className={`flex items-center ${step ? "hidden" : ""}`}>
           <button
             type="button"
             aria-label="Diminuir a quantidade"
@@ -256,8 +295,16 @@ function ItemScreen({ store, item }: { store: Store; item: MenuItem }) {
           onClick={addToBag}
           className="flex h-[58px] min-w-0 flex-1 items-center justify-between gap-2 rounded-full bg-primary px-5 text-[17px] font-bold whitespace-nowrap text-primary-foreground disabled:bg-muted disabled:text-muted-foreground"
         >
-          <span>{orderable ? "Adicionar" : item.available ? "Loja fechada" : "Indisponível"}</span>
-          <span>{formatBRL(unitCents(item, picks) * qty)}</span>
+          <span>
+            {orderable
+              ? weight
+                ? `Adicionar ${weight}`
+                : "Adicionar"
+              : item.available
+                ? "Loja fechada"
+                : "Indisponível"}
+          </span>
+          <span>{formatBRL(stepPrice(item, picks) * qty)}</span>
         </button>
       </div>
     </div>

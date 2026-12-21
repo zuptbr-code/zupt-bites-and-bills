@@ -42,6 +42,8 @@ import {
   pickedLabel,
   statusName,
   type Order,
+  lineAmount,
+  lineKgText,
 } from "@/lib/orders";
 import { AddressLines } from "@/components/AddressLines";
 import { rateText } from "@/lib/billing";
@@ -169,10 +171,13 @@ function AdminOrder({ numero }: { numero: string }) {
                   >
                     <div className="min-w-0 leading-snug">
                       <p className="text-[17px] font-bold">
-                        {line.qty} {item?.name ?? "Item"}
+                        {lineAmount(line)} {item?.name ?? "Item"}
                       </p>
                       {line.options && (
                         <p className="text-sm break-words text-muted-foreground">{line.options}</p>
+                      )}
+                      {lineKgText(line) && (
+                        <p className="text-sm text-muted-foreground">{lineKgText(line)}</p>
                       )}
                       {line.note && (
                         <p className="text-sm break-words text-muted-foreground">

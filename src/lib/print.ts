@@ -4,6 +4,7 @@ import { changeCents, formatBRL, formatFee, paymentLabel, type Payment } from ".
 import { getItem } from "./catalog";
 import { orderDateTime } from "./finance";
 import { chargeAtDelivery, type Order } from "./orders";
+import { weightText } from "./weight";
 
 export type PaperWidth = 58 | 80;
 export type PrintMode = "janela" | "direto";
@@ -116,7 +117,15 @@ export type Ticket = {
   when: string;
   customer: { name: string; phone: string };
   address: string;
-  items: { qty: number; name: string; cents: number; options?: string; note?: string }[];
+  items: {
+    qty: number;
+    /** Etapa 46: the weight of an item sold by weight. */
+    grams?: number;
+    name: string;
+    cents: number;
+    options?: string;
+    note?: string;
+  }[];
   itemsCents: number;
   deliveryCents: number;
   totalCents: number;
@@ -137,6 +146,7 @@ export function ticketOf(order: Order, storeName: string): Ticket {
       const item = getItem(line.itemId);
       return {
         qty: line.qty,
+        ...(line.grams ? { grams: line.grams } : {}),
         name: item?.name ?? "Item",
         cents: (line.unitCents ?? item?.priceCents ?? 0) * line.qty,
         ...(line.options ? { options: line.options } : {}),
@@ -193,7 +203,11 @@ export function ticketLines(ticket: Ticket, paper: PaperWidth, noAccents = false
   add(ticket.address);
   out.push(rule);
   for (const item of ticket.items) {
-    for (const text of sides(`${item.qty}x ${item.name}`, money(item.cents), width)) {
+    for (const text of sides(
+      `${item.grams ? weightText(item.grams) : `${item.qty}x`} ${item.name}`,
+      money(item.cents),
+      width,
+    )) {
       out.push({ text });
     }
     // Etapa 40: each option on its own line, under the item.

@@ -9,6 +9,7 @@ import type { PrinterSettings, Ticket } from "./print";
 import type { OptionGroup, Picks } from "./options";
 import type { StoreBilling } from "./billing";
 import type { StoreWhatsapp } from "./whatsapp";
+import type { WeightStep } from "./weight";
 import type { Profile } from "./validation";
 import { photos } from "./photos";
 
@@ -109,6 +110,11 @@ export type MenuItem = {
   removed?: boolean;
   /** Opções do item (Etapa 40): tamanho, sabores, adicionais. */
   options?: OptionGroup[];
+  /**
+   * Vender por peso (Etapa 46): the step the customer picks the weight in. With it, priceCents
+   * (and the options' prices) are per kg; without it, the item is sold by unit.
+   */
+  weightStep?: WeightStep;
 };
 
 const from = (open: string, close: string) => ({ open: true, from: open, to: close });
@@ -389,6 +395,32 @@ export const menuItems: MenuItem[] = [
     available: true,
   },
   {
+    // Etapa 46: sold by weight, 100 g at a time.
+    id: "mucarela-fatiada",
+    storeSlug: "mercado-sol",
+    section: "Laticínios",
+    name: "Muçarela fatiada",
+    description: "Fatiada na hora. Você escolhe o peso",
+    priceCents: 4990,
+    photo: photos.queijoMinas,
+    alt: "Queijo numa tábua",
+    available: true,
+    weightStep: 100,
+  },
+  {
+    // Etapa 46: sold by weight, 500 g at a time.
+    id: "banana-prata",
+    storeSlug: "mercado-sol",
+    section: "Hortifruti",
+    name: "Banana prata",
+    description: "Madura, do produtor da região. Você escolhe o peso",
+    priceCents: 790,
+    photo: photos.cesta,
+    alt: "Cesta com frutas e verduras",
+    available: true,
+    weightStep: 500,
+  },
+  {
     id: "leite-integral",
     storeSlug: "mercado-sol",
     section: "Laticínios",
@@ -410,6 +442,12 @@ export type OrderLine = {
   /** Etapa 40: the options as the customer saw them, and what was picked (for Repetir). */
   options?: string;
   picks?: Picks;
+  /**
+   * Etapa 46, an item sold by weight: the weight ordered (qty is the number of steps and
+   * unitCents the price of one step) and the price per kg of that day.
+   */
+  grams?: number;
+  kgCents?: number;
 };
 
 // EXEMPLO: the couriers of each store, chosen when the order leaves the store. Rafael is
@@ -788,7 +826,10 @@ function planOrders(today: Date, random: () => number): Planned[] {
 function plannedOrder(plan: Planned, number: string, today: Date, random: () => number): Order {
   const store = stores.find((one) => one.slug === plan.storeSlug)!;
   const who = otherCustomers[Math.floor(random() * otherCustomers.length)]!;
-  const menu = menuItems.filter((item) => item.storeSlug === store.slug && item.available);
+  // Items sold by weight (Etapa 46) stay out, so the example numbers stay the same.
+  const menu = menuItems.filter(
+    (item) => item.storeSlug === store.slug && item.available && !item.weightStep,
+  );
   // One to three different items, usually one of each, up to the store's minimum order.
   const left = [...menu];
   const lines: OrderLine[] = [];
