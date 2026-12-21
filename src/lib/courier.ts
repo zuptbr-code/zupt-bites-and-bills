@@ -1,5 +1,6 @@
 // O app do entregador (fonte da verdade, seção 15.8): a conta de entregador e o vínculo com as
-// lojas. There is no database: everything lives on this device, apart from the other accounts.
+// lojas. Etapa 52: the lists of the stores, the links, the requests and the payments are in the
+// banco (src/lib/couriers-db.ts); these rules work on what the app read from there.
 import { OWNER_EMAIL_TAKEN, STORE_EMAIL_TAKEN_SIGN_UP, sameEmail } from "./account";
 import { isOwnerEmail } from "./admin";
 import { changeCents, formatBRL, paymentLabel } from "./cart";

@@ -821,7 +821,7 @@ Antes, ler a seção 16.21 da fonte da verdade (versão 6.15). O dono pediu ("Po
 
 ## Versão 7 — Banco de dados (plano; aguardando o "pode seguir")
 
-Antes, ler a seção 17 da fonte da verdade (versão 7.6) e o [plano do banco](plano-banco.md), que diz, para cada etapa, o que o dono faz, o que o Claude faz, como testar e quando está pronta. Regra do dono: primeiro o banco todo funcional, testado só pelo dono com dados de teste; a segurança é a última fase.
+Antes, ler a seção 17 da fonte da verdade (versão 7.7) e o [plano do banco](plano-banco.md), que diz, para cada etapa, o que o dono faz, o que o Claude faz, como testar e quando está pronta. Regra do dono: primeiro o banco todo funcional, testado só pelo dono com dados de teste; a segurança é a última fase.
 
 - [x] Etapa 47 — Plano do banco, etapa por etapa (só documentos)
 - [x] Etapa 48 — B0: ligar o Supabase do Zupt ao app (sem o Lovable)
@@ -867,7 +867,16 @@ Antes, ler a seção 17 da fonte da verdade (versão 7.6) e o [plano do banco](p
 
 **Como testar:** no celular, entre com marina@exemplo.com (senha 123456) e faça um pedido na Cantina da Nona. No computador, com o Painel da loja aberto (loja@exemplo.com), veja o pedido tocar sem recarregar. Aceite e toque em "Começar a preparar": o celular mostra "Preparando" na hora. Converse dos dois lados. Cancele com um motivo. Em um pedido entregue, toque em "Tive um problema", mande com foto e veja no Painel da Zupt (dono@exemplo.com), em Problemas.
 
-- [ ] Etapa 52 — B4: entregadores
+- [x] Etapa 52 — B4: entregadores
+  - feita em 21/12/2026, na branch `etapa-52` (fonte da verdade 17.11):
+    - [x] tabelas no banco de teste: lista de entregadores de cada loja, vínculos, pedidos para entrar e pagamentos (os desfeitos ficam guardados);
+    - [x] convite pelo celular, aceito em outro aparelho, e a loja vê "No app" e o "Disponível agora";
+    - [x] dois entregadores tocando em "Peguei" juntos: só um leva, o outro vê o aviso;
+    - [x] código de entrega conferido pelo banco; ganhos, "Marcar como pago" e "Desfazer pagamento";
+    - [x] testes e build passando; conferido no navegador com quatro aparelhos separados (F28).
+
+**Como testar:** no Painel da loja (loja@exemplo.com), em Configurações → Entrega e entregadores, adicione o celular de um entregador com conta e toque em Salvar. No celular do entregador, em Lojas, toque em Aceitar. Com dois entregadores Disponíveis, chame um pedido para "Todos os disponíveis" e toque em "Peguei o pedido" nos dois ao mesmo tempo: só um leva. Entregue com o código e veja os ganhos; na loja, em Pagar entregadores, toque em "Marcar como pago".
+
 - [ ] Etapa 53 — B5: dinheiro da Zupt e avaliações
 - [ ] Etapa 54 — B6: acabamento funcional (o Zupt funciona no banco)
 - [ ] Etapa 55 — S1: cada um vê só o seu

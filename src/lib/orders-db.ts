@@ -152,13 +152,18 @@ export async function placeOrderDb(order: Order): Promise<Order | null> {
   return { ...result.order, deliveryCode: result.code };
 }
 
-export type SaveResult = "ok" | "changed" | "failed";
+/** "code": the delivery code did not match the one the banco has (Etapa 52). */
+export type SaveResult = "ok" | "changed" | "code" | "failed";
 
-/** Saves what changed in the order, by the area that changed it. */
+/**
+ * Saves what changed in the order, by the area that changed it. Confirmar entrega sends the
+ * code that was typed: the banco checks it (Etapa 52).
+ */
 export async function saveOrderDb(
   before: Order,
   after: Order,
   area: SupabaseArea,
+  code: string | null = null,
 ): Promise<SaveResult> {
   const patch = orderPatch(before, after);
   if (Object.keys(patch).length === 0) return "ok";
@@ -167,9 +172,10 @@ export async function saveOrderDb(
     p_patch: patch,
     p_from: before.status,
     p_actor: area,
+    p_code: code,
   });
   if (error) return "failed";
-  return data === true ? "ok" : "changed";
+  return data === "ok" ? "ok" : data === "codigo" ? "code" : "changed";
 }
 
 /** The notices of an order go to its customer. */
@@ -213,7 +219,7 @@ export async function markNoticesReadDb(ids: string[]): Promise<boolean> {
   return !error;
 }
 
-/** Calls `onChange` whenever an order, a message or a notice changes in the banco. */
+/** Calls `onChange` whenever an order, a message, a notice or a courier changes in the banco. */
 export function watchLiveDb(areas: SupabaseArea[], onChange: () => void) {
   const channels = areas.map((area) => {
     const db = supabaseFor(area);
@@ -223,6 +229,25 @@ export function watchLiveDb(areas: SupabaseArea[], onChange: () => void) {
         .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, onChange)
         .on("postgres_changes", { event: "*", schema: "public", table: "order_messages" }, onChange)
         .on("postgres_changes", { event: "*", schema: "public", table: "notices" }, onChange)
+        // Etapa 52: the lists of the stores, the links, the requests, the payments and the
+        // Disponível of the couriers.
+        .on("postgres_changes", { event: "*", schema: "public", table: "store_couriers" }, onChange)
+        .on("postgres_changes", { event: "*", schema: "public", table: "courier_links" }, onChange)
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "courier_requests" },
+          onChange,
+        )
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "courier_payments" },
+          onChange,
+        )
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "courier_profiles" },
+          onChange,
+        )
         // What changed while the device was connecting is read as soon as it is connected.
         .subscribe((status) => {
           if (status === "SUBSCRIBED") onChange();

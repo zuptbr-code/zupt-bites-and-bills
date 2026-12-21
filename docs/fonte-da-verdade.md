@@ -1089,6 +1089,7 @@ Qualquer ideia que surgir durante as etapas é anotada aqui e só vira trabalho 
 | 7.4    | 21/12/2026 | Etapa 49, na seção 17.8: contas de verdade no banco de teste; a senha é conferida nas quatro áreas, em qualquer aparelho; perfil, endereços, cadastro do entregador e aceite do WhatsApp no banco; "Esqueci a senha" manda o e-mail; "Entrar com Google" escondido; "Recomeçar" sai do Perfil e vira "Recarregar dados de teste" no Painel da Zupt (F8)                                                                                                                                                                    | Dono ("Pode seguir com a Etapa 49", 21/12/2026)                                                                                                    |
 | 7.5    | 21/12/2026 | Etapa 50, na seção 17.9: lojas e cardápio no banco de teste; o que a loja muda no Painel (dados, horário, aberta ou fechada, pagamento, entrega e bairros, seções, itens com opções e peso, WhatsApp) e o que o dono decide (Situação da loja, cobrança) aparece em todos os aparelhos; fotos das lojas no Supabase; favoritas do cliente no banco; "Recarregar dados de teste" volta também as lojas (F6)                                                                                                                 | Dono ("Pode seguir com a Etapa 50", 21/12/2026)                                                                                                    |
 | 7.6    | 21/12/2026 | Etapa 51, na seção 17.10: pedidos ao vivo no banco de teste; o pedido é gravado de uma vez só, com número, hora e código de entrega dados pelo banco; cada etapa fica com quem mudou, data e hora completas e o motivo; conversa, problema com foto, avaliações e avisos no banco; o pedido chega na hora no Painel da loja em outro aparelho (F1, F2)                                                                                                                                                                     | Dono ("Pode seguir com a Etapa 51", 21/12/2026)                                                                                                    |
+| 7.7    | 21/12/2026 | Etapa 52, na seção 17.11: entregadores no banco de teste; convite pelo celular, pedido para entrar, aceito, recusado ou removido; o Disponível visto pela loja em outro aparelho; o entregador vê só os pedidos das lojas em que trabalha; "quem pega primeiro leva" garantido pelo banco; o código de entrega conferido pelo banco; ganhos, pagamentos e desfeitos (F28)                                                                                                                                                  | Dono ("Pode fazer a próxima", 21/12/2026)                                                                                                          |
 
 ---
 
@@ -1703,7 +1704,7 @@ Muda o sentido de uma palavra da seção 4: **Entregue** = a loja **ou o entrega
 
 **F27 — Avaliações (Etapa 30).** Cliente: pedido entregue → Avaliar → loja e entregador → Enviar. Loja: pedido entregue → Avaliar o entregador. Entregador: entrega feita → Avaliar a loja. Dono: Avaliações → Tirar avaliação → Devolver.
 
-**F28 — Quatro áreas no mesmo aparelho (Etapas 26 a 31).** Quatro abas no mesmo navegador: o app na conta da Marina faz o pedido; o Painel da loja (`loja@exemplo.com`) aceita, prepara e chama; o app do entregador (`entregador@exemplo.com`) pega, chega e confirma com o código; o Painel da Zupt (`dono@exemplo.com`) vê o pedido e as avaliações. O que muda numa aba aparece nas outras.
+**F28 — Quatro áreas no mesmo aparelho (Etapas 26 a 31).** Quatro abas no mesmo navegador: o app na conta da Marina faz o pedido; o Painel da loja (`loja@exemplo.com`) aceita, prepara e chama; o app do entregador (`entregador@exemplo.com`) pega, chega e confirma com o código; o Painel da Zupt (`dono@exemplo.com`) vê o pedido e as avaliações. O que muda numa aba aparece nas outras. **A partir da Etapa 52 (17.11):** também em quatro aparelhos diferentes.
 
 ### 15.7 Mapa de botões (telas novas e telas que mudam)
 
@@ -2652,6 +2653,20 @@ Depois da Etapa 59: loja piloto, n8n e WhatsApp (se o dono confirmar), pagamento
 - **"Recarregar dados de teste"** volta também os pedidos e os avisos de exemplo, feitos com a data de hoje.
 - **No banco:** `supabase/migrations/20261222000000_pedidos.sql`. As travas completas ficam para a Etapa 55; o servidor conferindo preço, etapas e código, para a Etapa 56.
 - **Continua no aparelho até a sua etapa:** os vínculos dos entregadores com as lojas, os ganhos e os pagamentos aos entregadores (Etapa 52); as comissões, os lançamentos e as configurações do dono (Etapa 53); quantas mensagens cada um já leu.
+
+### 17.11 Etapa 52 feita (21/12/2026)
+
+- **A lista de entregadores de cada loja fica no banco.** Pôr o celular de um entregador na lista é o convite. Ele vê o convite no celular dele e aceita ou recusa. Também pode pedir para entrar numa loja, e a loja aprova ou recusa. Tirar da lista ou "Sair da loja" desfaz o vínculo. Há um vínculo só por loja e entregador.
+- **A loja vê o entregador como ele está:** "No app", "Sem app" ou "Convite enviado", e o "Disponível agora", mesmo com o entregador em outro aparelho.
+- **O entregador vê só os pedidos das lojas em que trabalha** e os que estão (ou estiveram) com ele. Até a Etapa 51, todos viam todos.
+- **"Quem pega primeiro leva", garantido pelo banco:** com dois entregadores tocando em "Peguei o pedido" juntos, o banco deixa um só levar; o outro vê "Outro entregador já pegou este pedido."
+- **O código de entrega é conferido pelo banco:** com o código errado, nada é gravado e aparece "O código não confere." Confirmar sem o código, com o motivo, continua só para a loja (Etapa 34).
+- **Ganhos e pagamentos no banco:** "Marcar como pago" fica gravado, e o entregador vê o valor como Recebido no celular dele. "Desfazer pagamento" volta as entregas para "Falta pagar", e o pagamento desfeito fica guardado no banco, com a data em que foi desfeito.
+- **Ao vivo:** convite, vínculo, pedido para entrar, Disponível e pagamento aparecem nos outros aparelhos na hora, como os pedidos (17.10).
+- **Excluir minha conta (entregador):** os vínculos e os pedidos para entrar saem; as lojas guardam o nome na lista e as entregas, e lá ele vira "Sem app".
+- **"Recarregar dados de teste"** volta também as listas das lojas, os vínculos do Rafael e os pagamentos de exemplo.
+- **No banco:** `supabase/migrations/20261222010000_entregadores.sql`. As travas completas ficam para a Etapa 55.
+- **Continua no aparelho até a Etapa 53:** as comissões, os lançamentos e as configurações do dono, e quantas mensagens cada um já leu.
 
 ### 17.6 Como cada etapa anda
 

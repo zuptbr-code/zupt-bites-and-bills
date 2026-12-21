@@ -115,7 +115,18 @@ import {
   signOutCourier,
   type CourierAccount,
   type Couriers,
+  TAKEN_BY_OTHER,
+  WRONG_CODE as WRONG_DELIVERY_CODE,
 } from "@/lib/courier";
+import {
+  courierChanges,
+  courierRows,
+  couriersOfRows,
+  loadCouriersDb,
+  noCourierChanges,
+  saveCouriersDb,
+  type CourierChanges,
+} from "@/lib/couriers-db";
 import {
   answerNotice as answerNoticeRule,
   answerProblem as answerProblemRule,
@@ -202,6 +213,7 @@ import {
   saveOrderDb,
   sendMessageDb,
   watchLiveDb,
+  type SaveResult,
 } from "@/lib/orders-db";
 import {
   catalogOfRows,
@@ -1222,13 +1234,31 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const refreshLive = useCallback(async (areas: SupabaseArea[]) => {
     const live = areas.length === 0 ? null : await loadLiveDb(areas).catch(() => null);
     if (areas.length > 0 && !live) return;
+    // Etapa 52: the couriers, for the store, the courier and the dono.
+    const courierAreas = areas.filter((area) => area !== "cliente");
+    const people =
+      courierAreas.length === 0 ? null : await loadCouriersDb(courierAreas).catch(() => null);
+    if (courierAreas.length > 0 && !people) return;
     if (liveSaving.current > 0) return;
     setState((current) => {
       const orders = live?.orders ?? [];
       const chats = live?.chats ?? {};
       const notices = live?.notices;
+      let { courierApp, catalog } = current;
+      if (people) {
+        const found = couriersOfRows(people, current.courierApp, current.catalog);
+        // Only what changed is put in place, so the screens do not draw again for nothing.
+        if (JSON.stringify(found.couriers) !== JSON.stringify(courierApp)) {
+          courierApp = found.couriers;
+        }
+        if (JSON.stringify(found.lists) !== JSON.stringify(catalog.couriers)) {
+          catalog = { ...catalog, couriers: found.lists };
+        }
+      }
       return {
         ...current,
+        courierApp,
+        catalog,
         orders,
         chats,
         // The notices belong to the customer's account: out of it, there are none.
@@ -1263,13 +1293,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [ready, liveKey, refreshLive]);
   /** Sends a change of the orders to the banco; the screen already shows it. */
   const saveLive = useCallback(
-    (work: () => Promise<boolean | "ok" | "changed" | "failed">) => {
+    (work: () => Promise<boolean | SaveResult>, changed = ORDER_CHANGED) => {
       liveSaving.current += 1;
       work()
         .catch(() => "failed" as const)
         .then((result) => {
           liveSaving.current -= 1;
-          if (result === "changed") notify("O pedido mudou", ORDER_CHANGED);
+          if (result === "changed") notify("O pedido mudou", changed);
+          else if (result === "code") notify("Código errado", WRONG_DELIVERY_CODE);
           else if (result === false || result === "failed") {
             notify("Não deu para salvar", SAVE_FAILED);
           }
@@ -1277,6 +1308,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
         });
     },
     [notify],
+  );
+  /**
+   * Etapa 52: what changed in the couriers (the lists of the stores, the links, the requests
+   * and the payments) is saved in the banco, by the area that changed it.
+   */
+  const saveCouriers = useCallback(
+    (changes: CourierChanges, area: SupabaseArea) => {
+      if (noCourierChanges(changes)) return;
+      saveLive(() => saveCouriersDb(changes, area));
+    },
+    [saveLive],
   );
 
   const address = addresses.find((item) => item.id === addressId);
@@ -1336,7 +1378,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [signedIn, cart, notes, address, payment, orders, split, catalog, profile, notify]);
 
   const updateOrder = useCallback(
-    (orderNumber: string, change: (order: Order) => Order | null, area: SupabaseArea) => {
+    (
+      orderNumber: string,
+      change: (order: Order) => Order | null,
+      area: SupabaseArea,
+      code: string | null = null,
+    ) => {
       const order = orders.find((item) => item.number === orderNumber);
       const changed = order ? change(order) : null;
       if (!order || !changed) return null;
@@ -1344,8 +1391,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         ...current,
         orders: current.orders.map((item) => (item.number === orderNumber ? changed : item)),
       }));
-      // Etapa 51: saved in the banco by the area that changed it.
-      saveLive(() => saveOrderDb(order, changed, area));
+      // Etapa 51: saved in the banco by the area that changed it; Etapa 52: the banco checks
+      // the delivery code.
+      saveLive(() => saveOrderDb(order, changed, area, code));
       return changed;
     },
     [orders, saveLive],
@@ -1402,6 +1450,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
             courierCents: courierValueCents(order, getStore(order.storeSlug)),
           }),
         "loja",
+        extra.code ?? null,
       );
       if (!moved) return false;
       addNotices(moved, "loja");
@@ -1788,14 +1837,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const next = saveStoreRule(savedCatalog, slug, form, couriers);
       if (!next) return false;
       // A courier taken out of the list loses the link with the store (seção 15.8).
+      const links = linksAfterStoreSave(courierApp, slug, couriers);
       setState((current) => ({
         ...current,
         catalog: next,
         courierApp: linksAfterStoreSave(current.courierApp, slug, couriers),
       }));
+      saveCouriers(
+        courierChanges(courierRows(courierApp, savedCatalog), courierRows(links, next)),
+        "loja",
+      );
       return true;
     },
-    [savedCatalog],
+    [savedCatalog, courierApp, saveCouriers],
   );
 
   // O app do entregador (Etapa 26): its own account and the link with the stores.
@@ -1803,15 +1857,26 @@ export function AppProvider({ children }: { children: ReactNode }) {
     () => courierAccountOf(courierApp, courierApp.session),
     [courierApp],
   );
-  const setCourierApp = useCallback((next: { couriers: Couriers; catalog?: Catalog } | null) => {
-    if (!next) return false;
-    setState((current) => ({
-      ...current,
-      courierApp: next.couriers,
-      catalog: next.catalog ?? current.catalog,
-    }));
-    return true;
-  }, []);
+  const setCourierApp = useCallback(
+    (next: { couriers: Couriers; catalog?: Catalog } | null, area: SupabaseArea) => {
+      if (!next) return false;
+      setState((current) => ({
+        ...current,
+        courierApp: next.couriers,
+        catalog: next.catalog ?? current.catalog,
+      }));
+      // Etapa 52: saved in the banco by the store or by the courier.
+      saveCouriers(
+        courierChanges(
+          courierRows(courierApp, savedCatalog),
+          courierRows(next.couriers, next.catalog ?? savedCatalog),
+        ),
+        area,
+      );
+      return true;
+    },
+    [courierApp, savedCatalog, saveCouriers],
+  );
   const courierSignIn = useCallback(
     async (email: string, password: string) =>
       enterWith("entregador", await signInCourierDb(email, password, NO_COURIER_ACCOUNT)),
@@ -1833,11 +1898,28 @@ export function AppProvider({ children }: { children: ReactNode }) {
     (profile: Profile) => {
       const result = saveCourier(courierApp, savedCatalog, profile);
       const saved = result && courierAccountOf(result.couriers, result.couriers.session);
-      if (!setCourierApp(result) || !saved) return false;
-      persist(async () => (await saveProfileDb("entregador", profile)) && saveCourierDb(saved));
+      if (!result || !saved) return false;
+      setState((current) => ({
+        ...current,
+        courierApp: result.couriers,
+        catalog: result.catalog,
+      }));
+      // With a new phone, the rows of the old one go first, then the account, then the rows of
+      // the new one (each courier changes only the rows of his own phone).
+      const changes = courierChanges(
+        courierRows(courierApp, savedCatalog),
+        courierRows(result.couriers, result.catalog),
+      );
+      saveLive(
+        async () =>
+          (await saveCouriersDb(changes, "entregador", "deletes")) &&
+          (await saveProfileDb("entregador", profile)) &&
+          (await saveCourierDb(saved)) &&
+          saveCouriersDb(changes, "entregador", "upserts"),
+      );
       return true;
     },
-    [courierApp, savedCatalog, setCourierApp, persist],
+    [courierApp, savedCatalog, saveLive],
   );
   const deleteCourierAccount = useCallback(async () => {
     if (!(await deleteAccountDb("entregador"))) return false;
@@ -1845,15 +1927,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return true;
   }, []);
   const acceptInvite = useCallback(
-    (slug: string) => setCourierApp(acceptInviteRule(courierApp, savedCatalog, slug)),
+    (slug: string) => setCourierApp(acceptInviteRule(courierApp, savedCatalog, slug), "entregador"),
     [courierApp, savedCatalog, setCourierApp],
   );
   const refuseInvite = useCallback(
-    (slug: string) => setCourierApp(only(refuseInviteRule(courierApp, savedCatalog, slug))),
+    (slug: string) =>
+      setCourierApp(only(refuseInviteRule(courierApp, savedCatalog, slug)), "entregador"),
     [courierApp, savedCatalog, setCourierApp],
   );
   const leaveStore = useCallback(
-    (slug: string) => setCourierApp(leaveStoreRule(courierApp, savedCatalog, slug)),
+    (slug: string) => setCourierApp(leaveStoreRule(courierApp, savedCatalog, slug), "entregador"),
     [courierApp, savedCatalog, setCourierApp],
   );
   const requestStore = useCallback(
@@ -1864,21 +1947,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
             storeShows(store, savedCatalog),
           ),
         ),
+        "entregador",
       ),
     [courierApp, savedCatalog, setCourierApp],
   );
   const cancelRequest = useCallback(
-    (slug: string) => setCourierApp(only(cancelRequestRule(courierApp, slug))),
+    (slug: string) => setCourierApp(only(cancelRequestRule(courierApp, slug)), "entregador"),
     [courierApp, setCourierApp],
   );
   const approveCourierRequest = useCallback(
     (slug: string, phone: string) =>
-      setCourierApp(approveRequestRule(courierApp, savedCatalog, slug, phone)),
+      setCourierApp(approveRequestRule(courierApp, savedCatalog, slug, phone), "loja"),
     [courierApp, savedCatalog, setCourierApp],
   );
   const refuseCourierRequest = useCallback(
     (slug: string, phone: string) =>
-      setCourierApp(only(refuseRequestRule(courierApp, slug, phone))),
+      setCourierApp(only(refuseRequestRule(courierApp, slug, phone)), "loja"),
     [courierApp, setCourierApp],
   );
 
@@ -1924,7 +2008,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         ...current,
         orders: current.orders.map((item) => (item.number === orderNumber ? result : item)),
       }));
-      saveLive(() => saveOrderDb(order, result, "entregador"));
+      // Etapa 52: whoever takes it first keeps it; the banco says who was first.
+      saveLive(() => saveOrderDb(order, result, "entregador"), TAKEN_BY_OTHER);
       addNotices(result, "entregador");
       return true;
     },
@@ -1951,6 +2036,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         orderNumber,
         (order) => deliverRule(order, courierAccount, code, new Date()),
         "entregador",
+        code,
       );
       if (moved) addNotices(moved, "entregador");
       return moved !== null;
@@ -1962,12 +2048,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     (slug: string, phone: string, way: PayWay) =>
       setCourierApp(
         only(markPaidRule(courierApp, orders, savedCatalog, slug, phone, way, new Date())),
+        "loja",
       ),
     [courierApp, orders, savedCatalog, setCourierApp],
   );
 
   const undoCourierPayment = useCallback(
-    (id: string) => setCourierApp(only(undoPaymentRule(courierApp, id))),
+    (id: string) => setCourierApp(only(undoPaymentRule(courierApp, id)), "loja"),
     [courierApp, setCourierApp],
   );
 
