@@ -19,7 +19,14 @@ import { useApp } from "@/components/AppProvider";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { formatBRL, formatFee, itemCount, menuPrice } from "@/lib/cart";
 import { type MenuItem, type Store } from "@/lib/sample-data";
-import { canOrderItem, getStore, itemsOfStore, sectionsWithItems, storeShows } from "@/lib/catalog";
+import {
+  canOrderItem,
+  deliveryFor,
+  getStore,
+  itemsOfStore,
+  sectionsWithItems,
+  storeShows,
+} from "@/lib/catalog";
 import { searchStore } from "@/lib/search";
 import { MIN_RATINGS } from "@/lib/sales";
 import { Picture } from "@/components/Picture";
@@ -80,7 +87,7 @@ function StorePage() {
 
 function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }) {
   const preview = from !== null;
-  const { cart, totals, add, favorites, toggleFavorite, catalog } = useApp();
+  const { cart, totals, add, favorites, toggleFavorite, catalog, address } = useApp();
   const navigate = useNavigate();
   const share = useShareStore();
   const today = todayText(store.hours, new Date());
@@ -340,7 +347,7 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
           <div>
             <dd className="flex items-center gap-1.5 text-[17px] font-bold">
               <Bike className="size-[18px] text-brand" strokeWidth={2} />
-              {formatFee(store.deliveryCents)}
+              {formatFee(deliveryFor(store, address?.district))}
             </dd>
             <dt className="text-sm text-muted-foreground">Taxa</dt>
           </div>

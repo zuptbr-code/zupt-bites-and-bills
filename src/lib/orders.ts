@@ -243,12 +243,14 @@ export function newOrder(input: {
   split?: Split;
   customer?: { name: string; phone: string };
 }): Order | null {
-  const totals = cartTotals(input.cart);
+  // Etapa 41: the delivery fee of the address's bairro.
+  const district = input.place?.district;
+  const totals = cartTotals(input.cart, district);
   if (!input.cart.storeSlug || totals.count === 0) return null;
   // Only a store approved by the Zupt takes orders (seção 8, Situação da loja).
   if (getStore(input.cart.storeSlug)?.status !== "aprovada") return null;
   const shares =
-    input.split && splitActive(input.split) ? splitShares(input.cart, input.split) : null;
+    input.split && splitActive(input.split) ? splitShares(input.cart, input.split, district) : null;
   return {
     number: input.number,
     storeSlug: input.cart.storeSlug,

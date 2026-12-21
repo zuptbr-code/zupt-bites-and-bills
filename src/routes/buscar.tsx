@@ -33,7 +33,7 @@ export const Route = createFileRoute("/buscar")({
 function SearchPage() {
   const { q, filtros, categoria, todas } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const { cart, totals, add, recentSearches, rememberSearch } = useApp();
+  const { cart, totals, add, recentSearches, rememberSearch, address } = useApp();
   const [text, setText] = useState(q ?? "");
 
   const filters = (filtros ?? "")
@@ -46,6 +46,7 @@ function SearchPage() {
     term: text,
     filters,
     ...(category ? { category: category.id } : {}),
+    district: address?.district ?? null,
   });
   const nothing = found.stores.length === 0 && found.items.length === 0;
 

@@ -352,6 +352,13 @@ function storeInfo(store: Store, items: number, couriers: number): [string, stri
     ["Horário", store.hours ? null : MISSING],
     ["Tempo médio", `${store.minutes} min`],
     ["Taxa de entrega", formatFee(store.deliveryCents)],
+    // Etapa 41: the bairros with their own fee, only when the store has them.
+    [
+      "Taxa por bairro",
+      store.districtFees?.length
+        ? store.districtFees.map((row) => `${row.district}: ${formatBRL(row.cents)}`).join(" · ")
+        : null,
+    ],
     ["Pedido mínimo", store.minOrderCents > 0 ? formatBRL(store.minOrderCents) : "Livre"],
     ["Itens", items > 0 ? String(items) : MISSING],
     ["Entregadores", couriers > 0 ? String(couriers) : MISSING],

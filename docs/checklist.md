@@ -48,6 +48,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 38    | Três textos do plano                | feita e publicada em 20/12/2026 |
 | 39    | Faixa da busca no Início            | feita e publicada em 20/12/2026 |
 | 40    | Opções do item                      | feita e publicada em 21/12/2026 |
+| 41    | Taxa por bairro                     | feita e publicada em 21/12/2026 |
 
 ---
 
@@ -729,6 +730,20 @@ Antes, ler a seção 16.14 da fonte da verdade (versão 6.8). O dono aprovou ("P
 
 **Como testar:** no app do cliente, abra o Brasa Duplo (escolha o ponto da carne) e o Brasa Clássico (marque adicionais). Na sacola, cada um aparece com as opções. No Painel da loja, em Itens, abra um item e toque em Adicionar opções; para pizza, use Meio a meio.
 
+## Etapa 41 — Taxa por bairro
+
+Antes, ler a seção 16.15 da fonte da verdade (versão 6.9). O dono aprovou ("Pode fazer esses 2 extras").
+
+- [x] 41.1 Entrega e entregadores (tela 39): bloco Taxa por bairro com Bairro, Taxa do bairro, Tirar e Adicionar bairro; as mensagens ao salvar
+- [x] 41.2 O bairro é comparado sem acento nem maiúscula; os outros bairros pagam a taxa da loja
+- [x] 41.3 Início, Buscar e Loja mostram a taxa do bairro do endereço escolhido
+- [x] 41.4 Sacola com "Entrega · [bairro]"; Rachar a conta divide a taxa do bairro
+- [x] 41.5 O pedido guarda a taxa do bairro; o entregador recebe essa taxa; os pedidos feitos não mudam
+- [x] 41.6 Loja (lado do dono) com a linha Taxa por bairro
+- [x] Testes e build passando; telas conferidas no celular (360 e 320 px) e no computador (1366 px)
+
+**Como testar:** no app do cliente, em Perfil, Endereços, mude o bairro de um endereço para São Geraldo e escolha esse endereço: a Brasa do Bairro passa a cobrar R$ 7,90. No Painel da loja, em Entrega e entregadores, veja e mude os bairros.
+
 ## Não pode quebrar (conferido em toda etapa)
 
 Conferido por último na Etapa 7, em 19/12/2026.
@@ -1276,3 +1291,9 @@ Toda a lista acima, desde o começo, foi conferida de novo na Etapa 31 (revisão
   - exemplos: Brasa Clássico (adicionais), Brasa Duplo (ponto da carne) e Espaguete ao sugo (tamanho);
   - regras em `src/lib/options.ts` (e `cart.ts`, `orders.ts`, `print.ts`), com testes; 360 testes automáticos e build passando; conferência no navegador: roteiro novo da Etapa 40 (49 de 49, em 360, 320 e 1366 px, com pedido, Repetir e uma pizza meio a meio cadastrada no Painel) e 17 roteiros antigos rodados de novo, todos passando (3 foram ajustados porque usavam o "+" de um item que agora pede uma escolha).
 - Decisão da Etapa 40 (dentro do que a seção 16.14 manda): o "+" da lista abre o item só quando há escolha obrigatória; o item só com adicionais vai direto para a sacola, sem adicionais (quem quiser adicionais toca no item).
+- 21/12/2026 — Etapa 41 (versão 6.9, segundo extra da análise geral) feita na branch `etapa-41` e publicada na `main`:
+  - taxa de entrega por bairro: em Entrega e entregadores, a loja dá uma taxa própria para os bairros que quiser; os outros bairros pagam a taxa de entrega da loja; o nome do bairro vale sem acento nem maiúscula;
+  - o cliente paga a taxa do bairro do endereço escolhido (Início, Buscar, Loja, Sacola com "Entrega · [bairro]" e Rachar a conta); o pedido guarda essa taxa, e o entregador recebe ela; a Loja do lado do dono mostra os bairros;
+  - exemplo: Brasa do Bairro com Santa Dorotéia R$ 6,90 e São Geraldo R$ 7,90 (os endereços de exemplo do cliente continuam pagando R$ 4,90);
+  - regras em `src/lib/catalog.ts` e `src/lib/cart.ts`, com testes; 368 testes automáticos e build passando; conferência no navegador: roteiro novo da Etapa 41 (27 de 27, em 360, 320 e 1366 px) e 11 roteiros antigos rodados de novo, todos passando.
+- Com as Etapas 40 e 41, os 2 extras da análise geral estão feitos. Próximo passo: o teste do dono; o banco de dados só começa quando o dono der a ordem.

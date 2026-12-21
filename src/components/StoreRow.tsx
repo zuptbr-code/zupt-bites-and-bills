@@ -1,11 +1,16 @@
 import { Link } from "@tanstack/react-router";
 import { Bike, Clock, Star } from "lucide-react";
 
+import { useApp } from "@/components/AppProvider";
 import { formatFee } from "@/lib/cart";
+import { deliveryFor } from "@/lib/catalog";
 import type { Store } from "@/lib/sample-data";
 import { Picture } from "@/components/Picture";
 
 export function StoreRow({ store, onOpen }: { store: Store; onOpen?: () => void }) {
+  // Etapa 41: the fee to the bairro of the chosen address.
+  const { address } = useApp();
+  const fee = deliveryFor(store, address?.district);
   return (
     <Link
       to="/loja/$slug"
@@ -39,10 +44,10 @@ export function StoreRow({ store, onOpen }: { store: Store; onOpen?: () => void 
             {store.minutes} min
           </span>
           <span
-            className={`flex items-center gap-1.5 ${store.deliveryCents === 0 ? "font-bold text-success" : ""}`}
+            className={`flex items-center gap-1.5 ${fee === 0 ? "font-bold text-success" : ""}`}
           >
             <Bike className="size-4" strokeWidth={2} />
-            {formatFee(store.deliveryCents)}
+            {formatFee(fee)}
           </span>
         </div>
       </div>

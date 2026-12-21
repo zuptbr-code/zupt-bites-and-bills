@@ -14,6 +14,7 @@ import {
   sampleCouriers,
   stores as sampleStores,
   type CategoryId,
+  type DistrictFee,
   type MenuItem,
   type Store,
   type StoreAddress,
@@ -131,7 +132,57 @@ export type StoreForm = {
    * delivery. Left out where the screen does not ask it (Cadastrar loja).
    */
   courier?: string;
+  /** Taxa por bairro (Etapa 41, tela 39): only where the screen asks it. */
+  districtFees?: DistrictFeeForm[];
 };
+
+/** A bairro row of the form: the fee as typed digits. */
+export type DistrictFeeForm = { district: string; fee: string };
+
+export const MAX_DISTRICT_FEES = 30;
+export const DISTRICT_LENGTH = 40;
+
+/** Bairro names are compared without accents, case or extra spaces ("São Geraldo" = "sao geraldo"). */
+export function sameDistrict(a: string, b: string) {
+  const plainName = (text: string) =>
+    text
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/\s+/g, " ")
+      .trim();
+  return plainName(a) !== "" && plainName(a) === plainName(b);
+}
+
+/** The bairro with its own fee that matches the address, if any. */
+export function districtFeeFor(
+  store: Pick<Store, "districtFees">,
+  district: string | null | undefined,
+): DistrictFee | undefined {
+  if (!district) return undefined;
+  return store.districtFees?.find((one) => sameDistrict(one.district, district));
+}
+
+/** The delivery fee to this bairro: its own fee, or the store's fee for the other bairros. */
+export function deliveryFor(
+  store: Pick<Store, "deliveryCents" | "districtFees">,
+  district: string | null | undefined,
+) {
+  return districtFeeFor(store, district)?.cents ?? store.deliveryCents;
+}
+
+/** The message for the bairro rows; null when they can be saved. */
+export function checkDistrictFees(rows: DistrictFeeForm[]): string | null {
+  if (rows.some((row) => !row.district.trim())) return "Digite o nome de cada bairro.";
+  if (rows.some((row) => centsFromDigits(row.fee) <= 0)) {
+    return "Digite uma taxa maior que zero para cada bairro.";
+  }
+  const twice = rows.find((row, index) =>
+    rows.slice(0, index).some((other) => sameDistrict(other.district, row.district)),
+  );
+  if (twice) return `O bairro ${twice.district.trim()} está duas vezes.`;
+  return null;
+}
 
 export function checkStoreAbout(form: Pick<StoreForm, "name" | "kind" | "category">) {
   const errors: Partial<Record<"name" | "kind" | "category", string>> = {};
@@ -147,6 +198,8 @@ export function checkStoreDelivery(form: StoreForm) {
   if (!/^\d+$/.test(form.minutes.trim()) || minutes < MIN_MINUTES || minutes > MAX_MINUTES) {
     errors.minutes = `Digite um tempo de ${MIN_MINUTES} a ${MAX_MINUTES} minutos.`;
   }
+  const districts = form.districtFees ? checkDistrictFees(form.districtFees) : null;
+  if (districts) errors.districtFees = districts;
   return errors;
 }
 
@@ -293,6 +346,10 @@ export function storeFormOf(store: Store): StoreForm {
     delivery: store.deliveryCents > 0 ? String(store.deliveryCents) : "",
     minimum: store.minOrderCents > 0 ? String(store.minOrderCents) : "",
     courier: store.courierCents > 0 ? String(store.courierCents) : "",
+    districtFees: (store.districtFees ?? []).map((one) => ({
+      district: one.district,
+      fee: String(one.cents),
+    })),
   };
 }
 
@@ -433,11 +490,20 @@ export function saveStore(
     form.courier !== undefined && centsFromDigits(form.delivery) === 0
       ? { courierCents: centsFromDigits(form.courier) }
       : {};
+  // Etapa 41: the bairros are saved only by the screen that asks them (tela 39).
+  const districts = form.districtFees?.map((row) => ({
+    district: row.district.trim().replace(/\s+/g, " ").slice(0, DISTRICT_LENGTH),
+    cents: centsFromDigits(row.fee),
+  }));
   return {
     ...catalog,
-    stores: catalog.stores.map((store) =>
-      store.slug === slug ? { ...store, ...storeChanges(form), ...courierPay } : store,
-    ),
+    stores: catalog.stores.map((store) => {
+      if (store.slug !== slug) return store;
+      const next: Store = { ...store, ...storeChanges(form), ...courierPay };
+      if (districts === undefined) return next;
+      const { districtFees: _old, ...rest } = next;
+      return districts.length > 0 ? { ...rest, districtFees: districts } : rest;
+    }),
     couriers: {
       ...catalog.couriers,
       [slug]: couriers.map((courier) => ({

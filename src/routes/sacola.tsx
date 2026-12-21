@@ -13,7 +13,7 @@ import {
 import { useApp } from "@/components/AppProvider";
 import { addressLine } from "@/lib/addresses";
 import { changeCents, formatBRL, formatFee, paymentLabel, paymentNotAccepted } from "@/lib/cart";
-import { acceptedMethods, canOrderItem, getStore } from "@/lib/catalog";
+import { acceptedMethods, canOrderItem, districtFeeFor, getStore } from "@/lib/catalog";
 import { Picture } from "@/components/Picture";
 
 export const Route = createFileRoute("/sacola")({
@@ -280,7 +280,13 @@ function BagPage() {
             <dd>{formatBRL(totals.itemsCents)}</dd>
           </div>
           <div className="flex justify-between text-base text-muted-foreground">
-            <dt>Entrega</dt>
+            <dt>
+              Entrega
+              {/* Etapa 41: the bairro with its own fee. */}
+              {store && districtFeeFor(store, address?.district) && (
+                <span> · {districtFeeFor(store, address?.district)?.district}</span>
+              )}
+            </dt>
             <dd>{formatFee(totals.deliveryCents)}</dd>
           </div>
           <div className="flex justify-between pt-1 text-[21px] font-bold">

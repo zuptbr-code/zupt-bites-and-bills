@@ -1,6 +1,6 @@
 // Cart and money rules. All amounts are integer cents.
 import { type MenuItem } from "./sample-data";
-import { getItem, getStore } from "./catalog";
+import { deliveryFor, getItem, getStore } from "./catalog";
 import {
   cleanPicks,
   fromCents,
@@ -128,12 +128,13 @@ export function fitEntries(entries: CartEntry[]): CartEntry[] {
   return kept;
 }
 
-export function cartTotals(cart: Cart) {
+/** `district` is the bairro of the delivery address (Etapa 41: taxa por bairro). */
+export function cartTotals(cart: Cart, district?: string | null) {
   const lines = cartLines(cart);
   const count = lines.reduce((sum, line) => sum + line.qty, 0);
   const itemsCents = lines.reduce((sum, line) => sum + line.totalCents, 0);
   const store = cart.storeSlug ? getStore(cart.storeSlug) : undefined;
-  const deliveryCents = count > 0 && store ? store.deliveryCents : 0;
+  const deliveryCents = count > 0 && store ? deliveryFor(store, district) : 0;
   const zuptCents = Math.round((itemsCents * ZUPT_SHARE_PERCENT) / 100);
   const minOrderCents = store ? store.minOrderCents : 0;
   return {
@@ -314,9 +315,9 @@ export function setFriendUnits(
  * How much each person pays. Each unit costs its owner the item price; the delivery is
  * divided equally among the people with at least one item, and the cents left over are yours.
  */
-export function splitShares(cart: Cart, split: Split) {
+export function splitShares(cart: Cart, split: Split, district?: string | null) {
   const fitted = fitSplit(split, cart);
-  const totals = cartTotals(cart);
+  const totals = cartTotals(cart, district);
   const people = [{ id: YOU, name: "Você", paidCents: null as number | null }, ...fitted.friends];
   const count = (personId: string) =>
     Object.keys(cart.items).reduce(
@@ -380,8 +381,14 @@ export function splitShares(cart: Cart, split: Split) {
 }
 
 /** Marks a friend's Pix to you as paid with their current share, or unmarks it. */
-export function setFriendPaid(split: Split, cart: Cart, friendId: string, paid: boolean): Split {
-  const share = splitShares(cart, split).people.find((person) => person.id === friendId);
+export function setFriendPaid(
+  split: Split,
+  cart: Cart,
+  friendId: string,
+  paid: boolean,
+  district?: string | null,
+): Split {
+  const share = splitShares(cart, split, district).people.find((person) => person.id === friendId);
   return {
     ...split,
     friends: split.friends.map((friend) =>

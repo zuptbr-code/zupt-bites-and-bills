@@ -70,7 +70,14 @@ export type Store = {
    * for each delivery; 0 while the store has not told it.
    */
   courierCents: number;
+  /**
+   * Taxa por bairro (Etapa 41): bairros with their own delivery fee; the others pay
+   * `deliveryCents`.
+   */
+  districtFees?: DistrictFee[];
 };
+
+export type DistrictFee = { district: string; cents: number };
 
 export type StorePayments = { cartao: boolean; dinheiro: boolean };
 
@@ -134,6 +141,11 @@ export const stores: Store[] = [
     newOrderSound: true,
     printer: null,
     courierCents: 0,
+    // EXEMPLO: taxa por bairro (Etapa 41); os outros bairros pagam a taxa de entrega.
+    districtFees: [
+      { district: "Santa Dorotéia", cents: 690 },
+      { district: "São Geraldo", cents: 790 },
+    ],
   },
   {
     slug: "cantina-da-nona",

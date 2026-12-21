@@ -11,7 +11,7 @@ Acompanhe o andamento em [`docs/checklist.md`](checklist.md).
 
 **A partir da Etapa 26 (versão 5)**, a linha da etapa e a tabela "O que consultar" estão na seção 15.9, e a seção 15 manda onde muda alguma coisa das seções 1 a 14 (a lista está em 15.11).
 
-**A partir da Etapa 32 (versão 6)**, a linha da etapa e a tabela "O que consultar" estão na seção 16.4 (a da Etapa 33, em 16.7, a da Etapa 34, em 16.8, a da Etapa 35, em 16.9, a da Etapa 36, em 16.10, a da Etapa 37, em 16.11, a da Etapa 38, em 16.12, a da Etapa 39, em 16.13, e a da Etapa 40, em 16.14), e a seção 16 manda onde muda alguma coisa das seções 1 a 15 (a lista está em 16.6).
+**A partir da Etapa 32 (versão 6)**, a linha da etapa e a tabela "O que consultar" estão na seção 16.4 (a da Etapa 33, em 16.7, a da Etapa 34, em 16.8, a da Etapa 35, em 16.9, a da Etapa 36, em 16.10, a da Etapa 37, em 16.11, a da Etapa 38, em 16.12, a da Etapa 39, em 16.13, a da Etapa 40, em 16.14, e a da Etapa 41, em 16.15), e a seção 16 manda onde muda alguma coisa das seções 1 a 15 (a lista está em 16.6).
 
 ---
 
@@ -684,6 +684,7 @@ A partir da Etapa 10, vira o **menu da loja**: os campos e o Salvar passam para 
 | Voltar                                       | Volta para Dados da loja sem guardar                         | 10    |
 | Tempo médio, taxa de entrega e pedido mínimo | Os mesmos campos e conferências que estavam em Dados da loja | 10    |
 | Entregadores: Adicionar entregador / remover | Os mesmos de antes                                           | 10    |
+| Taxa por bairro                              | Bairros com taxa própria, como em 16.15                      | 41    |
 | Salvar                                       | Confere, guarda e volta para Dados da loja                   | 10    |
 
 ### Painel da Zupt — regras das telas 40 a 45
@@ -715,6 +716,7 @@ A partir da Etapa 10, vira o **menu da loja**: os campos e o Salvar passam para 
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
 | Voltar            | Volta para Lojas                                                                                                                                                                                                                  | 12    |
 | Informações       | Logo, nome, tipo, especialidade, etiqueta da situação (e o motivo, quando houver), endereço, celular, horário, tempo, taxa, mínimo, número de itens e de entregadores (o que a loja não preencheu aparece como "Falta preencher") | 12    |
+| Taxa por bairro   | Os bairros com taxa própria e a taxa de cada um, como em 16.15; só aparece quando a loja tem bairros                                                                                                                              | 41    |
 | Ligar para a loja | Janela com o celular da loja e o botão "Ligar"                                                                                                                                                                                    | 12    |
 | Vendas da loja    | Pedidos entregues, vendido em itens e comissão da Zupt                                                                                                                                                                            | 12    |
 | Ver a loja        | Abre a página da loja em prévia                                                                                                                                                                                                   | 12    |
@@ -1071,6 +1073,7 @@ Qualquer ideia que surgir durante as etapas é anotada aqui e só vira trabalho 
 | 6.6    | 20/12/2026 | Etapa 38, na seção 16.12: três textos do plano acertados para dizer o que o app já faz ("Voltar para os pedidos", "Adicionar endereço" e o Baixar planilha dos Lançamentos)                                                                                                                                                                               | Dono ("Pode fazer a próxima", 20/12/2026)                 |
 | 6.7    | 20/12/2026 | Etapa 39, na seção 16.13: no Início do app do cliente, ao rolar, uma faixa fina com a busca e os Filtros fica presa no topo                                                                                                                                                                                                                               | Dono ("Sim poderia melhorar ela agora?", 20/12/2026)      |
 | 6.8    | 20/12/2026 | Etapa 40, na seção 16.14: opções do item (tamanho, meio a meio e adicionais pagos), cadastradas pela loja e escolhidas pelo cliente antes de adicionar                                                                                                                                                                                                    | Dono ("Pode fazer esses 2 extras", 20/12/2026)            |
+| 6.9    | 21/12/2026 | Etapa 41, na seção 16.15: taxa de entrega por bairro; a loja dá uma taxa própria para os bairros que quiser, e o cliente paga a do bairro do endereço escolhido                                                                                                                                                                                           | Dono ("Pode fazer esses 2 extras", 20/12/2026)            |
 
 ---
 
@@ -2305,3 +2308,37 @@ Cada opção tem um nome e um **preço a mais** (vazio quando não muda o preço
 | 40    | Opções do item | Opções na tela 30 e escolha na tela 4; sacola, pedido e comanda com as opções; regras em `src/lib/options.ts` | 1, 2, 3, 4, 5, 10, 22, 27, 29, 30, 44 | Sacola; pedido | F1, F2, F3 |
 
 **Testes:** preço com tamanho, adicionais e meio a meio (conta o sabor mais caro); "A partir de"; o que é obrigatório; o texto das opções; uma linha por item e opções; Repetir com as opções; Rache a conta por linha; o pedido guarda as opções e o preço; a comanda; o formulário da loja (nome, opções, limites). No navegador: escolher e pedir, a sacola, o resumo, o pedido da loja, Repetir e cadastrar uma pizza meio a meio, em 360, 320 e 1366 px.
+
+### 16.15 Etapa 41 — taxa de entrega por bairro (aprovada em 20/12/2026)
+
+O segundo extra da análise geral (seção 4.2, item 9). O dono aprovou: "Pode fazer esses 2 extras".
+
+**Decisão:** a loja continua com uma taxa de entrega (ou entrega grátis) e pode dar uma **taxa própria** para os bairros que quiser (até 30), por exemplo os mais longe. O bairro que não está na lista paga a taxa de entrega da loja. O cliente paga a taxa do bairro do **endereço escolhido** (o endereço já tem o bairro, seção 5).
+
+**Telas:**
+
+| Tela                              | O que muda                                                                                                                                                                                                                                                      |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 39 — Entrega e entregadores       | Bloco **Taxa por bairro**, embaixo da Taxa de entrega, com "Para bairros mais longe. Os outros bairros pagam a taxa de entrega acima.": cada linha com Bairro e Taxa do bairro e o botão Tirar; o botão **Adicionar bairro**. Vale quando a loja toca em Salvar |
+| 1 — Início, 2 — Buscar e 3 — Loja | A taxa de entrega mostrada é a do bairro do endereço escolhido                                                                                                                                                                                                  |
+| 5 — Sacola e 22 — Rachar a conta  | A entrega é a do bairro; quando o bairro tem taxa própria, a linha diz "Entrega · [bairro]". No Rachar a conta, a entrega do bairro é dividida como antes                                                                                                       |
+| 42 — Loja (lado do dono)          | A linha "Taxa por bairro" com cada bairro e a taxa ("São Geraldo: R$ 7,90"), só quando a loja tem bairros                                                                                                                                                       |
+
+**Regras** (em `src/lib/catalog.ts` e `src/lib/cart.ts`, com testes):
+
+- O nome do bairro é comparado sem acento, maiúscula ou espaço a mais ("Santa Doroteia" = "Santa Dorotéia").
+- Ao salvar, cada bairro precisa de nome e de taxa maior que zero, e o mesmo bairro não pode aparecer duas vezes. As mensagens: "Digite o nome de cada bairro.", "Digite uma taxa maior que zero para cada bairro." e "O bairro [nome] está duas vezes.".
+- Trocar o endereço muda a taxa na hora (Início, Buscar, Loja e Sacola).
+- O pedido guarda a taxa que o cliente pagou: se a loja mudar os bairros depois, os pedidos feitos não mudam. Os pedidos de exemplo não mudam.
+- O valor do entregador continua sendo a taxa de entrega do pedido (seção 15), agora a do bairro; a comissão da Zupt continua só sobre os itens.
+- O filtro "Entrega grátis" olha a taxa do bairro do endereço escolhido.
+
+**Exemplo:** Brasa do Bairro cobra R$ 4,90, R$ 6,90 em Santa Dorotéia e R$ 7,90 em São Geraldo. Os endereços de exemplo do cliente (Centro e Jardim Novo) pagam R$ 4,90.
+
+**Etapa 41:**
+
+| Etapa | Nome            | O que entrega                                                                                     | Telas                  | Regras         | Fluxos |
+| ----- | --------------- | ------------------------------------------------------------------------------------------------- | ---------------------- | -------------- | ------ |
+| 41    | Taxa por bairro | Bairros com taxa própria na tela 39; o cliente paga a taxa do bairro do endereço; o pedido guarda | 1, 2, 3, 5, 22, 39, 42 | Sacola; pedido | F1, F3 |
+
+**Testes:** o bairro sem acento e maiúscula; a taxa do bairro e a da loja para os outros; a sacola, o Rachar a conta e o pedido com a taxa do bairro; o filtro Entrega grátis; as mensagens ao salvar; salvar, trocar e tirar os bairros. No navegador: cadastrar e conferir os bairros na tela 39, a taxa no Início, na Buscar, na Loja e na Sacola com um endereço em São Geraldo, o pedido feito e a Loja do lado do dono, em 360, 320 e 1366 px.

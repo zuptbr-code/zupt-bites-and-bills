@@ -1,5 +1,5 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ChevronRight, Phone, Plus, User, Wallet, X } from "lucide-react";
+import { ChevronRight, Phone, Plus, Trash2, User, Wallet, X } from "lucide-react";
 import { useState } from "react";
 
 import {
@@ -24,6 +24,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import {
+  DISTRICT_LENGTH,
+  MAX_DISTRICT_FEES,
   MAX_MINUTES,
   MIN_MINUTES,
   checkCourier,
@@ -145,6 +147,7 @@ function DeliveryForm({ store, couriers: startCouriers }: { store: Store; courie
             delivery: form.delivery,
             minimum: form.minimum,
             courier: form.courier ?? "",
+            districtFees: form.districtFees ?? [],
           };
           if (saveStore(store.slug, changed, couriers)) {
             notify("Dados salvos", "O app do cliente já mostra o que mudou.");
@@ -177,6 +180,80 @@ function DeliveryForm({ store, couriers: startCouriers }: { store: Store; courie
             error={errors.courier}
           />
         )}
+        <section aria-label="Taxa por bairro">
+          <p className="text-[15px] font-bold">Taxa por bairro</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            Para bairros mais longe. Os outros bairros pagam a taxa de entrega acima.
+          </p>
+          {(form.districtFees ?? []).length > 0 && (
+            <ul className="mt-3 space-y-3">
+              {(form.districtFees ?? []).map((row, index) => (
+                <li key={index} className="space-y-2 rounded-2xl bg-background p-3">
+                  <TextField
+                    label={`Bairro ${index + 1}`}
+                    type="text"
+                    autoComplete="off"
+                    maxLength={DISTRICT_LENGTH}
+                    placeholder="Ex.: São Geraldo"
+                    value={row.district}
+                    onChange={(event) =>
+                      set(
+                        "districtFees",
+                        (form.districtFees ?? []).map((one, at) =>
+                          at === index ? { ...one, district: event.target.value } : one,
+                        ),
+                      )
+                    }
+                  />
+                  <MoneyField
+                    label={`Taxa do bairro ${index + 1}`}
+                    digits={row.fee}
+                    onDigits={(digits) =>
+                      set(
+                        "districtFees",
+                        (form.districtFees ?? []).map((one, at) =>
+                          at === index ? { ...one, fee: digits } : one,
+                        ),
+                      )
+                    }
+                  />
+                  <button
+                    type="button"
+                    aria-label={`Tirar o bairro ${index + 1}`}
+                    onClick={() =>
+                      set(
+                        "districtFees",
+                        (form.districtFees ?? []).filter((_, at) => at !== index),
+                      )
+                    }
+                    className="flex h-11 items-center gap-2 text-base font-semibold text-destructive"
+                  >
+                    <Trash2 className="size-5" strokeWidth={2} />
+                    Tirar
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {errors.districtFees && (
+            <p role="alert" className="mt-2 text-sm font-semibold text-secondary-foreground">
+              {errors.districtFees}
+            </p>
+          )}
+          {(form.districtFees ?? []).length < MAX_DISTRICT_FEES && (
+            <button
+              type="button"
+              onClick={() =>
+                set("districtFees", [...(form.districtFees ?? []), { district: "", fee: "" }])
+              }
+              className="mt-3 flex h-11 items-center gap-2 rounded-full border-2 border-dashed border-border bg-card px-4 text-base font-semibold text-muted-foreground"
+            >
+              <Plus className="size-5" strokeWidth={2.25} />
+              Adicionar bairro
+            </button>
+          )}
+        </section>
+
         <MoneyField
           label="Pedido mínimo"
           digits={form.minimum}

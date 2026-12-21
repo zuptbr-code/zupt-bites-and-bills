@@ -554,10 +554,24 @@ function readAddress(value: unknown): StoreAddress | null {
  * Stores saved before Etapa 10 have no "Sobre", address, phone or hours: they stay empty
  * until the store fills them in ("Falta preencher", seção 8).
  */
-function readStoreProfile(store: Store): Store {
-  const raw = store as Partial<Store>;
+function readStoreProfile(saved: Store): Store {
+  const raw = saved as Partial<Store>;
+  // Etapa 41: bairros with their own fee; damaged rows are left out.
+  const { districtFees: savedFees, ...store } = saved;
+  const districtFees = Array.isArray(savedFees)
+    ? savedFees.filter(
+        (one) =>
+          !!one &&
+          typeof one.district === "string" &&
+          one.district.trim() !== "" &&
+          typeof one.cents === "number" &&
+          Number.isInteger(one.cents) &&
+          one.cents > 0,
+      )
+    : [];
   return {
     ...store,
+    ...(districtFees.length > 0 ? { districtFees } : {}),
     photo: typeof raw.photo === "string" ? raw.photo : "",
     cover: typeof raw.cover === "string" ? raw.cover : "",
     about: typeof raw.about === "string" ? raw.about : "",
@@ -970,7 +984,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const address = addresses.find((item) => item.id === addressId);
 
   const placeOrder = useCallback(() => {
-    const totals = cartTotals(cart);
+    const totals = cartTotals(cart, address?.district);
     if (
       !signedIn ||
       !cart.storeSlug ||
@@ -1294,7 +1308,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const setFriendPaid = useCallback((friendId: string, paid: boolean) => {
     setState((current) => ({
       ...current,
-      split: setFriendPaidRule(current.split, current.cart, friendId, paid),
+      split: setFriendPaidRule(
+        current.split,
+        current.cart,
+        friendId,
+        paid,
+        current.addresses.find((one) => one.id === current.addressId)?.district,
+      ),
     }));
   }, []);
   const clearSplit = useCallback(() => {
@@ -1657,7 +1677,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       ready,
       cart,
       lines: cartLines(cart),
-      totals: cartTotals(cart),
+      // Etapa 41: the delivery fee of the chosen address's bairro.
+      totals: cartTotals(cart, address?.district),
       add,
       setQty,
       notes,
@@ -1745,7 +1766,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       saveStorePrinter,
       setNewOrderSound,
       split,
-      shares: splitShares(cart, split),
+      shares: splitShares(cart, split, address?.district),
       addFriend,
       removeFriend,
       setFriendUnits,
