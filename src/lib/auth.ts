@@ -4,7 +4,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { NOT_OWNER, STORE_EMAIL_TAKEN_SIGN_UP } from "./account";
-import type { Address } from "./sample-data";
+import { exampleOrdersPayload } from "./orders-db";
+import { customer, sampleNoticesFor, sampleOrdersFor, type Address } from "./sample-data";
 import { recoveryClient, supabaseFor, type SupabaseArea } from "./supabase";
 import { cleanProfile, type Profile } from "./validation";
 
@@ -371,8 +372,16 @@ export async function deleteAccountDb(area: "cliente" | "entregador") {
 }
 
 /** "Recarregar dados de teste" (Painel da Zupt): só o dono, só no banco de teste. */
-export async function reloadTestDataDb() {
-  const reloaded = await client("dono").rpc("reload_test_data");
+/**
+ * "Recarregar dados de teste": the example accounts, stores and items (Etapas 49 and 50) and,
+ * from Etapa 51, the example orders and notices of today, made by the app.
+ */
+export async function reloadTestDataDb(today: Date = new Date()) {
+  const reloaded = await client("dono").rpc("reload_test_data", {
+    p_orders: exampleOrdersPayload(sampleOrdersFor(today), customer.email),
+    p_notices: sampleNoticesFor(today),
+    p_notices_email: customer.email,
+  });
   return !reloaded.error;
 }
 

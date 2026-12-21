@@ -204,9 +204,9 @@ Também continuam existindo as telas de "página não encontrada" e "algo deu er
 
 ## 6. Fluxos completos (passo a passo)
 
-**F1 — Comprar.** Início → loja → item (quantidade e observação) → Adicionar → Ver sacola → conferir endereço e pagamento → **Fazer pedido** → tela de acompanhamento em "Aguardando a loja".
+**F1 — Comprar.** Início → loja → item (quantidade e observação) → Adicionar → Ver sacola → conferir endereço e pagamento → **Fazer pedido** → tela de acompanhamento em "Aguardando a loja". **A partir da Etapa 51 (17.10):** o pedido vai para o banco de uma vez só, que dá o número, a hora e o código de entrega.
 
-**F2 — A loja atende o pedido.** Perfil → Quero vender no Zupt → escolher a loja → Pedidos (aba Novos) → abrir o pedido → **Aceitar** → **Começar a preparar** → **Saiu para entrega** (escolhe o entregador) → **Entregador chegou** → **Confirmar entrega** (digita o código que o cliente diz). Cada passo aparece na hora para o cliente, com aviso no sininho.
+**F2 — A loja atende o pedido.** Perfil → Quero vender no Zupt → escolher a loja → Pedidos (aba Novos) → abrir o pedido → **Aceitar** → **Começar a preparar** → **Saiu para entrega** (escolhe o entregador) → **Entregador chegou** → **Confirmar entrega** (digita o código que o cliente diz). Cada passo aparece na hora para o cliente, com aviso no sininho. **A partir da Etapa 51 (17.10):** também em outro aparelho, ao vivo.
 
 - A loja pode **Recusar** (escolhendo um motivo) enquanto o pedido está em "Aguardando a loja".
 - O cliente pode **Cancelar pedido** enquanto ele está em "Aguardando a loja".
@@ -1088,6 +1088,7 @@ Qualquer ideia que surgir durante as etapas é anotada aqui e só vira trabalho 
 | 7.3    | 21/12/2026 | Etapa 48, na seção 17.7: o Supabase do Zupt criado (projeto "zupt-teste", organização "zupt", São Paulo, conta só do Zupt) e ligado ao app sem o Lovable; regras do repositório atualizadas; nenhuma tela muda                                                                                                                                                                                                                                                                                                             | Dono ("Pode seguir com a Etapa 48", 21/12/2026)                                                                                                    |
 | 7.4    | 21/12/2026 | Etapa 49, na seção 17.8: contas de verdade no banco de teste; a senha é conferida nas quatro áreas, em qualquer aparelho; perfil, endereços, cadastro do entregador e aceite do WhatsApp no banco; "Esqueci a senha" manda o e-mail; "Entrar com Google" escondido; "Recomeçar" sai do Perfil e vira "Recarregar dados de teste" no Painel da Zupt (F8)                                                                                                                                                                    | Dono ("Pode seguir com a Etapa 49", 21/12/2026)                                                                                                    |
 | 7.5    | 21/12/2026 | Etapa 50, na seção 17.9: lojas e cardápio no banco de teste; o que a loja muda no Painel (dados, horário, aberta ou fechada, pagamento, entrega e bairros, seções, itens com opções e peso, WhatsApp) e o que o dono decide (Situação da loja, cobrança) aparece em todos os aparelhos; fotos das lojas no Supabase; favoritas do cliente no banco; "Recarregar dados de teste" volta também as lojas (F6)                                                                                                                 | Dono ("Pode seguir com a Etapa 50", 21/12/2026)                                                                                                    |
+| 7.6    | 21/12/2026 | Etapa 51, na seção 17.10: pedidos ao vivo no banco de teste; o pedido é gravado de uma vez só, com número, hora e código de entrega dados pelo banco; cada etapa fica com quem mudou, data e hora completas e o motivo; conversa, problema com foto, avaliações e avisos no banco; o pedido chega na hora no Painel da loja em outro aparelho (F1, F2)                                                                                                                                                                     | Dono ("Pode seguir com a Etapa 51", 21/12/2026)                                                                                                    |
 
 ---
 
@@ -2637,6 +2638,20 @@ Depois da Etapa 59: loja piloto, n8n e WhatsApp (se o dono confirmar), pagamento
 - **Item apagado** fica marcado no banco (não some), para os pedidos antigos continuarem com o nome.
 - **"Recarregar dados de teste"** volta também as lojas, os itens e as favoritas de exemplo; as lojas criadas nos testes saem.
 - **No banco:** `supabase/migrations/20261221230000_lojas.sql` (tabelas das lojas, dos itens e das favoritas, a pasta "fotos" e os exemplos) e `20261221233000_lojas_ajuste.sql` (acerto do "Recarregar"); os exemplos em `supabase/dados-de-teste.sql`. Cada loja diz de qual conta é; a loja muda só as suas lojas e o dono muda a Situação e a cobrança. As travas completas ficam para a Etapa 55.
+
+### 17.10 Etapa 51 feita (21/12/2026)
+
+- **O pedido de uma vez só:** "Fazer pedido" manda tudo ao banco num passo só (itens com os preços do dia, opções e peso, endereço, pagamento e troco, conta rachada). Se uma parte falhar, nada é gravado e aparece "Não deu para fazer o pedido". O botão mostra "Enviando…" enquanto isso.
+- **O banco dá o número, a hora e o código de entrega:** dois pedidos ao mesmo tempo nunca têm o mesmo número (o primeiro novo é o 1043). O código fica guardado à parte (na Etapa 56 ele fica escondido de quem não deve ver).
+- **Cada etapa no banco:** quem mudou (cliente, loja, entregador ou dono), a data e a hora completas e o motivo (recusar, cancelar, confirmar sem código). "Pedido parado" conta pela hora que o banco deu ao pedido.
+- **Ao vivo:** o banco avisa os aparelhos na hora quando um pedido, uma mensagem ou um aviso muda; o app também confere a cada 10 segundos e quando volta para a tela. O pedido toca no Painel da loja em outro aparelho (o som e o aviso de pedido novo valem para pedidos de qualquer aparelho).
+- **Mudou em outro aparelho:** uma etapa nova só vale se o pedido ainda estava na etapa que o aparelho via. Se não, nada é gravado e aparece "Este pedido mudou em outro aparelho. Confira de novo."
+- **No banco também:** a conversa, o problema relatado com a foto (a foto vai para o Supabase), a resposta da Zupt, as avaliações e os avisos da cliente ("Pedido aceito", "Saiu…"), com lido ou não.
+- **"Meus pedidos"** mostra só os pedidos da conta que entrou; a loja vê os pedidos das suas lojas; o dono vê todos; até a Etapa 52, os entregadores veem todos (os vínculos com as lojas ainda ficam no aparelho).
+- **Excluir minha conta:** os pedidos ficam com a loja e a Zupt como "Cliente", sem o celular, e os avisos saem.
+- **"Recarregar dados de teste"** volta também os pedidos e os avisos de exemplo, feitos com a data de hoje.
+- **No banco:** `supabase/migrations/20261222000000_pedidos.sql`. As travas completas ficam para a Etapa 55; o servidor conferindo preço, etapas e código, para a Etapa 56.
+- **Continua no aparelho até a sua etapa:** os vínculos dos entregadores com as lojas, os ganhos e os pagamentos aos entregadores (Etapa 52); as comissões, os lançamentos e as configurações do dono (Etapa 53); quantas mensagens cada um já leu.
 
 ### 17.6 Como cada etapa anda
 

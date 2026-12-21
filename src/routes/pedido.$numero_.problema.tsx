@@ -10,8 +10,8 @@ import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { useMyOrder } from "@/components/useOrder";
 import { pageHead } from "@/lib/head";
 import { isActive } from "@/lib/orders";
-import { deviceStore, roomFor } from "@/lib/storage";
-import { NO_ROOM, reducePhoto } from "@/lib/upload";
+import { uploadPhoto } from "@/lib/catalog-db";
+import { NO_ROOM, PHOTO_NOT_SENT, reducePhoto } from "@/lib/upload";
 
 export const Route = createFileRoute("/pedido/$numero_/problema")({
   loader: ({ params }) => ({ numero: params.numero }),
@@ -158,9 +158,11 @@ function ProblemPage() {
                 // Made smaller before it is kept, like the store photos (seção 8, Fotos).
                 const result = await reducePhoto(file, "relato");
                 if (!result.ok) return setPhotoError(result.error);
-                if (!roomFor(deviceStore(), result.url)) return setPhotoError(NO_ROOM);
+                // Etapa 51: the photo goes to the Supabase, with the order.
+                const address = await uploadPhoto(result.url, "problemas", "cliente");
+                if (!address) return setPhotoError(PHOTO_NOT_SENT);
                 setPhotoError("");
-                setPhoto(result.url);
+                setPhoto(address);
               }}
             />
           </label>

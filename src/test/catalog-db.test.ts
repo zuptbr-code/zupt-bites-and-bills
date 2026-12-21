@@ -16,7 +16,6 @@ import {
 } from "@/lib/catalog-db";
 import type { PrinterSettings } from "@/lib/print";
 import { exampleCatalog } from "@/lib/test-seed";
-import { photoGoesToBanco } from "@/lib/upload";
 
 const printer: PrinterSettings = {
   paper: 80,
@@ -100,13 +99,6 @@ describe("Etapa 50: lojas e itens no banco", () => {
     expect(photo?.type).toBe("image/jpeg");
     expect([...(photo?.bytes ?? [])]).toEqual([0xff, 0xd8, 0xff]);
     expect(photoBytes("https://exemplo.com/foto.jpg")).toBeNull();
-  });
-
-  it("sends the store photos to the banco and keeps the problem photo on the device", () => {
-    expect(photoGoesToBanco("logo")).toBe(true);
-    expect(photoGoesToBanco("capa")).toBe(true);
-    expect(photoGoesToBanco("item")).toBe(true);
-    expect(photoGoesToBanco("relato")).toBe(false);
   });
 
   it("puts the example stores and items in the test data", () => {

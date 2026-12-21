@@ -821,7 +821,7 @@ Antes, ler a seção 16.21 da fonte da verdade (versão 6.15). O dono pediu ("Po
 
 ## Versão 7 — Banco de dados (plano; aguardando o "pode seguir")
 
-Antes, ler a seção 17 da fonte da verdade (versão 7.5) e o [plano do banco](plano-banco.md), que diz, para cada etapa, o que o dono faz, o que o Claude faz, como testar e quando está pronta. Regra do dono: primeiro o banco todo funcional, testado só pelo dono com dados de teste; a segurança é a última fase.
+Antes, ler a seção 17 da fonte da verdade (versão 7.6) e o [plano do banco](plano-banco.md), que diz, para cada etapa, o que o dono faz, o que o Claude faz, como testar e quando está pronta. Regra do dono: primeiro o banco todo funcional, testado só pelo dono com dados de teste; a segurança é a última fase.
 
 - [x] Etapa 47 — Plano do banco, etapa por etapa (só documentos)
 - [x] Etapa 48 — B0: ligar o Supabase do Zupt ao app (sem o Lovable)
@@ -856,7 +856,17 @@ Antes, ler a seção 17 da fonte da verdade (versão 7.5) e o [plano do banco](p
 
 **Como testar:** no computador, entre no Painel da loja com loja@exemplo.com (senha 123456), mude o preço e a foto de um item da Brasa do Bairro e salve; no celular, abra a loja no app e veja o preço e a foto novos. Cadastre uma loja nova, crie um item, aprove a loja no Painel da Zupt (dono@exemplo.com) e veja a loja aparecer no app. Desligue "Receber pedidos" de uma loja e veja "Fechada" no celular. No fim, use "Recarregar dados de teste" no Painel da Zupt para voltar tudo ao começo.
 
-- [ ] Etapa 51 — B3: pedidos ao vivo
+- [x] Etapa 51 — B3: pedidos ao vivo
+  - feita em 21/12/2026, na branch `etapa-51` (fonte da verdade 17.10):
+    - [x] tabelas no banco de teste: pedidos, código de entrega à parte, etapas com quem mudou, data e hora e motivo, conversa e avisos; pedidos e avisos de exemplo de hoje;
+    - [x] pedido gravado de uma vez só, com número, hora e código dados pelo banco (dois pedidos ao mesmo tempo, números diferentes);
+    - [x] pedido chega na hora no Painel da loja em outro aparelho; cada etapa aparece para todos;
+    - [x] conversa dos dois lados, cancelar com motivo, problema com foto visto no Painel da Zupt, avisos no celular;
+    - [x] caminho completo com o entregador em outro aparelho (pegar, chegar, entregar com o código) e avaliação;
+    - [x] 445 testes e build passando; conferido no navegador com aparelhos separados (cliente, loja, entregador e dono).
+
+**Como testar:** no celular, entre com marina@exemplo.com (senha 123456) e faça um pedido na Cantina da Nona. No computador, com o Painel da loja aberto (loja@exemplo.com), veja o pedido tocar sem recarregar. Aceite e toque em "Começar a preparar": o celular mostra "Preparando" na hora. Converse dos dois lados. Cancele com um motivo. Em um pedido entregue, toque em "Tive um problema", mande com foto e veja no Painel da Zupt (dono@exemplo.com), em Problemas.
+
 - [ ] Etapa 52 — B4: entregadores
 - [ ] Etapa 53 — B5: dinheiro da Zupt e avaliações
 - [ ] Etapa 54 — B6: acabamento funcional (o Zupt funciona no banco)

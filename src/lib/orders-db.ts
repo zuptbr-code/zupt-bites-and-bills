@@ -1,0 +1,247 @@
+// Etapa 51 (B3, plano do banco): os pedidos ao vivo no banco de TESTE. The app keeps working
+// with the same Order (src/lib/orders.ts); this file turns the rows of public.orders,
+// public.order_codes, public.order_messages and public.notices into the app's orders,
+// conversations and notices, and sends the changes back.
+// The banco gives the order its number, its time and its delivery code (place_order); each
+// change sends only the parts that changed (save_order), and a new step only counts when the
+// order was still in the step this device saw.
+import type { ChatMessage, ChatSide, Chats } from "./chat";
+import type { Order, OrderStatus } from "./orders";
+import type { Notice } from "./sample-data";
+import { supabaseFor, type SupabaseArea } from "./supabase";
+
+export const ORDER_CHANGED = "Este pedido mudou em outro aparelho. Confira de novo.";
+
+/** Parts of the order that never go to the banco inside the order itself. */
+const LOCAL_KEYS = ["deliveryCode", "otherCustomer", "number"] as const;
+
+export type OrderRow = {
+  number: number;
+  customer_id: string | null;
+  status: string;
+  data: Record<string, unknown>;
+};
+export type MessageRow = {
+  id: string;
+  number: number;
+  side: string;
+  text: string;
+  time: string;
+  sent_at: string;
+};
+export type NoticeRow = { id: string; data: Notice; read: boolean; created_at: string };
+
+/**
+ * The order of a row: the number and the step of the banco, the code kept apart and, when the
+ * order is not of the customer inside this device, "otherCustomer" (it stays out of Pedidos).
+ */
+export function orderOfRow(row: OrderRow, code: string | null, me: string | null): Order {
+  const data = { ...row.data } as Partial<Order>;
+  delete data.otherCustomer;
+  const mine = me !== null && row.customer_id === me;
+  return {
+    ...(data as Order),
+    number: String(row.number),
+    status: row.status as OrderStatus,
+    deliveryCode: code ?? "",
+    ...(mine ? {} : { otherCustomer: true as const }),
+  };
+}
+
+/** Only the parts of the order that changed (a missing part counts as null). */
+export function orderPatch(before: Order, after: Order): Record<string, unknown> {
+  const patch: Record<string, unknown> = {};
+  const keys = new Set([...Object.keys(before), ...Object.keys(after)]);
+  for (const key of keys) {
+    if ((LOCAL_KEYS as readonly string[]).includes(key)) continue;
+    const was = JSON.stringify((before as Record<string, unknown>)[key] ?? null);
+    const now = JSON.stringify((after as Record<string, unknown>)[key] ?? null);
+    if (was !== now) patch[key] = (after as Record<string, unknown>)[key] ?? null;
+  }
+  return patch;
+}
+
+/** What goes to the banco when the order is placed (the banco adds number, time and code). */
+export function orderToPlace(order: Order): Record<string, unknown> {
+  const data: Record<string, unknown> = { ...order };
+  for (const key of LOCAL_KEYS) delete data[key];
+  return data;
+}
+
+/** The conversations, by order number, in the order the messages were sent. */
+export function chatsOfRows(rows: MessageRow[]): Chats {
+  const chats: Chats = {};
+  for (const row of [...rows].sort((a, b) => a.sent_at.localeCompare(b.sent_at))) {
+    const message: ChatMessage = {
+      id: row.id,
+      from: row.side as ChatSide,
+      text: row.text,
+      time: row.time,
+    };
+    const key = String(row.number);
+    chats[key] = [...(chats[key] ?? []), message];
+  }
+  return chats;
+}
+
+/** The notices, newest first, with "unread" from the banco. */
+export function noticesOfRows(rows: NoticeRow[]): Notice[] {
+  return [...rows]
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))
+    .map((row) => ({ ...row.data, id: row.id, unread: !row.read }));
+}
+
+export type LiveData = {
+  orders: Order[];
+  chats: Chats;
+  /** Null when nobody is inside the customer's app on this device. */
+  notices: Notice[] | null;
+};
+
+async function userOf(area: SupabaseArea) {
+  const { data } = await supabaseFor(area).auth.getSession();
+  return data.session?.user.id ?? null;
+}
+
+/**
+ * Reads the orders, codes and conversations each area inside this device can see (the
+ * customer's, the store's, the Zupt's and the courier's), and the customer's notices. Null
+ * when the banco does not answer.
+ */
+export async function loadLiveDb(areas: SupabaseArea[]): Promise<LiveData | null> {
+  const me = areas.includes("cliente") ? await userOf("cliente") : null;
+  const rows = new Map<number, OrderRow>();
+  const codes = new Map<number, string>();
+  const messages = new Map<string, MessageRow>();
+  for (const area of areas) {
+    const db = supabaseFor(area);
+    const [orders, orderCodes, chat] = await Promise.all([
+      db.from("orders").select("number, customer_id, status, data"),
+      db.from("order_codes").select("number, code"),
+      db.from("order_messages").select("id, number, side, text, time, sent_at"),
+    ]);
+    if (orders.error || orderCodes.error || chat.error) return null;
+    for (const row of orders.data as OrderRow[]) rows.set(row.number, row);
+    for (const row of orderCodes.data as { number: number; code: string }[]) {
+      codes.set(row.number, row.code);
+    }
+    for (const row of chat.data as MessageRow[]) messages.set(row.id, row);
+  }
+  let notices: Notice[] | null = null;
+  if (me) {
+    const result = await supabaseFor("cliente")
+      .from("notices")
+      .select("id, data, read, created_at")
+      .eq("user_id", me);
+    if (result.error) return null;
+    notices = noticesOfRows(result.data as NoticeRow[]);
+  }
+  const orders = [...rows.values()]
+    .sort((a, b) => b.number - a.number)
+    .map((row) => orderOfRow(row, codes.get(row.number) ?? null, me));
+  return { orders, chats: chatsOfRows([...messages.values()]), notices };
+}
+
+/** Places the order: the banco gives back the number, the time and the delivery code. */
+export async function placeOrderDb(order: Order): Promise<Order | null> {
+  const { data, error } = await supabaseFor("cliente").rpc("place_order", {
+    p_order: orderToPlace(order),
+  });
+  if (error || !data) return null;
+  const result = data as { order: Order; code: string };
+  return { ...result.order, deliveryCode: result.code };
+}
+
+export type SaveResult = "ok" | "changed" | "failed";
+
+/** Saves what changed in the order, by the area that changed it. */
+export async function saveOrderDb(
+  before: Order,
+  after: Order,
+  area: SupabaseArea,
+): Promise<SaveResult> {
+  const patch = orderPatch(before, after);
+  if (Object.keys(patch).length === 0) return "ok";
+  const { data, error } = await supabaseFor(area).rpc("save_order", {
+    p_number: Number(after.number),
+    p_patch: patch,
+    p_from: before.status,
+    p_actor: area,
+  });
+  if (error) return "failed";
+  return data === true ? "ok" : "changed";
+}
+
+/** The notices of an order go to its customer. */
+export async function addNoticesDb(
+  orderNumber: string,
+  notices: Notice[],
+  area: SupabaseArea,
+): Promise<boolean> {
+  if (notices.length === 0) return true;
+  const { error } = await supabaseFor(area).rpc("add_notices", {
+    p_number: Number(orderNumber),
+    p_notices: notices,
+  });
+  return !error;
+}
+
+export async function sendMessageDb(orderNumber: string, message: ChatMessage): Promise<boolean> {
+  const area: SupabaseArea = message.from === "loja" ? "loja" : "cliente";
+  const { error } = await supabaseFor(area)
+    .from("order_messages")
+    .insert({
+      id: message.id,
+      number: Number(orderNumber),
+      side: message.from,
+      text: message.text,
+      time: message.time,
+    });
+  return !error;
+}
+
+/** Marks the customer's notices as read. */
+export async function markNoticesReadDb(ids: string[]): Promise<boolean> {
+  if (ids.length === 0) return true;
+  const me = await userOf("cliente");
+  if (!me) return false;
+  const { error } = await supabaseFor("cliente")
+    .from("notices")
+    .update({ read: true })
+    .eq("user_id", me)
+    .in("id", ids);
+  return !error;
+}
+
+/** Calls `onChange` whenever an order, a message or a notice changes in the banco. */
+export function watchLiveDb(areas: SupabaseArea[], onChange: () => void) {
+  const channels = areas.map((area) => {
+    const db = supabaseFor(area);
+    return (
+      db
+        .channel(`zupt-pedidos-${area}`)
+        .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, onChange)
+        .on("postgres_changes", { event: "*", schema: "public", table: "order_messages" }, onChange)
+        .on("postgres_changes", { event: "*", schema: "public", table: "notices" }, onChange)
+        // What changed while the device was connecting is read as soon as it is connected.
+        .subscribe((status) => {
+          if (status === "SUBSCRIBED") onChange();
+        })
+    );
+  });
+  return () => {
+    areas.forEach((area, index) => {
+      const channel = channels[index];
+      if (channel) void supabaseFor(area).removeChannel(channel);
+    });
+  };
+}
+
+/** What "Recarregar dados de teste" sends: the example orders and notices of today. */
+export function exampleOrdersPayload(orders: Order[], customerEmail: string) {
+  return orders.map((order) => ({
+    order: { ...orderToPlace(order), number: order.number },
+    code: order.deliveryCode,
+    customer_email: order.otherCustomer ? null : customerEmail,
+  }));
+}

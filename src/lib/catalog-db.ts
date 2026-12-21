@@ -281,17 +281,27 @@ export function photoBytes(dataUrl: string): { type: string; bytes: Uint8Array }
 }
 
 /**
- * Sends a store photo (logo, capa or item) to the Supabase and returns its address, or null
- * when it could not be sent. It needs the conta de loja inside the Painel.
+ * Sends a photo to the Supabase and returns its address, or null when it could not be sent:
+ * the store photos (logo, capa, item) by the conta de loja and, from Etapa 51, the photo of a
+ * problem by the customer.
  */
-export async function uploadStorePhoto(dataUrl: string): Promise<string | null> {
+export async function uploadPhoto(
+  dataUrl: string,
+  folder: "lojas" | "problemas",
+  area: SupabaseArea,
+): Promise<string | null> {
   const photo = photoBytes(dataUrl);
   if (!photo) return null;
-  const db = supabaseFor("loja");
-  const name = `lojas/${crypto.randomUUID()}.jpg`;
+  const db = supabaseFor(area);
+  const name = `${folder}/${crypto.randomUUID()}.jpg`;
   const { error } = await db.storage
     .from("fotos")
     .upload(name, photo.bytes, { contentType: photo.type, upsert: false });
   if (error) return null;
   return db.storage.from("fotos").getPublicUrl(name).data.publicUrl;
+}
+
+/** A store photo (logo, capa or item); it needs the conta de loja inside the Painel. */
+export function uploadStorePhoto(dataUrl: string) {
+  return uploadPhoto(dataUrl, "lojas", "loja");
 }

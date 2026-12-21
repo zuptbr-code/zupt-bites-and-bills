@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -58,6 +59,7 @@ function BagPage() {
     shares: bill,
   } = useApp();
   const navigate = useNavigate();
+  const [placing, setPlacing] = useState(false);
   const store = cart.storeSlug ? getStore(cart.storeSlug) : undefined;
 
   if (!ready) {
@@ -387,14 +389,20 @@ function BagPage() {
         )}
         <button
           type="button"
-          disabled={closed || blocked.length > 0 || !!notAccepted || belowMinimum || !address}
-          onClick={() => {
+          disabled={
+            placing || closed || blocked.length > 0 || !!notAccepted || belowMinimum || !address
+          }
+          onClick={async () => {
             // Out of the account: sign in first, then come back to the bag (seção 7, Tela 5).
             if (!signedIn) {
               void navigate({ to: "/entrar", search: { volta: "/sacola" } });
               return;
             }
-            const numero = placeOrder();
+            if (placing) return;
+            setPlacing(true);
+            // Etapa 51: the order goes to the banco, which gives it its number.
+            const numero = await placeOrder();
+            setPlacing(false);
             if (!numero) return;
             notify(
               "Pedido enviado",
@@ -407,7 +415,7 @@ function BagPage() {
           }}
           className="flex h-[58px] w-full items-center justify-between rounded-full bg-primary px-6 text-[17px] font-bold text-primary-foreground disabled:bg-muted disabled:text-muted-foreground"
         >
-          <span>Fazer pedido</span>
+          <span>{placing ? "Enviando…" : "Fazer pedido"}</span>
           <span>{formatBRL(atDelivery)}</span>
         </button>
       </div>

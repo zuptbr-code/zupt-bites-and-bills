@@ -1,5 +1,6 @@
 // "Excluir minha conta" (fonte da verdade, seção 8; LGPD and the Google app store ask for it).
-// There is no database: the account is what this device keeps.
+// Etapa 49: the account is in the banco (src/lib/auth.ts). Etapa 51: the orders of a deleted
+// account stay with the store and the Zupt as "Cliente" (delete_my_account, in the banco).
 import { isOwnerEmail } from "./admin";
 import type { Catalog } from "./catalog";
 import { isActive, type Order } from "./orders";

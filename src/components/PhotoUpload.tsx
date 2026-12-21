@@ -2,14 +2,7 @@ import { ImagePlus, ImageOff } from "lucide-react";
 import { useId, useState } from "react";
 
 import { uploadStorePhoto } from "@/lib/catalog-db";
-import { deviceStore, roomFor } from "@/lib/storage";
-import {
-  NO_ROOM,
-  PHOTO_NOT_SENT,
-  photoGoesToBanco,
-  reducePhoto,
-  type PhotoKind,
-} from "@/lib/upload";
+import { PHOTO_NOT_SENT, reducePhoto, type PhotoKind } from "@/lib/upload";
 
 const pillClass =
   "inline-flex h-11 w-fit items-center gap-2 rounded-full border-2 border-border bg-card px-4 text-base font-semibold text-foreground";
@@ -54,14 +47,9 @@ export function SendPhotoButton({
             return onError(result.error);
           }
           // Etapa 50: the store photos go to the Supabase, without the limit of the phone.
-          if (photoGoesToBanco(kind)) {
-            const address = await uploadStorePhoto(result.url);
-            setBusy(false);
-            return address ? onPhoto(address) : onError(PHOTO_NOT_SENT);
-          }
+          const address = await uploadStorePhoto(result.url);
           setBusy(false);
-          if (!roomFor(deviceStore(), result.url)) return onError(NO_ROOM);
-          onPhoto(result.url);
+          return address ? onPhoto(address) : onError(PHOTO_NOT_SENT);
         }}
       />
       <label

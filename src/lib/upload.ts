@@ -1,18 +1,13 @@
 // Photos sent from the phone ("Enviar do celular", fonte da verdade, seção 8, "Fotos enviadas
 // do celular"). Each photo is made smaller before it is kept. Etapa 50: the store photos (logo,
-// capa and items) go to the Supabase (src/lib/catalog-db.ts); the photo of a problem stays on
-// the device until the orders go to the banco (Etapa 51).
+// capa and items) go to the Supabase (src/lib/catalog-db.ts); Etapa 51: the photo of a problem
+// too.
 
 export type PhotoKind = "logo" | "capa" | "item" | "relato";
 
 export const NOT_A_PHOTO = "Escolha uma foto.";
 export const NO_ROOM = "Não deu para guardar a foto. Tente outra foto.";
 export const PHOTO_NOT_SENT = "Não deu para enviar a foto. Confira a internet e tente de novo.";
-
-/** Etapa 50: the photos of the store go to the Supabase; the others stay on the device. */
-export function photoGoesToBanco(kind: PhotoKind) {
-  return kind !== "relato";
-}
 
 export const LOGO_SIZE = 256;
 export const COVER_WIDTH = 960;

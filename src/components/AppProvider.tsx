@@ -175,6 +175,7 @@ import {
 } from "@/lib/chat";
 import { STATE_KEY, deviceStore, loadSaved, saveSaved, tabStore } from "@/lib/storage";
 import {
+  NO_CONNECTION,
   SAVE_FAILED,
   deleteAccountDb,
   loadAccount,
@@ -192,6 +193,16 @@ import {
   type AuthResult,
 } from "@/lib/auth";
 import { supabaseFor, type SupabaseArea } from "@/lib/supabase";
+import {
+  ORDER_CHANGED,
+  addNoticesDb,
+  loadLiveDb,
+  markNoticesReadDb,
+  placeOrderDb,
+  saveOrderDb,
+  sendMessageDb,
+  watchLiveDb,
+} from "@/lib/orders-db";
 import {
   catalogOfRows,
   changedRows,
@@ -262,7 +273,8 @@ type AppValue = {
   /** Every order, the examples included. */
   orders: Order[];
   /** Sends the bag as a new order; returns its number, or null when it cannot go yet. */
-  placeOrder: () => string | null;
+  /** Etapa 51: the banco gives the number; null when the order could not be placed. */
+  placeOrder: () => Promise<string | null>;
   /** The customer cancels an order that is still waiting for the store. */
   cancelOrder: (orderNumber: string) => boolean;
   /** The store moves an order one step (seção 8). */
@@ -1172,9 +1184,104 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [setCart, setNote],
   );
 
+  const notify = useCallback((title: string, text: string) => {
+    setNotice({ title, text });
+    setNoticeOpen(true);
+  }, []);
+  // Etapa 49: the change shows at once and is saved in the banco; when it fails, a notice says so.
+  const persist = useCallback(
+    (work: () => Promise<boolean>) => {
+      work()
+        .then((ok) => {
+          if (!ok) notify("Não deu para salvar", SAVE_FAILED);
+        })
+        .catch(() => notify("Não deu para salvar", SAVE_FAILED));
+    },
+    [notify],
+  );
+
+  // Etapa 51: the orders, the conversations and the customer's notices come from the banco,
+  // for every area inside this device. They are read again when something changes there (the
+  // banco tells at once), every 10 s, and when the app comes back to the screen. While a
+  // change is on its way, a new reading waits, so it never undoes it.
+  const liveAreas = useMemo(
+    () =>
+      AREAS.filter((area) =>
+        area === "cliente"
+          ? signedIn
+          : area === "loja"
+            ? storeSignedIn
+            : area === "dono"
+              ? ownerSignedIn
+              : courierApp.session !== null,
+      ),
+    [signedIn, storeSignedIn, ownerSignedIn, courierApp.session],
+  );
+  const liveKey = liveAreas.join(",");
+  const liveSaving = useRef(0);
+  const refreshLive = useCallback(async (areas: SupabaseArea[]) => {
+    const live = areas.length === 0 ? null : await loadLiveDb(areas).catch(() => null);
+    if (areas.length > 0 && !live) return;
+    if (liveSaving.current > 0) return;
+    setState((current) => {
+      const orders = live?.orders ?? [];
+      const chats = live?.chats ?? {};
+      const notices = live?.notices;
+      return {
+        ...current,
+        orders,
+        chats,
+        // The notices belong to the customer's account: out of it, there are none.
+        notices: notices ?? [],
+        unread: (notices ?? []).filter((item) => item.unread).map((item) => item.id),
+      };
+    });
+  }, []);
+  const refreshNow = useRef(() => {});
+  refreshNow.current = () => void refreshLive(liveAreas);
+  useEffect(() => {
+    if (!ready) return;
+    const areas = liveKey ? (liveKey.split(",") as SupabaseArea[]) : [];
+    void refreshLive(areas);
+    let waiting: ReturnType<typeof setTimeout> | null = null;
+    const soon = () => {
+      if (waiting) clearTimeout(waiting);
+      waiting = setTimeout(() => void refreshLive(areas), 300);
+    };
+    const stop = areas.length > 0 ? watchLiveDb(areas, soon) : () => {};
+    const timer = setInterval(() => void refreshLive(areas), 10_000);
+    const onShow = () => {
+      if (document.visibilityState === "visible") void refreshLive(areas);
+    };
+    document.addEventListener("visibilitychange", onShow);
+    return () => {
+      stop();
+      if (waiting) clearTimeout(waiting);
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", onShow);
+    };
+  }, [ready, liveKey, refreshLive]);
+  /** Sends a change of the orders to the banco; the screen already shows it. */
+  const saveLive = useCallback(
+    (work: () => Promise<boolean | "ok" | "changed" | "failed">) => {
+      liveSaving.current += 1;
+      work()
+        .catch(() => "failed" as const)
+        .then((result) => {
+          liveSaving.current -= 1;
+          if (result === "changed") notify("O pedido mudou", ORDER_CHANGED);
+          else if (result === false || result === "failed") {
+            notify("Não deu para salvar", SAVE_FAILED);
+          }
+          refreshNow.current();
+        });
+    },
+    [notify],
+  );
+
   const address = addresses.find((item) => item.id === addressId);
 
-  const placeOrder = useCallback(() => {
+  const placeOrder = useCallback(async () => {
     const totals = cartTotals(cart, address?.district);
     if (
       !signedIn ||
@@ -1210,51 +1317,68 @@ export function AppProvider({ children }: { children: ReactNode }) {
       customer: { name: profile.name, phone: profile.phone },
     });
     if (!order) return null;
+    // Etapa 51: the banco gives the number, the time and the delivery code, all at once.
+    liveSaving.current += 1;
+    const placed = await placeOrderDb(order).catch(() => null);
+    liveSaving.current -= 1;
+    if (!placed) {
+      notify("Não deu para fazer o pedido", NO_CONNECTION);
+      return null;
+    }
     setState((current) => ({
       ...current,
-      orders: [order, ...current.orders],
+      orders: [placed, ...current.orders.filter((item) => item.number !== placed.number)],
       cart: emptyCart,
       notes: {},
       split: noSplit,
     }));
-    return order.number;
-  }, [signedIn, cart, notes, address, payment, orders, split, catalog, profile]);
+    return placed.number;
+  }, [signedIn, cart, notes, address, payment, orders, split, catalog, profile, notify]);
 
   const updateOrder = useCallback(
-    (orderNumber: string, change: (order: Order) => Order | null) => {
+    (orderNumber: string, change: (order: Order) => Order | null, area: SupabaseArea) => {
       const order = orders.find((item) => item.number === orderNumber);
       const changed = order ? change(order) : null;
-      if (!changed) return null;
+      if (!order || !changed) return null;
       setState((current) => ({
         ...current,
         orders: current.orders.map((item) => (item.number === orderNumber ? changed : item)),
       }));
+      // Etapa 51: saved in the banco by the area that changed it.
+      saveLive(() => saveOrderDb(order, changed, area));
       return changed;
     },
-    [orders],
+    [orders, saveLive],
   );
 
   const cancelOrder = useCallback(
     (orderNumber: string) =>
-      updateOrder(orderNumber, (order) =>
-        moveOrderRule(order, "cancelado", "cliente", new Date()),
+      updateOrder(
+        orderNumber,
+        (order) => moveOrderRule(order, "cancelado", "cliente", new Date()),
+        "cliente",
       ) !== null,
     [updateOrder],
   );
 
   /** The customer's notices for the step the order reached (Pronto creates none). */
-  const addNotices = useCallback((moved: Order) => {
-    const created = noticesFor(moved, getStore(moved.storeSlug)?.name ?? "A loja");
-    if (created.length === 0) return;
-    setState((current) => ({
-      ...current,
-      notices: [
-        ...created,
-        ...current.notices.filter((item) => !created.some((n) => n.id === item.id)),
-      ],
-      unread: [...created.map((item) => item.id), ...current.unread],
-    }));
-  }, []);
+  const addNotices = useCallback(
+    (moved: Order, area: SupabaseArea) => {
+      const created = noticesFor(moved, getStore(moved.storeSlug)?.name ?? "A loja");
+      if (created.length === 0) return;
+      // Etapa 51: the notices go to the order's customer, on any device.
+      saveLive(() => addNoticesDb(moved.number, created, area));
+      setState((current) => ({
+        ...current,
+        notices: [
+          ...created,
+          ...current.notices.filter((item) => !created.some((n) => n.id === item.id)),
+        ],
+        unread: [...created.map((item) => item.id), ...current.unread],
+      }));
+    },
+    [saveLive],
+  );
 
   const moveOrder = useCallback(
     (
@@ -1268,16 +1392,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
         called?: Called;
       } = {},
     ) => {
-      const moved = updateOrder(orderNumber, (order) =>
-        moveOrderRule(order, to, "loja", new Date(), {
-          ...extra,
-          minutes: getStore(order.storeSlug)?.minutes ?? 0,
-          // Etapa 29: the value of the delivery for the courier is frozen when it goes out.
-          courierCents: courierValueCents(order, getStore(order.storeSlug)),
-        }),
+      const moved = updateOrder(
+        orderNumber,
+        (order) =>
+          moveOrderRule(order, to, "loja", new Date(), {
+            ...extra,
+            minutes: getStore(order.storeSlug)?.minutes ?? 0,
+            // Etapa 29: the value of the delivery for the courier is frozen when it goes out.
+            courierCents: courierValueCents(order, getStore(order.storeSlug)),
+          }),
+        "loja",
       );
       if (!moved) return false;
-      addNotices(moved);
+      addNotices(moved, "loja");
       return true;
     },
     [updateOrder, addNotices],
@@ -1285,27 +1412,29 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const callOrder = useCallback(
     (orderNumber: string, called: Called) =>
-      updateOrder(orderNumber, (order) => callAgain(order, called)) !== null,
+      updateOrder(orderNumber, (order) => callAgain(order, called), "loja") !== null,
     [updateOrder],
   );
 
   const rate = useCallback(
     (orderNumber: string, given: Partial<Record<RatingKind, RatingDraft>>) =>
-      updateOrder(orderNumber, (order) =>
-        rateOrder(order, given, new Date(), getStore(order.storeSlug)),
+      updateOrder(
+        orderNumber,
+        (order) => rateOrder(order, given, new Date(), getStore(order.storeSlug)),
+        "loja-entregador" in given ? "loja" : "entregador-loja" in given ? "entregador" : "cliente",
       ) !== null,
     [updateOrder],
   );
 
   const removeRating = useCallback(
     (orderNumber: string, kind: RatingKind, reason: string) =>
-      updateOrder(orderNumber, (order) => removeRatingRule(order, kind, reason)) !== null,
+      updateOrder(orderNumber, (order) => removeRatingRule(order, kind, reason), "dono") !== null,
     [updateOrder],
   );
 
   const restoreRating = useCallback(
     (orderNumber: string, kind: RatingKind) =>
-      updateOrder(orderNumber, (order) => restoreRatingRule(order, kind)) !== null,
+      updateOrder(orderNumber, (order) => restoreRatingRule(order, kind), "dono") !== null,
     [updateOrder],
   );
 
@@ -1317,16 +1446,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
       );
       // A photo that does not fit on the device does not go in (seção 8, Fotos).
       if (report.photo && !stateFits({ ...state, orders })) return false;
-      return updateOrder(orderNumber, (order) => ({ ...order, problem: report })) !== null;
+      return (
+        updateOrder(orderNumber, (order) => ({ ...order, problem: report }), "cliente") !== null
+      );
     },
     [state, updateOrder],
   );
 
   const answerProblem = useCallback(
     (orderNumber: string, text: string) => {
-      const answered = updateOrder(orderNumber, (order) => answerProblemRule(order, text));
+      const answered = updateOrder(orderNumber, (order) => answerProblemRule(order, text), "dono");
       const notice = answered ? answerNoticeRule(answered, new Date()) : null;
       if (!notice) return false;
+      saveLive(() => addNoticesDb(orderNumber, [notice], "dono"));
       setState((current) => ({
         ...current,
         notices: [notice, ...current.notices.filter((item) => item.id !== notice.id)],
@@ -1334,7 +1466,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }));
       return true;
     },
-    [updateOrder],
+    [updateOrder, saveLive],
   );
 
   const sendMessage = useCallback(
@@ -1357,26 +1489,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
           ? { notices: [notice, ...current.notices], unread: [notice.id, ...current.unread] }
           : {}),
       }));
+      // Etapa 51: the message goes to the banco; the store's message also notifies the customer.
+      saveLive(async () => {
+        if (!(await sendMessageDb(orderNumber, sent))) return false;
+        return notice ? addNoticesDb(orderNumber, [notice], "loja") : true;
+      });
       return true;
     },
-    [orders, chats],
+    [orders, chats, saveLive],
   );
 
-  const notify = useCallback((title: string, text: string) => {
-    setNotice({ title, text });
-    setNoticeOpen(true);
-  }, []);
-  // Etapa 49: the change shows at once and is saved in the banco; when it fails, a notice says so.
-  const persist = useCallback(
-    (work: () => Promise<boolean>) => {
-      work()
-        .then((ok) => {
-          if (!ok) notify("Não deu para salvar", SAVE_FAILED);
-        })
-        .catch(() => notify("Não deu para salvar", SAVE_FAILED));
-    },
-    [notify],
-  );
   // Etapa 50: each change of a store or an item is saved in the banco, by the conta de loja
   // that owns the store or, for the Situação da loja and the cobrança, by the dono.
   useEffect(() => {
@@ -1452,26 +1574,43 @@ export function AppProvider({ children }: { children: ReactNode }) {
     (orderNumber: string, side: ChatSide) => unseenCount(chats, chatSeen, orderNumber, side),
     [chats, chatSeen],
   );
-  const markChatSeen = useCallback((orderNumber: string, side: ChatSide) => {
-    setState((current) => {
-      const nextSeen = markSeen(current.chats, current.chatSeen, orderNumber, side);
-      const messageIds =
-        side === "cliente"
-          ? current.notices
-              .filter((notice) => isMessageNotice(notice, orderNumber))
-              .map((notice) => notice.id)
-          : [];
-      const nextUnread = current.unread.filter((id) => !messageIds.includes(id));
-      if (nextSeen === current.chatSeen && nextUnread.length === current.unread.length) {
-        return current;
+  const markChatSeen = useCallback(
+    (orderNumber: string, side: ChatSide) => {
+      // Etapa 51: the message notices read here are read in the banco too.
+      if (side === "cliente" && signedIn) {
+        const ids = notices
+          .filter((notice) => isMessageNotice(notice, orderNumber) && unread.includes(notice.id))
+          .map((notice) => notice.id);
+        if (ids.length > 0) void markNoticesReadDb(ids).catch(() => false);
       }
-      return { ...current, chatSeen: nextSeen, unread: nextUnread };
-    });
-  }, []);
+      setState((current) => {
+        const nextSeen = markSeen(current.chats, current.chatSeen, orderNumber, side);
+        const messageIds =
+          side === "cliente"
+            ? current.notices
+                .filter((notice) => isMessageNotice(notice, orderNumber))
+                .map((notice) => notice.id)
+            : [];
+        const nextUnread = current.unread.filter((id) => !messageIds.includes(id));
+        if (nextSeen === current.chatSeen && nextUnread.length === current.unread.length) {
+          return current;
+        }
+        return { ...current, chatSeen: nextSeen, unread: nextUnread };
+      });
+    },
+    [signedIn, notices, unread],
+  );
 
-  const markRead = useCallback((id: string) => {
-    setState((current) => ({ ...current, unread: current.unread.filter((item) => item !== id) }));
-  }, []);
+  const markRead = useCallback(
+    (id: string) => {
+      setState((current) => ({
+        ...current,
+        unread: current.unread.filter((item) => item !== id),
+      }));
+      if (signedIn && unread.includes(id)) void markNoticesReadDb([id]).catch(() => false);
+    },
+    [signedIn, unread],
+  );
   const rememberSearch = useCallback((term: string) => {
     const text = term.trim();
     if (!text) return;
@@ -1785,18 +1924,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
         ...current,
         orders: current.orders.map((item) => (item.number === orderNumber ? result : item)),
       }));
-      addNotices(result);
+      saveLive(() => saveOrderDb(order, result, "entregador"));
+      addNotices(result, "entregador");
       return true;
     },
-    [orders, courierAccount, courierApp, savedCatalog, addNotices],
+    [orders, courierAccount, courierApp, savedCatalog, addNotices, saveLive],
   );
   const courierArrive = useCallback(
     (orderNumber: string) => {
       if (!courierAccount) return false;
-      const moved = updateOrder(orderNumber, (order) =>
-        arriveRule(order, courierAccount, new Date()),
+      const moved = updateOrder(
+        orderNumber,
+        (order) => arriveRule(order, courierAccount, new Date()),
+        "entregador",
       );
-      if (moved) addNotices(moved);
+      if (moved) addNotices(moved, "entregador");
       return moved !== null;
     },
     [courierAccount, updateOrder, addNotices],
@@ -1805,10 +1947,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const courierDeliver = useCallback(
     (orderNumber: string, code: string) => {
       if (!courierAccount) return false;
-      const moved = updateOrder(orderNumber, (order) =>
-        deliverRule(order, courierAccount, code, new Date()),
+      const moved = updateOrder(
+        orderNumber,
+        (order) => deliverRule(order, courierAccount, code, new Date()),
+        "entregador",
       );
-      if (moved) addNotices(moved);
+      if (moved) addNotices(moved, "entregador");
       return moved !== null;
     },
     [courierAccount, updateOrder, addNotices],
@@ -1910,8 +2054,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     synced.current = null;
     setState({ ...initialState(), ownerSignedIn: true });
     void refreshCatalog();
+    void refreshLive(["dono"]);
     return true;
-  }, [refreshCatalog]);
+  }, [refreshCatalog, refreshLive]);
 
   const closings = useMemo(
     () => closingsRule(orders, catalog, commissions, ownerSettings, new Date(), billing),
