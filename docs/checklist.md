@@ -49,6 +49,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 39    | Faixa da busca no Início            | feita e publicada em 20/12/2026 |
 | 40    | Opções do item                      | feita e publicada em 21/12/2026 |
 | 41    | Taxa por bairro                     | feita e publicada em 21/12/2026 |
+| 42    | Cobrança das lojas                  | feita e publicada em 21/12/2026 |
 
 ---
 
@@ -744,6 +745,23 @@ Antes, ler a seção 16.15 da fonte da verdade (versão 6.9). O dono aprovou ("P
 
 **Como testar:** no app do cliente, em Perfil, Endereços, mude o bairro de um endereço para São Geraldo e escolha esse endereço: a Brasa do Bairro passa a cobrar R$ 7,90. No Painel da loja, em Entrega e entregadores, veja e mude os bairros.
 
+## Etapa 42 — Cobrança das lojas
+
+Antes, ler a seção 16.16 da fonte da verdade (versão 6.10). O dono aprovou ("Pode fazer então a etapa").
+
+- [x] 42.1 Configurações do dono (tela 52): cartão Cobrança das lojas com Porcentagem por venda, Mensalidade, Teste grátis para loja nova e Salvar cobrança; as mensagens
+- [x] 42.2 Cobrança da loja (tela 67, nova): Usar a regra geral ou Regra própria, e o Teste grátis da loja
+- [x] 42.3 Loja (lado do dono, tela 42): bloco Cobrança com a regra, o teste grátis e Mudar a cobrança
+- [x] 42.4 O pedido guarda a porcentagem do dia; os pedidos antigos continuam com 8%; no teste grátis, 0%
+- [x] 42.5 A mensalidade muda a partir do mês seguinte, vale no mês sem vendas e não vale no mês todo suspenso
+- [x] 42.6 Teste grátis contado da aprovação; reativar não dá teste novo; lojas antigas sem teste
+- [x] 42.7 Comissões (tela 51) com Mensalidade e Total; Lançamentos com o total
+- [x] 42.8 Financeiro da loja (tela 32) com Seu plano e o total de cada mês
+- [x] 42.9 Termos e Ajuda sem o "8%" fixo
+- [x] Testes e build passando; telas conferidas no celular (360 e 320 px) e no computador (1366 px)
+
+**Como testar:** no Painel da Zupt, em Configurações, mude a Cobrança das lojas e toque em Salvar cobrança. Em Lojas, abra uma loja e toque em Mudar a cobrança para dar uma regra própria ou teste grátis. No Painel da loja, em Financeiro, veja "Seu plano".
+
 ## Não pode quebrar (conferido em toda etapa)
 
 Conferido por último na Etapa 7, em 19/12/2026.
@@ -1297,3 +1315,10 @@ Toda a lista acima, desde o começo, foi conferida de novo na Etapa 31 (revisão
   - exemplo: Brasa do Bairro com Santa Dorotéia R$ 6,90 e São Geraldo R$ 7,90 (os endereços de exemplo do cliente continuam pagando R$ 4,90);
   - regras em `src/lib/catalog.ts` e `src/lib/cart.ts`, com testes; 368 testes automáticos e build passando; conferência no navegador: roteiro novo da Etapa 41 (27 de 27, em 360, 320 e 1366 px) e 11 roteiros antigos rodados de novo, todos passando.
 - Com as Etapas 40 e 41, os 2 extras da análise geral estão feitos. Próximo passo: o teste do dono; o banco de dados só começa quando o dono der a ordem.
+- 21/12/2026 — Etapa 42 (versão 6.10, pedido do dono) feita na branch `etapa-42` e publicada na `main`:
+  - cobrança das lojas: no Painel da Zupt, em Configurações, o cartão Cobrança das lojas (regra geral: porcentagem por venda, mensalidade e teste grátis para loja nova, de nenhum a 3 meses);
+  - na página de cada loja, o bloco Cobrança e o botão Mudar a cobrança (tela 67, nova): usar a regra geral ou dar uma regra própria, e o teste grátis da loja;
+  - o pedido guarda a porcentagem do dia (os pedidos antigos continuam com 8%); a mensalidade muda a partir do mês seguinte; o teste grátis conta da aprovação e nele a loja não paga nada;
+  - o fechamento de cada mês soma comissão e mensalidade (Comissões com as colunas Mensalidade e Total; o número de pedidos fica embaixo do Vendido em itens, para a tabela caber no computador); a loja vê "Seu plano" no Financeiro; Termos e Ajuda sem o "8%" fixo;
+  - a regra geral começa com 8%, sem mensalidade e sem teste grátis: nada muda até o dono mudar;
+  - regras em `src/lib/billing.ts`, com testes; 388 testes automáticos e build passando; conferência no navegador: roteiro novo da Etapa 42 (52 de 52, em 360, 320 e 1366 px) e os roteiros antigos rodados de novo (as diferenças são só as mudanças pedidas: colunas novas da tabela e da planilha de Comissões e a frase nova dos Termos).

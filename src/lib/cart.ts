@@ -1,5 +1,6 @@
 // Cart and money rules. All amounts are integer cents.
 import { type MenuItem } from "./sample-data";
+import { currentGeneral, orderCommission, rateFor } from "./billing";
 import { deliveryFor, getItem, getStore } from "./catalog";
 import {
   cleanPicks,
@@ -13,9 +14,6 @@ import {
   unitCents,
   type Picks,
 } from "./options";
-
-/** Zupt keeps this share of the items; the store keeps the rest. */
-export const ZUPT_SHARE_PERCENT = 8;
 
 /**
  * The bag. Each key of `items` is a line: the item id, or the item id with the chosen options
@@ -135,7 +133,10 @@ export function cartTotals(cart: Cart, district?: string | null) {
   const itemsCents = lines.reduce((sum, line) => sum + line.totalCents, 0);
   const store = cart.storeSlug ? getStore(cart.storeSlug) : undefined;
   const deliveryCents = count > 0 && store ? deliveryFor(store, district) : 0;
-  const zuptCents = Math.round((itemsCents * ZUPT_SHARE_PERCENT) / 100);
+  // Etapa 42: the percentage the store pays now (0 in the teste grátis).
+  const zuptCents = store
+    ? orderCommission({ itemsCents, zuptRate: rateFor(store, currentGeneral(), new Date()) })
+    : 0;
   const minOrderCents = store ? store.minOrderCents : 0;
   return {
     count,

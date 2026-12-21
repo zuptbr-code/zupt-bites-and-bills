@@ -11,7 +11,7 @@ Acompanhe o andamento em [`docs/checklist.md`](checklist.md).
 
 **A partir da Etapa 26 (versão 5)**, a linha da etapa e a tabela "O que consultar" estão na seção 15.9, e a seção 15 manda onde muda alguma coisa das seções 1 a 14 (a lista está em 15.11).
 
-**A partir da Etapa 32 (versão 6)**, a linha da etapa e a tabela "O que consultar" estão na seção 16.4 (a da Etapa 33, em 16.7, a da Etapa 34, em 16.8, a da Etapa 35, em 16.9, a da Etapa 36, em 16.10, a da Etapa 37, em 16.11, a da Etapa 38, em 16.12, a da Etapa 39, em 16.13, a da Etapa 40, em 16.14, e a da Etapa 41, em 16.15), e a seção 16 manda onde muda alguma coisa das seções 1 a 15 (a lista está em 16.6).
+**A partir da Etapa 32 (versão 6)**, a linha da etapa e a tabela "O que consultar" estão na seção 16.4 (a da Etapa 33, em 16.7, a da Etapa 34, em 16.8, a da Etapa 35, em 16.9, a da Etapa 36, em 16.10, a da Etapa 37, em 16.11, a da Etapa 38, em 16.12, a da Etapa 39, em 16.13, a da Etapa 40, em 16.14, a da Etapa 41, em 16.15, e a da Etapa 42, em 16.16), e a seção 16 manda onde muda alguma coisa das seções 1 a 15 (a lista está em 16.6).
 
 ---
 
@@ -45,7 +45,7 @@ Regras do negócio (já estão no código e continuam valendo):
 
 - O pagamento é **na entrega**: Pix, cartão ou dinheiro (com troco). Na conta rachada, a parte de cada amigo é paga no Pix (simulado).
 - O **entregador é da loja**. A partir da versão 5, ele pode trabalhar para várias lojas pelo **App do entregador**, a quarta área (seção 15).
-- A **Zupt fica com 8% dos itens**, a **loja com o resto** e o **entregador com a taxa de entrega**.
+- A **Zupt fica com 8% dos itens** (a partir da Etapa 42, a porcentagem e a mensalidade de cada loja, como em 16.16), a **loja com o resto** e o **entregador com a taxa de entrega**.
 - A sacola tem **uma loja por vez**; trocar de loja pede confirmação.
 
 No protótipo, **a mesma pessoa testa os três lados**: compra como cliente, administra as lojas pelo **Painel da loja** e, entrando com o e-mail do dono (`dono@exemplo.com`), usa o **Painel da Zupt**. A partir da Etapa 16, faz isso no mesmo aparelho e ao mesmo tempo, sem misturar as contas: o app na conta da Marina, o Painel da loja com `loja@exemplo.com` e o Painel da Zupt, pelo endereço `/admin`, com `dono@exemplo.com`.
@@ -716,6 +716,7 @@ A partir da Etapa 10, vira o **menu da loja**: os campos e o Salvar passam para 
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
 | Voltar            | Volta para Lojas                                                                                                                                                                                                                  | 12    |
 | Informações       | Logo, nome, tipo, especialidade, etiqueta da situação (e o motivo, quando houver), endereço, celular, horário, tempo, taxa, mínimo, número de itens e de entregadores (o que a loja não preencheu aparece como "Falta preencher") | 12    |
+| Cobrança          | A regra da loja ("5% por venda + R$ 49,90 por mês"), Regra geral ou Regra própria, o teste grátis e **Mudar a cobrança** (tela 67), como em 16.16                                                                                 |
 | Taxa por bairro   | Os bairros com taxa própria e a taxa de cada um, como em 16.15; só aparece quando a loja tem bairros                                                                                                                              | 41    |
 | Ligar para a loja | Janela com o celular da loja e o botão "Ligar"                                                                                                                                                                                    | 12    |
 | Vendas da loja    | Pedidos entregues, vendido em itens e comissão da Zupt                                                                                                                                                                            | 12    |
@@ -1042,7 +1043,7 @@ Qualquer ideia que surgir durante as etapas é anotada aqui e só vira trabalho 
 
 - QR code da loja, para imprimir no balcão ou em panfletos.
 - Abrir e fechar a loja sozinha pelo horário.
-- Comissão diferente por loja (hoje é 8% para todas).
+- Comissão diferente por loja (hoje é 8% para todas). Feito na Etapa 42 (16.16).
 - Renomear e mudar a ordem das seções do cardápio.
 - CNPJ e dados bancários da loja no cadastro.
 - Lista de clientes e de entregadores no Painel da Zupt (com banco de dados).
@@ -1074,6 +1075,7 @@ Qualquer ideia que surgir durante as etapas é anotada aqui e só vira trabalho 
 | 6.7    | 20/12/2026 | Etapa 39, na seção 16.13: no Início do app do cliente, ao rolar, uma faixa fina com a busca e os Filtros fica presa no topo                                                                                                                                                                                                                               | Dono ("Sim poderia melhorar ela agora?", 20/12/2026)      |
 | 6.8    | 20/12/2026 | Etapa 40, na seção 16.14: opções do item (tamanho, meio a meio e adicionais pagos), cadastradas pela loja e escolhidas pelo cliente antes de adicionar                                                                                                                                                                                                    | Dono ("Pode fazer esses 2 extras", 20/12/2026)            |
 | 6.9    | 21/12/2026 | Etapa 41, na seção 16.15: taxa de entrega por bairro; a loja dá uma taxa própria para os bairros que quiser, e o cliente paga a do bairro do endereço escolhido                                                                                                                                                                                           | Dono ("Pode fazer esses 2 extras", 20/12/2026)            |
+| 6.10   | 21/12/2026 | Etapa 42, na seção 16.16: cobrança das lojas; regra geral em Configurações (porcentagem por venda, mensalidade e teste grátis de até 3 meses) e regra própria por loja (tela 67); o fechamento do mês soma mensalidade e comissão                                                                                                                         | Dono ("Pode fazer então a etapa", 21/12/2026)             |
 
 ---
 
@@ -1629,6 +1631,7 @@ As 55 telas de 14.3 continuam, com as mudanças desta seção. Entram 11 telas n
 | 64  | Conta (entregador)        | `/entregador/conta`           | App do entregador | 26, 30 |
 | 65  | Pagar entregadores        | `/painel/:loja/entregadores`  | Painel da loja    | 29     |
 | 66  | Avaliações (dono)         | `/admin/avaliacoes`           | Painel da Zupt    | 30     |
+| 67  | Cobrança da loja          | `/admin/lojas/:loja/cobranca` | Painel da Zupt    | 42     |
 
 Telas que mudam (os botões estão em 15.7):
 
@@ -2342,3 +2345,41 @@ O segundo extra da análise geral (seção 4.2, item 9). O dono aprovou: "Pode f
 | 41    | Taxa por bairro | Bairros com taxa própria na tela 39; o cliente paga a taxa do bairro do endereço; o pedido guarda | 1, 2, 3, 5, 22, 39, 42 | Sacola; pedido | F1, F3 |
 
 **Testes:** o bairro sem acento e maiúscula; a taxa do bairro e a da loja para os outros; a sacola, o Rachar a conta e o pedido com a taxa do bairro; o filtro Entrega grátis; as mensagens ao salvar; salvar, trocar e tirar os bairros. No navegador: cadastrar e conferir os bairros na tela 39, a taxa no Início, na Buscar, na Loja e na Sacola com um endereço em São Geraldo, o pedido feito e a Loja do lado do dono, em 360, 320 e 1366 px.
+
+### 16.16 Etapa 42 — cobrança das lojas (aprovada em 21/12/2026)
+
+O dono pediu para escolher como cobra as lojas: porcentagem por venda, mensalidade (ligar, desligar e o valor), uma regra própria por loja e até 3 meses de teste grátis. O dono aprovou: "Pode fazer então a etapa".
+
+**Decisão:** a **regra geral** fica em Configurações (tela 52) e vale para todas as lojas. Cada loja pode ter uma **regra própria** (tela 67, nova). A regra tem duas partes, cada uma com ligar e desligar: **porcentagem por venda** (de 0,01% a 50% dos itens de cada pedido entregue) e **mensalidade** (um valor fixo por mês, cobrado mesmo no mês sem vendas). A loja nova pode ter **teste grátis** de 1, 2 ou 3 meses, contado do dia em que o dono aprova a loja; no teste, a loja não paga nada. O fechamento de cada mês soma **Mensalidade + Comissão = Total**, e a loja vê o seu plano no Financeiro.
+
+**Telas:**
+
+| Tela                         | O que muda                                                                                                                                                                                                                                                                                                    |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 52 — Configurações (dono)    | Cartão **Cobrança das lojas**, entre a chave Pix e Recomeçar: Porcentagem por venda (ligar e o campo "Porcentagem (%)"), Mensalidade (ligar e o campo "Valor da mensalidade"), **Teste grátis para loja nova** (Nenhum, 1 mês, 2 meses ou 3 meses) e **Salvar cobrança** ("Cobrança salva")                   |
+| 67 — Cobrança da loja (nova) | Aberta pelo botão **Mudar a cobrança** da tela 42. "Como esta loja paga": **Usar a regra geral** (mostra a regra e "Ela muda em Configurações.") ou **Regra própria** (os mesmos campos da tela 52); o **Teste grátis** da loja; Salvar volta para a tela 42                                                  |
+| 42 — Loja (lado do dono)     | Bloco **Cobrança**, depois de Vendas da loja: a regra ("5% por venda + R$ 49,90 por mês" ou "Sem cobrança"), Regra geral ou Regra própria, o teste grátis ("Teste grátis até 20/03/2027") e Mudar a cobrança. Os fechamentos mostram o total                                                                  |
+| 51 — Comissões               | A tabela ganha as colunas **Mensalidade** ("—" quando não tem) e **Total**; o número de pedidos entregues fica embaixo do Vendido em itens, para a tabela caber no computador; as janelas e o aviso dizem "Comissão de…", "Mensalidade de…" ou "Mensalidade e comissão de…"; Marcar como recebida usa o total |
+| 32 — Financeiro da loja      | "**Seu plano:** [regra]" e o teste grátis, em cima dos fechamentos; cada fechamento mostra o total e, quando tem mensalidade, a comissão e a mensalidade; Pagar com Pix e Avisar pagamento usam o total                                                                                                       |
+| 13 — Pedido (lado do dono)   | "Parte da Zupt ([a porcentagem do pedido])"                                                                                                                                                                                                                                                                   |
+| 34 — Termos de Uso e Ajuda   | Lojas: a porcentagem e/ou a mensalidade, como combinado com a Zupt; o teste grátis de até 3 meses a partir da aprovação; comissão e mensalidade somadas por mês e pagas até o vencimento; a mensalidade vale mesmo no mês sem vendas, menos no mês em que a loja ficou suspensa o mês todo                    |
+
+**Regras** (em `src/lib/billing.ts`, com testes; a conta do fechamento em `src/lib/finance.ts`):
+
+- **Porcentagem:** o pedido guarda a porcentagem do dia em que foi feito. Mudar a porcentagem vale para os pedidos novos; os feitos não mudam. Os pedidos de antes da Etapa 42 continuam com 8%. No teste grátis, o pedido fica com 0%.
+- **Mensalidade:** mudar o valor (ou ligar e desligar) vale a partir do mês seguinte; o mês atual fica como estava. A mensalidade vale mesmo no mês sem vendas. O primeiro mês cobrado é o primeiro mês inteiro depois do teste grátis (sem teste, o mês da aprovação só conta quando a loja foi aprovada no dia 1). No mês em que a loja ficou suspensa o mês todo, não tem mensalidade.
+- **Teste grátis:** conta do dia em que o dono aprova a loja pela primeira vez (a loja nova ganha o teste da regra geral, ou o que o dono escolheu na tela 67 antes de aprovar). Reativar uma loja suspensa não dá teste novo. Depois da aprovação, o dono só pode escolher um teste que ainda não acabou (Nenhum, só no dia da aprovação), para o que já foi cobrado não mudar. As lojas aprovadas antes da Etapa 42 não têm teste grátis.
+- **Regra própria:** vale só para a loja; "Usar a regra geral" volta para a regra geral (com as mesmas datas acima).
+- **Mensagens:** "Digite a porcentagem.", "Digite uma porcentagem de 0,01% a 50%." e "Digite o valor da mensalidade.".
+- **Fechamento:** cada mês com pedidos entregues ou com mensalidade tem um fechamento: Mensalidade + Comissão = Total. O vencimento, a situação (A pagar, Vencida, Paga), o aviso de pagamento e o Desfazer recebimento continuam como na tela 51. O recebido entra em Lançamentos com o total, na categoria Comissões ("Mensalidade e comissão de [mês] — [loja]").
+- **Começo:** a regra geral começa com 8% por venda, sem mensalidade e sem teste grátis, para nada mudar até o dono mudar.
+
+**Onde muda nas seções anteriores:** onde o plano diz "8%" (seção 1, telas 13, 32, 42 e o Painel da Zupt, Termos), agora vale "a porcentagem da loja", como acima.
+
+**Etapa 42:**
+
+| Etapa | Nome               | O que entrega                                                                                                       | Telas                              | Regras                      | Fluxos |
+| ----- | ------------------ | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | --------------------------- | ------ |
+| 42    | Cobrança das lojas | Regra geral (porcentagem, mensalidade e teste grátis), regra própria por loja e o fechamento Mensalidade + Comissão | 13, 32, 34, 42, 51, 52, 67 e Ajuda | Cobrança; comissões; pedido | —      |
+
+**Testes:** a porcentagem guardada no pedido e os pedidos antigos com 8%; a porcentagem com vírgula; a mensalidade do mês seguinte, no mês sem vendas e no mês suspenso; o teste grátis (dias, nada cobrado, reativação sem teste novo, escolhas permitidas); a regra própria e a volta para a geral; as mensagens; os dados guardados. No navegador: salvar a regra geral, a regra própria da Brasa do Bairro, a tela 42, as colunas da tela 51, o Seu plano da tela 32, um pedido novo com a porcentagem nova e uma loja nova aprovada com teste grátis, em 360, 320 e 1366 px.

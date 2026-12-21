@@ -35,7 +35,6 @@ import {
 } from "@/lib/finance";
 import { pageHead } from "@/lib/head";
 import { byNewest } from "@/lib/orders";
-import { ZUPT_PERCENT } from "@/lib/sales";
 
 const periodIds = financePeriods.map((period) => period.id) as [
   FinancePeriodId,
@@ -168,11 +167,7 @@ function AdminFinance() {
           <>
             <PanelCard title="Números">
               <div className="grid gap-3 lg:grid-cols-3">
-                <StatCard
-                  label={`Comissão da Zupt (${ZUPT_PERCENT}%)`}
-                  value={formatBRL(numbers.zuptCents)}
-                  strong
-                />
+                <StatCard label="Comissão da Zupt" value={formatBRL(numbers.zuptCents)} strong />
                 <StatCard label="Vendido em itens" value={formatBRL(numbers.itemsCents)} />
                 <StatCard label="Pedidos entregues" value={String(numbers.delivered)} />
                 <StatCard

@@ -43,8 +43,9 @@ const sections = [
     title: "Lojas",
     text: [
       "Cada loja responde pelos itens, preços, preparo, entrega e pelas informações da sua página.",
-      "A Zupt fica com 8% do valor dos itens de cada pedido entregue. A taxa de entrega é do entregador.",
-      "A comissão é somada por mês e paga pela loja à Zupt até o vencimento.",
+      "A loja paga à Zupt uma porcentagem do valor dos itens de cada pedido entregue, uma mensalidade, ou as duas, como combinado com a Zupt. A taxa de entrega é do entregador.",
+      "A loja nova pode ter um teste grátis de até 3 meses, contado da aprovação. No teste, ela não paga nada.",
+      "A comissão e a mensalidade são somadas por mês e pagas pela loja à Zupt até o vencimento. A mensalidade é cobrada mesmo no mês sem vendas, menos no mês em que a loja ficou suspensa o mês inteiro.",
       "A Zupt aprova, não aprova ou suspende lojas, sempre com motivo.",
     ],
   },

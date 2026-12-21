@@ -1,5 +1,6 @@
 // Nota da loja e Vendas (fonte da verdade, seção 8). Money in integer cents.
 import type { Catalog } from "./catalog";
+import { orderCommission } from "./billing";
 import { byNewest, type Order } from "./orders";
 import type { Store } from "./sample-data";
 
@@ -73,22 +74,17 @@ export function withRatings(catalog: Catalog, orders: Order[]): Catalog {
   };
 }
 
-/** The Zupt keeps 8% of the items. */
-export const ZUPT_PERCENT = 8;
-
 /**
  * Vendas: only the store's delivered orders count. Delivery fees go to the courier. From
- * Etapa 18 the commission is each order's 8%, summed (seção 14.8), as in the Painel da Zupt.
+ * Etapa 18 the commission is each order's part, summed (seção 14.8), as in the Painel da Zupt;
+ * from Etapa 42 each order keeps its own percentage (`src/lib/billing.ts`).
  */
 export function salesOf(orders: Order[], storeSlug: string) {
   const delivered = byNewest(
     orders.filter((order) => order.storeSlug === storeSlug && order.status === "entregue"),
   );
   const itemsCents = delivered.reduce((sum, order) => sum + order.itemsCents, 0);
-  const zuptCents = delivered.reduce(
-    (sum, order) => sum + Math.round((order.itemsCents * ZUPT_PERCENT) / 100),
-    0,
-  );
+  const zuptCents = delivered.reduce((sum, order) => sum + orderCommission(order), 0);
   return {
     orders: delivered,
     itemsCents,

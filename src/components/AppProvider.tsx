@@ -194,6 +194,18 @@ import {
   type ManualEntry,
   type OwnerSettings,
 } from "@/lib/finance";
+import {
+  defaultGeneral,
+  readGeneral,
+  readStoreBilling,
+  saveGeneral,
+  saveStoreBilling as saveStoreBillingRule,
+  setCurrentGeneral,
+  type GeneralBilling,
+  type RuleForm,
+  type StoreBillingForm,
+  type TrialMonths,
+} from "@/lib/billing";
 
 export type { Rating } from "@/lib/orders";
 
@@ -384,6 +396,12 @@ type AppValue = {
   ownerSettings: OwnerSettings;
   /** Salvar: false when a field is wrong. */
   saveOwnerSettings: (form: OwnerSettings) => boolean;
+  /** Etapa 42: the regra geral of the charge (Configurações do dono). */
+  billing: GeneralBilling;
+  /** Salvar cobrança (regra geral): false when a field is wrong. */
+  saveBilling: (form: RuleForm, trialMonths: TrialMonths) => boolean;
+  /** Tela 67, Cobrança da loja: false when a field is wrong. */
+  saveStoreBilling: (slug: string, form: StoreBillingForm) => boolean;
   /** Lançamentos (Etapa 21): the ones made by hand and the received commissions. */
   entries: LedgerEntry[];
   /** Nova entrada / Nova saída: false when a field is wrong. */
@@ -426,6 +444,8 @@ type Saved = {
   entries: ManualEntry[];
   /** Etapa 26: the courier app, with its own account. */
   courierApp: Couriers;
+  /** Etapa 42: the regra geral of the charge (Configurações do dono). */
+  billing: GeneralBilling;
 };
 
 function initialState(): Saved {
@@ -461,6 +481,7 @@ function initialState(): Saved {
       ...sampleCourierState,
       payments: samplePaymentsFor(orders, sampleCatalog, today),
     },
+    billing: defaultGeneral,
   };
 }
 
@@ -569,9 +590,13 @@ function readStoreProfile(saved: Store): Store {
           one.cents > 0,
       )
     : [];
+  // Etapa 42: the store's charge; a damaged one is left out (the regra geral, no teste).
+  const { billing: savedBilling, ...rest } = store;
+  const billing = readStoreBilling(savedBilling);
   return {
-    ...store,
+    ...rest,
     ...(districtFees.length > 0 ? { districtFees } : {}),
+    ...(billing ? { billing } : {}),
     photo: typeof raw.photo === "string" ? raw.photo : "",
     cover: typeof raw.cover === "string" ? raw.cover : "",
     about: typeof raw.about === "string" ? raw.about : "",
@@ -830,6 +855,8 @@ function readState(text: string | null): Saved {
       courierApp: hasSavedPayments(raw.courierApp)
         ? courierApp
         : { ...courierApp, payments: samplePaymentsFor(orders, catalog, new Date()) },
+      // Etapa 42: who used the app before starts with the 8% of before.
+      billing: readGeneral(raw.billing) ?? start.billing,
     };
   } catch {
     return start;
@@ -902,7 +929,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     ownerSettings,
     entries: manualEntries,
     courierApp,
+    billing,
   } = state;
+  // Etapa 42: every rule in src/lib reads the regra geral the owner saved.
+  setCurrentGeneral(billing);
 
   // Etapa 36: the stores open and close by their hours; the clock is checked every 30 s.
   const [clock, setClock] = useState(() => Date.now());
@@ -1613,8 +1643,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const closings = useMemo(
-    () => closingsRule(orders, catalog, commissions, ownerSettings, new Date()),
-    [orders, catalog, commissions, ownerSettings],
+    () => closingsRule(orders, catalog, commissions, ownerSettings, new Date(), billing),
+    [orders, catalog, commissions, ownerSettings, billing],
   );
   const receiveCommission = useCallback(
     (key: string, way: CommissionWay) => {
@@ -1671,6 +1701,31 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setState((current) => ({ ...current, ownerSettings: cleanSettings(form) }));
     return true;
   }, []);
+
+  // Etapa 42: the charge of the stores (seção 16.16); the rules are in src/lib/billing.ts.
+  const saveBilling = useCallback(
+    (form: RuleForm, trialMonths: TrialMonths) => {
+      const next = saveGeneral(billing, form, trialMonths, new Date());
+      if (!next) return false;
+      setCurrentGeneral(next);
+      setState((current) => ({ ...current, billing: next }));
+      return true;
+    },
+    [billing],
+  );
+  const saveStoreBilling = useCallback(
+    (slug: string, form: StoreBillingForm) => {
+      const store = getStore(slug, savedCatalog);
+      const next = store ? saveStoreBillingRule(store, billing, form, new Date()) : null;
+      if (!next) return false;
+      changeCatalog((current) => ({
+        ...current,
+        stores: current.stores.map((one) => (one.slug === slug ? { ...one, billing: next } : one)),
+      }));
+      return true;
+    },
+    [billing, savedCatalog, changeCatalog],
+  );
 
   const value = useMemo<AppValue>(
     () => ({
@@ -1780,6 +1835,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       informCommission,
       ownerSettings,
       saveOwnerSettings,
+      billing,
+      saveBilling,
+      saveStoreBilling,
       entries,
       addEntry,
       removeEntry,
@@ -1887,6 +1945,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       informCommission,
       ownerSettings,
       saveOwnerSettings,
+      billing,
+      saveBilling,
+      saveStoreBilling,
       entries,
       addEntry,
       removeEntry,

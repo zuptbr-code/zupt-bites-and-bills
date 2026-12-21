@@ -19,7 +19,16 @@ import {
   appQuietButtonClass,
   useApp,
 } from "@/components/AppProvider";
+import { RuleFields, TrialSelect } from "@/components/BillingFields";
 import { TextField, boxClass } from "@/components/Field";
+import {
+  changeMonthText,
+  checkRuleForm,
+  generalRule,
+  ruleFormOf,
+  type RuleForm,
+  type TrialMonths,
+} from "@/lib/billing";
 import {
   PIX_KEY_LENGTH,
   RECEIVER_LENGTH,
@@ -32,7 +41,7 @@ import { sampleOwnerSettings } from "@/lib/sample-data";
 
 export const Route = createFileRoute("/admin/configuracoes")({
   head: () =>
-    pageHead("Configurações | Painel da Zupt", "Chave Pix e vencimento das comissões.", true),
+    pageHead("Configurações | Painel da Zupt", "Chave Pix, vencimento e cobrança das lojas.", true),
   component: AdminSettingsPage,
 });
 
@@ -116,6 +125,8 @@ function AdminSettings() {
           </form>
         </PanelCard>
 
+        <BillingCard />
+
         <PanelCard>
           <button
             type="button"
@@ -153,5 +164,60 @@ function AdminSettings() {
         </AlertDialogContent>
       </AlertDialog>
     </AdminLayout>
+  );
+}
+
+/**
+ * Etapa 42 (seção 16.16): the regra geral of the charge. Every store follows it, unless the
+ * owner gives the store a regra própria (tela 67). The teste grátis is for stores approved
+ * from now on.
+ */
+function BillingCard() {
+  const { billing, saveBilling, notify } = useApp();
+  const [form, setForm] = useState<RuleForm>(() => ruleFormOf(generalRule(billing)));
+  const [trial, setTrial] = useState<TrialMonths>(billing.trialMonths);
+  const [tried, setTried] = useState(false);
+  const errors = tried ? checkRuleForm(form) : {};
+
+  return (
+    <PanelCard title="Cobrança das lojas">
+      <form
+        noValidate
+        className="space-y-5 lg:max-w-xl"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setTried(true);
+          if (saveBilling(form, trial)) {
+            setTried(false);
+            notify(
+              "Cobrança salva",
+              `A porcentagem vale para os pedidos novos. A mensalidade vale a partir de ${changeMonthText(new Date())}.`,
+            );
+          }
+        }}
+      >
+        <p className="text-[15px] leading-snug text-muted-foreground">
+          A regra geral vale para todas as lojas, menos as que têm uma regra própria (na página da
+          loja, em Cobrança da loja).
+        </p>
+        <RuleFields form={form} onChange={setForm} errors={errors} />
+        <TrialSelect
+          label="Teste grátis para loja nova"
+          value={trial}
+          onChange={setTrial}
+          hint="Conta do dia em que você aprova a loja. No teste, a loja não paga nada."
+        />
+        <p className="rounded-2xl bg-background px-4 py-3 text-[15px] leading-snug">
+          Mudar a porcentagem vale para os pedidos novos. Mudar a mensalidade vale a partir de{" "}
+          {changeMonthText(new Date())}.
+        </p>
+        <button
+          type="submit"
+          className="flex h-[58px] w-full items-center justify-center rounded-full bg-primary text-[17px] font-bold text-primary-foreground lg:w-64"
+        >
+          Salvar cobrança
+        </button>
+      </form>
+    </PanelCard>
   );
 }

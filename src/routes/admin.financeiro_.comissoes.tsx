@@ -33,11 +33,12 @@ import {
 } from "@/components/AppProvider";
 import { formatBRL } from "@/lib/cart";
 import { getStore } from "@/lib/catalog";
-import { dayKey, monthLabel } from "@/lib/dates";
+import { dayKey } from "@/lib/dates";
 import { downloadCsv } from "@/lib/download";
 import {
   closingFilters,
   closingMonth,
+  closingTitle,
   closingNumbers,
   closingsCsv,
   commissionWays,
@@ -155,8 +156,14 @@ function AdminCommissions() {
     </span>
   );
 
-  const title = (closing: Closing) =>
-    `Comissão de ${monthLabel(closing.month)} — ${closing.storeName}`;
+  // Etapa 42: "Mensalidade e comissão de …" when the closing has a mensalidade.
+  const title = (closing: Closing) => `${closingTitle(closing)} — ${closing.storeName}`;
+  const received = (closing: Closing) =>
+    closing.monthlyCents > 0 && closing.commissionCents > 0
+      ? "Mensalidade e comissão recebidas"
+      : closing.monthlyCents > 0
+        ? "Mensalidade recebida"
+        : "Comissão recebida";
 
   return (
     <AdminLayout active="comissoes" title="Comissões">
@@ -223,12 +230,30 @@ function AdminCommissions() {
                     name: "Loja",
                     cell: (closing) => <span className="font-bold">{closing.storeName}</span>,
                   },
-                  { name: "Pedidos entregues", end: true, cell: (c) => String(c.delivered) },
-                  { name: "Vendido em itens", end: true, cell: (c) => formatBRL(c.itemsCents) },
+                  // Etapa 42: the delivered orders go under the items, so Mensalidade and
+                  // Total fit in the table at 1366 px.
                   {
-                    name: "Comissão",
+                    name: "Vendido em itens",
                     end: true,
-                    cell: (c) => <span className="font-bold">{formatBRL(c.commissionCents)}</span>,
+                    cell: (c) => (
+                      <span className="flex flex-col items-end">
+                        {formatBRL(c.itemsCents)}
+                        <span className="text-sm whitespace-nowrap text-muted-foreground">
+                          {count(c.delivered, "pedido entregue", "pedidos entregues")}
+                        </span>
+                      </span>
+                    ),
+                  },
+                  { name: "Comissão", end: true, cell: (c) => formatBRL(c.commissionCents) },
+                  {
+                    name: "Mensalidade",
+                    end: true,
+                    cell: (c) => (c.monthlyCents > 0 ? formatBRL(c.monthlyCents) : "—"),
+                  },
+                  {
+                    name: "Total",
+                    end: true,
+                    cell: (c) => <span className="font-bold">{formatBRL(c.totalCents)}</span>,
                   },
                   { name: "Vencimento", cell: (closing) => fullDate(closing.due) },
                   { name: "Situação", cell: situation },
@@ -245,9 +270,15 @@ function AdminCommissions() {
                       {count(closing.delivered, "pedido entregue", "pedidos entregues")} ·{" "}
                       {formatBRL(closing.itemsCents)} em itens
                     </p>
+                    {closing.monthlyCents > 0 && (
+                      <p className="text-[15px] leading-snug text-muted-foreground">
+                        Comissão {formatBRL(closing.commissionCents)} · Mensalidade{" "}
+                        {formatBRL(closing.monthlyCents)}
+                      </p>
+                    )}
                     <p className="text-[15px] leading-snug">
-                      Comissão{" "}
-                      <span className="font-bold">{formatBRL(closing.commissionCents)}</span>
+                      {closing.monthlyCents > 0 ? "Total" : "Comissão"}{" "}
+                      <span className="font-bold">{formatBRL(closing.totalCents)}</span>
                       <span className="text-muted-foreground">
                         {" "}
                         · Vencimento {fullDate(closing.due)}
@@ -283,7 +314,7 @@ function AdminCommissions() {
               <dl className="space-y-1 rounded-3xl bg-background px-[18px] py-3 text-base">
                 <div className="flex justify-between gap-3">
                   <dt className="text-muted-foreground">Valor</dt>
-                  <dd className="font-bold">{formatBRL(ask.closing.commissionCents)}</dd>
+                  <dd className="font-bold">{formatBRL(ask.closing.totalCents)}</dd>
                 </div>
                 <div className="flex justify-between gap-3">
                   <dt className="text-muted-foreground">Dia</dt>
@@ -316,7 +347,7 @@ function AdminCommissions() {
                   className={appMainButtonClass}
                   onClick={() => {
                     if (receiveCommission(ask.closing.key, way)) {
-                      notify("Comissão recebida", `${title(ask.closing)} está em Pagas.`);
+                      notify(received(ask.closing), `${title(ask.closing)} está em Pagas.`);
                     }
                   }}
                 >

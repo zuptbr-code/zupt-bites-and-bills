@@ -31,10 +31,12 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { formatBRL } from "@/lib/cart";
-import { monthLabel } from "@/lib/dates";
+import { currentRule, ruleText, trialText } from "@/lib/billing";
+import type { Store } from "@/lib/sample-data";
 import {
   canPayClosing,
   closingMonth,
+  closingTitle,
   fullDate,
   ordersBetween,
   periodRange,
@@ -49,7 +51,6 @@ import {
 import { deliveryValue } from "@/lib/courier";
 import { pageHead } from "@/lib/head";
 import { byNewest, orderTitle } from "@/lib/orders";
-import { ZUPT_PERCENT } from "@/lib/sales";
 
 const periodIds = storePeriods.map((period) => period.id) as [StorePeriodId, ...StorePeriodId[]];
 
@@ -139,10 +140,7 @@ function StoreFinancePage() {
         <PanelCard title="Números">
           <div className="grid gap-3 lg:grid-cols-3">
             <StatCard label="Vendido em itens" value={formatBRL(numbers.itemsCents)} />
-            <StatCard
-              label={`Comissão da Zupt (${ZUPT_PERCENT}%)`}
-              value={formatBRL(numbers.zuptCents)}
-            />
+            <StatCard label="Comissão da Zupt" value={formatBRL(numbers.zuptCents)} />
             <StatCard label="Fica com a loja" value={formatBRL(numbers.storeCents)} strong />
             <StatCard
               label="Taxas de entrega (do entregador)"
@@ -245,21 +243,23 @@ function StoreFinancePage() {
           </>
         )}
 
-        <CommissionPart closings={closings.filter((one) => one.storeSlug === slug)} />
+        <CommissionPart store={store} closings={closings.filter((one) => one.storeSlug === slug)} />
       </main>
     </StoreFrame>
   );
 }
 
 /**
- * Comissão da Zupt: the store's closings (month, value, due date and situation). In A pagar or
- * Vencida: Pagar com Pix (the Zupt's key) and Avisar que paguei (once).
+ * Comissão da Zupt: the store's plan (Etapa 42) and closings (month, value, due date and
+ * situation). In A pagar or Vencida: Pagar com Pix (the Zupt's key) and Avisar que paguei
+ * (once).
  */
-function CommissionPart({ closings }: { closings: Closing[] }) {
-  const { ownerSettings, informCommission, notify } = useApp();
+function CommissionPart({ store, closings }: { store: Store; closings: Closing[] }) {
+  const { ownerSettings, informCommission, notify, billing } = useApp();
   const [ask, setAsk] = useState<{ kind: "pix" | "avisar"; closing: Closing } | null>(null);
   const [copied, setCopied] = useState(false);
-  const title = (closing: Closing) => `Comissão de ${monthLabel(closing.month)}`;
+  const title = (closing: Closing) => closingTitle(closing);
+  const trial = trialText(store, billing, new Date());
 
   const copyKey = async () => {
     try {
@@ -273,6 +273,10 @@ function CommissionPart({ closings }: { closings: Closing[] }) {
 
   return (
     <PanelCard title="Comissão da Zupt">
+      <p className="mb-3 rounded-2xl bg-background px-4 py-3 text-base">
+        Seu plano: <b>{ruleText(currentRule(store, billing), formatBRL)}</b>
+        {trial && <span className="block text-[15px] text-muted-foreground">{trial}</span>}
+      </p>
       {closings.length === 0 ? (
         <EmptyList
           icon={<Wallet className="size-8" strokeWidth={1.75} />}
@@ -287,8 +291,14 @@ function CommissionPart({ closings }: { closings: Closing[] }) {
             >
               <div className="space-y-1.5">
                 <p className="text-[17px] leading-snug font-bold">
-                  {closingMonth(closing.month)} · {formatBRL(closing.commissionCents)}
+                  {closingMonth(closing.month)} · {formatBRL(closing.totalCents)}
                 </p>
+                {closing.monthlyCents > 0 && (
+                  <p className="text-[15px] leading-snug text-muted-foreground">
+                    Comissão {formatBRL(closing.commissionCents)} · Mensalidade{" "}
+                    {formatBRL(closing.monthlyCents)}
+                  </p>
+                )}
                 <p className="text-[15px] leading-snug text-muted-foreground">
                   Vencimento {fullDate(closing.due)}
                 </p>
@@ -342,7 +352,7 @@ function CommissionPart({ closings }: { closings: Closing[] }) {
               <dl className="space-y-1 rounded-3xl bg-background px-[18px] py-3 text-base">
                 <div className="flex justify-between gap-3">
                   <dt className="text-muted-foreground">Valor</dt>
-                  <dd className="font-bold">{formatBRL(ask.closing.commissionCents)}</dd>
+                  <dd className="font-bold">{formatBRL(ask.closing.totalCents)}</dd>
                 </div>
                 <div className="flex justify-between gap-3">
                   <dt className="shrink-0 text-muted-foreground">Chave Pix</dt>
@@ -378,7 +388,7 @@ function CommissionPart({ closings }: { closings: Closing[] }) {
                   Avisar a Zupt que você pagou?
                 </AlertDialogTitle>
                 <AlertDialogDescription className="text-base text-muted-foreground">
-                  {title(ask.closing)}: {formatBRL(ask.closing.commissionCents)}
+                  {title(ask.closing)}: {formatBRL(ask.closing.totalCents)}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">

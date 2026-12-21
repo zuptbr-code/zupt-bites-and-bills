@@ -7,6 +7,7 @@ import type { CourierAccount, Couriers } from "./courier";
 import type { Courier, Order, Place } from "./orders";
 import type { PrinterSettings, Ticket } from "./print";
 import type { OptionGroup, Picks } from "./options";
+import type { StoreBilling } from "./billing";
 import type { Profile } from "./validation";
 import { photos } from "./photos";
 
@@ -75,6 +76,11 @@ export type Store = {
    * `deliveryCents`.
    */
   districtFees?: DistrictFee[];
+  /**
+   * Cobrança da loja (Etapa 42, `src/lib/billing.ts`): the day it was approved, the teste
+   * grátis and the regra própria. Without it the store follows the regra geral.
+   */
+  billing?: StoreBilling;
 };
 
 export type DistrictFee = { district: string; cents: number };

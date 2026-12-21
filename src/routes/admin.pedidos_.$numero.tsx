@@ -44,7 +44,7 @@ import {
   type Order,
 } from "@/lib/orders";
 import { AddressLines } from "@/components/AddressLines";
-import { ZUPT_PERCENT } from "@/lib/sales";
+import { rateText } from "@/lib/billing";
 import { raterName, ratingEntries } from "@/lib/ratings";
 
 export const Route = createFileRoute("/admin/pedidos_/$numero")({
@@ -284,7 +284,7 @@ function AdminOrder({ numero }: { numero: string }) {
                 <dd className="font-semibold">{formatBRL(shares.storeCents)}</dd>
               </div>
               <div className="flex justify-between text-base">
-                <dt>Parte da Zupt ({ZUPT_PERCENT}%)</dt>
+                <dt>Parte da Zupt ({rateText(shares.zuptRate)})</dt>
                 <dd className="font-semibold">{formatBRL(shares.zuptCents)}</dd>
               </div>
               <div className="flex justify-between text-base">

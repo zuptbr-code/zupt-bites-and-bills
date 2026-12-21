@@ -260,9 +260,13 @@ describe("números, filtros e planilha de Comissões (tela 51)", () => {
   it("planilha com as colunas da tabela", () => {
     const sol = list.find((one) => one.key === "mercado-sol:2026-11")!;
     const csv = closingsCsv([sol]).split("\r\n");
-    expect(csv[0]).toBe("Mês;Loja;Pedidos entregues;Vendido em itens;Comissão;Vencimento;Situação");
+    // Etapa 42: Mensalidade and Total after Comissão.
+    expect(csv[0]).toBe(
+      "Mês;Loja;Pedidos entregues;Vendido em itens;Comissão;Mensalidade;Total;Vencimento;Situação",
+    );
+    const money = (cents: number) => (cents / 100).toFixed(2).replace(".", ",");
     expect(csv[1]).toBe(
-      `Novembro de 2026;Mercado Sol;${sol.delivered};${(sol.itemsCents / 100).toFixed(2).replace(".", ",")};${(sol.commissionCents / 100).toFixed(2).replace(".", ",")};10/12/2026;Vencida · Pagamento informado em 01/12/2026`,
+      `Novembro de 2026;Mercado Sol;${sol.delivered};${money(sol.itemsCents)};${money(sol.commissionCents)};0,00;${money(sol.commissionCents)};10/12/2026;Vencida · Pagamento informado em 01/12/2026`,
     );
     expect(csvName("comissoes", now)).toBe("zupt-comissoes-2026-12-19.csv");
   });

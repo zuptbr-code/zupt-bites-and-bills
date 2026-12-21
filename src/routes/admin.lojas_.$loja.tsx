@@ -1,5 +1,5 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ChevronRight, ClipboardList, Eye, Phone, Store as StoreIcon } from "lucide-react";
+import { ChevronRight, ClipboardList, Eye, Phone, Store as StoreIcon, Wallet } from "lucide-react";
 import { useState } from "react";
 
 import {
@@ -26,13 +26,13 @@ import { boxClass } from "@/components/Field";
 import { Picture } from "@/components/Picture";
 import { BackIcon, backButtonClass } from "@/components/ScreenHeader";
 import { REASON_LENGTH, checkReason, itemCount } from "@/lib/admin";
+import { currentRule, ruleText, trialText, usesGeneral } from "@/lib/billing";
 import { formatBRL, formatFee } from "@/lib/cart";
 import { couriersOf, getStore, storeAddressLine } from "@/lib/catalog";
 import { closingMonth, fullDate, ordersInPeriod, salesTotals } from "@/lib/finance";
 import { pageHead } from "@/lib/head";
 import { dayNames, dayText } from "@/lib/hours";
 import { PREVIEW_FROM_ADMIN } from "@/lib/preview";
-import { ZUPT_PERCENT } from "@/lib/sales";
 import type { Store } from "@/lib/sample-data";
 
 export const Route = createFileRoute("/admin/lojas_/$loja")({
@@ -66,7 +66,7 @@ const asks: Record<Ask, { title: string; text: string }> = {
 };
 
 function AdminStore({ slug }: { slug: string }) {
-  const { catalog, orders, closings, moveStoreStatus } = useApp();
+  const { catalog, orders, closings, moveStoreStatus, billing } = useApp();
   const navigate = useNavigate();
   const store = getStore(slug, catalog);
   const [calling, setCalling] = useState(false);
@@ -176,12 +176,39 @@ function AdminStore({ slug }: { slug: string }) {
                     <dd className="font-semibold">{formatBRL(one.itemsCents)}</dd>
                   </div>
                   <div className="flex justify-between text-base">
-                    <dt>Comissão da Zupt ({ZUPT_PERCENT}%)</dt>
+                    <dt>Comissão da Zupt</dt>
                     <dd className="font-bold">{formatBRL(one.zuptCents)}</dd>
                   </div>
                 </dl>
               </div>
             ))}
+          </section>
+
+          {/* Etapa 42: how the store pays the Zupt; Mudar a cobrança opens tela 67. */}
+          <section
+            aria-labelledby="cobranca-da-loja"
+            className="mt-4 rounded-3xl bg-background p-[18px]"
+          >
+            <h2 id="cobranca-da-loja" className="text-[17px] font-bold">
+              Cobrança
+            </h2>
+            <p className="mt-1.5 text-base font-semibold">
+              {ruleText(currentRule(store, billing), formatBRL)}
+            </p>
+            <p className="text-[15px] text-muted-foreground">
+              {usesGeneral(store) ? "Regra geral" : "Regra própria"}
+              {trialText(store, billing, new Date())
+                ? ` · ${trialText(store, billing, new Date())}`
+                : ""}
+            </p>
+            <Link
+              to="/admin/lojas/$loja/cobranca"
+              params={{ loja: slug }}
+              className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full border-2 border-border bg-card text-base font-bold"
+            >
+              <Wallet className="size-5" strokeWidth={2.25} />
+              Mudar a cobrança
+            </Link>
           </section>
 
           <div className="mt-4 space-y-3">
@@ -277,7 +304,7 @@ function AdminStore({ slug }: { slug: string }) {
                     {
                       name: "Valor",
                       end: true,
-                      cell: (closing) => formatBRL(closing.commissionCents),
+                      cell: (closing) => formatBRL(closing.totalCents),
                     },
                     { name: "Vencimento", cell: (closing) => fullDate(closing.due) },
                     {
@@ -299,8 +326,7 @@ function AdminStore({ slug }: { slug: string }) {
                             {closingMonth(closing.month)}
                           </span>
                           <span className="block text-[15px] text-muted-foreground">
-                            {formatBRL(closing.commissionCents)} · Vencimento{" "}
-                            {fullDate(closing.due)}
+                            {formatBRL(closing.totalCents)} · Vencimento {fullDate(closing.due)}
                           </span>
                           <span className="mt-1.5 block">
                             <ClosingChip status={closing.status} />

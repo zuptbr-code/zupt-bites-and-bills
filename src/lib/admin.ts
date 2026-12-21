@@ -12,7 +12,8 @@ import {
   type OrderStatus,
   type Problem,
 } from "./orders";
-import { ZUPT_PERCENT, salesOf } from "./sales";
+import { OLD_RATE, billingOnMove, currentGeneral, orderCommission } from "./billing";
+import { salesOf } from "./sales";
 import type { Notice, Store, StoreStatus } from "./sample-data";
 
 export type { StoreStatus } from "./sample-data";
@@ -62,7 +63,8 @@ export function checkReason(text: string) {
 /**
  * Moves the store to a new situation; null when the move is not allowed or the reason is
  * missing. Suspending closes the store at once; reactivating keeps it closed until the
- * store opens it.
+ * store opens it. Etapa 42: the approval starts the teste grátis, and the days the store is
+ * approved decide the mensalidade (`billingOnMove`).
  */
 export function moveStoreStatus(
   catalog: Catalog,
@@ -70,6 +72,7 @@ export function moveStoreStatus(
   to: StoreStatus,
   by: StatusActor,
   reason = "",
+  now = new Date(),
 ): Catalog | null {
   const store = getStore(slug, catalog);
   const move = statusMoves.find(
@@ -85,6 +88,7 @@ export function moveStoreStatus(
             ...one,
             status: to,
             statusReason: move.reason ? reason.trim() : "",
+            ...billingPart(billingOnMove(one, to, now, currentGeneral())),
             // Only an approved store can be open, so every move leaves it closed: the
             // store opens it when it wants (after approval or reactivation).
             open: false,
@@ -92,6 +96,10 @@ export function moveStoreStatus(
         : one,
     ),
   };
+}
+
+function billingPart(billing: Store["billing"]) {
+  return billing ? { billing } : {};
 }
 
 /** The filters of the Lojas screen (tela 41), "Todas" first. */
@@ -250,12 +258,16 @@ export function unansweredCount(orders: Order[]) {
   return problemsIn(orders, "sem-resposta").length;
 }
 
-/** How the order's money is split (tela 44): the same 8% as Vendas; the fee goes to the courier. */
+/**
+ * How the order's money is split (tela 44): the same part as Vendas, with the percentage the
+ * order kept (Etapa 42); the fee goes to the courier.
+ */
 export function orderShares(order: Order) {
-  const zuptCents = Math.round((order.itemsCents * ZUPT_PERCENT) / 100);
+  const zuptCents = orderCommission(order);
   return {
     storeCents: order.itemsCents - zuptCents,
     zuptCents,
+    zuptRate: order.zuptRate ?? OLD_RATE,
     courierCents: order.deliveryCents,
   };
 }

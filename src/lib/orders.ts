@@ -11,6 +11,7 @@ import {
 } from "./cart";
 import { type Notice, type OrderLine } from "./sample-data";
 import { getItem, getStore } from "./catalog";
+import { currentGeneral, rateFor } from "./billing";
 import { lineKey } from "./options";
 import { addMinutes, clockTime, dateLabel, dayFromLabel, dayKey } from "./dates";
 
@@ -114,6 +115,11 @@ export type Order = {
   lines: OrderLine[];
   itemCount: number;
   itemsCents: number;
+  /**
+   * Etapa 42: the Zupt's percentage of the items when the order was made, in hundredths
+   * (800 is 8%; 0 in the teste grátis). Orders from before have none: they kept 8%.
+   */
+  zuptRate?: number;
   deliveryCents: number;
   totalCents: number;
   address: string;
@@ -248,7 +254,8 @@ export function newOrder(input: {
   const totals = cartTotals(input.cart, district);
   if (!input.cart.storeSlug || totals.count === 0) return null;
   // Only a store approved by the Zupt takes orders (seção 8, Situação da loja).
-  if (getStore(input.cart.storeSlug)?.status !== "aprovada") return null;
+  const store = getStore(input.cart.storeSlug);
+  if (store?.status !== "aprovada") return null;
   const shares =
     input.split && splitActive(input.split) ? splitShares(input.cart, input.split, district) : null;
   return {
@@ -272,6 +279,8 @@ export function newOrder(input: {
     }),
     itemCount: totals.count,
     itemsCents: totals.itemsCents,
+    // Etapa 42: the percentage of now stays with the order.
+    zuptRate: rateFor(store, currentGeneral(), input.now),
     deliveryCents: totals.deliveryCents,
     totalCents: totals.totalCents,
     address: input.address,

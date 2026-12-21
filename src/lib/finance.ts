@@ -4,7 +4,8 @@ import type { Catalog } from "./catalog";
 import { addDays, dayKey, dayOfNextMonth, monthLabel } from "./dates";
 import { formatBRL, paymentLabel } from "./cart";
 import { statusName, type Order } from "./orders";
-import { ZUPT_PERCENT } from "./sales";
+import { chargeMonths, defaultGeneral, monthlyFor, orderCommission as zuptPart } from "./billing";
+import type { GeneralBilling } from "./billing";
 import { closingKey, type Store } from "./sample-data";
 
 /** The periods of Pedidos (tela 43). "Tudo" is only there; it starts there too. */
@@ -49,14 +50,17 @@ export function ordersInPeriod(orders: Order[], id: PeriodId, now: Date) {
   return orders.filter((order) => order.day >= range.from && order.day <= range.to);
 }
 
-/** The Zupt's 8% of one order's items, the same sum as the order's split (tela 44). */
-export function orderCommission(order: Pick<Order, "itemsCents">) {
-  return Math.round((order.itemsCents * ZUPT_PERCENT) / 100);
+/**
+ * The Zupt's part of one order's items, the same sum as the order's split (tela 44): the
+ * percentage the order kept (Etapa 42; 8% for the orders of before).
+ */
+export function orderCommission(order: Pick<Order, "itemsCents" | "zuptRate">) {
+  return zuptPart(order);
 }
 
 /**
  * The numbers of a group of orders: only the delivered ones count. The commission is each
- * order's 8%, summed. The ticket médio is null when nothing was delivered (shows "—").
+ * order's part, summed. The ticket médio is null when nothing was delivered (shows "—").
  */
 export function salesTotals(orders: Order[]) {
   const delivered = orders.filter((order) => order.status === "entregue");
@@ -371,7 +375,12 @@ export type Closing = {
   month: string;
   delivered: number;
   itemsCents: number;
+  /** The percentage of the delivered orders of the month. */
   commissionCents: number;
+  /** Etapa 42: the mensalidade of the month (0 when there is none). */
+  monthlyCents: number;
+  /** What the store pays: mensalidade + comissão. */
+  totalCents: number;
   /** "2026-12-10" */
   due: string;
   status: ClosingStatus;
@@ -381,10 +390,11 @@ export type Closing = {
 };
 
 /**
- * The closings: one per store and month with at least one delivered order, summing each
- * order's commission. Due on the chosen day of the month after; a paid one keeps the due date
- * it had. Em aberto (this month), A pagar (month over, due date not passed), Vencida, Paga.
- * Newest month first, then by the store's name.
+ * The closings: one per store and month with at least one delivered order or a mensalidade
+ * (Etapa 42), summing each order's commission and the mensalidade. Due on the chosen day of
+ * the month after; a paid one keeps the due date it had. Em aberto (this month), A pagar
+ * (month over, due date not passed), Vencida, Paga. Newest month first, then by the store's
+ * name. A closing with nothing to pay (teste grátis, no mensalidade) is left out.
  */
 export function closings(
   orders: Order[],
@@ -392,20 +402,32 @@ export function closings(
   records: CommissionRecords,
   settings: OwnerSettings,
   now: Date,
+  general: GeneralBilling = defaultGeneral,
 ): Closing[] {
   const today = dayKey(now);
   const thisMonth = today.slice(0, 7);
   const names = new Map(catalog.stores.map((store) => [store.slug, store.name]));
-  const groups = new Map<string, Order[]>();
+  const groups = new Map<string, { slug: string; month: string; list: Order[] }>();
+  const group = (slug: string, month: string) => {
+    const key = closingKey(slug, month);
+    const found = groups.get(key) ?? { slug, month, list: [] };
+    groups.set(key, found);
+    return found;
+  };
   for (const order of orders) {
-    if (order.status !== "entregue") continue;
-    const key = closingKey(order.storeSlug, order.day.slice(0, 7));
-    groups.set(key, [...(groups.get(key) ?? []), order]);
+    if (order.status === "entregue") group(order.storeSlug, order.day.slice(0, 7)).list.push(order);
   }
+  const months = chargeMonths(now);
+  for (const store of catalog.stores) {
+    for (const month of months) {
+      if (monthlyFor(store, general, month, now) > 0) group(store.slug, month);
+    }
+  }
+  const storeOf = new Map(catalog.stores.map((store) => [store.slug, store]));
   return [...groups.entries()]
-    .map(([key, list]): Closing => {
-      const first = list[0]!;
-      const month = first.day.slice(0, 7);
+    .map(([key, { slug, month, list }]): Closing => {
+      const store = storeOf.get(slug);
+      const monthlyCents = store ? monthlyFor(store, general, month, now) : 0;
       const record = month < thisMonth ? records[key] : undefined;
       const totals = salesTotals(list);
       const due = record?.received?.due ?? dayOfNextMonth(month, settings.dueDay);
@@ -418,18 +440,21 @@ export function closings(
             : "vencida";
       return {
         key,
-        storeSlug: first.storeSlug,
-        storeName: names.get(first.storeSlug) ?? "Loja",
+        storeSlug: slug,
+        storeName: names.get(slug) ?? "Loja",
         month,
         delivered: totals.delivered,
         itemsCents: totals.itemsCents,
         commissionCents: totals.zuptCents,
+        monthlyCents,
+        totalCents: totals.zuptCents + monthlyCents,
         due,
         status,
         ...(record?.received ? { received: record.received } : {}),
         ...(record?.informed ? { informed: record.informed } : {}),
       };
     })
+    .filter((closing) => closing.totalCents > 0 || closing.received)
     .sort((a, b) => b.month.localeCompare(a.month) || a.storeName.localeCompare(b.storeName));
 }
 
@@ -506,7 +531,7 @@ export function filterOf(status: ClosingStatus): ClosingFilterId {
 export function closingNumbers(list: Closing[], now: Date) {
   const thisMonth = dayKey(now).slice(0, 7);
   const sum = (pick: (closing: Closing) => boolean) =>
-    list.filter(pick).reduce((total, closing) => total + closing.commissionCents, 0);
+    list.filter(pick).reduce((total, closing) => total + closing.totalCents, 0);
   return {
     toReceiveCents: sum((c) => c.status === "a-pagar" || c.status === "vencida"),
     overdueCents: sum((c) => c.status === "vencida"),
@@ -530,9 +555,23 @@ export function closingMonth(month: string) {
 }
 
 /**
- * The automatic entries of Lançamentos (Etapa 21): each received commission is an entry on
- * the day it was received, "Comissão de [mês] — [loja]", category Comissões. Desfazer
- * recebimento takes the entry out with the receipt.
+ * What a closing charges, as its titles say it (Etapa 42): "Comissão", "Mensalidade" or
+ * "Mensalidade e comissão".
+ */
+export function closingKind(closing: Pick<Closing, "commissionCents" | "monthlyCents">) {
+  if (closing.monthlyCents > 0 && closing.commissionCents > 0) return "Mensalidade e comissão";
+  return closing.monthlyCents > 0 ? "Mensalidade" : "Comissão";
+}
+
+/** "Comissão de novembro de 2026", "Mensalidade de …" or "Mensalidade e comissão de …". */
+export function closingTitle(closing: Pick<Closing, "commissionCents" | "monthlyCents" | "month">) {
+  return `${closingKind(closing)} de ${monthLabel(closing.month)}`;
+}
+
+/**
+ * The automatic entries of Lançamentos (Etapa 21): each received closing is an entry on the
+ * day it was received, "Comissão de [mês] — [loja]" (or Mensalidade, Etapa 42), category
+ * Comissões, with the whole value. Desfazer recebimento takes the entry out with the receipt.
  */
 export function commissionEntries(list: Closing[]) {
   return list
@@ -540,23 +579,35 @@ export function commissionEntries(list: Closing[]) {
     .map((closing) => ({
       id: `comissao:${closing.key}`,
       day: closing.received!.day,
-      description: `Comissão de ${monthLabel(closing.month)} — ${closing.storeName}`,
+      description: `${closingTitle(closing)} — ${closing.storeName}`,
       category: "Comissões",
       kind: "entrada" as const,
-      cents: closing.commissionCents,
+      cents: closing.totalCents,
     }));
 }
 
 /** The commissions spreadsheet: the columns of the Comissões table. */
 export function closingsCsv(list: Closing[]) {
   return toCsv([
-    ["Mês", "Loja", "Pedidos entregues", "Vendido em itens", "Comissão", "Vencimento", "Situação"],
+    [
+      "Mês",
+      "Loja",
+      "Pedidos entregues",
+      "Vendido em itens",
+      "Comissão",
+      "Mensalidade",
+      "Total",
+      "Vencimento",
+      "Situação",
+    ],
     ...list.map((closing) => [
       closingMonth(closing.month),
       closing.storeName,
       String(closing.delivered),
       csvMoney(closing.itemsCents),
       csvMoney(closing.commissionCents),
+      csvMoney(closing.monthlyCents),
+      csvMoney(closing.totalCents),
       fullDate(closing.due),
       closingStatusText(closing),
     ]),
@@ -752,7 +803,7 @@ export const storePeriods = periods.filter((period) => period.id !== "tudo");
 export type StorePeriodId = Exclude<PeriodId, "tudo">;
 
 /**
- * The numbers of one store in a period: Vendido em itens, Comissão da Zupt (8%), Fica com a
+ * The numbers of one store in a period: Vendido em itens, Comissão da Zupt, Fica com a
  * loja (items − commission), Taxas de entrega (they go to the courier), Pedidos entregues
  * and Ticket médio (null when nothing was delivered).
  */

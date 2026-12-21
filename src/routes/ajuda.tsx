@@ -41,7 +41,7 @@ const questions = [
   {
     question: "Para onde vai o meu dinheiro?",
     answer:
-      "A loja fica com o valor dos itens, menos 8% do Zupt. A taxa de entrega vai inteira para o entregador.",
+      "A loja fica com o valor dos itens, menos a parte do Zupt. A taxa de entrega vai inteira para o entregador.",
   },
 ];
 
