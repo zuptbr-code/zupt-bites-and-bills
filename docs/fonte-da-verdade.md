@@ -1085,6 +1085,7 @@ Qualquer ideia que surgir durante as etapas é anotada aqui e só vira trabalho 
 | 7.0    | 21/12/2026 | Seção 17 e [docs/plano-banco.md](plano-banco.md): plano do banco de dados (Supabase no nome do dono, GitHub e Lovable; n8n opcional, depois da segurança); regra do dono: primeiro o banco todo funcional, testado só pelo dono com dados de teste, e a segurança como última fase, antes de qualquer usuário de verdade; Etapas 48 a 54 (B0 a B6) até o Zupt funcionar no banco; nada do banco começa sem o "pode seguir"                                                                                                 | Dono ("um plano para gente colocar o banco de dados nele… a parte de segurança para o final… isso daí tem que ser uma regra", 21/12/2026)          |
 | 7.1    | 21/12/2026 | Seção 17 e [docs/plano-banco.md](plano-banco.md) etapa por etapa: o que o dono, o Lovable e o Claude fazem em cada etapa, como testar e quando está pronta; Etapas 55 a 59 para a segurança (S1 a S5); Lovable Cloud não é ligado; limite do Supabase grátis (os projetos do Vanzeiro contam); confirmação do e-mail desligada no banco de teste até a Etapa 57; "Recarregar dados de teste" no lugar do "Recomeçar"; o fechamento do mês continua calculado, sem tarefa agendada; o banco só ganha tabelas até a Etapa 54 | Dono ("Faça um plano por etapas para a gente colocar o banco de dados e fazer tudo ficar funcional no banco de forma rápida e segura", 21/12/2026) |
 | 7.2    | 21/12/2026 | Seção 17 e [docs/plano-banco.md](plano-banco.md): o Lovable fica fora do banco (não liga o banco, não cria tabelas, o Lovable Cloud não é usado; só publica o app); o Claude cria as tabelas direto no Supabase do Zupt, registrando cada mudança no GitHub; o que precisa da chave secreta roda dentro do Supabase                                                                                                                                                                                                        | Dono ("tem que ser o Supabase mesmo, Supabase, sem ser Lovable", 21/12/2026)                                                                       |
+| 7.3    | 21/12/2026 | Etapa 48, na seção 17.7: o Supabase do Zupt criado (projeto "zupt-teste", organização "zupt", São Paulo, conta só do Zupt) e ligado ao app sem o Lovable; regras do repositório atualizadas; nenhuma tela muda                                                                                                                                                                                                                                                                                                             | Dono ("Pode seguir com a Etapa 48", 21/12/2026)                                                                                                    |
 
 ---
 
@@ -2544,9 +2545,9 @@ O dono perguntou se o Zupt atende mercadinhos, farmácias e pet shops. A base se
 
 **Testes:** o preço do pedaço e do peso, o texto do peso (g e kg), a sacola (preço, total e contagem), o botão redondo, o pedido com peso e preço do kg, a comanda, o Repetir com outro pedaço e a loja salvando o item por peso; no navegador, a compra de 500 g de muçarela até o pedido na loja e no Painel da Zupt, o item da loja, as 68 telas, os caminhos completos e a acessibilidade.
 
-## 17. Versão 7 — banco de dados (plano, aguardando o "pode seguir")
+## 17. Versão 7 — banco de dados
 
-O dono pediu, em 21/12/2026, "um plano para gente colocar o banco de dados nele, já visando essas ferramentas… e também um plano para terminar, deixar ele funcional no banco de dados só. Aí depois a gente faz a parte de segurança" e, em seguida, "um plano por etapas para a gente colocar o banco de dados e fazer tudo ficar funcional no banco de forma rápida e segura". O plano completo, etapa por etapa (o que o dono faz, o que o Claude faz, como testar e quando está pronto), está em [docs/plano-banco.md](plano-banco.md). **Nada do banco começa sem o "pode seguir" do dono para a Etapa 48.**
+O dono pediu, em 21/12/2026, "um plano para gente colocar o banco de dados nele, já visando essas ferramentas… e também um plano para terminar, deixar ele funcional no banco de dados só. Aí depois a gente faz a parte de segurança" e, em seguida, "um plano por etapas para a gente colocar o banco de dados e fazer tudo ficar funcional no banco de forma rápida e segura". O plano completo, etapa por etapa (o que o dono faz, o que o Claude faz, como testar e quando está pronto), está em [docs/plano-banco.md](plano-banco.md). O dono deu o "pode seguir" para a Etapa 48 em 21/12/2026; cada etapa seguinte também espera o "pode seguir".
 
 ### 17.1 Regra do dono: segurança no final
 
@@ -2597,6 +2598,15 @@ Não entra nas etapas do banco. Fica **opcional, depois da segurança**, só par
 | 59    | S5 — Banco de verdade     | Banco de verdade limpo, chaves trocadas, cópias de segurança, avisos do Supabase zerados e teste final; depois, a primeira loja de verdade        |
 
 Depois da Etapa 59: loja piloto, n8n e WhatsApp (se o dono confirmar), pagamento pelo Mercado Pago (16.18) e Play Store, cada um com a sua etapa.
+
+### 17.7 Etapa 48 feita (21/12/2026)
+
+- **O banco do Zupt:** projeto **"zupt-teste"**, na organização **"zupt"** (plano grátis), região São Paulo, numa conta do Supabase só do Zupt, separada do Vanzeiro. Código do projeto `ajgludnzgjplxvoaltom` (não é segredo).
+- **O Lovable não tem banco ligado:** a janela de ligar o Supabase pelo Lovable foi cancelada; o projeto foi criado direto no Supabase.
+- **O app ligado:** `src/lib/supabase.ts` tem o endereço e a chave pública, e um cliente do banco por área, cada um com a sua entrada guardada (F14). Nenhuma tela usa o banco ainda: tudo continua igual para quem usa o app.
+- **As mudanças do banco** ficam em `supabase/migrations` (por enquanto, só a explicação; nenhuma tabela ainda).
+- **O acesso do Claude:** um ambiente de trabalho só do Zupt, com uma chave que abre só o projeto "zupt-teste", guardada nos segredos do ambiente (nunca no chat nem no GitHub).
+- **As regras do repositório** (`CLAUDE.md`) foram atualizadas: banco Supabase do Zupt, só de teste até a segurança; o Claude muda o banco, não o Lovable.
 
 ### 17.6 Como cada etapa anda
 

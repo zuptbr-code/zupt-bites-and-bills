@@ -821,16 +821,16 @@ Antes, ler a seção 16.21 da fonte da verdade (versão 6.15). O dono pediu ("Po
 
 ## Versão 7 — Banco de dados (plano; aguardando o "pode seguir")
 
-Antes, ler a seção 17 da fonte da verdade (versão 7.2) e o [plano do banco](plano-banco.md), que diz, para cada etapa, o que o dono faz, o que o Claude faz, como testar e quando está pronta. Regra do dono: primeiro o banco todo funcional, testado só pelo dono com dados de teste; a segurança é a última fase.
+Antes, ler a seção 17 da fonte da verdade (versão 7.3) e o [plano do banco](plano-banco.md), que diz, para cada etapa, o que o dono faz, o que o Claude faz, como testar e quando está pronta. Regra do dono: primeiro o banco todo funcional, testado só pelo dono com dados de teste; a segurança é a última fase.
 
 - [x] Etapa 47 — Plano do banco, etapa por etapa (só documentos)
-- [ ] Etapa 48 — B0: ligar o Supabase do Zupt ao app (sem o Lovable)
-  - em andamento (21/12/2026), na branch `etapa-48`:
+- [x] Etapa 48 — B0: ligar o Supabase do Zupt ao app (sem o Lovable)
+  - feita em 21/12/2026, na branch `etapa-48`:
     - [x] o Lovable não tem banco ligado (o dono cancelou a janela de ligar o Supabase pelo Lovable);
     - [x] organização "zupt" (plano grátis) e projeto "zupt-teste" criados pelo dono no Supabase, numa conta só do Zupt, separada do Vanzeiro; região São Paulo (sa-east-1); código do projeto `ajgludnzgjplxvoaltom` (não é segredo);
     - [x] ambiente de trabalho do Claude só do Zupt ("zupt-bites-and-bills"), liberando só `api.supabase.com` e `ajgludnzgjplxvoaltom.supabase.co`;
-    - [ ] o dono salva a chave de acesso da conta Supabase do Zupt nos segredos desse ambiente (nunca no chat nem no GitHub);
-    - [ ] o Claude liga o app ao Supabase do Zupt, cria `supabase/migrations` e atualiza as regras do repositório.
+    - [x] o dono criou uma chave que abre só o projeto "zupt-teste" e salvou nos segredos desse ambiente (nunca no chat nem no GitHub);
+    - [x] o Claude conferiu o banco (vazio, PostgreSQL 17, a entrada respondendo) e ligou o app a ele (`src/lib/supabase.ts`, só com a chave pública, um cliente por área), criou `supabase/migrations` e atualizou o `CLAUDE.md`; nenhuma tela mudou; 419 testes passando.
 - [ ] Etapa 49 — B1: contas e entrar de verdade
 - [ ] Etapa 50 — B2: lojas e cardápio
 - [ ] Etapa 51 — B3: pedidos ao vivo
