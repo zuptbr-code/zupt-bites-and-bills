@@ -1084,6 +1084,7 @@ Qualquer ideia que surgir durante as etapas é anotada aqui e só vira trabalho 
 | 6.15   | 21/12/2026 | Etapa 46, na seção 16.21: vender por peso; a loja marca o item como "Vendido por peso", dá o preço do kg e escolhe de quanto em quanto (50, 100, 250 ou 500 g); o cliente escolhe o peso e paga exatamente o peso escolhido; o pedido guarda o peso e o preço do kg; dois itens por peso nos exemplos do Mercado Sol                                                                                                                                                                                                       | Dono ("Pode preparar a etapa de vender por peso", 21/12/2026; "O peso escolhido" e "A loja escolhe")                                               |
 | 7.0    | 21/12/2026 | Seção 17 e [docs/plano-banco.md](plano-banco.md): plano do banco de dados (Supabase no nome do dono, GitHub e Lovable; n8n opcional, depois da segurança); regra do dono: primeiro o banco todo funcional, testado só pelo dono com dados de teste, e a segurança como última fase, antes de qualquer usuário de verdade; Etapas 48 a 54 (B0 a B6) até o Zupt funcionar no banco; nada do banco começa sem o "pode seguir"                                                                                                 | Dono ("um plano para gente colocar o banco de dados nele… a parte de segurança para o final… isso daí tem que ser uma regra", 21/12/2026)          |
 | 7.1    | 21/12/2026 | Seção 17 e [docs/plano-banco.md](plano-banco.md) etapa por etapa: o que o dono, o Lovable e o Claude fazem em cada etapa, como testar e quando está pronta; Etapas 55 a 59 para a segurança (S1 a S5); Lovable Cloud não é ligado; limite do Supabase grátis (os projetos do Vanzeiro contam); confirmação do e-mail desligada no banco de teste até a Etapa 57; "Recarregar dados de teste" no lugar do "Recomeçar"; o fechamento do mês continua calculado, sem tarefa agendada; o banco só ganha tabelas até a Etapa 54 | Dono ("Faça um plano por etapas para a gente colocar o banco de dados e fazer tudo ficar funcional no banco de forma rápida e segura", 21/12/2026) |
+| 7.2    | 21/12/2026 | Seção 17 e [docs/plano-banco.md](plano-banco.md): o Lovable fica fora do banco (não liga o banco, não cria tabelas, o Lovable Cloud não é usado; só publica o app); o Claude cria as tabelas direto no Supabase do Zupt, registrando cada mudança no GitHub; o que precisa da chave secreta roda dentro do Supabase                                                                                                                                                                                                        | Dono ("tem que ser o Supabase mesmo, Supabase, sem ser Lovable", 21/12/2026)                                                                       |
 
 ---
 
@@ -2545,7 +2546,7 @@ O dono perguntou se o Zupt atende mercadinhos, farmácias e pet shops. A base se
 
 ## 17. Versão 7 — banco de dados (plano, aguardando o "pode seguir")
 
-O dono pediu, em 21/12/2026, "um plano para gente colocar o banco de dados nele, já visando essas ferramentas… e também um plano para terminar, deixar ele funcional no banco de dados só. Aí depois a gente faz a parte de segurança" e, em seguida, "um plano por etapas para a gente colocar o banco de dados e fazer tudo ficar funcional no banco de forma rápida e segura". O plano completo, etapa por etapa (o que o dono faz, o que o Lovable faz, o que o Claude faz, como testar e quando está pronto), está em [docs/plano-banco.md](plano-banco.md). **Nada do banco começa sem o "pode seguir" do dono para a Etapa 48.**
+O dono pediu, em 21/12/2026, "um plano para gente colocar o banco de dados nele, já visando essas ferramentas… e também um plano para terminar, deixar ele funcional no banco de dados só. Aí depois a gente faz a parte de segurança" e, em seguida, "um plano por etapas para a gente colocar o banco de dados e fazer tudo ficar funcional no banco de forma rápida e segura". O plano completo, etapa por etapa (o que o dono faz, o que o Claude faz, como testar e quando está pronto), está em [docs/plano-banco.md](plano-banco.md). **Nada do banco começa sem o "pode seguir" do dono para a Etapa 48.**
 
 ### 17.1 Regra do dono: segurança no final
 
@@ -2558,7 +2559,8 @@ O dono pediu, em 21/12/2026, "um plano para gente colocar o banco de dados nele,
 
 - **Supabase** no nome do dono, numa **organização nova, só do Zupt**, região São Paulo. **Separado do Vanzeiro**, sempre; nunca pausar, apagar ou reaproveitar um projeto do Vanzeiro.
 - **GitHub**, como hoje.
-- **Lovable:** liga o Supabase, cria as tabelas (`AGENTS.md`) e publica o app. **O Lovable Cloud não é ligado** (com ele ligado, o projeto não passa para um Supabase próprio).
+- **Lovable fora do banco** (decisão do dono, 21/12/2026: "tem que ser o Supabase mesmo, Supabase, sem ser Lovable"): o Lovable não liga o banco, não cria tabelas e não guarda chaves do banco; o **Lovable Cloud não é usado**. Ele continua só publicando o app, como hoje.
+- **Quem muda o banco:** o Claude, direto no projeto "zupt-teste" da organização "Zupt" (conferido antes de cada mudança, nunca um projeto do Vanzeiro), com cada mudança registrada no GitHub (`supabase/migrations`). A partir da Etapa 48, isso substitui a regra do `AGENTS.md` de pedir ao Lovable as mudanças do banco.
 - **n8n:** não é preciso para o Zupt funcionar (17.3).
 
 ### 17.3 n8n
@@ -2581,7 +2583,7 @@ Não entra nas etapas do banco. Fica **opcional, depois da segurança**, só par
 | Etapa | Fase                      | O que entrega                                                                                                                                     |
 | ----- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 47    | Plano do banco            | Este plano (só documentos)                                                                                                                        |
-| 48    | B0 — Ligar                | O Supabase do Zupt ligado no Lovable; as regras do repositório atualizadas; nenhuma tela muda                                                     |
+| 48    | B0 — Ligar                | O Supabase do Zupt ligado ao app, sem o Lovable; as regras do repositório atualizadas; nenhuma tela muda                                          |
 | 49    | B1 — Contas               | Entrar de verdade nas quatro áreas, papéis, perfil, endereços, cadastro do entregador, aceite do WhatsApp com a data, "Recarregar dados de teste" |
 | 50    | B2 — Lojas e cardápio     | Lojas, cadastro e aprovação, horário, pagamento, entrega e bairros, seções, itens com opções e peso, fotos no Supabase, favoritas                 |
 | 51    | B3 — Pedidos ao vivo      | Pedido gravado de uma vez, número e hora do banco, código de entrega, etapas, conversa, problemas, avisos e o pedido chegando na hora             |
@@ -2598,8 +2600,8 @@ Depois da Etapa 59: loja piloto, n8n e WhatsApp (se o dono confirmar), pagamento
 
 ### 17.6 Como cada etapa anda
 
-- **Ciclo:** plano nesta seção e no checklist → **um texto para o Lovable** (palavras simples, com a proteção do core) → o dono cola → o Claude confere o que o Lovable fez → código → testes, build e navegador com as quatro áreas em aparelhos separados → merge → o dono testa no celular → "pode seguir".
-- **Durante a etapa, nada é pedido ao Lovable além do texto dela.**
+- **Ciclo:** plano nesta seção e no checklist → o Claude cria as tabelas da etapa direto no Supabase do Zupt e registra no GitHub (o dono não cola nada) → código → testes, build e navegador com as quatro áreas em aparelhos separados → merge → o dono testa no celular → "pode seguir".
+- **Nada do banco é pedido ao Lovable.**
 - **Até a Etapa 54, o banco só ganha tabelas:** nada é apagado ou renomeado, para a versão anterior do app continuar funcionando.
 - **Se algo der errado:** um "desfazer" volta o app para a versão anterior, sem reescrever o histórico; os dados de teste voltam com "Recarregar dados de teste".
 - **Os nomes de hoje continuam** (endereço da loja, código do item, número do pedido); **dinheiro em centavos**; **horário de Brasília** nas telas.

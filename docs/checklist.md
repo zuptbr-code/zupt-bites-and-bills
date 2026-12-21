@@ -821,10 +821,10 @@ Antes, ler a seção 16.21 da fonte da verdade (versão 6.15). O dono pediu ("Po
 
 ## Versão 7 — Banco de dados (plano; aguardando o "pode seguir")
 
-Antes, ler a seção 17 da fonte da verdade (versão 7.1) e o [plano do banco](plano-banco.md), que diz, para cada etapa, o que o dono faz, o que o Lovable faz, o que o Claude faz, como testar e quando está pronta. Regra do dono: primeiro o banco todo funcional, testado só pelo dono com dados de teste; a segurança é a última fase.
+Antes, ler a seção 17 da fonte da verdade (versão 7.2) e o [plano do banco](plano-banco.md), que diz, para cada etapa, o que o dono faz, o que o Claude faz, como testar e quando está pronta. Regra do dono: primeiro o banco todo funcional, testado só pelo dono com dados de teste; a segurança é a última fase.
 
 - [x] Etapa 47 — Plano do banco, etapa por etapa (só documentos)
-- [ ] Etapa 48 — B0: ligar o Supabase do Zupt no Lovable
+- [ ] Etapa 48 — B0: ligar o Supabase do Zupt ao app (sem o Lovable)
 - [ ] Etapa 49 — B1: contas e entrar de verdade
 - [ ] Etapa 50 — B2: lojas e cardápio
 - [ ] Etapa 51 — B3: pedidos ao vivo
@@ -1442,3 +1442,4 @@ Toda a lista acima, desde o começo, foi conferida de novo na Etapa 44, em 21/12
   - 416 testes automáticos e build passando; verificação do código sem erros (7 avisos, os mesmos de antes); no navegador: a compra de 500 g de muçarela até o pedido na loja e no Painel da Zupt, o item da loja com "Peso (kg)", as 143 aberturas de tela sem erro, 1.978 toques (os novos são os botões de peso; os 4 "erros" continuam sendo os mapas, que o computador de teste não abre), os 42 passos dos caminhos completos e a acessibilidade (só o vermelho do Apagar, como combinado).
 - 21/12/2026 — Etapa 47 (versão 7.0, plano do banco de dados) feita na branch `plano-banco` e publicada na `main`, só documentos: [`plano-banco.md`](plano-banco.md) e a seção 17 da fonte da verdade. Ferramentas: Supabase no nome do dono (só do Zupt), GitHub e Lovable; o n8n não é preciso para o sistema funcionar e fica opcional, depois da segurança. Regra do dono: segurança no final. Sete etapas até o Zupt funcionar no banco (48 a 54). Nenhuma mudança no app.
 - 21/12/2026 — Etapa 47 revista (versão 7.1, pedido do dono: "um plano por etapas… de forma rápida e segura"), na branch `plano-banco-etapas`, só documentos: o [plano do banco](plano-banco.md) ficou etapa por etapa (48 a 54 para funcionar, 55 a 59 para a segurança). Pesquisa de 21/12/2026: o Lovable Cloud não pode ser ligado (com ele, o projeto não passa para um Supabase próprio); o plano grátis do Supabase tem limite de 2 projetos ativos por pessoa, e os do Vanzeiro contam; o e-mail grátis do Supabase só chega para a equipe do projeto, por isso a confirmação do e-mail fica desligada no banco de teste até a Etapa 57. O fechamento do mês já é calculado pelas regras de hoje e não precisa de tarefa agendada no banco. Nenhuma mudança no app.
+- 21/12/2026 — Etapa 47 revista de novo (versão 7.2, decisão do dono: "tem que ser o Supabase mesmo, Supabase, sem ser Lovable"), na branch `plano-banco-sem-lovable`, só documentos: o Lovable fica fora do banco (não liga o banco, não cria tabelas, o Lovable Cloud não é usado; só publica o app). O Claude cria as tabelas direto no Supabase do Zupt, conferindo antes que é o projeto "zupt-teste" da organização "Zupt", e registra cada mudança no GitHub. O que precisa da chave secreta roda dentro do Supabase. Nenhuma mudança no app.

@@ -1,10 +1,10 @@
 # Plano do banco de dados do Zupt, etapa por etapa
 
-> **O que é este arquivo:** o plano para colocar o banco de dados no Zupt e deixar tudo funcionando nele, de forma rápida e segura. Foi pedido pelo dono em 21/12/2026, primeiro "um plano para gente colocar o banco de dados nele, já visando essas ferramentas… a parte de segurança para o final… isso daí tem que ser uma regra" e depois "um plano por etapas para a gente colocar o banco de dados e fazer tudo ficar funcional no banco de forma rápida e segura". As decisões estão na seção 17 da [fonte da verdade](fonte-da-verdade.md) (versão 7.1). **Nada do banco começa sem o "pode seguir" do dono.**
+> **O que é este arquivo:** o plano para colocar o banco de dados no Zupt e deixar tudo funcionando nele, de forma rápida e segura. Foi pedido pelo dono em 21/12/2026, primeiro "um plano para gente colocar o banco de dados nele, já visando essas ferramentas… a parte de segurança para o final… isso daí tem que ser uma regra" e depois "um plano por etapas para a gente colocar o banco de dados e fazer tudo ficar funcional no banco de forma rápida e segura". Em seguida o dono decidiu: "tem que ser o Supabase mesmo, Supabase, sem ser Lovable": **o Lovable não mexe no banco**. As decisões estão na seção 17 da [fonte da verdade](fonte-da-verdade.md) (versão 7.2). **Nada do banco começa sem o "pode seguir" do dono.**
 
 ## 1. Resumo em 1 minuto
 
-- **Ferramentas:** **Supabase** (o banco, no nome do dono, só do Zupt), **GitHub** (o código, como hoje) e **Lovable** (cria as tabelas e publica o app). O **n8n não é preciso** para o Zupt funcionar (seção 5).
+- **Ferramentas:** **Supabase** (o banco, no nome do dono, só do Zupt), **GitHub** (o código e o registro de cada mudança no banco). **O Lovable fica fora do banco**: não liga o banco, não cria tabelas e o Lovable Cloud (o banco do Lovable) não é usado; ele continua só publicando o app, como hoje. O **n8n não é preciso** para o Zupt funcionar (seção 5).
 - **12 etapas, uma por vez:**
   - **48 a 54:** o Zupt passa a **funcionar inteiro no banco**, testado só pelo dono, com dados de teste;
   - **55 a 59:** a **segurança**, que é a última fase (regra do dono);
@@ -12,7 +12,7 @@
 - **Rápido:**
   - as regras do app (os 416 testes) **não mudam**; muda só onde os dados ficam;
   - as 68 telas continuam as mesmas;
-  - **um texto por etapa** para o Lovable;
+  - o Claude cria as tabelas **direto no Supabase do Zupt**: o dono não precisa colar nenhum texto em lugar nenhum;
   - o que demora fora do código o dono começa **em paralelo** (seção 7).
 - **Seguro (sem quebrar e sem perder nada):**
   - o app funciona inteiro **no fim de cada etapa**;
@@ -35,31 +35,27 @@
 
 1. **Nenhuma chave secreta no app nem no GitHub.**
    - O histórico do GitHub não pode ser reescrito (regra 6 do dono): uma chave que entra lá fica para sempre.
-   - A chave secreta do Supabase ("service role") fica só nos **Segredos do Lovable**.
+   - A chave secreta do Supabase ("service role") fica **só dentro do Supabase**. O app não precisa dela: o que pede essa chave roda dentro do próprio Supabase (seção 13).
    - A chave pública (a que o app usa) pode ficar no app.
 2. **Só dados de teste.** O endereço do app é público. Até a segurança, ninguém de verdade usa o app, e ninguém digita dados reais (CPF, cartão, endereço de cliente de verdade).
 3. **Cada tabela já nasce dizendo de quem é cada coisa** (de qual loja, de qual cliente, de qual entregador). Não é a trava, é só a anotação. Com ela, a segurança é **ligar as travas**, sem refazer o banco.
 
 ## 3. As ferramentas e o papel de cada uma
 
-| Ferramenta   | Para quê                                                                                                                                                                                                | Quem mexe                                                                                      |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| **Supabase** | O banco: contas e "entrar", lojas, itens, fotos, pedidos, entregadores e o dinheiro da Zupt. Também manda as novidades **ao vivo** para os outros aparelhos                                             | O Lovable cria as tabelas; o app lê e grava; o dono mexe só nas configurações das seções 7 e 8 |
-| **GitHub**   | O código do app, como hoje                                                                                                                                                                              | Claude (código e testes) e Lovable (tabelas)                                                   |
-| **Lovable**  | Liga o Supabase, **cria as tabelas** (regra do `AGENTS.md`) e publica o app. O app do Zupt já tem uma **parte que roda no servidor**, que vai fazer as tarefas que precisam da chave secreta (seção 13) | O dono cola o texto que o Claude preparar                                                      |
-| **n8n**      | **Opcional, depois da segurança.** Avisos (WhatsApp, resumo do dia, alertas). Não guarda dados e não decide nada                                                                                        | O dono, com ajuda                                                                              |
+| Ferramenta   | Para quê                                                                                                                                                        | Quem mexe                                                                                     |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| **Supabase** | O banco: contas e "entrar", lojas, itens, fotos, pedidos, entregadores e o dinheiro da Zupt. Também manda as novidades **ao vivo** para os outros aparelhos     | O Claude cria as tabelas; o app lê e grava; o dono mexe só nas configurações das seções 7 e 8 |
+| **GitHub**   | O código do app, como hoje                                                                                                                                      | Claude (código, testes e as mudanças do banco, guardadas em `supabase/migrations`)            |
+| **Lovable**  | **Só publica o app, como hoje.** Não liga o banco, não cria tabelas e não guarda chaves do banco. O **Lovable Cloud não é usado** (decisão do dono, 21/12/2026) | Ninguém mexe nele por causa do banco                                                          |
+| **n8n**      | **Opcional, depois da segurança.** Avisos (WhatsApp, resumo do dia, alertas). Não guarda dados e não decide nada                                                | O dono, com ajuda                                                                             |
 
 ## 4. O jeito de trabalhar em toda etapa
 
 **O ciclo (sempre igual):**
 
-1. **Plano da etapa:** o Claude escreve o que a etapa faz na fonte da verdade e no checklist, e prepara **um texto para o Lovable**, em palavras simples, só com as tabelas daquela etapa e com a "proteção do core" (o que já funciona e não pode mudar).
-2. **Lovable:** o dono cola o texto. O Lovable cria as tabelas e manda para o GitHub.
-3. **Conferência:** o Claude confere no GitHub:
-   - se as tabelas ficaram como o plano diz;
-   - se o Lovable **não mexeu em mais nada**.
-
-   Se mexeu, o Claude desfaz só aquela parte e, se faltar algo, prepara a correção.
+1. **Plano da etapa:** o Claude escreve o que a etapa faz na fonte da verdade e no checklist.
+2. **Tabelas:** o Claude escreve as tabelas daquela etapa num arquivo do GitHub (`supabase/migrations`) e cria essas tabelas **direto no Supabase do Zupt**. Assim fica registrado no GitHub tudo o que mudou no banco, e o dono não precisa colar nada.
+3. **Conferência:** antes de cada mudança, o Claude confere que está no projeto **"zupt-teste", da organização "Zupt"**, e nunca em um projeto do Vanzeiro. Depois, confere que as tabelas ficaram como o plano diz e lê os avisos do Supabase.
 
 4. **Código:** o Claude liga as telas ao banco, mantendo as regras de `src/lib` e os nomes que as telas já usam.
 5. **Testes antes de juntar:**
@@ -67,12 +63,13 @@
    - o build;
    - a verificação do código;
    - no navegador, as 68 telas, todos os botões e os caminhos completos, com **as quatro áreas em aparelhos separados** e o banco de teste.
-6. **Juntar na `main`:** o Lovable recebe, e o dono testa pelo celular com o roteiro "Como testar" da etapa e dá o "pode seguir".
+6. **Juntar na `main`:** o app publicado recebe a mudança, e o dono testa pelo celular com o roteiro "Como testar" da etapa e dá o "pode seguir".
 
 **Regras do trabalho, para não errar:**
 
-- **Uma etapa por vez** e **um texto do Lovable por vez**.
-- **Durante a etapa, nada é pedido ao Lovable além do texto dela.** Assim o Lovable e o Claude não mexem no mesmo lugar ao mesmo tempo.
+- **Uma etapa por vez.**
+- **O banco só muda pelo Claude, numa etapa aprovada**, e cada mudança fica registrada no GitHub. **Nada do banco é pedido ao Lovable**, nem ligar o banco pelo Lovable.
+- **Projeto certo, sempre:** o Claude só mexe no projeto "zupt-teste" da organização "Zupt". Os projetos do Vanzeiro nunca são usados.
 - **O banco só cresce** até a Etapa 54: nenhuma tabela é apagada ou renomeada.
 - **Os nomes de hoje continuam** (o endereço da loja, o código do item e o número do pedido). Os links e as regras não mudam.
 - **Dinheiro sempre em centavos**, também no banco.
@@ -127,30 +124,30 @@ O que **continua no aparelho** em todas as etapas (não precisa de banco): a sac
 
 ### Etapa 48 — B0: ligar o banco
 
-**Objetivo:** o Supabase do Zupt ligado ao Lovable do Zupt, sem mudar nenhuma tela.
+**Objetivo:** o Supabase do Zupt criado e ligado ao app, **sem o Lovable**, sem mudar nenhuma tela.
 
 **O dono:**
 
-1. **No Lovable do Zupt, conferir que ele ainda não tem banco.** Em **More → Cloud**, deve aparecer a opção de ligar o Cloud e, ao lado, **"Already have a Supabase project? Connect it here"**. **Não clicar em ligar o Cloud.** Pelo Supabase, com o Lovable Cloud ligado o projeto não passa mais para um Supabase próprio. Se o Cloud já estiver ligado, parar e avisar o Claude.
+1. **No Lovable do Zupt, não ligar nada de banco.** Não clicar em ligar o Cloud (o banco do Lovable) e não usar o "Connect Supabase" de lá. Se o Cloud já estiver ligado, parar e avisar o Claude.
 2. **No Supabase, criar a organização "Zupt"** (nova, separada da do Vanzeiro).
 3. **Dentro dela, criar o projeto "zupt-teste"** na região **São Paulo**.
    - Guardar a senha do banco num lugar seguro: **não** no chat e **não** no GitHub.
    - Se o Supabase não deixar criar grátis, escolher o plano pago para a organização Zupt (decisão F).
-4. **No Lovable do Zupt, ligar o Supabase** pelo botão do passo 1. Na janela do Supabase, autorizar **só a organização "Zupt"**.
+4. **Deixar o Claude enxergar a organização "Zupt"** na ligação do Supabase com o Claude (o Claude manda o passo a passo na hora).
 5. **Mandar para o Claude o endereço do projeto** (`https://….supabase.co`). Ele não é secreto.
-
-**O Lovable:** faz a ligação (os arquivos de ligação do app).
 
 **O Claude:**
 
-- confere que o Lovable só fez a ligação;
-- muda as regras do repositório (`CLAUDE.md` e `AGENTS.md`): sai "sem banco de dados", entra "banco Supabase do Zupt, só de teste até a segurança";
+- confere que o projeto é o "zupt-teste" da organização "Zupt", e não um do Vanzeiro;
+- liga o app ao Supabase com o endereço e a **chave pública** (a que pode ficar no app); a chave secreta não entra no app nem no GitHub;
+- cria a pasta `supabase/migrations` no GitHub, onde cada mudança do banco vai ficar registrada;
+- muda as regras do repositório (`CLAUDE.md`, que vale por cima do `AGENTS.md`): sai "sem banco de dados" e "o Lovable muda o banco"; entra "banco Supabase do Zupt, só de teste até a segurança; o Claude muda o banco só no projeto do Zupt, registrando no GitHub";
 - pede a liberação do endereço do Supabase do Zupt no ambiente dele;
 - atualiza a fonte da verdade e o checklist.
 
 **Como o dono testa:** o app abre e funciona igual a hoje.
 
-**Pronto quando:** a ligação está feita, as regras do repositório estão atualizadas e nenhuma tela mudou.
+**Pronto quando:** o app está ligado ao Supabase do Zupt, o Lovable não tem nenhum banco ligado, as regras do repositório estão atualizadas e nenhuma tela mudou.
 
 ### Etapa 49 — B1: contas e entrar de verdade
 
@@ -173,15 +170,13 @@ O que **continua no aparelho** em todas as etapas (não precisa de banco): a sac
 - **"Para testar":** passa a mostrar a senha de teste.
 - **"Entrar com Google":** fica escondido até a chave do Google ficar pronta.
 - **"Recomeçar com os dados de exemplo" sai do Perfil do cliente**, porque apagaria o banco de todo mundo.
-- **No Painel da Zupt, ele vira "Recarregar dados de teste":** volta tudo ao começo, só no banco de teste e só para o dono. Uma trava no servidor impede de funcionar no banco de verdade.
+- **No Painel da Zupt, ele vira "Recarregar dados de teste":** volta tudo ao começo, só no banco de teste e só para o dono. Uma trava no banco impede de funcionar no banco de verdade.
 - **"Excluir minha conta":** apaga a conta e os dados da pessoa no banco.
 
 **O dono:**
 
-- cola o texto do Lovable;
 - no Supabase, desliga a confirmação de e-mail (decisão I);
 - coloca o endereço do app nas configurações de Autenticação (o Claude manda os valores certos);
-- se o Lovable pedir, guarda a chave secreta nos Segredos do Lovable. O Claude diz o nome; o dono **nunca** cola a chave no chat.
 
 **Como o dono testa:**
 
@@ -330,7 +325,7 @@ Na ordem que o dono escolher, cada um com a sua etapa:
 
 ## 11. Se algo der errado: como voltar
 
-- **No app:** a etapa inteira entra na `main` de uma vez. Se aparecer um problema depois, o Claude faz um **"desfazer"**, uma mudança nova que volta o app para a versão anterior **sem apagar o histórico** (regra 6). No Lovable, o histórico de versões também permite voltar.
+- **No app:** a etapa inteira entra na `main` de uma vez. Se aparecer um problema depois, o Claude faz um **"desfazer"**, uma mudança nova que volta o app para a versão anterior **sem apagar o histórico** (regra 6). No banco, a mudança que deu problema é desfeita por outra mudança registrada no GitHub.
 - **No banco:** como o banco **só ganha** tabelas até a Etapa 54, a versão anterior do app continua funcionando com ele. Os dados são de teste: "Recarregar dados de teste" põe tudo no começo.
 - **Na dúvida, parar:** se um teste falhar ou algo não bater com o plano, **não junta na `main`** (regra de sempre da seção 10 da fonte da verdade).
 
@@ -340,7 +335,7 @@ Na ordem que o dono escolher, cada um com a sua etapa:
 | ---------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------- |
 | Supabase                     | Grátis, se o limite deixar (decisão F); senão, cerca de US$ 25 por mês  | Cerca de US$ 25 por mês (plano pago)                    |
 | GitHub                       | Grátis (como hoje)                                                      | Grátis                                                  |
-| Lovable                      | O plano que o dono já usa (um texto por etapa)                          | O mesmo                                                 |
+| Lovable                      | O plano que o dono já usa (só para publicar o app)                      | O mesmo                                                 |
 | Domínio da Zupt              | O registro do domínio (por ano)                                         | O mesmo                                                 |
 | E-mail próprio (Etapa 57)    | Nada até a Etapa 57; os serviços de envio costumam ter uma faixa grátis | Pequeno, conforme o volume                              |
 | Código do celular (Etapa 57) | Nada até a Etapa 57                                                     | Um valor pequeno por código enviado                     |
@@ -350,10 +345,11 @@ Na ordem que o dono escolher, cada um com a sua etapa:
 
 **Ligação e servidor**
 
-- **Ligação:** projeto Supabase próprio ligado pelo Lovable (template `tanstack_start_ts_current`). O comentário de `src/start.ts` explica que, com um Supabase ligado pelo usuário, o `attachSupabaseAuth` entra à mão nas funções de servidor que precisam saber quem entrou. O Lovable Cloud não deve ser ligado (Etapa 48 e seção 14).
-- **Servidor:** as funções de servidor do TanStack Start (Cloudflare Workers, como o Lovable publica) fazem o que precisa da chave secreta: recarregar os dados de teste, excluir a conta, mandar os avisos com o app fechado e, na S2, fazer o pedido refazendo o preço.
-  - Elas **importam as mesmas regras de `src/lib`**, sem duplicar.
-  - Os segredos ficam sem o prefixo `VITE_`: só o servidor lê.
+- **Ligação:** projeto Supabase próprio, **sem a integração do Lovable** e sem o Lovable Cloud (decisão do dono, 21/12/2026). O app usa `@supabase/supabase-js` com o endereço do projeto e a chave pública (publishable), que não são segredo e ficam no código. A estrutura do banco é mudada pelo Claude: cada mudança é um arquivo em `supabase/migrations` no GitHub, aplicado só no projeto "zupt-teste" (conferido pelo nome e pela organização antes de cada aplicação). O `CLAUDE.md` registra que isso vale por cima da linha do banco no bloco do Lovable no `AGENTS.md`.
+- **O que precisa de mais poder fica dentro do Supabase,** sem chave secreta fora dele:
+  - recarregar os dados de teste e excluir a conta: funções do banco que conferem quem pediu (e, no recarregar, a marca de "banco de teste" guardada no banco);
+  - mandar os avisos com o app fechado (B6) e, na S2, fazer o pedido refazendo o preço: funções do banco ou Edge Functions do Supabase, com os segredos guardados no Supabase;
+  - as regras de `src/lib` continuam sendo as do app; o que for refeito no servidor (S2) segue as mesmas regras e os mesmos testes.
 
 **Sessões e identificadores**
 
@@ -389,8 +385,8 @@ Na ordem que o dono escolher, cada um com a sua etapa:
   - o `AppProvider` troca o `localStorage` pelo banco **fatia por fatia**, com as mesmas funções de `useApp` (as telas não mudam);
   - `@tanstack/react-query` (já instalado) para buscar, guardar e recarregar;
   - `STATE_VERSION` sobe quando uma fatia sai do aparelho.
-- **Dados de teste:** uma função de servidor gera os exemplos com `src/lib/sample-data.ts` (os mesmos de hoje) e grava no banco, com as contas de exemplo.
-  - Só funciona com a marca de "banco de teste" nos segredos do servidor.
+- **Dados de teste:** um script do repositório gera, a partir de `src/lib/sample-data.ts` (os mesmos exemplos de hoje), os dados que uma função do banco grava, com as contas de exemplo.
+  - Só funciona com a marca de "banco de teste" guardada no banco.
   - Os pedidos de exemplo de outros clientes ficam sem conta (só nome e celular, como hoje).
 - **Avisos com o app fechado (B6):** Web Push pelo `public/sw.js`, com a chave guardada como segredo e as inscrições numa tabela; a função de servidor que muda a etapa manda o aviso.
 
@@ -400,15 +396,15 @@ Na ordem que o dono escolher, cada um com a sua etapa:
 - os roteiros de navegador (telas, toques, caminhos e acessibilidade) contra o banco de teste, com o endereço do Supabase do Zupt liberado na rede do ambiente;
 - os testes de segurança (S1) com as quatro contas tentando ler e mudar o que é dos outros.
 
-**Regras do repositório que continuam**
+**Regras do repositório**
 
-- o Lovable muda a estrutura do banco (`supabase/migrations` não é editado à mão);
+- **muda a partir da Etapa 48:** a estrutura do banco é mudada pelo Claude, em `supabase/migrations`, e não pelo Lovable (decisão do dono, 21/12/2026);
 - arquivos gerados não são editados;
-- segredos só nos Segredos do Lovable e do Supabase;
+- segredos só no Supabase, nunca no app nem no GitHub;
 - nada de reescrever o histórico.
 
 ## 14. Fontes (pesquisa de 21/12/2026)
 
 - Supabase: [não dá para passar do Lovable Cloud para um Supabase próprio](https://supabase.com/docs/guides/troubleshooting/cant-access-supabase-project-lovable-cloud) e [como saber se o projeto usa o Lovable Cloud ou o Supabase](https://supabase.com/docs/guides/troubleshooting/identify-lovable-cloud-or-supabase-backend).
-- Lovable: [integração com o Supabase](https://docs.lovable.dev/integrations/supabase) e [apps com TanStack Start e funções de servidor](https://lovable.dev/en/blog/building-apps-using-tanstack-start).
+- Supabase: [mudanças do banco registradas em arquivos (migrations)](https://supabase.com/docs/guides/deployment/database-migrations) e [Edge Functions](https://supabase.com/docs/guides/functions).
 - Supabase: [e-mail próprio (SMTP) e os limites do e-mail grátis](https://supabase.com/docs/guides/auth/auth-smtp), [preços](https://supabase.com/pricing), [limite de projetos grátis](https://supabase.com/docs/guides/platform/billing-on-supabase) e [pausa por falta de uso](https://supabase.com/docs/guides/platform/free-project-pausing).
