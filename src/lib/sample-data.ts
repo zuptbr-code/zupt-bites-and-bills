@@ -111,7 +111,6 @@ export type MenuItem = {
   options?: OptionGroup[];
 };
 
-const closed = { open: false, from: "", to: "" };
 const from = (open: string, close: string) => ({ open: true, from: open, to: close });
 
 // EXEMPLO: the e-mail of the example conta de loja, owner of the three example stores.
@@ -142,7 +141,8 @@ export const stores: Store[] = [
       city: "Pouso Alegre",
     },
     phone: "(35) 99801-1020",
-    hours: [closed, ...Array.from({ length: 6 }, () => from("18:00", "23:30"))],
+    // Every day (Etapa 44): Marina's orders of today and of 7 days ago are from the Brasa.
+    hours: Array.from({ length: 7 }, () => from("18:00", "23:30")),
     status: "aprovada",
     statusReason: "",
     ownerEmail: STORE_ACCOUNT_EMAIL,

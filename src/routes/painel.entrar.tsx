@@ -19,7 +19,8 @@ import { checkPassword } from "@/lib/validation";
 
 export const Route = createFileRoute("/painel/entrar")({
   validateSearch: z.object({ volta: z.string().optional() }),
-  head: () => pageHead("Entrar | Painel da loja", "Entre na sua conta de loja do Zupt.", true),
+  head: () =>
+    pageHead("Entrar no Painel da loja | Zupt", "Entre na sua conta de loja do Zupt.", true),
   component: StoreSignInPage,
 });
 

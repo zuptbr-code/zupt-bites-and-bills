@@ -777,6 +777,21 @@ Antes, ler a seção 16.17 da fonte da verdade (versão 6.11) e o [docs/whatsapp
 
 **Como testar:** no Painel da loja, em Configurações da loja, toque em WhatsApp automático, mude os avisos e toque em Salvar. No app do cliente, em Perfil, ligue Avisos pelo WhatsApp.
 
+## Etapa 44 — Acertos pequenos antes do banco
+
+Antes, ler a seção 16.19 da fonte da verdade (versão 6.13) e a seção 4 da [análise antes do banco](analise-pre-banco.md). O dono aprovou ("Pode seguir com as duas recomendações"; para a Brasa, "Brasa abre todo dia").
+
+- [x] 44.1 Nome da aba igual dentro de cada área: Entrar e Minha conta do Painel da loja, Criar conta do entregador; nome da loja e número do pedido no Painel da Zupt
+- [x] 44.2 "Voltar ao início" da página não encontrada, da página de erro e de "Loja não encontrada" leva para o início da área do endereço
+- [x] 44.3 Nomes falados dos menus com número (entregador e loja) e do resumo no acompanhamento do pedido; endereços como grupo de escolha
+- [x] 44.4 A Brasa do Bairro dos exemplos abre todos os dias, das 18:00 às 23:30
+- [x] 44.5 Formatação das telas de endereço
+- [x] 44.6 Textos do plano: tela 44 em 16.16, "Abrir e fechar pelo horário" marcado como feito na seção 12, título de `docs/ideias.md`
+- [x] 44.7 Lista "Não pode quebrar" com os itens das Etapas 32 a 43, conferida
+- [x] Testes e build passando; telas conferidas no celular e no computador
+
+**Como testar:** abra um endereço que não existe, como `/painel/nao-existe` ou `/admin/qualquer`, e toque em Voltar ao início: volta para o início da mesma área. No Painel da Zupt, abra uma loja e um pedido e veja o nome na aba do navegador. Na loja Brasa do Bairro do app do cliente, veja "Hoje: 18:00 às 23:30" em qualquer dia.
+
 ## Não pode quebrar (conferido em toda etapa)
 
 Conferido por último na Etapa 7, em 19/12/2026.
@@ -813,6 +828,22 @@ A partir da Etapa 26, também (versão 5 da fonte da verdade):
 - [x] Os pedidos guardados antes da Etapa 28 (só com rua e número) continuam abrindo em todas as telas — conferido na Etapa 28
 
 Toda a lista acima, desde o começo, foi conferida de novo na Etapa 31 (revisão final 4), em 20/12/2026.
+
+A partir da Etapa 32, também (versão 6, seção 16):
+
+- [x] Rache a conta como calculadora: os amigos pagam a parte deles para quem fez o pedido, e a loja cobra o total (Etapa 32)
+- [x] A loja cancela depois de aceitar, sempre com motivo; o cancelado não entra em vendas, ganhos nem comissão (Etapa 33)
+- [x] A loja confirma a entrega sem o código, sempre com motivo (Etapa 34)
+- [x] Pedido parado: depois de 10 minutos em Aguardando a loja, o cliente vê "A loja ainda não respondeu" (Etapa 35)
+- [x] A loja abre e fecha sozinha pelo horário (Etapa 36)
+- [x] Procurar loja: a loja que já convidou mostra "Esta loja já te convidou" (Etapa 37)
+- [x] Opções do item escolhidas pelo cliente, com o preço certo na sacola, no pedido e na comanda (Etapa 40)
+- [x] Taxa de entrega do bairro do endereço escolhido (Etapa 41)
+- [x] Cobrança das lojas: o pedido guarda a porcentagem do dia; o fechamento soma comissão e mensalidade (Etapa 42)
+- [x] WhatsApp automático: a loja escolhe os avisos, o cliente autoriza, e nada é enviado antes do banco (Etapa 43)
+- [x] O dinheiro bate entre o Painel da Zupt e o Financeiro de cada loja
+
+Toda a lista acima, desde o começo, foi conferida de novo na Etapa 44, em 21/12/2026 (68 telas no celular e no computador, todos os botões e os caminhos completos com as quatro áreas abertas).
 
 ## Pendências do dono
 
@@ -1344,3 +1375,11 @@ Toda a lista acima, desde o começo, foi conferida de novo na Etapa 31 (revisão
   - regras e textos em `src/lib/whatsapp.ts`, com testes; o estudo e o caminho depois do banco em `docs/whatsapp.md`;
   - o envio só começa depois do banco de dados, quando o dono mandar e tiver o número oficial da Zupt.
 - 21/12/2026 — Plano do pagamento pelo app (versão 6.12, seção 16.18 e `docs/pagamentos.md`), aprovado pelo dono ("Sim, pode fazer, eu quero sim"): o cliente paga pelo app e o dinheiro vai direto para a conta Mercado Pago da loja, com a parte da Zupt saindo sozinha; o pagamento na entrega continua. **Só plano, nada mudou no app.** Entra depois do banco de dados, quando o dono mandar.
+- 21/12/2026 — Análise antes do banco, em [`analise-pre-banco.md`](analise-pre-banco.md) (pedido do dono: "eu quero só somente saber"): as 68 telas abertas 143 vezes (celular e computador, com e sem entrar, endereços que não existem), 1.962 toques em todos os botões e links (nenhum sem ação, nenhum erro), os caminhos completos com as quatro áreas abertas e o dinheiro conferido entre as telas. Achou só coisas pequenas (seção 4), lixo de código (seção 5), o que falta para o banco (seção 6) e as decisões do dono (seção 7). Só o documento; o app não mudou.
+- 21/12/2026 — Etapa 44 (versão 6.13, acertos da análise antes do banco) feita na branch `etapa-44` e publicada na `main`:
+  - nome da aba igual dentro de cada área; o Painel da Zupt mostra o nome da loja e o número do pedido;
+  - "Voltar ao início" da página não encontrada, da página de erro e de "Loja não encontrada" leva para o início da área do endereço (regra em `src/lib/areas.ts`, com testes);
+  - leitor de tela e comando de voz: os menus com número falam o texto da tela e o número entre parênteses; o resumo do pedido fala o que está escrito; os endereços são um grupo de escolha;
+  - a Brasa do Bairro dos exemplos abre todos os dias (antes, numa segunda, aparecia fechada com o pedido 1042 saindo); o vermelho dos botões Apagar fica como está (cores não mudam);
+  - formatação das telas de endereço; três textos do plano; a lista "Não pode quebrar" ganhou os itens das Etapas 32 a 43;
+  - 406 testes automáticos e build passando; verificação do código sem erros; no navegador: 143 aberturas de tela sem erro, 1.962 toques (os únicos diferentes da análise são os nomes novos, com o mesmo destino; "Abrir no mapa" só não abre aqui porque a internet do teste bloqueia o Google Maps e o Waze), os 42 passos dos caminhos completos e a acessibilidade (só fica o vermelho do Apagar, como decidido).

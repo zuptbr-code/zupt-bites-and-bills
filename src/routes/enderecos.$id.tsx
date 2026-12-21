@@ -34,14 +34,32 @@ export const Route = createFileRoute("/enderecos/$id")({
 
 type FieldName = Exclude<keyof Address, "id">;
 
-const fields: { name: FieldName; label: string; placeholder: string; required: boolean; max: number }[] = [
+const fields: {
+  name: FieldName;
+  label: string;
+  placeholder: string;
+  required: boolean;
+  max: number;
+}[] = [
   { name: "label", label: "Apelido", placeholder: "Ex.: Casa", required: true, max: 30 },
   { name: "street", label: "Rua", placeholder: "Nome da rua ou avenida", required: true, max: 80 },
   { name: "number", label: "Número", placeholder: "Ex.: 120", required: true, max: 10 },
-  { name: "complement", label: "Complemento", placeholder: "Apartamento, bloco, sala", required: false, max: 40 },
+  {
+    name: "complement",
+    label: "Complemento",
+    placeholder: "Apartamento, bloco, sala",
+    required: false,
+    max: 40,
+  },
   { name: "district", label: "Bairro", placeholder: "Nome do bairro", required: true, max: 50 },
   { name: "city", label: "Cidade", placeholder: "Nome da cidade", required: true, max: 50 },
-  { name: "reference", label: "Referência", placeholder: "Ex.: perto da praça", required: false, max: 60 },
+  {
+    name: "reference",
+    label: "Referência",
+    placeholder: "Ex.: perto da praça",
+    required: false,
+    max: 60,
+  },
 ];
 
 const blank: Address = {
@@ -67,7 +85,9 @@ function AddressFormPage() {
   const from = de ? { de } : {};
 
   if (!isNew && !existing) {
-    return <ScreenNotFound title="Endereço não encontrado" text="Este endereço não está na sua lista." />;
+    return (
+      <ScreenNotFound title="Endereço não encontrado" text="Este endereço não está na sua lista." />
+    );
   }
 
   const backToList = () => void navigate({ to: "/enderecos", search: from });
@@ -77,7 +97,8 @@ function AddressFormPage() {
     const found: Partial<Record<FieldName, string>> = {};
     for (const field of fields) {
       clean[field.name] = form[field.name].trim().slice(0, field.max);
-      if (field.required && !clean[field.name]) found[field.name] = `Preencha ${field.label.toLowerCase()}.`;
+      if (field.required && !clean[field.name])
+        found[field.name] = `Preencha ${field.label.toLowerCase()}.`;
     }
     setErrors(found);
     if (Object.keys(found).length > 0) return;
@@ -110,7 +131,9 @@ function AddressFormPage() {
             maxLength={field.max}
             value={form[field.name]}
             error={errors[field.name]}
-            onChange={(event) => setForm((current) => ({ ...current, [field.name]: event.target.value }))}
+            onChange={(event) =>
+              setForm((current) => ({ ...current, [field.name]: event.target.value }))
+            }
           />
         ))}
 
@@ -127,7 +150,9 @@ function AddressFormPage() {
             </AlertDialogTrigger>
             <AlertDialogContent className={appDialogClass}>
               <AlertDialogHeader className="space-y-2 text-left">
-                <AlertDialogTitle className="text-[22px] font-bold">Apagar endereço?</AlertDialogTitle>
+                <AlertDialogTitle className="text-[22px] font-bold">
+                  Apagar endereço?
+                </AlertDialogTitle>
                 <AlertDialogDescription className="text-base text-muted-foreground">
                   {existing?.label} sai da sua lista de endereços.
                 </AlertDialogDescription>

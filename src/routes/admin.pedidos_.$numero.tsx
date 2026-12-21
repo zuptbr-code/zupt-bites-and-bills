@@ -53,7 +53,13 @@ export const Route = createFileRoute("/admin/pedidos_/$numero")({
   validateSearch: z.object({
     de: z.enum(["problemas", "avaliacoes"]).optional().catch(undefined),
   }),
-  head: () => pageHead("Pedido | Painel da Zupt", "Um pedido visto pelo dono da Zupt.", true),
+  loader: ({ params }) => ({ numero: params.numero }),
+  head: ({ loaderData }) =>
+    pageHead(
+      loaderData ? `Pedido ${loaderData.numero} | Painel da Zupt` : "Pedido | Painel da Zupt",
+      "Um pedido visto pelo dono da Zupt.",
+      true,
+    ),
   component: AdminOrderPage,
 });
 

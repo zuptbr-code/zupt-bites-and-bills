@@ -6,6 +6,8 @@ Data: 21/12/2026. Versão conferida: a mais nova da `main` (`cefb268`, "Plano: p
 
 **Só análise.** O app não mudou e nenhum banco foi criado ou ligado. Nada deste documento é feito sem a aprovação do dono, uma etapa por vez.
 
+**Atualização (21/12/2026):** os acertos da seção 4 foram feitos na **Etapa 44** (seção 16.19 da fonte da verdade). O vermelho dos botões Apagar ficou como está, por decisão do dono, e a Brasa do Bairro dos exemplos passou a abrir todos os dias.
+
 ---
 
 ## 1. Resumo em 1 minuto

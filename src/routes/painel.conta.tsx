@@ -12,7 +12,7 @@ import { pageHead } from "@/lib/head";
 import type { Profile } from "@/lib/validation";
 
 export const Route = createFileRoute("/painel/conta")({
-  head: () => pageHead("Minha conta | Painel da loja", "A sua conta de loja do Zupt.", true),
+  head: () => pageHead("Minha conta de loja | Zupt", "A sua conta de loja do Zupt.", true),
   component: StoreAccountPage,
 });
 

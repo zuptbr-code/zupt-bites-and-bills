@@ -74,9 +74,12 @@ describe("horário da loja (seção 8)", () => {
   });
 
   it("Hoje: horas, fechado, ou nada sem horário salvo", () => {
-    const brasa = stores.find((store) => store.slug === "brasa-do-bairro")!.hours;
+    const brasa = stores.find((store) => store.slug === "brasa-do-bairro")!.hours!;
     expect(todayText(brasa, tuesday)).toBe("Hoje: 18:00 às 23:30");
-    expect(todayText(brasa, monday)).toBe("Hoje: fechado");
+    // Etapa 44: in the examples the Brasa opens every day, Monday too.
+    expect(todayText(brasa, monday)).toBe("Hoje: 18:00 às 23:30");
+    const mondayOff: WeekHours = [{ open: false, from: "", to: "" }, ...brasa.slice(1)];
+    expect(todayText(mondayOff, monday)).toBe("Hoje: fechado");
     expect(todayText(null, monday)).toBeNull();
   });
 

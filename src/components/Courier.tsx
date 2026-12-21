@@ -110,9 +110,6 @@ function NavLink({
     <Link
       to={to}
       {...(current ? { "aria-current": "page" as const } : {})}
-      aria-label={
-        count > 0 ? `${name}, ${count} ${count === 1 ? countName[0] : countName[1]}` : name
-      }
       className={`flex flex-col items-center gap-1 text-xs ${current ? "font-bold text-foreground" : "font-medium text-muted-foreground"}`}
     >
       <span
@@ -129,6 +126,9 @@ function NavLink({
         )}
       </span>
       {name}
+      {count > 0 && (
+        <span className="sr-only">{`(${count} ${count === 1 ? countName[0] : countName[1]})`}</span>
+      )}
     </Link>
   );
 }

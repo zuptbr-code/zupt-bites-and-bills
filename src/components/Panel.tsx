@@ -39,8 +39,9 @@ const panelTabs = [
 export const panelBarClass =
   "fixed bottom-0 left-1/2 z-20 w-full max-w-[480px] -translate-x-1/2 border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:static lg:max-w-none lg:translate-x-0 lg:pb-5";
 
-function waitingLabel(name: string, waiting: number) {
-  return `${name}, ${waiting === 1 ? "1 pedido novo" : `${waiting} pedidos novos`}`;
+/** Read out after the tab's name, which is the text on the screen (Etapa 44). */
+function waitingText(waiting: number) {
+  return `(${waiting === 1 ? "1 pedido novo" : `${waiting} pedidos novos`})`;
 }
 
 /** The bottom bar of the store panel on the phone (fonte da verdade, Tela 26). */
@@ -61,9 +62,6 @@ export function PanelNav({ slug, active }: { slug: string; active: PanelTab }) {
             to={to}
             params={{ slug }}
             {...(current ? { "aria-current": "page" as const } : {})}
-            {...(id === "pedidos" && waiting > 0
-              ? { "aria-label": waitingLabel(name, waiting) }
-              : {})}
             className={`flex min-w-0 flex-col items-center gap-1 text-xs ${current ? "font-bold text-foreground" : "font-medium text-muted-foreground"}`}
           >
             <span
@@ -73,6 +71,9 @@ export function PanelNav({ slug, active }: { slug: string; active: PanelTab }) {
               {id === "pedidos" && <CountBadge count={waiting} />}
             </span>
             {name}
+            {id === "pedidos" && waiting > 0 && (
+              <span className="sr-only">{waitingText(waiting)}</span>
+            )}
           </Link>
         );
       })}
@@ -125,13 +126,15 @@ function StoreMenu({ store, active }: { store?: Store; active?: PanelTab }) {
                     params={{ slug: store.slug }}
                     activeOptions={{ exact: true, includeSearch: false }}
                     {...(current ? { "aria-current": "page" as const } : {})}
-                    {...(id === "pedidos" && waiting > 0
-                      ? { "aria-label": waitingLabel(name, waiting) }
-                      : {})}
                     className={`flex h-12 items-center gap-3 rounded-2xl px-4 text-base ${current ? "bg-brand-soft font-bold" : "font-medium"}`}
                   >
                     <Icon className="size-[22px] shrink-0" strokeWidth={2} />
-                    <span className="flex-1">{name}</span>
+                    <span className="flex-1">
+                      {name}
+                      {id === "pedidos" && waiting > 0 && (
+                        <span className="sr-only">{waitingText(waiting)}</span>
+                      )}
+                    </span>
                     {id === "pedidos" && waiting > 0 && (
                       <span
                         aria-hidden

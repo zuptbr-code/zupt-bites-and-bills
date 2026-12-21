@@ -36,7 +36,14 @@ import { PREVIEW_FROM_ADMIN } from "@/lib/preview";
 import type { Store } from "@/lib/sample-data";
 
 export const Route = createFileRoute("/admin/lojas_/$loja")({
-  head: () => pageHead("Loja | Painel da Zupt", "A loja vista pelo dono da Zupt.", true),
+  // The store is looked up on the screen: stores made in this tab only exist there.
+  loader: ({ params }) => ({ name: getStore(params.loja)?.name }),
+  head: ({ loaderData }) =>
+    pageHead(
+      loaderData?.name ? `${loaderData.name} | Painel da Zupt` : "Loja | Painel da Zupt",
+      "A loja vista pelo dono da Zupt.",
+      true,
+    ),
   component: AdminStorePage,
 });
 

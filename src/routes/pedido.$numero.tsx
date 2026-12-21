@@ -292,13 +292,13 @@ function OrderPage() {
         <Link
           to="/pedido/$numero/resumo"
           params={{ numero }}
-          aria-label={`Ver os itens do pedido em ${storeName}`}
           className="mt-5 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3"
         >
           <span className="flex size-[54px] items-center justify-center rounded-[16px] bg-tint-pink text-brand">
             <Sandwich size={26} strokeWidth={1.5} />
           </span>
           <span className="min-w-0 leading-snug">
+            <span className="sr-only">Ver os itens do pedido em </span>
             <span className="block truncate text-[17px] font-bold">{storeName}</span>
             <span className="block truncate text-[15px] text-muted-foreground">
               {order.itemCount} {order.itemCount === 1 ? "item" : "itens"},{" "}

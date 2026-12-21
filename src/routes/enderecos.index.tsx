@@ -10,7 +10,12 @@ import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/enderecos/")({
   validateSearch: z.object({ de: z.string().optional() }),
-  head: () => pageHead("Onde entregar? | Zupt", "Escolha, adicione ou edite os seus endereços de entrega.", true),
+  head: () =>
+    pageHead(
+      "Onde entregar? | Zupt",
+      "Escolha, adicione ou edite os seus endereços de entrega.",
+      true,
+    ),
   component: AddressesPage,
 });
 
@@ -43,12 +48,12 @@ function AddressesPage() {
             Você ainda não tem endereço. Adicione um para receber o pedido.
           </p>
         )}
-        <ul role="radiogroup" aria-label="Endereços" className="mt-2 space-y-3.5">
+        <div role="radiogroup" aria-label="Endereços" className="mt-2 space-y-3.5">
           {addresses.map((item) => {
             const on = chosen?.id === item.id;
             const Icon = iconFor(item.label);
             return (
-              <li
+              <div
                 key={item.id}
                 className={`grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 rounded-[28px] border-2 bg-card p-[18px] ${on ? "border-primary" : "border-border"}`}
               >
@@ -80,10 +85,10 @@ function AddressesPage() {
                 >
                   <Pencil className="size-5" strokeWidth={2} />
                 </Link>
-              </li>
+              </div>
             );
           })}
-        </ul>
+        </div>
 
         <Link
           to="/enderecos/$id"

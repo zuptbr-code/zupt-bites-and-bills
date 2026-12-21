@@ -14,7 +14,7 @@ import { checkPassword, type Profile } from "@/lib/validation";
 export const Route = createFileRoute("/entregador/criar-conta")({
   head: () =>
     pageHead(
-      "Criar conta de entregador | Zupt",
+      "Criar conta | App do entregador",
       "Crie a sua conta de entregador e pegue as entregas das lojas onde você trabalha.",
       true,
     ),

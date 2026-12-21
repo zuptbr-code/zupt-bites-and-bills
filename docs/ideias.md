@@ -1,4 +1,4 @@
-# Ideias do dono (ainda sem análise)
+# Ideias do dono (analisadas: viraram a versão 5 do plano)
 
 Este arquivo guarda as ideias que o dono contou na conversa, para não se perderem.
 **Ainda não fazem parte do plano**: nada aqui entra no app antes de o dono pedir a análise,
