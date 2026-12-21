@@ -3,7 +3,7 @@ import { Lock, Mail, Phone, User } from "lucide-react";
 import { useState } from "react";
 
 import { useApp } from "@/components/AppProvider";
-import { AuthScreen, authLink, authMainButton } from "@/components/AuthScreen";
+import { AuthScreen, FormError, authLink, authMainButton } from "@/components/AuthScreen";
 import { TextField } from "@/components/Field";
 import { LegalLinks } from "@/components/LegalPage";
 import { ACCEPT_ERROR, storeAccountErrors } from "@/lib/account";
@@ -36,6 +36,8 @@ function StoreSignUpPage() {
   const [accepted, setAcceptedState] = useState(draft.accepted);
   const [password, setPassword] = useState("");
   const [tried, setTried] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
   const errors = tried ? storeAccountErrors(form, catalog) : {};
   const passwordError = tried ? (checkPassword(password) ?? undefined) : undefined;
   const acceptError = tried && !accepted ? ACCEPT_ERROR : undefined;
@@ -70,16 +72,25 @@ function StoreSignUpPage() {
         onSubmit={(event) => {
           event.preventDefault();
           setTried(true);
+          setFailed(null);
           if (
             Object.keys(storeAccountErrors(form, catalog)).length > 0 ||
             checkPassword(password) ||
-            !accepted
+            !accepted ||
+            busy
           ) {
             return;
           }
-          draft = { form: { name: "", phone: "", email: "" }, accepted: false };
-          storeSignUp(form);
-          void navigate({ to: "/painel" });
+          setBusy(true);
+          void storeSignUp(form, password).then((error) => {
+            setBusy(false);
+            if (error) {
+              setFailed(error);
+              return;
+            }
+            draft = { form: { name: "", phone: "", email: "" }, accepted: false };
+            void navigate({ to: "/painel" });
+          });
         }}
         className="space-y-5"
       >
@@ -149,8 +160,9 @@ function StoreSignUpPage() {
             </p>
           )}
         </div>
-        <button type="submit" className={authMainButton}>
-          Criar conta de loja
+        <FormError message={failed} />
+        <button type="submit" className={authMainButton} disabled={busy}>
+          {busy ? "Criando…" : "Criar conta de loja"}
         </button>
       </form>
     </AuthScreen>

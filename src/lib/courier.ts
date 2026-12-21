@@ -1018,3 +1018,15 @@ export function catalogWithSampleCourier(catalog: Catalog, courier: Courier, slu
   }
   return next;
 }
+
+/**
+ * Etapa 49: the conta de entregador that came from the banco enters on this device, in place
+ * of the one kept here with the same e-mail.
+ */
+export function enterCourierAccount(state: Couriers, account: CourierAccount): Couriers {
+  return {
+    ...state,
+    accounts: [...state.accounts.filter((one) => !sameEmail(one.email, account.email)), account],
+    session: account.email,
+  };
+}

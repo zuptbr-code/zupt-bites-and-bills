@@ -6,6 +6,7 @@ import { z } from "zod";
 import { useApp } from "@/components/AppProvider";
 import {
   AuthScreen,
+  FormError,
   PasswordInput,
   TestHint,
   authLink,
@@ -35,6 +36,8 @@ function StoreSignInPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [tried, setTried] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
   const emailError = tried ? (signInEmailError(email) ?? undefined) : undefined;
   const passwordError = tried ? (checkPassword(password) ?? undefined) : undefined;
 
@@ -64,9 +67,14 @@ function StoreSignInPage() {
         onSubmit={(event) => {
           event.preventDefault();
           setTried(true);
-          if (signInEmailError(email) || checkPassword(password)) return;
-          storeSignIn(email);
-          router.history.push(panelReturn(volta, "/painel"));
+          setFailed(null);
+          if (signInEmailError(email) || checkPassword(password) || busy) return;
+          setBusy(true);
+          void storeSignIn(email, password).then((error) => {
+            setBusy(false);
+            if (error) setFailed(error);
+            else router.history.push(panelReturn(volta, "/painel"));
+          });
         }}
         className="space-y-5"
       >
@@ -92,8 +100,9 @@ function StoreSignInPage() {
             </Link>
           </div>
         </div>
-        <button type="submit" className={authMainButton}>
-          Entrar
+        <FormError message={failed} />
+        <button type="submit" className={authMainButton} disabled={busy}>
+          {busy ? "Entrando…" : "Entrar"}
         </button>
       </form>
     </AuthScreen>

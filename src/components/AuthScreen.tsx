@@ -88,11 +88,24 @@ export function PasswordInput({
   );
 }
 
-/** "Para testar: …": the test account of the panel (seção 14.7, screens 46 and 49). */
+/**
+ * "Para testar: …": the example account of the area and the test password of the banco de
+ * teste (seção 14.7; Etapa 49, decisão G).
+ */
 export function TestHint({ email }: { email: string }) {
   return (
     <p className="mb-5 rounded-3xl bg-background p-[18px] text-[15px] leading-snug">
-      <span className="font-bold">Para testar:</span> {email} e qualquer senha com 6 letras ou mais.
+      <span className="font-bold">Para testar:</span> {email} e a senha 123456.
+    </p>
+  );
+}
+
+/** Etapa 49: why the banco did not let the person in (wrong password, no internet…). */
+export function FormError({ message }: { message: string | null }) {
+  if (!message) return null;
+  return (
+    <p role="alert" className="text-base font-semibold text-secondary-foreground">
+      {message}
     </p>
   );
 }

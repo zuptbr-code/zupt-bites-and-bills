@@ -74,7 +74,6 @@ function ProfilePage() {
     addresses,
     payment,
     unread,
-    resetDemo,
     profile,
     signedIn,
     signOut,
@@ -86,7 +85,6 @@ function ProfilePage() {
   } = useApp();
   const { installed, install } = useInstallApp();
   const navigate = useNavigate();
-  const [askReset, setAskReset] = useState(false);
   // Only the favorites the customer can see now (seção 8, Etapa 12).
   const shown = favorites.filter((slug) => {
     const store = getStore(slug, catalog);
@@ -256,33 +254,7 @@ function ProfilePage() {
           <LogOut className="size-5" strokeWidth={2} />
           Sair da conta
         </button>
-
-        <button
-          type="button"
-          onClick={() => setAskReset(true)}
-          className="flex h-12 w-fit items-center gap-3 text-base font-semibold text-muted-foreground"
-        >
-          <RotateCcw className="size-5" strokeWidth={2} />
-          Recomeçar com os dados de exemplo
-        </button>
       </main>
-
-      <AlertDialog open={askReset} onOpenChange={setAskReset}>
-        <AlertDialogContent className={appDialogClass}>
-          <AlertDialogHeader className="space-y-2 text-left">
-            <AlertDialogTitle className="text-[22px] font-bold">Recomeçar?</AlertDialogTitle>
-            <AlertDialogDescription className="text-base text-muted-foreground">
-              Sacola, pedidos, avisos, endereços, conta e favoritos voltam a ser os de exemplo.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
-            <AlertDialogAction className={appMainButtonClass} onClick={resetDemo}>
-              Recomeçar
-            </AlertDialogAction>
-            <AlertDialogCancel className={appQuietButtonClass}>Voltar</AlertDialogCancel>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
 
       <BottomNav active="perfil" />
     </div>

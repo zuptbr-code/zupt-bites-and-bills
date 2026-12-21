@@ -25,8 +25,29 @@ export function supabaseFor(area: SupabaseArea): SupabaseClient {
   const existing = clients.get(area);
   if (existing) return existing;
   const client = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-    auth: { storageKey: `zupt:sessao:${area}`, persistSession: true, autoRefreshToken: true },
+    auth: {
+      storageKey: `zupt:sessao:${area}`,
+      persistSession: true,
+      autoRefreshToken: true,
+      // Só a tela "Esqueci a senha" lê o link do e-mail (recoveryClient).
+      detectSessionInUrl: false,
+    },
   });
   clients.set(area, client);
   return client;
+}
+
+/**
+ * "Esqueci a senha" (Etapa 49): o link do e-mail abre a tela com uma entrada só para trocar a
+ * senha. Ela não fica guardada e não mexe na entrada de nenhuma área.
+ */
+export function recoveryClient(): SupabaseClient {
+  return createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    auth: {
+      storageKey: "zupt:sessao:senha",
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: true,
+    },
+  });
 }

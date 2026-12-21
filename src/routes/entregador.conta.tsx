@@ -42,6 +42,7 @@ import {
   toReceiveByStore,
   type CourierAccount,
 } from "@/lib/courier";
+import { NO_CONNECTION } from "@/lib/auth";
 import { pageHead } from "@/lib/head";
 import type { Profile } from "@/lib/validation";
 
@@ -296,7 +297,11 @@ function AccountForm({ start }: { start: CourierAccount }) {
               type="button"
               onClick={() => {
                 setDeleting(false);
-                void navigate({ to: "/entregador/entrar" }).then(deleteCourierAccount);
+                // Etapa 49: the conta de entregador is erased in the banco do Zupt.
+                void deleteCourierAccount().then((ok) => {
+                  if (ok) void navigate({ to: "/entregador/entrar" });
+                  else notify("Não deu para excluir a conta", NO_CONNECTION);
+                });
               }}
               className="h-12 rounded-full bg-destructive text-base font-bold text-destructive-foreground"
             >

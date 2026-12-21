@@ -36,6 +36,7 @@ import {
   dueDays,
   type OwnerSettings,
 } from "@/lib/finance";
+import { NO_CONNECTION } from "@/lib/auth";
 import { pageHead } from "@/lib/head";
 import { sampleOwnerSettings } from "@/lib/sample-data";
 
@@ -134,7 +135,7 @@ function AdminSettings() {
             className="flex h-12 w-fit items-center gap-3 text-base font-semibold text-muted-foreground"
           >
             <RotateCcw className="size-5" strokeWidth={2} />
-            Recomeçar com os dados de exemplo
+            Recarregar dados de teste
           </button>
         </PanelCard>
       </main>
@@ -142,22 +143,31 @@ function AdminSettings() {
       <AlertDialog open={askReset} onOpenChange={setAskReset}>
         <AlertDialogContent className={appDialogClass}>
           <AlertDialogHeader className="space-y-2 text-left">
-            <AlertDialogTitle className="text-[22px] font-bold">Recomeçar?</AlertDialogTitle>
+            <AlertDialogTitle className="text-[22px] font-bold">
+              Recarregar os dados de teste?
+            </AlertDialogTitle>
             <AlertDialogDescription className="text-base text-muted-foreground">
-              O app do cliente, o Painel da loja e o Painel da Zupt voltam a ser os de exemplo. Você
-              continua no Painel da Zupt.
+              As contas de exemplo voltam ao começo no banco de teste, com a senha 123456, e o app
+              deste aparelho volta aos dados de exemplo. O app do cliente, o Painel da loja e o app
+              do entregador deste aparelho saem da conta. Você continua no Painel da Zupt.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
             <AlertDialogAction
               className={appMainButtonClass}
               onClick={() => {
-                ownerResetDemo();
-                setForm(sampleOwnerSettings);
-                setTried(false);
+                void ownerResetDemo().then((ok) => {
+                  if (!ok) {
+                    notify("Não deu para recarregar", NO_CONNECTION);
+                    return;
+                  }
+                  setForm(sampleOwnerSettings);
+                  setTried(false);
+                  notify("Dados de teste recarregados", "Tudo voltou ao começo.");
+                });
               }}
             >
-              Recomeçar
+              Recarregar
             </AlertDialogAction>
             <AlertDialogCancel className={appQuietButtonClass}>Voltar</AlertDialogCancel>
           </AlertDialogFooter>

@@ -1,0 +1,386 @@
+// Etapa 49 (B1, plano do banco): as contas de verdade no banco do Zupt.
+// Cada área (cliente, loja, entregador, dono) entra com a sua própria sessão (F14). As telas
+// continuam lendo o mesmo estado do app; aqui ficam a ida e a volta com o banco.
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+import { NOT_OWNER, STORE_EMAIL_TAKEN_SIGN_UP } from "./account";
+import type { Address } from "./sample-data";
+import { recoveryClient, supabaseFor, type SupabaseArea } from "./supabase";
+import { cleanProfile, type Profile } from "./validation";
+
+export const WRONG_LOGIN = "E-mail ou senha errados.";
+export const NO_CONNECTION =
+  "Não deu para falar com o Zupt agora. Confira a internet e tente de novo.";
+export const SAVE_FAILED = "Não deu para salvar no Zupt. Confira a internet e tente de novo.";
+export const ACCOUNT_EXISTS = STORE_EMAIL_TAKEN_SIGN_UP;
+export const TOO_MANY = "Muitas tentativas seguidas. Espere um pouco e tente de novo.";
+
+/** "Entrar com Google" fica escondido até a chave do Google ficar pronta (decisão H). */
+export const GOOGLE_READY = false;
+
+/** A conta com os dados que estão no banco. */
+export type AccountData = {
+  userId: string;
+  profile: Profile;
+  roles: string[];
+  addresses: Address[];
+  whatsapp: boolean;
+  courier: { name: string; phone: string; available: boolean; screenOn: boolean } | null;
+};
+
+type ProfileRow = { name: string | null; phone: string | null; email: string | null };
+type AddressRow = {
+  id: string;
+  label: string | null;
+  street: string | null;
+  number: string | null;
+  complement: string | null;
+  district: string | null;
+  city: string | null;
+  reference: string | null;
+  position: number | null;
+};
+
+/** The profile of the banco, never with a missing field. */
+export function profileOfRow(row: ProfileRow | null, email: string): Profile {
+  return {
+    name: row?.name ?? "",
+    phone: row?.phone ?? "",
+    email: (row?.email || email).trim().toLowerCase(),
+  };
+}
+
+/** The addresses in the order the person put them. */
+export function addressesOfRows(rows: AddressRow[]): Address[] {
+  return [...rows]
+    .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
+    .map((row) => ({
+      id: row.id,
+      label: row.label ?? "",
+      street: row.street ?? "",
+      number: row.number ?? "",
+      complement: row.complement ?? "",
+      district: row.district ?? "",
+      city: row.city ?? "",
+      reference: row.reference ?? "",
+    }));
+}
+
+/** The rows of the addresses, with their place in the list. */
+export function addressRows(userId: string, addresses: Address[]) {
+  return addresses.map((address, position) => ({
+    user_id: userId,
+    id: address.id,
+    label: address.label,
+    street: address.street,
+    number: address.number,
+    complement: address.complement,
+    district: address.district,
+    city: address.city,
+    reference: address.reference,
+    position,
+    updated_at: new Date().toISOString(),
+  }));
+}
+
+/** What to show for a failed sign-in or sign-up, in the app's words. */
+export function authMessage(
+  error: {
+    message?: string | undefined;
+    code?: string | undefined;
+    status?: number | undefined;
+  } | null,
+) {
+  if (!error) return null;
+  const code = error.code ?? "";
+  const text = (error.message ?? "").toLowerCase();
+  if (code === "invalid_credentials" || text.includes("invalid login")) return WRONG_LOGIN;
+  if (code === "user_already_exists" || text.includes("already registered")) return ACCOUNT_EXISTS;
+  if (
+    code === "over_request_rate_limit" ||
+    code === "over_email_send_rate_limit" ||
+    error.status === 429
+  ) {
+    return TOO_MANY;
+  }
+  return NO_CONNECTION;
+}
+
+function client(area: SupabaseArea): SupabaseClient {
+  return supabaseFor(area);
+}
+
+/** Reads the account of the area's session, or null when nobody entered there. */
+export async function loadAccount(area: SupabaseArea): Promise<AccountData | null> {
+  const db = client(area);
+  const { data } = await db.auth.getSession();
+  const user = data.session?.user;
+  if (!user) return null;
+  const [profile, roles, addresses, consent, courier] = await Promise.all([
+    db.from("profiles").select("name, phone, email").eq("id", user.id).maybeSingle(),
+    db.from("user_roles").select("role").eq("user_id", user.id),
+    db
+      .from("addresses")
+      .select("id, label, street, number, complement, district, city, reference, position")
+      .eq("user_id", user.id),
+    db
+      .from("consents")
+      .select("accepted")
+      .eq("user_id", user.id)
+      .eq("kind", "whatsapp")
+      .maybeSingle(),
+    db
+      .from("courier_profiles")
+      .select("name, phone, available, screen_on")
+      .eq("user_id", user.id)
+      .maybeSingle(),
+  ]);
+  if (profile.error || roles.error || addresses.error || consent.error || courier.error) {
+    throw new Error(NO_CONNECTION);
+  }
+  const c = courier.data as {
+    name: string;
+    phone: string;
+    available: boolean;
+    screen_on: boolean;
+  } | null;
+  return {
+    userId: user.id,
+    profile: profileOfRow(profile.data as ProfileRow | null, user.email ?? ""),
+    roles: (roles.data ?? []).map((row: { role: string }) => row.role),
+    addresses: addressesOfRows((addresses.data ?? []) as AddressRow[]),
+    whatsapp: (consent.data as { accepted: boolean } | null)?.accepted === true,
+    courier: c
+      ? { name: c.name, phone: c.phone, available: c.available, screenOn: c.screen_on }
+      : null,
+  };
+}
+
+export type AuthResult = { error: string } | { account: AccountData };
+
+async function enter(area: SupabaseArea, email: string, password: string) {
+  const { error } = await client(area).auth.signInWithPassword({
+    email: email.trim().toLowerCase(),
+    password,
+  });
+  return authMessage(error);
+}
+
+async function load(area: SupabaseArea): Promise<AuthResult> {
+  try {
+    const account = await loadAccount(area);
+    return account ? { account } : { error: NO_CONNECTION };
+  } catch {
+    return { error: NO_CONNECTION };
+  }
+}
+
+/** Entrar (cliente ou loja): a conta entra e ganha o papel da área, se ainda não tinha. */
+export async function signInArea(
+  area: "cliente" | "loja",
+  email: string,
+  password: string,
+): Promise<AuthResult> {
+  const error = await enter(area, email, password);
+  if (error) return { error };
+  const role = await client(area).rpc("add_my_role", { area });
+  if (role.error) {
+    await signOutArea(area);
+    return { error: NO_CONNECTION };
+  }
+  return load(area);
+}
+
+/** Entrar (dono): só a conta com o papel de dono. */
+export async function signInOwner(email: string, password: string): Promise<AuthResult> {
+  const error = await enter("dono", email, password);
+  if (error) return { error };
+  const result = await load("dono");
+  if ("account" in result && !result.account.roles.includes("dono")) {
+    await signOutArea("dono");
+    return { error: NOT_OWNER };
+  }
+  return result;
+}
+
+/** Entrar (entregador): só a conta com o cadastro de entregador. */
+export async function signInCourier(
+  email: string,
+  password: string,
+  noCourierAccount: string,
+): Promise<AuthResult> {
+  const error = await enter("entregador", email, password);
+  if (error) return { error };
+  const result = await load("entregador");
+  if ("account" in result && !result.account.courier) {
+    await signOutArea("entregador");
+    return { error: noCourierAccount };
+  }
+  return result;
+}
+
+/**
+ * Criar conta (cliente, loja ou entregador). Um e-mail que já tem conta entra com a senha
+ * dela e ganha a área nova (uma conta por pessoa, decisão C); com outra senha, pede Entrar.
+ */
+export async function signUpArea(
+  area: "cliente" | "loja" | "entregador",
+  form: Profile,
+  password: string,
+  messages: { phoneTaken: string },
+): Promise<AuthResult> {
+  const profile = cleanProfile(form);
+  const email = form.email.trim().toLowerCase();
+  const db = client(area);
+  if (area === "entregador") {
+    const taken = await db.rpc("courier_phone_taken", { p_phone: profile.phone });
+    if (taken.error) return { error: NO_CONNECTION };
+    if (taken.data === true) return { error: messages.phoneTaken };
+  }
+  const { data, error } = await db.auth.signUp({
+    email,
+    password,
+    options: { data: { area, name: profile.name, phone: profile.phone } },
+  });
+  const message = authMessage(error);
+  if (message && message !== ACCOUNT_EXISTS) return { error: message };
+  if (message === ACCOUNT_EXISTS || !data.session) {
+    // The e-mail already has an account: it enters with its own password.
+    const wrong = await enter(area, email, password);
+    if (wrong) return { error: wrong === WRONG_LOGIN ? ACCOUNT_EXISTS : wrong };
+    const added =
+      area === "entregador"
+        ? await db.rpc("become_courier", { p_name: profile.name, p_phone: profile.phone })
+        : await db.rpc("add_my_role", { area });
+    if (added.error) {
+      await signOutArea(area);
+      return { error: NO_CONNECTION };
+    }
+  }
+  return load(area);
+}
+
+/** Sair só desta área: as outras continuam como estão (F14). */
+export async function signOutArea(area: SupabaseArea) {
+  try {
+    await client(area).auth.signOut({ scope: "local" });
+  } catch {
+    // Sem internet: a entrada guardada some do aparelho mesmo assim.
+  }
+}
+
+async function userId(area: SupabaseArea) {
+  const { data } = await client(area).auth.getSession();
+  return data.session?.user.id ?? null;
+}
+
+/** Saves name, phone and e-mail. A new e-mail also changes the e-mail used to enter. */
+export async function saveProfileDb(area: SupabaseArea, next: Profile) {
+  const db = client(area);
+  const id = await userId(area);
+  if (!id) return false;
+  const profile = cleanProfile(next);
+  const email = next.email.trim().toLowerCase();
+  const { data } = await db.auth.getUser();
+  if (data.user && data.user.email !== email) {
+    const changed = await db.auth.updateUser({ email });
+    if (changed.error) return false;
+  }
+  const saved = await db
+    .from("profiles")
+    .update({
+      name: profile.name,
+      phone: profile.phone,
+      email,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", id);
+  return !saved.error;
+}
+
+/** Saves the whole list of addresses of the customer. */
+export async function saveAddressesDb(addresses: Address[]) {
+  const db = client("cliente");
+  const id = await userId("cliente");
+  if (!id) return false;
+  const keep = addresses.map((address) => address.id);
+  const removed = await db
+    .from("addresses")
+    .delete()
+    .eq("user_id", id)
+    .not("id", "in", `(${keep.map((one) => `"${one.replaceAll('"', "")}"`).join(",")})`);
+  if (removed.error) return false;
+  if (addresses.length === 0) return true;
+  const saved = await db.from("addresses").upsert(addressRows(id, addresses));
+  return !saved.error;
+}
+
+/** O aceite dos avisos pelo WhatsApp, com a data. */
+export async function saveWhatsappDb(accepted: boolean) {
+  const id = await userId("cliente");
+  if (!id) return false;
+  const saved = await client("cliente")
+    .from("consents")
+    .upsert({ user_id: id, kind: "whatsapp", accepted, decided_at: new Date().toISOString() });
+  return !saved.error;
+}
+
+/** O cadastro do entregador: nome, celular, Disponível e tela acesa. */
+export async function saveCourierDb(courier: {
+  name: string;
+  phone: string;
+  available: boolean;
+  screenOn: boolean;
+}) {
+  const id = await userId("entregador");
+  if (!id) return false;
+  const saved = await client("entregador")
+    .from("courier_profiles")
+    .update({
+      name: courier.name,
+      phone: courier.phone,
+      available: courier.available,
+      screen_on: courier.screenOn,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("user_id", id);
+  return !saved.error;
+}
+
+/** "Excluir minha conta": apaga os dados daquela área; sem área nenhuma, a conta some. */
+export async function deleteAccountDb(area: "cliente" | "entregador") {
+  const deleted = await client(area).rpc("delete_my_account", { area });
+  if (deleted.error) return false;
+  await signOutArea(area);
+  return true;
+}
+
+/** "Recarregar dados de teste" (Painel da Zupt): só o dono, só no banco de teste. */
+export async function reloadTestDataDb() {
+  const reloaded = await client("dono").rpc("reload_test_data");
+  return !reloaded.error;
+}
+
+/** "Esqueci a senha": manda o e-mail com o link para criar outra senha. */
+export async function sendPasswordReset(email: string, back: string) {
+  const { error } = await client("cliente").auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+    redirectTo: back,
+  });
+  return error ? authMessage(error) : null;
+}
+
+/** Whether the address is the link of the e-mail of "Esqueci a senha". */
+export function isPasswordLink(hash: string) {
+  return new URLSearchParams(hash.replace(/^#/, "")).get("type") === "recovery";
+}
+
+/** Saves the new password with the link of the e-mail. */
+export async function saveNewPassword(password: string) {
+  const db = recoveryClient();
+  const { data } = await db.auth.getSession();
+  if (!data.session) return "O link do e-mail venceu. Peça outro em Esqueci a senha.";
+  const { error } = await db.auth.updateUser({ password });
+  if (error) return authMessage(error);
+  await db.auth.signOut({ scope: "local" });
+  return null;
+}

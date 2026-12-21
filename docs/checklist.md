@@ -821,7 +821,7 @@ Antes, ler a seção 16.21 da fonte da verdade (versão 6.15). O dono pediu ("Po
 
 ## Versão 7 — Banco de dados (plano; aguardando o "pode seguir")
 
-Antes, ler a seção 17 da fonte da verdade (versão 7.3) e o [plano do banco](plano-banco.md), que diz, para cada etapa, o que o dono faz, o que o Claude faz, como testar e quando está pronta. Regra do dono: primeiro o banco todo funcional, testado só pelo dono com dados de teste; a segurança é a última fase.
+Antes, ler a seção 17 da fonte da verdade (versão 7.4) e o [plano do banco](plano-banco.md), que diz, para cada etapa, o que o dono faz, o que o Claude faz, como testar e quando está pronta. Regra do dono: primeiro o banco todo funcional, testado só pelo dono com dados de teste; a segurança é a última fase.
 
 - [x] Etapa 47 — Plano do banco, etapa por etapa (só documentos)
 - [x] Etapa 48 — B0: ligar o Supabase do Zupt ao app (sem o Lovable)
@@ -831,7 +831,19 @@ Antes, ler a seção 17 da fonte da verdade (versão 7.3) e o [plano do banco](p
     - [x] ambiente de trabalho do Claude só do Zupt ("zupt-bites-and-bills"), liberando só `api.supabase.com` e `ajgludnzgjplxvoaltom.supabase.co`;
     - [x] o dono criou uma chave que abre só o projeto "zupt-teste" e salvou nos segredos desse ambiente (nunca no chat nem no GitHub);
     - [x] o Claude conferiu o banco (vazio, PostgreSQL 17, a entrada respondendo) e ligou o app a ele (`src/lib/supabase.ts`, só com a chave pública, um cliente por área), criou `supabase/migrations` e atualizou o `CLAUDE.md`; nenhuma tela mudou; 419 testes passando.
-- [ ] Etapa 49 — B1: contas e entrar de verdade
+- [x] Etapa 49 — B1: contas e entrar de verdade
+  - feita em 21/12/2026, na branch `etapa-49` (fonte da verdade 17.8):
+    - [x] tabelas no banco de teste: perfil, papéis, endereços, cadastro do entregador, aceite do WhatsApp com a data, trava `banco_de_teste` e as contas de exemplo (senha 123456);
+    - [x] Entrar de verdade nas quatro áreas, cada uma com a sua entrada (F14); criar conta nas três áreas; a conta entra em qualquer aparelho;
+    - [x] perfil, endereços, cadastro do entregador e aceite do WhatsApp gravados no banco;
+    - [x] "Esqueci a senha" manda o e-mail e o link abre "Crie uma senha nova";
+    - [x] "Para testar" mostra a senha 123456; "Entrar com Google" escondido;
+    - [x] "Recomeçar" saiu do Perfil; "Recarregar dados de teste" no Painel da Zupt (F8);
+    - [x] "Excluir minha conta" apaga a conta no banco;
+    - [x] 428 testes e build passando; conferido no navegador com dois aparelhos separados.
+
+**Como testar:** no celular, crie uma conta no app; no computador, entre com o mesmo e-mail e senha e veja o mesmo nome e os mesmos endereços. No Painel da loja, entre com loja@exemplo.com e a senha 123456; saia do Painel e veja que o app continua com a sua conta. Teste "Esqueci a senha" com o seu e-mail (o que você usa no Supabase).
+
 - [ ] Etapa 50 — B2: lojas e cardápio
 - [ ] Etapa 51 — B3: pedidos ao vivo
 - [ ] Etapa 52 — B4: entregadores

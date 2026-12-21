@@ -6,14 +6,14 @@ import { z } from "zod";
 import { useApp } from "@/components/AppProvider";
 import {
   AuthScreen,
+  FormError,
   PasswordInput,
   TestHint,
   authLink,
   authMainButton,
 } from "@/components/AuthScreen";
 import { TextField } from "@/components/Field";
-import { panelReturn } from "@/lib/account";
-import { courierSignInError } from "@/lib/courier";
+import { panelReturn, signInEmailError } from "@/lib/account";
 import { pageHead } from "@/lib/head";
 import { COURIER_ACCOUNT_EMAIL } from "@/lib/sample-data";
 import { checkPassword } from "@/lib/validation";
@@ -32,11 +32,14 @@ export const Route = createFileRoute("/entregador/entrar")({
 function CourierSignInPage() {
   const { volta } = Route.useSearch();
   const router = useRouter();
-  const { courierApp, courierSignIn } = useApp();
+  const { courierSignIn } = useApp();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [tried, setTried] = useState(false);
-  const emailError = tried ? (courierSignInError(courierApp, email) ?? undefined) : undefined;
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
+  // Etapa 49: whether the e-mail has a conta de entregador is said by the banco.
+  const emailError = tried ? (signInEmailError(email) ?? undefined) : undefined;
   const passwordError = tried ? (checkPassword(password) ?? undefined) : undefined;
 
   return (
@@ -65,9 +68,14 @@ function CourierSignInPage() {
         onSubmit={(event) => {
           event.preventDefault();
           setTried(true);
-          if (courierSignInError(courierApp, email) || checkPassword(password)) return;
-          courierSignIn(email);
-          router.history.push(panelReturn(volta, "/entregador"));
+          setFailed(null);
+          if (signInEmailError(email) || checkPassword(password) || busy) return;
+          setBusy(true);
+          void courierSignIn(email, password).then((error) => {
+            setBusy(false);
+            if (error) setFailed(error);
+            else router.history.push(panelReturn(volta, "/entregador"));
+          });
         }}
         className="space-y-5"
       >
@@ -93,8 +101,9 @@ function CourierSignInPage() {
             </Link>
           </div>
         </div>
-        <button type="submit" className={authMainButton}>
-          Entrar
+        <FormError message={failed} />
+        <button type="submit" className={authMainButton} disabled={busy}>
+          {busy ? "Entrando…" : "Entrar"}
         </button>
       </form>
     </AuthScreen>

@@ -221,7 +221,7 @@ Também continuam existindo as telas de "página não encontrada" e "algo deu er
 
 **F7 — Conversar e ligar.** No acompanhamento: Mensagem (conversa com a loja) e Ligar (mostra o celular do entregador e liga). No painel: as mesmas mensagens e Ligar para o cliente. A partir da Etapa 9, cada lado vê quantas mensagens novas chegaram, e a loja vê "Nova mensagem" no cartão do pedido.
 
-**F8 — Recomeçar.** Perfil → Recomeçar com os dados de exemplo → tudo volta ao começo.
+**F8 — Recomeçar.** Perfil → Recomeçar com os dados de exemplo → tudo volta ao começo. **A partir da Etapa 49 (17.8):** sai do Perfil do cliente; no Painel da Zupt → Configurações → **Recarregar dados de teste** (só o dono, só no banco de teste).
 
 **F9 — Montar a página da loja (Etapas 10 e 11).** Painel → loja → Dados da loja → Perfil da loja (logo, capa, nome, sobre) → Endereço e contato → Horário → Ver minha loja (prévia) → Compartilhar o link no WhatsApp ou onde quiser.
 
@@ -1086,6 +1086,7 @@ Qualquer ideia que surgir durante as etapas é anotada aqui e só vira trabalho 
 | 7.1    | 21/12/2026 | Seção 17 e [docs/plano-banco.md](plano-banco.md) etapa por etapa: o que o dono, o Lovable e o Claude fazem em cada etapa, como testar e quando está pronta; Etapas 55 a 59 para a segurança (S1 a S5); Lovable Cloud não é ligado; limite do Supabase grátis (os projetos do Vanzeiro contam); confirmação do e-mail desligada no banco de teste até a Etapa 57; "Recarregar dados de teste" no lugar do "Recomeçar"; o fechamento do mês continua calculado, sem tarefa agendada; o banco só ganha tabelas até a Etapa 54 | Dono ("Faça um plano por etapas para a gente colocar o banco de dados e fazer tudo ficar funcional no banco de forma rápida e segura", 21/12/2026) |
 | 7.2    | 21/12/2026 | Seção 17 e [docs/plano-banco.md](plano-banco.md): o Lovable fica fora do banco (não liga o banco, não cria tabelas, o Lovable Cloud não é usado; só publica o app); o Claude cria as tabelas direto no Supabase do Zupt, registrando cada mudança no GitHub; o que precisa da chave secreta roda dentro do Supabase                                                                                                                                                                                                        | Dono ("tem que ser o Supabase mesmo, Supabase, sem ser Lovable", 21/12/2026)                                                                       |
 | 7.3    | 21/12/2026 | Etapa 48, na seção 17.7: o Supabase do Zupt criado (projeto "zupt-teste", organização "zupt", São Paulo, conta só do Zupt) e ligado ao app sem o Lovable; regras do repositório atualizadas; nenhuma tela muda                                                                                                                                                                                                                                                                                                             | Dono ("Pode seguir com a Etapa 48", 21/12/2026)                                                                                                    |
+| 7.4    | 21/12/2026 | Etapa 49, na seção 17.8: contas de verdade no banco de teste; a senha é conferida nas quatro áreas, em qualquer aparelho; perfil, endereços, cadastro do entregador e aceite do WhatsApp no banco; "Esqueci a senha" manda o e-mail; "Entrar com Google" escondido; "Recomeçar" sai do Perfil e vira "Recarregar dados de teste" no Painel da Zupt (F8)                                                                                                                                                                    | Dono ("Pode seguir com a Etapa 49", 21/12/2026)                                                                                                    |
 
 ---
 
@@ -2607,6 +2608,22 @@ Depois da Etapa 59: loja piloto, n8n e WhatsApp (se o dono confirmar), pagamento
 - **As mudanças do banco** ficam em `supabase/migrations` (por enquanto, só a explicação; nenhuma tabela ainda).
 - **O acesso do Claude:** um ambiente de trabalho só do Zupt, com uma chave que abre só o projeto "zupt-teste", guardada nos segredos do ambiente (nunca no chat nem no GitHub).
 - **As regras do repositório** (`CLAUDE.md`) foram atualizadas: banco Supabase do Zupt, só de teste até a segurança; o Claude muda o banco, não o Lovable.
+
+### 17.8 Etapa 49 feita (21/12/2026)
+
+- **Contas de verdade:** e-mail e senha conferidos pelo banco no Entrar do app, do Painel da loja, do app do entregador e do Painel da Zupt. A conta criada num aparelho entra em qualquer outro.
+- **Uma conta por pessoa, com papéis** (cliente, loja, entregador, dono). Cada área continua com o seu Entrar e o seu Sair (F14): sair do Painel da loja não sai do app. O papel de dono só existe na conta de exemplo do dono; ninguém vira dono criando conta.
+- **No banco:** perfil (nome, celular, e-mail), endereços do cliente, cadastro do entregador (nome, celular, disponível, tela acesa; um celular por entregador) e o aceite dos avisos pelo WhatsApp com a data. O app não pede veículo hoje, então o veículo não entrou.
+- **Criar conta com um e-mail que já existe:** se a senha for a mesma, a pessoa ganha o papel da área (por exemplo, a cliente vira também loja); se não for, aparece "Já existe uma conta com este e-mail. Entre com a sua senha."
+- **"Esqueci a senha":** manda o e-mail de verdade; o link abre "Crie uma senha nova". No banco de teste, o e-mail só chega para quem é da equipe do Supabase (o dono) e no máximo 2 por hora.
+- **"Para testar":** mostra a conta de exemplo e a senha 123456 (marina@, loja@, entregador@ e dono@exemplo.com).
+- **"Entrar com Google":** escondido até a chave do Google ficar pronta.
+- **"Recomeçar" saiu do Perfil do cliente** e virou, no Painel da Zupt → Configurações, **"Recarregar dados de teste"**: volta as contas de exemplo ao começo e limpa o aparelho. Uma trava no banco (`banco_de_teste`) impede de funcionar fora do banco de teste.
+- **"Excluir minha conta"** (cliente e entregador) apaga a conta e os dados da pessoa no banco.
+- **Não se entra mais sozinho como a Marina:** quem abre o app pela primeira vez está fora da conta.
+- **Configuração do Supabase feita pelo Claude** (o dono não precisou mexer): confirmação de e-mail desligada (decisão I), endereço do app e do teste no computador liberados, senha com no mínimo 6 letras ou números.
+- **No banco:** a mudança está em `supabase/migrations/20261221220000_contas.sql` e as contas de exemplo em `supabase/dados-de-teste.sql` (gerado por `scripts/dados-de-teste.ts` a partir de `src/lib/test-seed.ts`). Os avisos do Supabase sobre travas ficam para a Etapa 55 (17.1).
+- **Continua no aparelho até a sua etapa:** lojas e cardápio (Etapa 50), pedidos (Etapa 51; por isso os pedidos de exemplo e "Meus pedidos" ainda são do aparelho, e um pedido de exemplo a caminho pode impedir "Excluir minha conta" naquele aparelho), entregadores ligados às lojas e ganhos (Etapa 52).
 
 ### 17.6 Como cada etapa anda
 

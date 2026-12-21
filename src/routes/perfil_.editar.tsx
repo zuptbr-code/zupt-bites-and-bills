@@ -15,6 +15,7 @@ import {
 import { TextField } from "@/components/Field";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { SignInPrompt } from "@/components/SignInPrompt";
+import { NO_CONNECTION } from "@/lib/auth";
 import { pageHead } from "@/lib/head";
 import { DELETE_BLOCKED, OWNER_EMAIL_TAKEN, canDeleteAccount } from "@/lib/account";
 import { isOwnerEmail } from "@/lib/admin";
@@ -130,7 +131,7 @@ function ProfileForm({ start }: { start: Profile }) {
  * (Etapa 16). With an order on its way it does not delete; otherwise it asks first.
  */
 function DeleteAccount() {
-  const { orders, deleteAccount } = useApp();
+  const { orders, deleteAccount, notify } = useApp();
   const navigate = useNavigate();
   const [blocked, setBlocked] = useState(false);
   const [asking, setAsking] = useState(false);
@@ -169,11 +170,16 @@ function DeleteAccount() {
             <button
               type="button"
               onClick={() => {
-                if (!deleteAccount()) {
+                if (!canDeleteAccount(orders)) {
                   setAsking(false);
                   return setBlocked(true);
                 }
-                void navigate({ to: "/entrar", search: { conta: "excluida" } });
+                // Etapa 49: the account is erased in the banco do Zupt.
+                void deleteAccount().then((ok) => {
+                  setAsking(false);
+                  if (ok) void navigate({ to: "/entrar", search: { conta: "excluida" } });
+                  else notify("Não deu para excluir a conta", NO_CONNECTION);
+                });
               }}
               className="h-12 rounded-full bg-destructive text-base font-bold text-destructive-foreground"
             >

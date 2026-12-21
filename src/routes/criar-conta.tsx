@@ -3,7 +3,7 @@ import { Lock, Mail, Phone, User } from "lucide-react";
 import { useState } from "react";
 
 import { useApp } from "@/components/AppProvider";
-import { AuthScreen, authLink, authMainButton } from "@/components/AuthScreen";
+import { AuthScreen, FormError, authLink, authMainButton } from "@/components/AuthScreen";
 import { TextField } from "@/components/Field";
 import { LegalLinks } from "@/components/LegalPage";
 import { pageHead } from "@/lib/head";
@@ -40,6 +40,8 @@ function SignUpPage() {
   const [accepted, setAcceptedState] = useState(draft.accepted);
   const [password, setPassword] = useState("");
   const [tried, setTried] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
   const errors = tried ? signUpErrors(form) : {};
   const passwordError = tried ? (checkPassword(password) ?? undefined) : undefined;
   const acceptError = tried && !accepted ? ACCEPT_ERROR : undefined;
@@ -74,12 +76,25 @@ function SignUpPage() {
         onSubmit={(event) => {
           event.preventDefault();
           setTried(true);
-          if (Object.keys(signUpErrors(form)).length > 0 || checkPassword(password) || !accepted) {
+          setFailed(null);
+          if (
+            Object.keys(signUpErrors(form)).length > 0 ||
+            checkPassword(password) ||
+            !accepted ||
+            busy
+          ) {
             return;
           }
-          draft = { form: { name: "", phone: "", email: "" }, accepted: false };
-          signUp(form);
-          void navigate({ to: "/" });
+          setBusy(true);
+          void signUp(form, password).then((error) => {
+            setBusy(false);
+            if (error) {
+              setFailed(error);
+              return;
+            }
+            draft = { form: { name: "", phone: "", email: "" }, accepted: false };
+            void navigate({ to: "/" });
+          });
         }}
         className="space-y-5"
       >
@@ -149,8 +164,9 @@ function SignUpPage() {
             </p>
           )}
         </div>
-        <button type="submit" className={authMainButton}>
-          Criar conta
+        <FormError message={failed} />
+        <button type="submit" className={authMainButton} disabled={busy}>
+          {busy ? "Criando…" : "Criar conta"}
         </button>
       </form>
     </AuthScreen>

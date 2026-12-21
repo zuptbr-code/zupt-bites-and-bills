@@ -1,12 +1,13 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { Mail, MailCheck } from "lucide-react";
-import { useState } from "react";
+import { KeyRound, Mail, MailCheck } from "lucide-react";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 
-import { AuthScreen, authLink, authMainButton } from "@/components/AuthScreen";
+import { AuthScreen, PasswordInput, authLink, authMainButton } from "@/components/AuthScreen";
 import { TextField } from "@/components/Field";
+import { isPasswordLink, saveNewPassword, sendPasswordReset } from "@/lib/auth";
 import { pageHead } from "@/lib/head";
-import { checkEmail } from "@/lib/validation";
+import { checkEmail, checkPassword } from "@/lib/validation";
 
 export const Route = createFileRoute("/esqueci-senha")({
   // "?de=loja" or "?de=entregador": opened by Entrar (loja) or Entrar (entregador), so its
@@ -16,7 +17,8 @@ export const Route = createFileRoute("/esqueci-senha")({
   component: ForgotPage,
 });
 
-// Simulated: no e-mail is really sent (fonte da verdade, seção 11).
+// Etapa 49: the e-mail is really sent (in the banco de teste, only to the Supabase team). Its
+// link opens this same screen, which then asks for the new password.
 function ForgotPage() {
   const { de } = Route.useSearch();
   const signInPage =
@@ -24,7 +26,13 @@ function ForgotPage() {
   const [email, setEmail] = useState("");
   const [tried, setTried] = useState(false);
   const [sent, setSent] = useState(false);
-  const emailError = tried ? (checkEmail(email) ?? undefined) : undefined;
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
+  const emailError = tried ? (checkEmail(email) ?? failed ?? undefined) : undefined;
+  const [fromLink, setFromLink] = useState(false);
+  useEffect(() => setFromLink(isPasswordLink(window.location.hash)), []);
+
+  if (fromLink) return <NewPassword signInPage={signInPage} />;
 
   return (
     <AuthScreen
@@ -57,8 +65,15 @@ function ForgotPage() {
           onSubmit={(event) => {
             event.preventDefault();
             setTried(true);
-            if (checkEmail(email)) return;
-            setSent(true);
+            setFailed(null);
+            if (checkEmail(email) || busy) return;
+            setBusy(true);
+            const back = `${window.location.origin}/esqueci-senha${de ? `?de=${de}` : ""}`;
+            void sendPasswordReset(email, back).then((error) => {
+              setBusy(false);
+              if (error) setFailed(error);
+              else setSent(true);
+            });
           }}
           className="space-y-5"
         >
@@ -72,8 +87,76 @@ function ForgotPage() {
             onChange={(event) => setEmail(event.target.value)}
             error={emailError}
           />
-          <button type="submit" className={authMainButton}>
-            Enviar link
+          <button type="submit" className={authMainButton} disabled={busy}>
+            {busy ? "Enviando…" : "Enviar link"}
+          </button>
+        </form>
+      )}
+    </AuthScreen>
+  );
+}
+
+/** The link of the e-mail: the new password, then back to Entrar. */
+function NewPassword({
+  signInPage,
+}: {
+  signInPage: "/entrar" | "/painel/entrar" | "/entregador/entrar";
+}) {
+  const [password, setPassword] = useState("");
+  const [tried, setTried] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
+  const error = tried ? (checkPassword(password) ?? failed ?? undefined) : undefined;
+
+  return (
+    <AuthScreen
+      title="Crie uma senha nova"
+      subtitle="Ela passa a valer para entrar no Zupt."
+      footer={
+        <>
+          Lembrou a senha?{" "}
+          <Link to={signInPage} className={authLink}>
+            Entrar
+          </Link>
+        </>
+      }
+    >
+      {done ? (
+        <div role="status" className="flex flex-col items-center text-center">
+          <span className="flex size-[72px] items-center justify-center rounded-full bg-tint-mint text-brand">
+            <KeyRound className="size-8" strokeWidth={1.75} />
+          </span>
+          <p className="mt-5 text-[17px] leading-snug">Pronto! Entre com a senha nova.</p>
+          <Link to={signInPage} className={`mt-7 ${authMainButton}`}>
+            Entrar
+          </Link>
+        </div>
+      ) : (
+        <form
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            setTried(true);
+            setFailed(null);
+            if (checkPassword(password) || busy) return;
+            setBusy(true);
+            void saveNewPassword(password).then((problem) => {
+              setBusy(false);
+              if (problem) setFailed(problem);
+              else setDone(true);
+            });
+          }}
+          className="space-y-5"
+        >
+          <PasswordInput
+            value={password}
+            onChange={setPassword}
+            error={error}
+            placeholder="Crie uma senha"
+          />
+          <button type="submit" className={authMainButton} disabled={busy}>
+            {busy ? "Salvando…" : "Salvar a senha nova"}
           </button>
         </form>
       )}

@@ -83,6 +83,9 @@ import {
   catalogWithSampleCourier,
   courierAccountOf,
   deleteCourier,
+  enterCourierAccount,
+  COURIER_PHONE_TAKEN,
+  NO_COURIER_ACCOUNT,
   leaveStore as leaveStoreRule,
   linksAfterStoreSave,
   arrive as arriveRule,
@@ -101,9 +104,7 @@ import {
   samplePaymentsFor,
   undoPayment as undoPaymentRule,
   type PayWay,
-  signInCourier,
   signOutCourier,
-  signUpCourier,
   type CourierAccount,
   type Couriers,
 } from "@/lib/courier";
@@ -150,10 +151,8 @@ import {
   canDeleteAccount,
   emptyProfile,
   ordersAfterDelete,
-  profileAfterSignIn,
   sameEmail,
   saveStoreAccount as saveStoreAccountRule,
-  storeProfileAfterSignIn,
 } from "@/lib/account";
 import {
   isMessageNotice,
@@ -167,6 +166,24 @@ import {
   type ChatSide,
 } from "@/lib/chat";
 import { STATE_KEY, deviceStore, loadSaved, saveSaved, tabStore } from "@/lib/storage";
+import {
+  SAVE_FAILED,
+  deleteAccountDb,
+  loadAccount,
+  reloadTestDataDb,
+  saveAddressesDb,
+  saveCourierDb,
+  saveProfileDb,
+  saveWhatsappDb,
+  signInArea,
+  signInCourier as signInCourierDb,
+  signInOwner,
+  signOutArea,
+  signUpArea,
+  type AccountData,
+  type AuthResult,
+} from "@/lib/auth";
+import { supabaseFor, type SupabaseArea } from "@/lib/supabase";
 import { withRatings } from "@/lib/sales";
 import {
   rateOrder,
@@ -284,19 +301,19 @@ type AppValue = {
   /** The person's data; it stays while signed out so "Entrar" brings it back. */
   profile: Profile;
   signedIn: boolean;
-  /** Any valid e-mail and password enter: there is no database to check them. */
-  signIn: (email: string) => void;
+  /** Entrar (Etapa 49): the password is checked in the banco; the message when it fails. */
+  signIn: (email: string, password: string) => Promise<string | null>;
   /** Inside the Painel da Zupt, with its own account (Etapa 16). */
   isOwner: boolean;
-  /** Entrar (dono): only the owner's e-mail enters; false otherwise. */
-  ownerSignIn: (email: string) => boolean;
+  /** Entrar (dono): only the account with the owner's role enters; the message otherwise. */
+  ownerSignIn: (email: string, password: string) => Promise<string | null>;
   /** Sai só do Painel da Zupt. */
   ownerSignOut: () => void;
   /** The conta de loja (Etapa 16): its data stays while signed out, like the app's. */
   storeProfile: Profile;
   storeSignedIn: boolean;
-  storeSignIn: (email: string) => void;
-  storeSignUp: (profile: Profile) => void;
+  storeSignIn: (email: string, password: string) => Promise<string | null>;
+  storeSignUp: (profile: Profile, password: string) => Promise<string | null>;
   storeSignOut: () => void;
   /** Minha conta (loja): changing the e-mail takes the stores along. */
   saveStoreAccount: (profile: Profile) => void;
@@ -306,14 +323,15 @@ type AppValue = {
   courierApp: Couriers;
   /** The conta de entregador in use, or null (outside the courier app). */
   courierAccount: CourierAccount | null;
-  courierSignIn: (email: string) => void;
-  /** Criar conta de entregador: false when a field is wrong. */
-  courierSignUp: (profile: Profile) => boolean;
+  courierSignIn: (email: string, password: string) => Promise<string | null>;
+  /** Criar conta de entregador: the message when it cannot be created. */
+  courierSignUp: (profile: Profile, password: string) => Promise<string | null>;
   /** Sai só do app do entregador. */
   courierSignOut: () => void;
   /** Salvar (Conta do entregador): false when a field is wrong. */
   saveCourierAccount: (profile: Profile) => boolean;
-  deleteCourierAccount: () => void;
+  /** Excluir minha conta (entregador): false when the banco could not do it. */
+  deleteCourierAccount: () => Promise<boolean>;
   /** Convites, Sair da loja and Pedir para entregar (telas 62 and 63): false when not allowed. */
   acceptInvite: (slug: string) => boolean;
   refuseInvite: (slug: string) => boolean;
@@ -338,13 +356,13 @@ type AppValue = {
   markCourierPaid: (slug: string, phone: string, way: PayWay) => boolean;
   undoCourierPayment: (id: string) => boolean;
   signInWithGoogle: () => void;
-  signUp: (profile: Profile) => void;
+  signUp: (profile: Profile, password: string) => Promise<string | null>;
   signOut: () => void;
   /**
    * "Excluir minha conta" (Etapa 14): false with an order on its way. Erases the account's
    * data on the device, keeps the orders with the stores as "Cliente" and signs out.
    */
-  deleteAccount: () => boolean;
+  deleteAccount: () => Promise<boolean>;
   saveProfile: (profile: Profile) => void;
   /** Conta rachada: friends, who has which units, and what each one pays (seção 8). */
   split: Split;
@@ -383,10 +401,12 @@ type AppValue = {
   /** Slugs of the stores marked with the heart. */
   favorites: string[];
   toggleFavorite: (storeSlug: string) => void;
-  /** Puts every example back, as when the app was first opened. */
-  resetDemo: () => void;
-  /** The same from the Configurações do dono: the owner stays inside the Painel da Zupt. */
-  ownerResetDemo: () => void;
+  /**
+   * "Recarregar dados de teste" (Etapa 49, Configurações do dono): the example accounts in the
+   * banco de teste and every example on this device; the owner stays inside the Painel da Zupt.
+   * False when the banco could not do it.
+   */
+  ownerResetDemo: () => Promise<boolean>;
   /** Comissões (Etapa 20): the closings of every store and month, newest first. */
   closings: Closing[];
   /** Marcar como recebida, today; false when the closing cannot be received. */
@@ -474,13 +494,14 @@ function initialState(): Saved {
     payment: { method: "pix", cashCents: null },
     recentSearches: sampleSearches,
     profile: customer,
-    signedIn: true,
+    // Etapa 49: only a real account enters; the session of each area is checked on opening.
+    signedIn: false,
     favorites: [],
     split: noSplit,
     catalog: sampleCatalog,
     chats: {},
     chatSeen: {},
-    // The app starts in Marina's account and outside both panels (seção 14.8).
+    // Outside the panels until someone enters with a real account (Etapa 49).
     storeProfile: storeAccount,
     storeSignedIn: false,
     ownerSignedIn: false,
@@ -917,6 +938,49 @@ function stateFits(state: Saved) {
   return !device || saveSaved(device, savedValue(state));
 }
 
+/**
+ * Etapa 49: what the banco says about the account of one area goes into the app's state.
+ * Null means nobody is inside that area (the other areas do not change, F14).
+ */
+function withAccount(current: Saved, area: SupabaseArea, account: AccountData | null): Saved {
+  if (area === "cliente") {
+    if (!account) return { ...current, signedIn: false };
+    const addressId = account.addresses.some((one) => one.id === current.addressId)
+      ? current.addressId
+      : (account.addresses[0]?.id ?? null);
+    return {
+      ...current,
+      signedIn: true,
+      profile: account.profile,
+      addresses: account.addresses,
+      addressId,
+      customerWhatsapp: account.whatsapp,
+    };
+  }
+  if (area === "loja") {
+    return account
+      ? { ...current, storeSignedIn: true, storeProfile: account.profile }
+      : { ...current, storeSignedIn: false };
+  }
+  if (area === "dono") {
+    return { ...current, ownerSignedIn: !!account && account.roles.includes("dono") };
+  }
+  if (!account?.courier)
+    return { ...current, courierApp: { ...current.courierApp, session: null } };
+  return {
+    ...current,
+    courierApp: enterCourierAccount(current.courierApp, {
+      name: account.courier.name,
+      phone: account.courier.phone,
+      email: account.profile.email,
+      available: account.courier.available,
+      screenOn: account.courier.screenOn,
+    }),
+  };
+}
+
+const AREAS: SupabaseArea[] = ["cliente", "loja", "entregador", "dono"];
+
 export function AppProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [state, setState] = useState<Saved>(initialState);
@@ -991,6 +1055,32 @@ export function AppProvider({ children }: { children: ReactNode }) {
     };
     window.addEventListener("storage", follow);
     return () => window.removeEventListener("storage", follow);
+  }, [ready]);
+
+  // Etapa 49: on opening, each area asks the banco who is inside it (each has its own session).
+  useEffect(() => {
+    if (!ready) return;
+    let alive = true;
+    for (const area of AREAS) {
+      loadAccount(area)
+        .then((account) => {
+          if (alive) setState((current) => withAccount(current, area, account));
+        })
+        .catch(() => {
+          // Sem internet: the app keeps what this device remembers.
+        });
+    }
+    const watchers = AREAS.map((area) =>
+      supabaseFor(area).auth.onAuthStateChange((event) => {
+        if (event === "SIGNED_OUT" && alive) {
+          setState((current) => withAccount(current, area, null));
+        }
+      }),
+    );
+    return () => {
+      alive = false;
+      for (const watcher of watchers) watcher.data.subscription.unsubscribe();
+    };
   }, [ready]);
 
   const setCart = useCallback((update: (current: Cart) => Cart) => {
@@ -1226,30 +1316,53 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setNotice({ title, text });
     setNoticeOpen(true);
   }, []);
+  // Etapa 49: the change shows at once and is saved in the banco; when it fails, a notice says so.
+  const persist = useCallback(
+    (work: () => Promise<boolean>) => {
+      work()
+        .then((ok) => {
+          if (!ok) notify("Não deu para salvar", SAVE_FAILED);
+        })
+        .catch(() => notify("Não deu para salvar", SAVE_FAILED));
+    },
+    [notify],
+  );
+  const enterWith = useCallback((area: SupabaseArea, result: AuthResult) => {
+    if ("error" in result) return result.error;
+    setState((current) => withAccount(current, area, result.account));
+    return null;
+  }, []);
 
   const chooseAddress = useCallback(
     (id: string) => setState((current) => ({ ...current, addressId: id })),
     [],
   );
-  const saveAddress = useCallback((saved: Address) => {
-    setState((current) => ({
-      ...current,
-      addresses: current.addresses.some((item) => item.id === saved.id)
-        ? current.addresses.map((item) => (item.id === saved.id ? saved : item))
-        : [...current.addresses, saved],
-      addressId: current.addressId ?? saved.id,
-    }));
-  }, []);
-  const removeAddress = useCallback((id: string) => {
-    setState((current) => {
-      const left = current.addresses.filter((item) => item.id !== id);
-      return {
+  const saveAddress = useCallback(
+    (saved: Address) => {
+      const next = addresses.some((item) => item.id === saved.id)
+        ? addresses.map((item) => (item.id === saved.id ? saved : item))
+        : [...addresses, saved];
+      setState((current) => ({
+        ...current,
+        addresses: next,
+        addressId: current.addressId ?? saved.id,
+      }));
+      if (signedIn) persist(() => saveAddressesDb(next));
+    },
+    [addresses, signedIn, persist],
+  );
+  const removeAddress = useCallback(
+    (id: string) => {
+      const left = addresses.filter((item) => item.id !== id);
+      setState((current) => ({
         ...current,
         addresses: left,
         addressId: current.addressId === id ? (left[0]?.id ?? null) : current.addressId,
-      };
-    });
-  }, []);
+      }));
+      if (signedIn) persist(() => saveAddressesDb(left));
+    },
+    [addresses, signedIn, persist],
+  );
   const setPayment = useCallback(
     (next: Payment) => setState((current) => ({ ...current, payment: next })),
     [],
@@ -1291,29 +1404,29 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
-  const signIn = useCallback((email: string) => {
-    setState((current) => ({
-      ...current,
-      signedIn: true,
-      profile: profileAfterSignIn(current.profile, email),
-    }));
-  }, []);
+  const signIn = useCallback(
+    async (email: string, password: string) =>
+      enterWith("cliente", await signInArea("cliente", email, password)),
+    [enterWith],
+  );
   const signInWithGoogle = useCallback(() => {
     setState((current) => ({ ...current, signedIn: true, profile: customer }));
   }, []);
-  const signUp = useCallback((next: Profile) => {
-    setState((current) => ({
-      ...current,
-      signedIn: true,
-      profile: cleanProfile(next),
-      customerWhatsapp: false,
-    }));
-  }, []);
+  const signUp = useCallback(
+    async (next: Profile, password: string) =>
+      enterWith(
+        "cliente",
+        await signUpArea("cliente", next, password, { phoneTaken: COURIER_PHONE_TAKEN }),
+      ),
+    [enterWith],
+  );
   const signOut = useCallback(() => {
     setState((current) => ({ ...current, signedIn: false }));
+    void signOutArea("cliente");
   }, []);
-  const deleteAccount = useCallback(() => {
+  const deleteAccount = useCallback(async () => {
     if (!canDeleteAccount(orders)) return false;
+    if (!(await deleteAccountDb("cliente"))) return false;
     setState((current) => ({
       ...current,
       signedIn: false,
@@ -1331,9 +1444,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }));
     return true;
   }, [orders]);
-  const saveProfile = useCallback((next: Profile) => {
-    setState((current) => ({ ...current, profile: cleanProfile(next) }));
-  }, []);
+  const saveProfile = useCallback(
+    (next: Profile) => {
+      setState((current) => ({ ...current, profile: cleanProfile(next) }));
+      if (signedIn) persist(() => saveProfileDb("cliente", next));
+    },
+    [signedIn, persist],
+  );
   const toggleFavorite = useCallback((storeSlug: string) => {
     setState((current) => ({
       ...current,
@@ -1397,37 +1514,42 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [savedCatalog, changeCatalog],
   );
   const isOwner = ownerSignedIn;
-  const ownerSignIn = useCallback((email: string) => {
-    if (!isOwnerEmail(email)) return false;
-    setState((current) => ({ ...current, ownerSignedIn: true }));
-    return true;
-  }, []);
+  const ownerSignIn = useCallback(
+    async (email: string, password: string) =>
+      enterWith("dono", await signInOwner(email, password)),
+    [enterWith],
+  );
   const ownerSignOut = useCallback(() => {
     setState((current) => ({ ...current, ownerSignedIn: false }));
+    void signOutArea("dono");
   }, []);
-  const storeSignIn = useCallback((email: string) => {
-    setState((current) => ({
-      ...current,
-      storeSignedIn: true,
-      storeProfile: storeProfileAfterSignIn(current.storeProfile, email),
-    }));
-  }, []);
-  const storeSignUp = useCallback((next: Profile) => {
-    setState((current) => ({
-      ...current,
-      storeSignedIn: true,
-      storeProfile: { ...cleanProfile(next), email: next.email.trim().toLowerCase() },
-    }));
-  }, []);
+  const storeSignIn = useCallback(
+    async (email: string, password: string) =>
+      enterWith("loja", await signInArea("loja", email, password)),
+    [enterWith],
+  );
+  const storeSignUp = useCallback(
+    async (next: Profile, password: string) =>
+      enterWith(
+        "loja",
+        await signUpArea("loja", next, password, { phoneTaken: COURIER_PHONE_TAKEN }),
+      ),
+    [enterWith],
+  );
   const storeSignOut = useCallback(() => {
     setState((current) => ({ ...current, storeSignedIn: false }));
+    void signOutArea("loja");
   }, []);
-  const saveStoreAccount = useCallback((next: Profile) => {
-    setState((current) => {
-      const saved = saveStoreAccountRule(current.catalog, current.storeProfile, next);
-      return { ...current, storeProfile: saved.profile, catalog: saved.catalog };
-    });
-  }, []);
+  const saveStoreAccount = useCallback(
+    (next: Profile) => {
+      setState((current) => {
+        const saved = saveStoreAccountRule(current.catalog, current.storeProfile, next);
+        return { ...current, storeProfile: saved.profile, catalog: saved.catalog };
+      });
+      if (storeSignedIn) persist(() => saveProfileDb("loja", next));
+    },
+    [storeSignedIn, persist],
+  );
   const panelStore = useCallback(
     (slug: string) => {
       const store = getStore(slug, catalog);
@@ -1466,22 +1588,37 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }));
     return true;
   }, []);
-  const courierSignIn = useCallback((email: string) => {
-    setState((current) => ({ ...current, courierApp: signInCourier(current.courierApp, email) }));
-  }, []);
+  const courierSignIn = useCallback(
+    async (email: string, password: string) =>
+      enterWith("entregador", await signInCourierDb(email, password, NO_COURIER_ACCOUNT)),
+    [enterWith],
+  );
   const courierSignUp = useCallback(
-    (profile: Profile) => setCourierApp(only(signUpCourier(courierApp, profile))),
-    [courierApp, setCourierApp],
+    async (profile: Profile, password: string) =>
+      enterWith(
+        "entregador",
+        await signUpArea("entregador", profile, password, { phoneTaken: COURIER_PHONE_TAKEN }),
+      ),
+    [enterWith],
   );
   const courierSignOut = useCallback(() => {
     setState((current) => ({ ...current, courierApp: signOutCourier(current.courierApp) }));
+    void signOutArea("entregador");
   }, []);
   const saveCourierAccount = useCallback(
-    (profile: Profile) => setCourierApp(saveCourier(courierApp, savedCatalog, profile)),
-    [courierApp, savedCatalog, setCourierApp],
+    (profile: Profile) => {
+      const result = saveCourier(courierApp, savedCatalog, profile);
+      const saved = result && courierAccountOf(result.couriers, result.couriers.session);
+      if (!setCourierApp(result) || !saved) return false;
+      persist(async () => (await saveProfileDb("entregador", profile)) && saveCourierDb(saved));
+      return true;
+    },
+    [courierApp, savedCatalog, setCourierApp, persist],
   );
-  const deleteCourierAccount = useCallback(() => {
+  const deleteCourierAccount = useCallback(async () => {
+    if (!(await deleteAccountDb("entregador"))) return false;
     setState((current) => ({ ...current, courierApp: deleteCourier(current.courierApp) }));
+    return true;
   }, []);
   const acceptInvite = useCallback(
     (slug: string) => setCourierApp(acceptInviteRule(courierApp, savedCatalog, slug)),
@@ -1521,16 +1658,36 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [courierApp, setCourierApp],
   );
 
-  const setCourierAvailable = useCallback((available: boolean) => {
-    setState((current) => ({
-      ...current,
-      courierApp: setAvailable(current.courierApp, available),
-    }));
-  }, []);
+  const saveCourierSwitches = useCallback(
+    (next: Couriers) => {
+      const account = courierAccountOf(next, next.session);
+      if (account) persist(() => saveCourierDb(account));
+    },
+    [persist],
+  );
+  const setCourierAvailable = useCallback(
+    (available: boolean) => {
+      const next = setAvailable(courierApp, available);
+      setState((current) => ({
+        ...current,
+        courierApp: setAvailable(current.courierApp, available),
+      }));
+      saveCourierSwitches(next);
+    },
+    [courierApp, saveCourierSwitches],
+  );
 
-  const setCourierScreenOn = useCallback((screenOn: boolean) => {
-    setState((current) => ({ ...current, courierApp: setScreenOn(current.courierApp, screenOn) }));
-  }, []);
+  const setCourierScreenOn = useCallback(
+    (screenOn: boolean) => {
+      const next = setScreenOn(courierApp, screenOn);
+      setState((current) => ({
+        ...current,
+        courierApp: setScreenOn(current.courierApp, screenOn),
+      }));
+      saveCourierSwitches(next);
+    },
+    [courierApp, saveCourierSwitches],
+  );
 
   const pickUpOrder = useCallback(
     (orderNumber: string) => {
@@ -1659,14 +1816,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [changeCatalog],
   );
 
-  const resetDemo = useCallback(() => {
-    setPending(null);
-    setState(initialState());
-  }, []);
-  // Who tapped stays in the area it was in; the other areas start over (seção 14.8).
-  const ownerResetDemo = useCallback(() => {
+  // "Recarregar dados de teste" (Etapa 49): the example accounts in the banco de teste and every
+  // example on this device. The owner stays inside; the other areas leave and enter again.
+  const ownerResetDemo = useCallback(async () => {
+    if (!(await reloadTestDataDb())) return false;
+    await Promise.all((["cliente", "loja", "entregador"] as const).map(signOutArea));
     setPending(null);
     setState({ ...initialState(), ownerSignedIn: true });
+    return true;
   }, []);
 
   const closings = useMemo(
@@ -1760,9 +1917,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       changeCatalog((current) => saveStoreWhatsappRule(current, slug, whatsapp)),
     [changeCatalog],
   );
-  const setCustomerWhatsapp = useCallback((on: boolean) => {
-    setState((current) => ({ ...current, customerWhatsapp: on }));
-  }, []);
+  const setCustomerWhatsapp = useCallback(
+    (on: boolean) => {
+      setState((current) => ({ ...current, customerWhatsapp: on }));
+      if (signedIn) persist(() => saveWhatsappDb(on));
+    },
+    [signedIn, persist],
+  );
 
   const value = useMemo<AppValue>(
     () => ({
@@ -1864,7 +2025,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setFriendUnits,
       setFriendPaid,
       clearSplit,
-      resetDemo,
       ownerResetDemo,
       closings,
       receiveCommission,
@@ -1977,7 +2137,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setFriendUnits,
       setFriendPaid,
       clearSplit,
-      resetDemo,
       ownerResetDemo,
       closings,
       receiveCommission,
