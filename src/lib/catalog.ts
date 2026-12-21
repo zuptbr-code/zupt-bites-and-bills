@@ -21,6 +21,7 @@ import {
   type StorePayments,
 } from "./sample-data";
 import { checkPhone, formatPhone } from "./validation";
+import { cleanWhatsapp, type StoreWhatsapp } from "./whatsapp";
 
 export type Catalog = {
   stores: Store[];
@@ -697,6 +698,11 @@ export function saveStorePayments(catalog: Catalog, slug: string, payments: Stor
     ...store,
     payments: { cartao: payments.cartao, dinheiro: payments.dinheiro },
   }));
+}
+
+/** Salvar (tela 68, Etapa 43): the store's WhatsApp automático. */
+export function saveStoreWhatsapp(catalog: Catalog, slug: string, whatsapp: StoreWhatsapp) {
+  return changeStore(catalog, slug, (store) => ({ ...store, whatsapp: cleanWhatsapp(whatsapp) }));
 }
 
 /** Salvar (tela 55, Etapa 24): the store's printer. */

@@ -50,6 +50,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 40    | Opções do item                      | feita e publicada em 21/12/2026 |
 | 41    | Taxa por bairro                     | feita e publicada em 21/12/2026 |
 | 42    | Cobrança das lojas                  | feita e publicada em 21/12/2026 |
+| 43    | Base do WhatsApp automático         | feita e publicada em 21/12/2026 |
 
 ---
 
@@ -762,6 +763,20 @@ Antes, ler a seção 16.16 da fonte da verdade (versão 6.10). O dono aprovou ("
 
 **Como testar:** no Painel da Zupt, em Configurações, mude a Cobrança das lojas e toque em Salvar cobrança. Em Lojas, abra uma loja e toque em Mudar a cobrança para dar uma regra própria ou teste grátis. No Painel da loja, em Financeiro, veja "Seu plano".
 
+## Etapa 43 — Base do WhatsApp automático
+
+Antes, ler a seção 16.17 da fonte da verdade (versão 6.11) e o [docs/whatsapp.md](whatsapp.md). O dono aprovou ("vamos fazer então a configuração… faça aí que seja coerente"). Nada é enviado nesta etapa.
+
+- [x] 43.1 Configurações da loja: linha WhatsApp automático com o resumo
+- [x] 43.2 WhatsApp automático (tela 68): avisos para o cliente com o texto de cada um; recusado ou cancelado sempre; pedido novo no celular da loja; atendimento automático com a boas-vindas e o menu; Salvar com a mensagem do celular
+- [x] 43.3 Perfil do cliente: Avisos pelo WhatsApp, começa desligado
+- [x] 43.4 Regras de quem recebe o quê e os textos em `src/lib/whatsapp.ts`; nada é enviado (`WHATSAPP_ON` desligado)
+- [x] 43.5 Termos de uso e Política de privacidade
+- [x] 43.6 docs/whatsapp.md: como funciona, custos, regras da Meta e o caminho depois do banco
+- [x] Testes e build passando; telas conferidas no celular (360 e 320 px) e no computador (1366 px)
+
+**Como testar:** no Painel da loja, em Configurações da loja, toque em WhatsApp automático, mude os avisos e toque em Salvar. No app do cliente, em Perfil, ligue Avisos pelo WhatsApp.
+
 ## Não pode quebrar (conferido em toda etapa)
 
 Conferido por último na Etapa 7, em 19/12/2026.
@@ -1322,3 +1337,9 @@ Toda a lista acima, desde o começo, foi conferida de novo na Etapa 31 (revisão
   - o fechamento de cada mês soma comissão e mensalidade (Comissões com as colunas Mensalidade e Total; o número de pedidos fica embaixo do Vendido em itens, para a tabela caber no computador); a loja vê "Seu plano" no Financeiro; Termos e Ajuda sem o "8%" fixo;
   - a regra geral começa com 8%, sem mensalidade e sem teste grátis: nada muda até o dono mudar;
   - regras em `src/lib/billing.ts`, com testes; 388 testes automáticos e build passando; conferência no navegador: roteiro novo da Etapa 42 (52 de 52, em 360, 320 e 1366 px) e os roteiros antigos rodados de novo (as diferenças são só as mudanças pedidas: colunas novas da tabela e da planilha de Comissões e a frase nova dos Termos).
+- 21/12/2026 — Etapa 43 (versão 6.11, pedido do dono) feita na branch `etapa-43` e publicada na `main`:
+  - base do WhatsApp automático, sem enviar nada: a Zupt vai mandar pelo WhatsApp oficial, de um número só, com o nome da loja;
+  - Painel da loja: WhatsApp automático (tela 68) com os avisos para o cliente, o pedido novo no celular da loja e o atendimento automático (boas-vindas e menu);
+  - app do cliente: Avisos pelo WhatsApp no Perfil (começa desligado); Termos e Privacidade explicam;
+  - regras e textos em `src/lib/whatsapp.ts`, com testes; o estudo e o caminho depois do banco em `docs/whatsapp.md`;
+  - o envio só começa depois do banco de dados, quando o dono mandar e tiver o número oficial da Zupt.

@@ -8,6 +8,7 @@ import {
   Heart,
   LogOut,
   MapPin,
+  MessageCircle,
   Pencil,
   RotateCcw,
   Store,
@@ -23,6 +24,7 @@ import {
   useApp,
 } from "@/components/AppProvider";
 import { BottomNav } from "@/components/BottomNav";
+import { OnOff } from "@/components/Panel";
 import { useInstallApp } from "@/hooks/use-install-app";
 import { SignInPrompt } from "@/components/SignInPrompt";
 import {
@@ -79,6 +81,8 @@ function ProfilePage() {
     favorites,
     notify,
     catalog,
+    customerWhatsapp,
+    setCustomerWhatsapp,
   } = useApp();
   const { installed, install } = useInstallApp();
   const navigate = useNavigate();
@@ -167,6 +171,23 @@ function ProfilePage() {
               <RowBody icon={Bell} title="Avisos" text={noticeText} />
             </Link>
           </Row>
+          {/* Etapa 43: the customer authorizes the notices of his orders on WhatsApp. */}
+          <li className={rowClass}>
+            <span className="flex size-11 items-center justify-center rounded-[14px] bg-tint-mint text-brand">
+              <MessageCircle className="size-[22px]" strokeWidth={1.75} />
+            </span>
+            <span className="min-w-0 leading-snug">
+              <span className="block truncate text-[17px] font-semibold">Avisos pelo WhatsApp</span>
+              <span className="block text-[15px] text-muted-foreground">
+                Dos seus pedidos, no {profile.phone}
+              </span>
+            </span>
+            <OnOff
+              on={customerWhatsapp}
+              label="Avisos pelo WhatsApp"
+              onChange={setCustomerWhatsapp}
+            />
+          </li>
           <Row>
             <Link to="/ajuda" className={rowClass}>
               <RowBody icon={CircleHelp} title="Ajuda" />

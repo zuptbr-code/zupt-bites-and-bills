@@ -36,6 +36,7 @@ const sections = [
       "A loja do pedido e a equipe da Zupt, para ajudar em problemas. Não vendemos os seus dados.",
       "O entregador vê o seu nome, celular e endereço só depois de pegar o seu pedido e até entregá-lo.",
       "A nota do entregador aparece sem dizer quem avaliou; a avaliação que o entregador dá à loja é vista só pela Zupt.",
+      "Se você ligar Avisos pelo WhatsApp, o seu celular e a mensagem do pedido passam pelo WhatsApp (da Meta) para o aviso chegar. Desligando, os avisos param.",
     ],
   },
   {

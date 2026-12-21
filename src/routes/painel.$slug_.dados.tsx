@@ -7,6 +7,7 @@ import {
   CreditCard,
   Eye,
   MapPin,
+  MessageCircle,
   Printer,
   Share2,
   Store as StoreIcon,
@@ -25,12 +26,13 @@ import { pageHead } from "@/lib/head";
 import { printerText } from "@/lib/print";
 import { todayText } from "@/lib/hours";
 import { PREVIEW_FROM_PANEL } from "@/lib/preview";
+import { whatsappOf, whatsappText } from "@/lib/whatsapp";
 
 export const Route = createFileRoute("/painel/$slug_/dados")({
   head: () =>
     pageHead(
       "Configurações da loja | Zupt",
-      "Aberta ou fechada, perfil, endereço, horário, entrega, formas de pagamento, som e impressora da loja.",
+      "Aberta ou fechada, perfil, endereço, horário, entrega, formas de pagamento, som, impressora e WhatsApp da loja.",
       true,
     ),
   component: StoreDataPage,
@@ -53,7 +55,8 @@ function MenuRow({
     | "/painel/$slug/horario"
     | "/painel/$slug/entrega"
     | "/painel/$slug/pagamentos"
-    | "/painel/$slug/impressora";
+    | "/painel/$slug/impressora"
+    | "/painel/$slug/whatsapp";
   slug: string;
   icon: LucideIcon;
   title: string;
@@ -189,6 +192,14 @@ function StoreDataPage() {
             icon={Printer}
             title="Impressora"
             text={printerText(store.printer)}
+          />
+          {/* Etapa 43: the WhatsApp automático (tela 68). */}
+          <MenuRow
+            to="/painel/$slug/whatsapp"
+            slug={slug}
+            icon={MessageCircle}
+            title="WhatsApp automático"
+            text={whatsappText(whatsappOf(store))}
           />
         </ul>
 

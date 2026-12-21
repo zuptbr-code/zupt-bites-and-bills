@@ -130,6 +130,7 @@ import {
   setCurrentCatalog,
   saveStorePayments as saveStorePaymentsRule,
   saveStorePrinter as saveStorePrinterRule,
+  saveStoreWhatsapp as saveStoreWhatsappRule,
   setItemAvailable as setItemAvailableRule,
   setNewOrderSound as setNewOrderSoundRule,
   setStoreOpen as setStoreOpenRule,
@@ -206,6 +207,7 @@ import {
   type StoreBillingForm,
   type TrialMonths,
 } from "@/lib/billing";
+import { readWhatsapp, type StoreWhatsapp } from "@/lib/whatsapp";
 
 export type { Rating } from "@/lib/orders";
 
@@ -402,6 +404,11 @@ type AppValue = {
   saveBilling: (form: RuleForm, trialMonths: TrialMonths) => boolean;
   /** Tela 67, Cobrança da loja: false when a field is wrong. */
   saveStoreBilling: (slug: string, form: StoreBillingForm) => boolean;
+  /** Etapa 43: WhatsApp automático of the store (tela 68). */
+  saveStoreWhatsapp: (slug: string, whatsapp: StoreWhatsapp) => void;
+  /** Etapa 43: the customer authorized the notices of his orders on WhatsApp (Perfil). */
+  customerWhatsapp: boolean;
+  setCustomerWhatsapp: (on: boolean) => void;
   /** Lançamentos (Etapa 21): the ones made by hand and the received commissions. */
   entries: LedgerEntry[];
   /** Nova entrada / Nova saída: false when a field is wrong. */
@@ -446,6 +453,8 @@ type Saved = {
   courierApp: Couriers;
   /** Etapa 42: the regra geral of the charge (Configurações do dono). */
   billing: GeneralBilling;
+  /** Etapa 43: "Avisos pelo WhatsApp" in the customer's Perfil (off until he turns it on). */
+  customerWhatsapp: boolean;
 };
 
 function initialState(): Saved {
@@ -482,6 +491,7 @@ function initialState(): Saved {
       payments: samplePaymentsFor(orders, sampleCatalog, today),
     },
     billing: defaultGeneral,
+    customerWhatsapp: false,
   };
 }
 
@@ -593,10 +603,14 @@ function readStoreProfile(saved: Store): Store {
   // Etapa 42: the store's charge; a damaged one is left out (the regra geral, no teste).
   const { billing: savedBilling, ...rest } = store;
   const billing = readStoreBilling(savedBilling);
+  // Etapa 43: the store's WhatsApp automático; without it, the standard choices.
+  const { whatsapp: savedWhatsapp, ...others } = rest;
+  const whatsapp = readWhatsapp(savedWhatsapp);
   return {
-    ...rest,
+    ...others,
     ...(districtFees.length > 0 ? { districtFees } : {}),
     ...(billing ? { billing } : {}),
+    ...(whatsapp ? { whatsapp } : {}),
     photo: typeof raw.photo === "string" ? raw.photo : "",
     cover: typeof raw.cover === "string" ? raw.cover : "",
     about: typeof raw.about === "string" ? raw.about : "",
@@ -857,6 +871,7 @@ function readState(text: string | null): Saved {
         : { ...courierApp, payments: samplePaymentsFor(orders, catalog, new Date()) },
       // Etapa 42: who used the app before starts with the 8% of before.
       billing: readGeneral(raw.billing) ?? start.billing,
+      customerWhatsapp: raw.customerWhatsapp === true,
     };
   } catch {
     return start;
@@ -930,6 +945,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     entries: manualEntries,
     courierApp,
     billing,
+    customerWhatsapp,
   } = state;
   // Etapa 42: every rule in src/lib reads the regra geral the owner saved.
   setCurrentGeneral(billing);
@@ -1281,7 +1297,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setState((current) => ({ ...current, signedIn: true, profile: customer }));
   }, []);
   const signUp = useCallback((next: Profile) => {
-    setState((current) => ({ ...current, signedIn: true, profile: cleanProfile(next) }));
+    setState((current) => ({
+      ...current,
+      signedIn: true,
+      profile: cleanProfile(next),
+      customerWhatsapp: false,
+    }));
   }, []);
   const signOut = useCallback(() => {
     setState((current) => ({ ...current, signedIn: false }));
@@ -1301,6 +1322,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       notices: [],
       unread: [],
       orders: ordersAfterDelete(current.orders),
+      customerWhatsapp: false,
     }));
     return true;
   }, [orders]);
@@ -1727,6 +1749,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [billing, savedCatalog, changeCatalog],
   );
 
+  // Etapa 43: the base of the WhatsApp automático (seção 16.17); rules in src/lib/whatsapp.ts.
+  const saveStoreWhatsapp = useCallback(
+    (slug: string, whatsapp: StoreWhatsapp) =>
+      changeCatalog((current) => saveStoreWhatsappRule(current, slug, whatsapp)),
+    [changeCatalog],
+  );
+  const setCustomerWhatsapp = useCallback((on: boolean) => {
+    setState((current) => ({ ...current, customerWhatsapp: on }));
+  }, []);
+
   const value = useMemo<AppValue>(
     () => ({
       ready,
@@ -1838,6 +1870,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       billing,
       saveBilling,
       saveStoreBilling,
+      saveStoreWhatsapp,
+      customerWhatsapp,
+      setCustomerWhatsapp,
       entries,
       addEntry,
       removeEntry,
@@ -1948,6 +1983,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       billing,
       saveBilling,
       saveStoreBilling,
+      saveStoreWhatsapp,
+      customerWhatsapp,
+      setCustomerWhatsapp,
       entries,
       addEntry,
       removeEntry,

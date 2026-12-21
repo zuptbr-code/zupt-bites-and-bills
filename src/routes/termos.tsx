@@ -56,6 +56,13 @@ const sections = [
     ],
   },
   {
+    title: "Avisos pelo WhatsApp",
+    text: [
+      "A Zupt pode mandar avisos do pedido pelo WhatsApp oficial, com o nome da loja, só para quem ligou Avisos pelo WhatsApp no Perfil. Dá para desligar quando quiser.",
+      "A loja escolhe quais avisos manda e se usa o atendimento automático; o que o robô não souber, ele passa para a loja.",
+    ],
+  },
+  {
     title: "Problemas",
     text: [
       "Relate pelo pedido, em Tive um problema. A Zupt responde pelo app.",

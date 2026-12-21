@@ -68,6 +68,7 @@ import { Route as PainelSlugItensRouteImport } from './routes/painel.$slug_.iten
 import { Route as PainelSlugPagamentosRouteImport } from './routes/painel.$slug_.pagamentos'
 import { Route as PainelSlugPerfilRouteImport } from './routes/painel.$slug_.perfil'
 import { Route as PainelSlugVendasRouteImport } from './routes/painel.$slug_.vendas'
+import { Route as PainelSlugWhatsappRouteImport } from './routes/painel.$slug_.whatsapp'
 import { Route as PedidoNumeroAvaliarRouteImport } from './routes/pedido.$numero_.avaliar'
 import { Route as PedidoNumeroConversaRouteImport } from './routes/pedido.$numero_.conversa'
 import { Route as PedidoNumeroProblemaRouteImport } from './routes/pedido.$numero_.problema'
@@ -374,6 +375,11 @@ const PainelSlugVendasRoute = PainelSlugVendasRouteImport.update({
   path: '/painel/$slug/vendas',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PainelSlugWhatsappRoute = PainelSlugWhatsappRouteImport.update({
+  id: '/painel/$slug_/whatsapp',
+  path: '/painel/$slug/whatsapp',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PedidoNumeroAvaliarRoute = PedidoNumeroAvaliarRouteImport.update({
   id: '/pedido/$numero_/avaliar',
   path: '/pedido/$numero/avaliar',
@@ -476,6 +482,7 @@ export interface FileRoutesByFullPath {
   '/painel/$slug/pagamentos': typeof PainelSlugPagamentosRoute
   '/painel/$slug/perfil': typeof PainelSlugPerfilRoute
   '/painel/$slug/vendas': typeof PainelSlugVendasRoute
+  '/painel/$slug/whatsapp': typeof PainelSlugWhatsappRoute
   '/pedido/$numero/avaliar': typeof PedidoNumeroAvaliarRoute
   '/pedido/$numero/conversa': typeof PedidoNumeroConversaRoute
   '/pedido/$numero/problema': typeof PedidoNumeroProblemaRoute
@@ -545,6 +552,7 @@ export interface FileRoutesByTo {
   '/painel/$slug/pagamentos': typeof PainelSlugPagamentosRoute
   '/painel/$slug/perfil': typeof PainelSlugPerfilRoute
   '/painel/$slug/vendas': typeof PainelSlugVendasRoute
+  '/painel/$slug/whatsapp': typeof PainelSlugWhatsappRoute
   '/pedido/$numero/avaliar': typeof PedidoNumeroAvaliarRoute
   '/pedido/$numero/conversa': typeof PedidoNumeroConversaRoute
   '/pedido/$numero/problema': typeof PedidoNumeroProblemaRoute
@@ -615,6 +623,7 @@ export interface FileRoutesById {
   '/painel/$slug_/pagamentos': typeof PainelSlugPagamentosRoute
   '/painel/$slug_/perfil': typeof PainelSlugPerfilRoute
   '/painel/$slug_/vendas': typeof PainelSlugVendasRoute
+  '/painel/$slug_/whatsapp': typeof PainelSlugWhatsappRoute
   '/pedido/$numero_/avaliar': typeof PedidoNumeroAvaliarRoute
   '/pedido/$numero_/conversa': typeof PedidoNumeroConversaRoute
   '/pedido/$numero_/problema': typeof PedidoNumeroProblemaRoute
@@ -686,6 +695,7 @@ export interface FileRouteTypes {
     | '/painel/$slug/pagamentos'
     | '/painel/$slug/perfil'
     | '/painel/$slug/vendas'
+    | '/painel/$slug/whatsapp'
     | '/pedido/$numero/avaliar'
     | '/pedido/$numero/conversa'
     | '/pedido/$numero/problema'
@@ -755,6 +765,7 @@ export interface FileRouteTypes {
     | '/painel/$slug/pagamentos'
     | '/painel/$slug/perfil'
     | '/painel/$slug/vendas'
+    | '/painel/$slug/whatsapp'
     | '/pedido/$numero/avaliar'
     | '/pedido/$numero/conversa'
     | '/pedido/$numero/problema'
@@ -824,6 +835,7 @@ export interface FileRouteTypes {
     | '/painel/$slug_/pagamentos'
     | '/painel/$slug_/perfil'
     | '/painel/$slug_/vendas'
+    | '/painel/$slug_/whatsapp'
     | '/pedido/$numero_/avaliar'
     | '/pedido/$numero_/conversa'
     | '/pedido/$numero_/problema'
@@ -894,6 +906,7 @@ export interface RootRouteChildren {
   PainelSlugPagamentosRoute: typeof PainelSlugPagamentosRoute
   PainelSlugPerfilRoute: typeof PainelSlugPerfilRoute
   PainelSlugVendasRoute: typeof PainelSlugVendasRoute
+  PainelSlugWhatsappRoute: typeof PainelSlugWhatsappRoute
   PedidoNumeroAvaliarRoute: typeof PedidoNumeroAvaliarRoute
   PedidoNumeroConversaRoute: typeof PedidoNumeroConversaRoute
   PedidoNumeroProblemaRoute: typeof PedidoNumeroProblemaRoute
@@ -1319,6 +1332,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PainelSlugVendasRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/painel/$slug_/whatsapp': {
+      id: '/painel/$slug_/whatsapp'
+      path: '/painel/$slug/whatsapp'
+      fullPath: '/painel/$slug/whatsapp'
+      preLoaderRoute: typeof PainelSlugWhatsappRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/pedido/$numero_/avaliar': {
       id: '/pedido/$numero_/avaliar'
       path: '/pedido/$numero/avaliar'
@@ -1438,6 +1458,7 @@ const rootRouteChildren: RootRouteChildren = {
   PainelSlugPagamentosRoute: PainelSlugPagamentosRoute,
   PainelSlugPerfilRoute: PainelSlugPerfilRoute,
   PainelSlugVendasRoute: PainelSlugVendasRoute,
+  PainelSlugWhatsappRoute: PainelSlugWhatsappRoute,
   PedidoNumeroAvaliarRoute: PedidoNumeroAvaliarRoute,
   PedidoNumeroConversaRoute: PedidoNumeroConversaRoute,
   PedidoNumeroProblemaRoute: PedidoNumeroProblemaRoute,
