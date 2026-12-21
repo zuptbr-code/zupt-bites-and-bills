@@ -1,143 +1,414 @@
-# Plano do banco de dados do Zupt
+# Plano do banco de dados do Zupt, etapa por etapa
 
-> **O que é este arquivo:** o plano para colocar o banco de dados no Zupt, pedido pelo dono em 21/12/2026: "um plano para gente colocar o banco de dados nele, já visando essas ferramentas… e também um plano para terminar, deixar ele funcional no banco de dados só. Aí depois a gente faz a parte de segurança… isso daí tem que ser uma regra". As decisões estão na seção 17 da [fonte da verdade](fonte-da-verdade.md) (versão 7). **Nada do banco começa sem o "pode seguir" do dono.**
+> **O que é este arquivo:** o plano para colocar o banco de dados no Zupt e deixar tudo funcionando nele, de forma rápida e segura. Foi pedido pelo dono em 21/12/2026, primeiro "um plano para gente colocar o banco de dados nele, já visando essas ferramentas… a parte de segurança para o final… isso daí tem que ser uma regra" e depois "um plano por etapas para a gente colocar o banco de dados e fazer tudo ficar funcional no banco de forma rápida e segura". As decisões estão na seção 17 da [fonte da verdade](fonte-da-verdade.md) (versão 7.1). **Nada do banco começa sem o "pode seguir" do dono.**
 
 ## 1. Resumo em 1 minuto
 
-- **Ferramentas:** **Supabase** (o banco, numa conta no nome do dono, só do Zupt), **GitHub** (o código, como hoje) e **Lovable** (cria as tabelas do banco e publica o app). O **n8n não é preciso** para o sistema funcionar (seção 4).
-- **Regra do dono:** primeiro o banco **funcionando por completo**, testado só pelo dono, com dados de teste. A **segurança é a última fase**, antes de qualquer cliente, loja ou entregador de verdade.
-- **Caminho mais rápido:** **um banco só por enquanto** (o de teste); as regras do app (os 416 testes) **não mudam**; muda só **onde os dados ficam**; **7 etapas** até o sistema funcionar no banco (seção 6).
-- **Sem erros:** cada etapa com o mesmo ciclo de hoje (plano, código, testes, build, teste no navegador com as quatro áreas e o seu "pode seguir"). Em todas as etapas o app continua funcionando inteiro: o que ainda não foi para o banco continua no aparelho até a etapa dele.
+- **Ferramentas:** **Supabase** (o banco, no nome do dono, só do Zupt), **GitHub** (o código, como hoje) e **Lovable** (cria as tabelas e publica o app). O **n8n não é preciso** para o Zupt funcionar (seção 5).
+- **12 etapas, uma por vez:**
+  - **48 a 54:** o Zupt passa a **funcionar inteiro no banco**, testado só pelo dono, com dados de teste;
+  - **55 a 59:** a **segurança**, que é a última fase (regra do dono);
+  - depois vem o lançamento.
+- **Rápido:**
+  - as regras do app (os 416 testes) **não mudam**; muda só onde os dados ficam;
+  - as 68 telas continuam as mesmas;
+  - **um texto por etapa** para o Lovable;
+  - o que demora fora do código o dono começa **em paralelo** (seção 7).
+- **Seguro (sem quebrar e sem perder nada):**
+  - o app funciona inteiro **no fim de cada etapa**;
+  - o banco **só ganha** tabelas, nunca perde;
+  - os dados de teste **voltam ao começo com um toque**;
+  - qualquer etapa pode ser **desfeita** sem apagar o histórico (seção 11).
 
-## 2. A regra do dono: segurança no final
+## 2. A regra do dono e o que "seguro" quer dizer aqui
 
-**Regra (21/12/2026):** o banco entra em etapas até o Zupt ficar **todo funcional**. Enquanto isso, **só o dono testa**, com **dados de teste**. A **parte de segurança é a última fase**, e nenhum usuário de verdade entra antes dela.
+**Regra (21/12/2026):** o banco entra em etapas até o Zupt ficar **todo funcional**. Enquanto isso, **só o dono testa**, com **dados de teste**. A **segurança é a última fase** (Etapas 55 a 59), e nenhum cliente, loja ou entregador de verdade entra antes dela.
 
-**Três cuidados que valem desde o primeiro dia.** Não são a fase de segurança e não atrasam nada, mas evitam erros que não têm volta:
+**"Seguro", nas Etapas 48 a 54, quer dizer:**
 
-1. **Nenhuma chave secreta no app nem no GitHub.** O histórico do GitHub não pode ser reescrito (regra 6 do dono, por causa do Lovable): uma chave que entra lá fica lá para sempre. As chaves ficam nos Segredos do Lovable e do Supabase. A "chave pública" do Supabase (a que o app usa) pode ficar no app; a "chave secreta" (service role) nunca.
-2. **Só dados de teste.** O endereço do app é público. Até a fase de segurança, ninguém de verdade usa o app, e ninguém digita dados reais (CPF, cartão, endereço de cliente de verdade).
-3. **Cada tabela já nasce dizendo de quem é cada coisa** (de qual loja, de qual cliente, de qual entregador). Isso não é a trava; é só a anotação. Com ela, a fase de segurança é **ligar as travas**, sem refazer o banco.
+- **não quebrar:** no fim de cada etapa o app funciona inteiro; o que ainda não foi para o banco continua no aparelho até a etapa dele;
+- **não perder:** durante essas etapas o banco **só ganha** tabelas novas, nada é apagado ou renomeado. Os dados são de teste e voltam ao começo com "Recarregar dados de teste";
+- **poder voltar:** se uma etapa der problema, o app volta para a versão anterior (seção 11);
+- **funcionar certo com várias pessoas ao mesmo tempo:** duas pessoas fazendo pedido juntas não recebem o mesmo número; dois entregadores tocando em "Peguei" juntos não levam o mesmo pedido. Isso **não é a fase de segurança**: é o sistema funcionar. Por isso entra nas etapas do banco.
 
-O que **fica para a fase de segurança** está na seção 7.
+**Três cuidados desde o primeiro dia.** Não são a fase de segurança, não atrasam nada e evitam erros que não têm volta:
+
+1. **Nenhuma chave secreta no app nem no GitHub.**
+   - O histórico do GitHub não pode ser reescrito (regra 6 do dono): uma chave que entra lá fica para sempre.
+   - A chave secreta do Supabase ("service role") fica só nos **Segredos do Lovable**.
+   - A chave pública (a que o app usa) pode ficar no app.
+2. **Só dados de teste.** O endereço do app é público. Até a segurança, ninguém de verdade usa o app, e ninguém digita dados reais (CPF, cartão, endereço de cliente de verdade).
+3. **Cada tabela já nasce dizendo de quem é cada coisa** (de qual loja, de qual cliente, de qual entregador). Não é a trava, é só a anotação. Com ela, a segurança é **ligar as travas**, sem refazer o banco.
 
 ## 3. As ferramentas e o papel de cada uma
 
-| Ferramenta   | Para quê                                                                                                                                                                                                                                                   | Quem mexe                                               |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| **Supabase** | O banco: guarda contas, lojas, itens, pedidos, entregadores e o dinheiro da Zupt. Também faz o "entrar" (e-mail e senha, Google), guarda as fotos, manda o pedido **ao vivo** para os outros aparelhos e roda as **tarefas agendadas** (fechamento do mês) | O Lovable cria as tabelas; o app lê e grava             |
-| **GitHub**   | O código do app, como hoje. O Lovable e o Claude trabalham no mesmo repositório                                                                                                                                                                            | Claude (código do app e testes); Lovable (tabelas)      |
-| **Lovable**  | Liga o Supabase ao app, **cria e muda as tabelas** (regra do `AGENTS.md`) e publica o app                                                                                                                                                                  | O dono cola no Lovable o texto que o Claude preparar    |
-| **n8n**      | **Opcional.** Avisos e automações: WhatsApp, resumo do dia, alertas. **Não guarda dados e não decide nada** (seção 4)                                                                                                                                      | O dono monta os fluxos (com ajuda), depois da segurança |
+| Ferramenta   | Para quê                                                                                                                                                                                                | Quem mexe                                                                                      |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| **Supabase** | O banco: contas e "entrar", lojas, itens, fotos, pedidos, entregadores e o dinheiro da Zupt. Também manda as novidades **ao vivo** para os outros aparelhos                                             | O Lovable cria as tabelas; o app lê e grava; o dono mexe só nas configurações das seções 7 e 8 |
+| **GitHub**   | O código do app, como hoje                                                                                                                                                                              | Claude (código e testes) e Lovable (tabelas)                                                   |
+| **Lovable**  | Liga o Supabase, **cria as tabelas** (regra do `AGENTS.md`) e publica o app. O app do Zupt já tem uma **parte que roda no servidor**, que vai fazer as tarefas que precisam da chave secreta (seção 13) | O dono cola o texto que o Claude preparar                                                      |
+| **n8n**      | **Opcional, depois da segurança.** Avisos (WhatsApp, resumo do dia, alertas). Não guarda dados e não decide nada                                                                                        | O dono, com ajuda                                                                              |
 
-**Como cada etapa anda (sempre igual, para não errar):**
+## 4. O jeito de trabalhar em toda etapa
 
-1. O Claude escreve o plano da etapa na fonte da verdade e prepara **um texto para o Lovable** só com as tabelas daquela etapa, com a "proteção do core" (o que já funciona e não pode mudar). Um texto por vez.
-2. O dono cola o texto no Lovable. O Lovable cria as tabelas e manda para o GitHub.
-3. O Claude confere no GitHub se as tabelas ficaram como o plano diz. Se não, prepara a correção para o Lovable.
-4. O Claude liga as telas ao banco, usando as mesmas regras de `src/lib`, e roda os testes, o build e o teste no navegador, com as quatro áreas em aparelhos separados.
-5. Merge na `main`; o Lovable recebe; o dono testa pelo celular e dá o "pode seguir".
+**O ciclo (sempre igual):**
 
-O Claude **não muda o banco por fora do Lovable** e só olha o projeto do Supabase do Zupt. Nunca os do Vanzeiro.
+1. **Plano da etapa:** o Claude escreve o que a etapa faz na fonte da verdade e no checklist, e prepara **um texto para o Lovable**, em palavras simples, só com as tabelas daquela etapa e com a "proteção do core" (o que já funciona e não pode mudar).
+2. **Lovable:** o dono cola o texto. O Lovable cria as tabelas e manda para o GitHub.
+3. **Conferência:** o Claude confere no GitHub:
+   - se as tabelas ficaram como o plano diz;
+   - se o Lovable **não mexeu em mais nada**.
 
-## 4. O n8n: é preciso?
+   Se mexeu, o Claude desfaz só aquela parte e, se faltar algo, prepara a correção.
 
-**Não é preciso para o Zupt funcionar.** Tudo o que o sistema precisa fazer (pedido, etapas, pedido ao vivo na loja e no entregador, quem pega primeiro, fechamento do mês) fica **no Supabase**. Se o n8n parar, o app continua funcionando.
+4. **Código:** o Claude liga as telas ao banco, mantendo as regras de `src/lib` e os nomes que as telas já usam.
+5. **Testes antes de juntar:**
+   - os testes automáticos;
+   - o build;
+   - a verificação do código;
+   - no navegador, as 68 telas, todos os botões e os caminhos completos, com **as quatro áreas em aparelhos separados** e o banco de teste.
+6. **Juntar na `main`:** o Lovable recebe, e o dono testa pelo celular com o roteiro "Como testar" da etapa e dá o "pode seguir".
 
-**Onde ele ajuda:** avisos que o dono quer mudar sozinho, arrastando caixinhas, sem programador:
+**Regras do trabalho, para não errar:**
 
-- WhatsApp para a loja quando entra pedido, e para o cliente nas etapas (o plano do [WhatsApp](whatsapp.md));
+- **Uma etapa por vez** e **um texto do Lovable por vez**.
+- **Durante a etapa, nada é pedido ao Lovable além do texto dela.** Assim o Lovable e o Claude não mexem no mesmo lugar ao mesmo tempo.
+- **O banco só cresce** até a Etapa 54: nenhuma tabela é apagada ou renomeada.
+- **Os nomes de hoje continuam** (o endereço da loja, o código do item e o número do pedido). Os links e as regras não mudam.
+- **Dinheiro sempre em centavos**, também no banco.
+- **Horário de Brasília nas telas.** O banco guarda a data e a hora completas, e o app mostra sempre no horário de Brasília, em qualquer celular.
+- **Para testar daqui:** na Etapa 48, o Claude pede para liberar **só o endereço do Supabase do Zupt** na rede do ambiente de trabalho dele. O dono aprova numa janela.
+
+## 5. O n8n: é preciso?
+
+**Não é preciso para o Zupt funcionar.** Pedido, etapas, pedido chegando na hora na loja e no entregador, quem pega primeiro e o fechamento do mês ficam **no Supabase e no app**. Se o n8n parar, o app continua.
+
+**Onde ele ajuda:** em avisos que o dono quer mudar sozinho, arrastando caixinhas:
+
+- WhatsApp para a loja e para o cliente (o plano do [WhatsApp](whatsapp.md));
 - resumo do dia para o dono;
 - alerta de pedido parado ou de avaliação ruim;
 - cópia do financeiro numa planilha.
 
-**Minha recomendação:**
+**Recomendação:** não usar o n8n nas etapas do banco (uma peça a menos, mais rápido e com menos erro). Usar **depois da segurança**, junto com o WhatsApp oficial, começando pelo n8n na nuvem (cerca de 20 € por mês na pesquisa de 20/12/2026; confira antes de contratar). As regras de dinheiro e de pedido nunca vão para o n8n.
 
-- **Não usar o n8n nas etapas do banco.** Uma peça a menos deixa o caminho mais rápido e com menos chance de erro.
-- **Usar o n8n depois da segurança**, junto com o WhatsApp oficial: começar pelo n8n na nuvem (plano Starter, cerca de 20 € por mês na pesquisa de 20/12/2026; confira antes de contratar) com 3 fluxos. O banco já fica pronto para ele: o Supabase avisa o n8n a cada novidade, sem refazer nada.
-- **As regras de dinheiro e de pedido nunca vão para o n8n.** Ficam no banco.
+Em 20/12/2026 o dono tinha decidido que o n8n não entrava (fonte da verdade, 16.1); em 21/12/2026 disse que pretende usar. Ele fica **opcional, depois da segurança**, se o dono confirmar.
 
-**Para ganhar tempo:** a parte do WhatsApp que mais demora não é o código, e sim a **verificação da empresa na Meta** e a aprovação das mensagens. Se o dono quiser WhatsApp no lançamento, pode começar isso **já, em paralelo**: um número de celular só da Zupt (fora do WhatsApp comum) e a conta Meta Business da empresa.
+## 6. As decisões, com o caminho mais rápido
 
-**Mudança de decisão:** em 20/12/2026, o dono tinha decidido que o n8n não entrava (fonte da verdade, 16.1). Em 21/12/2026, disse que pretende usar. Pela recomendação acima, ele entra como **opcional, depois da segurança**, se o dono confirmar.
+Valem com o "pode seguir" do dono para a Etapa 48.
 
-## 5. As decisões, com o caminho mais rápido
+| #   | Decisão                     | Recomendação                                                                                                                                                                                                                                                                                                                                                                                      |
+| --- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A   | Onde fica o banco           | **Supabase no nome do dono**, numa **organização nova, só do Zupt** (separada do Vanzeiro, até na cobrança), região **São Paulo**                                                                                                                                                                                                                                                                 |
+| B   | Banco de teste e de verdade | **Agora, um banco só: o de teste.** Na Etapa 59, ele é limpo e vira o banco de verdade, com as travas e as cópias de segurança, ou dá lugar a um banco novo (o mais seguro é decidido na hora)                                                                                                                                                                                                    |
+| C   | Contas                      | **Uma conta por pessoa, com papéis** (cliente, loja, entregador, dono). **Cada área continua com o seu Entrar e o seu Sair** (a regra F14 não muda)                                                                                                                                                                                                                                               |
+| D   | Celular por código          | **Na Etapa 57**, junto com a proteção contra trote. Até lá, o celular é só digitado                                                                                                                                                                                                                                                                                                               |
+| E   | Área de atendimento         | **Uma cidade só no começo**, como hoje                                                                                                                                                                                                                                                                                                                                                            |
+| F   | Plano do Supabase           | **Grátis para testar, se o Supabase deixar.** O grátis tem um limite de **2 projetos ativos por pessoa**, contando os de todas as organizações dela; os projetos do Vanzeiro entram na conta. Se ele recusar, a organização do Zupt vai para o **plano pago** (cerca de US$ 25 por mês), que não pausa e faz cópias de segurança. **Nunca pausar, apagar ou reaproveitar um projeto do Vanzeiro** |
+| G   | Dados de teste              | As **mesmas lojas, itens, pedidos e contas de exemplo de hoje** no banco de teste. As contas de exemplo (marina@, loja@, dono@ e entregador@exemplo.com) viram contas de verdade **só no banco de teste**, com a senha de teste **123456**                                                                                                                                                        |
+| H   | Entrar com Google           | O dono cria a chave do Google **em paralelo** (seção 7). Até ela ficar pronta, o botão "Entrar com Google" fica escondido (hoje ele entra sempre como a Marina)                                                                                                                                                                                                                                   |
+| I   | Confirmar o e-mail          | **Desligado no banco de teste.** O e-mail grátis do Supabase só chega para quem é da equipe do projeto e manda poucos por hora. A confirmação liga na Etapa 57, com um envio de e-mail próprio da Zupt                                                                                                                                                                                            |
 
-| #   | Decisão                        | Recomendação (mais rápida e sem retrabalho)                                                                                                                                                                                           |
-| --- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A   | Onde fica o banco              | **Supabase no nome do dono**, numa **organização só do Zupt** (separada do Vanzeiro, até na cobrança), região **São Paulo**. Ligado ao Lovable do Zupt                                                                                |
-| B   | Banco de teste e de verdade    | **Agora, só o de teste.** O de verdade nasce **limpo na fase de segurança**, já com as travas, e só recebe lojas e clientes reais                                                                                                     |
-| C   | Contas                         | **Uma conta por pessoa, com papéis** (cliente, loja, entregador, dono). Cada área continua com o seu Entrar e o seu Sair, como hoje                                                                                                   |
-| D   | Confirmar o celular por código | **Na fase de segurança** (é proteção contra trote e tem custo por mensagem). Até lá, o celular é só digitado                                                                                                                          |
-| E   | Área de atendimento            | **Começar numa cidade só**, como hoje. Lojas de mais de uma cidade ficam para depois do lançamento                                                                                                                                    |
-| F   | Plano do Supabase              | **Grátis para testar** (o projeto pausa depois de uma semana sem uso; é só reativar). **Pago no lançamento** (cerca de US$ 25 por mês na pesquisa de 20/12/2026; confira antes de contratar), que não pausa e tem cópias de segurança |
-| G   | Dados de teste                 | As **mesmas lojas, itens e pedidos de exemplo de hoje** vão para o banco de teste, com as contas de exemplo (marina@, loja@, dono@ e entregador@exemplo.com) virando **contas de verdade só no banco de teste**                       |
+## 7. O que o dono pode adiantar em paralelo (é o que mais demora)
 
-**Atenção ao criar o banco:**
+Nenhum destes impede começar, e todos ganham tempo:
 
-- **Lovable Cloud desligado.** Antes de ligar o Supabase, confira no Lovable do Zupt que o "Lovable Cloud" **não** está ligado. Se o Lovable oferecer para ligar o Cloud, **não aceite**: escolha ligar o **Supabase**. Pelo que sei, com o Cloud ligado o projeto não passa para um Supabase próprio depois. Confira na tela do Lovable antes de clicar.
-- **Limite do plano grátis.** O plano grátis do Supabase tem um limite de projetos ativos por pessoa. Se ele não deixar criar o do Zupt, a saída é a organização do Zupt no plano pago, ou uma conta separada. **Nunca pausar, apagar ou reaproveitar um projeto do Vanzeiro.**
+1. **Chave do Google**, para o "Entrar com Google" (Etapa 49). O Claude manda o passo a passo na hora.
+2. **Um domínio da Zupt** (por exemplo, no Registro.br), para o e-mail próprio da Etapa 57 e, mais para frente, para o endereço do app.
+3. **WhatsApp oficial**, se o dono quiser no lançamento: um número de celular só da Zupt (fora do WhatsApp comum) e a empresa verificada na Meta (Meta Business).
+4. **Mercado Pago:** a conta da Zupt (para o pagamento pelo app, depois da segurança).
+5. **Pendências do checklist:** o contato do responsável pelos dados (Política de privacidade) e o advogado para os Termos (Etapa 58).
+6. **Uma loja piloto** de verdade, para o lançamento.
 
-## 6. As etapas até o Zupt funcionar no banco
+## 8. As etapas até o Zupt funcionar no banco
 
-O que **continua no aparelho** (não precisa de banco): a sacola antes de fazer o pedido, a observação de cada item, as buscas recentes, a forma de pagamento escolhida, a conta rachada antes do pedido e a impressora da loja.
+O que **continua no aparelho** em todas as etapas (não precisa de banco): a sacola antes de fazer o pedido, a observação de cada item, as buscas recentes, a forma de pagamento escolhida, a conta rachada antes do pedido e a impressora da loja.
 
-| Etapa | Fase                          | O que entra no banco                                                                                                                                                                                                                                                  | Como o dono testa                                                                                         |
-| ----- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| 48    | **B0 — Ligar**                | O dono cria o Supabase do Zupt e liga no Lovable (seção 5). As regras do repositório (`CLAUDE.md` e `AGENTS.md`) passam a dizer "banco Supabase do Zupt". **Nenhuma tela muda**                                                                                       | O app abre igual                                                                                          |
-| 49    | **B1 — Contas**               | Entrar de verdade (e-mail e senha, Google, "Esqueci a senha" por e-mail), os papéis, o perfil, os endereços, as lojas favoritas, os avisos e o aceite do WhatsApp com a data                                                                                          | Criar conta, entrar em outro aparelho e ver os mesmos endereços                                           |
-| 50    | **B2 — Lojas e cardápio**     | Lojas, cadastro e aprovação pelo dono, horário, abrir e fechar, formas de pagamento, entrega e taxa por bairro, seções, itens com opções e peso, **fotos no Supabase**, escolhas do WhatsApp da loja                                                                  | Mudar um preço no Painel da loja e ver no celular do cliente                                              |
-| 51    | **B3 — Pedidos ao vivo**      | Pedido com os preços do dia, número do pedido dado pelo banco, código de entrega, cada etapa com **data e hora completas** do servidor, recusar e cancelar com motivo, conversa, problemas, conta rachada, **pedido chegando na hora** na loja, pedido parado         | Fazer o pedido no celular e ver chegar no Painel da loja, em outro aparelho, na hora                      |
-| 52    | **B4 — Entregadores**         | Conta do entregador, convites e pedidos para entrar, "Disponível", chamados, **quem pega primeiro leva** (mesmo com dois tocando juntos), ganhos e pagamentos                                                                                                         | Dois celulares de entregador tocando em "Peguei" juntos: só um leva                                       |
-| 53    | **B5 — Dinheiro e notas**     | Regra geral e regras por loja, teste grátis, mensalidade, porcentagem de cada pedido, **fechamento do mês sozinho** (tarefa agendada), "Avisar que paguei", lançamentos, configurações, avaliações e notas tiradas                                                    | Conferir que o Painel da Zupt e o Financeiro da loja batem ao centavo                                     |
-| 54    | **B6 — Acabamento funcional** | **Aviso com o app fechado** (loja e entregador), "Carregando…" e "Sem internet / Tentar de novo" em todas as telas, listas grandes por período, "Recomeçar com os dados de exemplo" vira "recarregar os dados de teste", e sai tudo o que ainda estava só no aparelho | As quatro áreas em quatro aparelhos, o dia inteiro de pedidos de teste. **Fim: o Zupt funciona no banco** |
+### Etapa 48 — B0: ligar o banco
 
-Cada etapa tem o seu "Como testar" no checklist, e a regra de sempre: **uma por vez, com o "pode seguir" do dono.**
+**Objetivo:** o Supabase do Zupt ligado ao Lovable do Zupt, sem mudar nenhuma tela.
 
-## 7. Depois: a fase de segurança (antes de qualquer usuário de verdade)
+**O dono:**
 
-Só começa com o sistema funcionando (Etapa 54) e o "pode seguir" do dono. É a última fase antes do lançamento.
+1. **No Lovable do Zupt, conferir que ele ainda não tem banco.** Em **More → Cloud**, deve aparecer a opção de ligar o Cloud e, ao lado, **"Already have a Supabase project? Connect it here"**. **Não clicar em ligar o Cloud.** Pelo Supabase, com o Lovable Cloud ligado o projeto não passa mais para um Supabase próprio. Se o Cloud já estiver ligado, parar e avisar o Claude.
+2. **No Supabase, criar a organização "Zupt"** (nova, separada da do Vanzeiro).
+3. **Dentro dela, criar o projeto "zupt-teste"** na região **São Paulo**.
+   - Guardar a senha do banco num lugar seguro: **não** no chat e **não** no GitHub.
+   - Se o Supabase não deixar criar grátis, escolher o plano pago para a organização Zupt (decisão F).
+4. **No Lovable do Zupt, ligar o Supabase** pelo botão do passo 1. Na janela do Supabase, autorizar **só a organização "Zupt"**.
+5. **Mandar para o Claude o endereço do projeto** (`https://….supabase.co`). Ele não é secreto.
 
-| Parte                               | O que faz                                                                                                                                                                                                                                                               |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **S1 — Cada um vê só o seu**        | As travas do banco por papel: o cliente só vê os pedidos dele; a loja, só os dela; o entregador, só as entregas dele; o dono da Zupt, o que precisa para o suporte e o financeiro (a tabela "Quem vê o quê" da [análise geral](analise-geral.md), seção 6.4)            |
-| **S2 — O servidor confere**         | O servidor refaz o preço do pedido (o cliente não muda o preço no celular), confere quem pode mudar cada etapa, esconde o código de entrega da loja e do entregador, confere as avaliações (uma por pedido, até 7 dias) e os pagamentos                                 |
-| **S3 — Celular e trote**            | Celular confirmado por código (sempre para o entregador; para o cliente, no primeiro pedido) e limite de tentativas contra trote                                                                                                                                        |
-| **S4 — Lei de dados (LGPD)**        | Excluir a conta de verdade (guardando só o que a lei manda), o aceite do WhatsApp com data, o contato do responsável pelos dados e a revisão do advogado (pendências do checklist)                                                                                      |
-| **S5 — Banco de verdade e revisão** | Criar o **banco de verdade, limpo**, com as travas; sair o "faz de conta" (contas e lojas de exemplo, caixas "Para testar"); cópias de segurança; os avisos de segurança do Supabase zerados; conferência das chaves. Só então entram as lojas e os clientes de verdade |
+**O Lovable:** faz a ligação (os arquivos de ligação do app).
 
-## 8. Depois da segurança: lançamento
+**O Claude:**
+
+- confere que o Lovable só fez a ligação;
+- muda as regras do repositório (`CLAUDE.md` e `AGENTS.md`): sai "sem banco de dados", entra "banco Supabase do Zupt, só de teste até a segurança";
+- pede a liberação do endereço do Supabase do Zupt no ambiente dele;
+- atualiza a fonte da verdade e o checklist.
+
+**Como o dono testa:** o app abre e funciona igual a hoje.
+
+**Pronto quando:** a ligação está feita, as regras do repositório estão atualizadas e nenhuma tela mudou.
+
+### Etapa 49 — B1: contas e entrar de verdade
+
+**Objetivo:** cada pessoa entra com e-mail e senha de verdade, em qualquer aparelho, nas quatro áreas.
+
+**Entra no banco:**
+
+- as contas;
+- os papéis (cliente, loja, entregador, dono);
+- o perfil (nome e celular);
+- os endereços do cliente;
+- os dados de cadastro do entregador (nome, celular e veículo);
+- o aceite dos avisos pelo WhatsApp, com a data.
+
+**Muda nas telas:**
+
+- **Entrar:** a senha passa a ser conferida de verdade.
+- **"Esqueci a senha":** manda o e-mail. No banco de teste, só chega para quem é da equipe do Supabase, como o próprio dono.
+- **Cada área guarda a sua própria entrada:** sair do Painel da loja não sai do app (F14).
+- **"Para testar":** passa a mostrar a senha de teste.
+- **"Entrar com Google":** fica escondido até a chave do Google ficar pronta.
+- **"Recomeçar com os dados de exemplo" sai do Perfil do cliente**, porque apagaria o banco de todo mundo.
+- **No Painel da Zupt, ele vira "Recarregar dados de teste":** volta tudo ao começo, só no banco de teste e só para o dono. Uma trava no servidor impede de funcionar no banco de verdade.
+- **"Excluir minha conta":** apaga a conta e os dados da pessoa no banco.
+
+**O dono:**
+
+- cola o texto do Lovable;
+- no Supabase, desliga a confirmação de e-mail (decisão I);
+- coloca o endereço do app nas configurações de Autenticação (o Claude manda os valores certos);
+- se o Lovable pedir, guarda a chave secreta nos Segredos do Lovable. O Claude diz o nome; o dono **nunca** cola a chave no chat.
+
+**Como o dono testa:**
+
+1. Criar uma conta no app pelo celular.
+2. Entrar com ela no computador e ver o mesmo nome e os mesmos endereços.
+3. Entrar no Painel da loja com loja@exemplo.com.
+4. Sair do Painel da loja e ver que o app continua com a sua conta.
+5. "Esqueci a senha" com o seu e-mail.
+
+**Pronto quando:** as quatro áreas entram com contas de verdade, em qualquer aparelho.
+
+### Etapa 50 — B2: lojas e cardápio
+
+**Objetivo:** o que a loja muda no Painel aparece para os clientes em qualquer aparelho.
+
+**Entra no banco:**
+
+- lojas e o "Cadastrar loja" (4 passos);
+- a aprovação pelo dono (Situação da loja);
+- horário e "Aberta / Fechada";
+- formas de pagamento;
+- entrega: taxa, entrega grátis, valor por entrega e taxa por bairro;
+- seções e itens, com as opções e a venda por peso;
+- as escolhas do WhatsApp da loja;
+- as lojas favoritas do cliente;
+- **as fotos**, que vão para o Supabase e deixam de ter o limite do celular.
+
+**Como o dono testa:**
+
+1. Mudar um preço e uma foto no Painel da loja (no computador) e ver no app (no celular).
+2. Cadastrar uma loja nova, aprovar no Painel da Zupt e ver a loja aparecer para os clientes.
+3. Fechar a loja e ver "Fechada" no app.
+
+**Pronto quando:** tudo das lojas e do cardápio está no banco e aparece igual em todos os aparelhos.
+
+### Etapa 51 — B3: pedidos ao vivo
+
+**Objetivo:** o pedido feito no celular do cliente chega **na hora** no Painel da loja, em outro aparelho, e cada etapa aparece para todos.
+
+**Entra no banco:**
+
+- o pedido **de uma vez só**: os itens com os preços do dia, as opções e o peso, o endereço, o pagamento e o troco, e a conta rachada. Se uma parte falhar, nada é gravado;
+- **o número do pedido dado pelo banco** (dois pedidos ao mesmo tempo nunca têm o mesmo número);
+- **o código de entrega**, criado pelo banco e guardado à parte;
+- cada etapa com quem mudou, **data e hora completas** e o motivo (recusar, cancelar, confirmar sem código);
+- a conversa, os problemas relatados com foto e os avisos ("Seu pedido saiu…").
+
+**Muda nas telas:**
+
+- o som e o aviso de pedido novo no Painel da loja passam a valer para pedidos feitos **em outro aparelho**;
+- "pedido parado" conta pela hora guardada no banco.
+
+**Como o dono testa:**
+
+1. Fazer um pedido no celular.
+2. Ver o pedido tocar no Painel da loja, no computador.
+3. Aceitar e ver "Preparando" no celular na hora.
+4. Conversar dos dois lados.
+5. Cancelar com motivo.
+6. Relatar um problema com foto e ver no Painel da Zupt.
+
+**Pronto quando:** o caminho completo do pedido (F1 e F2) funciona em aparelhos diferentes, ao vivo.
+
+### Etapa 52 — B4: entregadores
+
+**Objetivo:** loja e entregadores trabalham juntos em aparelhos diferentes.
+
+**Entra no banco:**
+
+- o vínculo entre loja e entregador: convite pelo celular, pedido para entrar, aprovado ou removido (um vínculo por par);
+- o "Disponível";
+- os chamados;
+- **"quem pega primeiro leva"**: o banco garante um entregador só, mesmo com dois tocando juntos;
+- a conferência do código de entrega pelo banco;
+- os ganhos;
+- os pagamentos ao entregador e os desfeitos.
+
+**Como o dono testa:**
+
+1. Convidar um entregador pelo celular.
+2. Chamar para um pedido.
+3. Em dois aparelhos de entregador, tocar em "Peguei" ao mesmo tempo: só um leva.
+4. Entregar com o código e ver os ganhos.
+
+**Pronto quando:** o caminho completo com o entregador (F28) funciona em quatro aparelhos.
+
+### Etapa 53 — B5: dinheiro da Zupt e avaliações
+
+**Objetivo:** o financeiro bate ao centavo entre o Painel da Zupt e o de cada loja, com os dados do banco.
+
+**Entra no banco:**
+
+- a regra geral de cobrança e as regras próprias de cada loja, com o histórico das mudanças;
+- o teste grátis e a mensalidade;
+- "Avisar que paguei" e "Recebida";
+- os lançamentos e as configurações do dono (chave Pix, recebedor, dia do vencimento);
+- as avaliações (loja, entregador e as dos dois lados) e as notas que o dono tirou, com o motivo.
+
+**O fechamento do mês continua calculado pelas regras de hoje**, a partir dos pedidos do banco. Não precisa de tarefa agendada.
+
+**Como o dono testa:**
+
+1. Avisar que pagou no Painel da loja e marcar como recebida no Painel da Zupt, em outro aparelho.
+2. Conferir que os totais batem.
+3. Avaliar um pedido e ver a nota no painel.
+
+**Pronto quando:** o dinheiro e as notas estão no banco e batem em todos os painéis.
+
+### Etapa 54 — B6: acabamento funcional
+
+**Objetivo:** o Zupt funciona inteiro no banco, no dia a dia.
+
+**Entra:**
+
+- **aviso com o app fechado:**
+  - para a loja (pedido novo) e para o entregador (chamado);
+  - no iPhone, só com o app instalado na tela de início;
+- **"Carregando…" e "Sem internet / Tentar de novo"** em todas as telas;
+- **listas grandes por período**: o Painel da Zupt abre em "Hoje" e carrega aos poucos;
+- **sai o que ainda ficava só no aparelho**, menos o que fica de propósito (início da seção 8).
+
+**Como o dono testa:** um dia inteiro de pedidos de teste com as quatro áreas em quatro aparelhos, inclusive com o Painel da loja fechado.
+
+**Pronto quando:** todas as telas, botões e caminhos funcionam com o banco. **Fim da parte funcional.**
+
+## 9. A fase de segurança, etapa por etapa (a última, antes de qualquer usuário de verdade)
+
+Só começa depois da Etapa 54 e com o "pode seguir" do dono.
+
+| Etapa | Nome                         | O que faz                                                                                                                                                                                                                                                                                                                                           | Como o dono testa                                                         |
+| ----- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| 55    | **S1 — Cada um vê só o seu** | As travas do banco por papel: o cliente só vê os pedidos dele; a loja, só os dela; o entregador, só as entregas dele; o dono, o que precisa (a tabela "Quem vê o quê" da [análise geral](analise-geral.md), seção 6.4). As fotos dos problemas ficam fechadas. Testes automáticos tentam ler e mudar o que é dos outros                             | Com a conta de uma loja, tentar abrir o pedido de outra: não abre         |
+| 56    | **S2 — O servidor confere**  | O servidor refaz o preço do pedido com **as mesmas regras do app**, sem escrever as regras duas vezes. Ele também confere:<br>• quem pode mudar cada etapa;<br>• que o código de entrega fica escondido da loja e do entregador;<br>• as avaliações (uma por pedido, até 7 dias);<br>• os pagamentos.<br>Os prazos passam a usar a hora do servidor | Mudar a hora do celular não muda os prazos; o preço não muda pelo celular |
+| 57    | **S3 — Contas e trote**      | Celular confirmado por código (sempre para o entregador; para o cliente, no primeiro pedido). Também entram:<br>• a confirmação do e-mail, com o envio de e-mail próprio da Zupt (precisa do domínio);<br>• o limite de tentativas;<br>• a proteção contra robôs no cadastro                                                                        | Criar uma conta nova e receber o código e o e-mail                        |
+| 58    | **S4 — Lei de dados (LGPD)** | Excluir a conta guardando só o que a lei manda. Também entram:<br>• os aceites com data;<br>• o entregador vendo o endereço e o celular do cliente só durante a entrega;<br>• o contato do responsável pelos dados;<br>• a revisão do advogado nos Termos e na Política                                                                             | Ler os Termos e a Política atualizados                                    |
+| 59    | **S5 — Banco de verdade**    | O banco de verdade **começa limpo**:<br>• sem dados de teste, sem as contas de exemplo e sem as caixas "Para testar";<br>• "Recarregar dados de teste" travado;<br>• chaves trocadas;<br>• cópias de segurança diárias;<br>• os avisos de segurança do Supabase zerados.<br>Um teste final completo                                                 | O teste final completo, e então entra a primeira loja de verdade          |
+
+## 10. Depois da segurança: lançamento
 
 Na ordem que o dono escolher, cada um com a sua etapa:
 
-- **Loja piloto de verdade** (uma loja, poucos dias).
-- **n8n e WhatsApp oficial** (seção 4), se o dono confirmar.
-- **Pagamento pelo app com o Mercado Pago** (o plano de [pagamentos](pagamentos.md)): depois da segurança, porque é dinheiro de verdade.
-- **Play Store** (o app instalável já existe).
+- loja piloto de verdade;
+- n8n e WhatsApp oficial (se o dono confirmar);
+- pagamento pelo app com o Mercado Pago (o plano de [pagamentos](pagamentos.md));
+- Play Store.
 
-## 9. Quanto custa para testar (pesquisas de 20 e 21/12/2026; confira antes de contratar)
+## 11. Se algo der errado: como voltar
 
-| Item                   | Durante os testes                    | No lançamento                                       |
-| ---------------------- | ------------------------------------ | --------------------------------------------------- |
-| Supabase               | Grátis                               | Cerca de US$ 25 por mês (plano pago)                |
-| GitHub                 | Grátis (como hoje)                   | Grátis                                              |
-| Lovable                | O plano que o dono já usa            | O mesmo                                             |
-| n8n                    | Nada (não entra nas etapas do banco) | Cerca de 20 € por mês, se usar (opcional)           |
-| WhatsApp oficial       | Nada                                 | Por mensagem (cerca de R$ 0,035 por aviso), se usar |
-| Código do celular (S3) | Nada                                 | Um valor pequeno por código enviado                 |
+- **No app:** a etapa inteira entra na `main` de uma vez. Se aparecer um problema depois, o Claude faz um **"desfazer"**, uma mudança nova que volta o app para a versão anterior **sem apagar o histórico** (regra 6). No Lovable, o histórico de versões também permite voltar.
+- **No banco:** como o banco **só ganha** tabelas até a Etapa 54, a versão anterior do app continua funcionando com ele. Os dados são de teste: "Recarregar dados de teste" põe tudo no começo.
+- **Na dúvida, parar:** se um teste falhar ou algo não bater com o plano, **não junta na `main`** (regra de sempre da seção 10 da fonte da verdade).
 
-## 10. Anexo técnico (para quem for programar)
+## 12. Quanto custa (pesquisas de 20 e 21/12/2026; confira antes de contratar)
 
-- **Tabelas (Postgres no Supabase), por etapa:**
-  - B1: `profiles`, `user_roles`, `addresses`, `favorites`, `notices` (com o aceite do WhatsApp e a data).
-  - B2: `stores`, `store_hours`, `store_payment_methods`, `store_district_fees`, `sections`, `items` (com `options` em JSON e `weight_step`), `store_whatsapp`; bucket de fotos no Storage.
-  - B3: `orders` (número por sequência, `created_at` do banco), `order_items` (preços e opções congelados, `grams` e `kg_cents`), `order_events` (etapa, quem e quando, motivo), `order_codes` (código de entrega, em tabela própria desde já), `messages`, `problem_reports`, `order_split_people`.
-  - B4: `couriers`, `store_couriers` (um vínculo por loja e entregador), `courier_calls`, `courier_payments`.
-  - B5: `billing_general`, `billing_store_rules`, `commissions`, `ledger_entries`, `owner_settings`, `ratings`, `rating_removals`; `pg_cron` para o fechamento do mês.
-- **Dono de cada linha desde a B1** (cuidado 3 da seção 2): `user_id`, `store_id` ou `courier_id` em toda tabela, para as travas (RLS) da S1 serem só políticas novas.
-- **Antes da segurança:** as tabelas ficam com políticas simples (quem entrou lê e grava); o app filtra o que cada um vê. Os avisos de segurança do Supabase vão aparecer e são esperados até a S1.
-- **Ao vivo:** Realtime nas tabelas de pedidos, eventos, chamados, mensagens e avisos (hoje, o evento `storage` entre abas faz esse papel).
-- **Número do pedido e hora:** sequência e `now()` do banco no lugar de `nextOrderNumber` e `new Date()`. "Peguei o pedido" como update condicional (só se ainda não tiver entregador): é funcionamento, não segurança, e entra na B4.
-- **Estado:** o `AppProvider` troca o `localStorage` pelo banco **fatia por fatia**, uma etapa por vez; as funções que as telas usam continuam com o mesmo nome; as regras de `src/lib` continuam puras e com os mesmos testes. `STATE_VERSION` sobe quando uma fatia sai do aparelho.
-- **Regras do repositório que continuam:** o Lovable muda a estrutura do banco (`supabase/migrations` não é editado à mão); arquivos gerados não são editados; segredos só nos Segredos do Lovable e do Supabase; nada de reescrever o histórico.
-- **n8n (depois da segurança):** Database Webhook do Supabase chamando o webhook do n8n com um segredo no cabeçalho; nó do WhatsApp Business Cloud com o número da Zupt; as mensagens de `src/lib/whatsapp.ts`.
+| Item                         | Durante as Etapas 48 a 58                                               | No lançamento (Etapa 59 em diante)                      |
+| ---------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------- |
+| Supabase                     | Grátis, se o limite deixar (decisão F); senão, cerca de US$ 25 por mês  | Cerca de US$ 25 por mês (plano pago)                    |
+| GitHub                       | Grátis (como hoje)                                                      | Grátis                                                  |
+| Lovable                      | O plano que o dono já usa (um texto por etapa)                          | O mesmo                                                 |
+| Domínio da Zupt              | O registro do domínio (por ano)                                         | O mesmo                                                 |
+| E-mail próprio (Etapa 57)    | Nada até a Etapa 57; os serviços de envio costumam ter uma faixa grátis | Pequeno, conforme o volume                              |
+| Código do celular (Etapa 57) | Nada até a Etapa 57                                                     | Um valor pequeno por código enviado                     |
+| n8n e WhatsApp               | Nada                                                                    | Cerca de 20 € por mês e uns R$ 0,035 por aviso, se usar |
+
+## 13. Anexo técnico (para quem for programar)
+
+**Ligação e servidor**
+
+- **Ligação:** projeto Supabase próprio ligado pelo Lovable (template `tanstack_start_ts_current`). O comentário de `src/start.ts` explica que, com um Supabase ligado pelo usuário, o `attachSupabaseAuth` entra à mão nas funções de servidor que precisam saber quem entrou. O Lovable Cloud não deve ser ligado (Etapa 48 e seção 14).
+- **Servidor:** as funções de servidor do TanStack Start (Cloudflare Workers, como o Lovable publica) fazem o que precisa da chave secreta: recarregar os dados de teste, excluir a conta, mandar os avisos com o app fechado e, na S2, fazer o pedido refazendo o preço.
+  - Elas **importam as mesmas regras de `src/lib`**, sem duplicar.
+  - Os segredos ficam sem o prefixo `VITE_`: só o servidor lê.
+
+**Sessões e identificadores**
+
+- **Sessões:** um cliente Supabase por área, com uma chave de sessão própria (cliente, loja, entregador, dono). Assim entrar e sair de uma área não mexe nas outras (F14).
+- **Identificadores:** `slug` da loja, `id` do item e número do pedido continuam em texto, como hoje. As contas usam o `id` do Supabase Auth.
+
+**Tabelas por etapa**
+
+- **B1:** `profiles`, `user_roles`, `addresses`, `courier_profiles`, `consents` (WhatsApp, com data).
+- **B2:**
+  - `stores` (com `owner_id` e situação), `store_hours`, `store_payment_methods`, `store_district_fees`;
+  - `sections`, `items` (`options` em JSON, `weight_step`);
+  - `store_whatsapp`, `favorites`;
+  - bucket de fotos no Storage.
+- **B3:**
+  - `orders` (número por sequência, `created_at` do banco), `order_items` (preços e opções congelados, `grams`, `kg_cents`), `order_events` (etapa, quem, quando, motivo);
+  - `order_codes` (código de entrega, em tabela própria), `messages`, `problem_reports`, `order_split_people`, `notices`;
+  - o pedido é criado por **uma função do banco**, de uma vez só (tudo ou nada).
+- **B4:** `store_couriers` (único por par), `courier_calls`, `courier_payments`; "Peguei" como update condicional (só se ainda não tiver entregador); o código de entrega conferido por uma função do banco.
+- **B5:** `billing_general`, `billing_store_rules` (com o histórico), `commission_records`, `ledger_entries`, `owner_settings`, `ratings`, `rating_removals`. `closings()` de `src/lib/finance.ts` continua calculando o fechamento: **sem `pg_cron`**.
+
+**Regras das tabelas**
+
+- **Dono de cada linha:** `user_id`, `store_id` ou `courier_id` em toda tabela, desde a B1.
+- **Até a S1, políticas simples:** o cardápio e as lojas aprovadas qualquer um lê; o resto, quem entrou lê e grava. Os avisos de segurança do Supabase são esperados até a S1.
+- **Dinheiro:** colunas inteiras em centavos.
+- **Datas:** `timestamptz` (UTC); as telas mostram em `America/Sao_Paulo`. O horário da loja é comparado no horário de Brasília.
+
+**Ao vivo, estado e dados de teste**
+
+- **Ao vivo:** Realtime nas tabelas de pedidos, eventos, chamados, mensagens e avisos, no lugar do evento `storage` entre abas.
+- **Estado:**
+  - o `AppProvider` troca o `localStorage` pelo banco **fatia por fatia**, com as mesmas funções de `useApp` (as telas não mudam);
+  - `@tanstack/react-query` (já instalado) para buscar, guardar e recarregar;
+  - `STATE_VERSION` sobe quando uma fatia sai do aparelho.
+- **Dados de teste:** uma função de servidor gera os exemplos com `src/lib/sample-data.ts` (os mesmos de hoje) e grava no banco, com as contas de exemplo.
+  - Só funciona com a marca de "banco de teste" nos segredos do servidor.
+  - Os pedidos de exemplo de outros clientes ficam sem conta (só nome e celular, como hoje).
+- **Avisos com o app fechado (B6):** Web Push pelo `public/sw.js`, com a chave guardada como segredo e as inscrições numa tabela; a função de servidor que muda a etapa manda o aviso.
+
+**Como testar**
+
+- testes puros da tradução entre o banco e os tipos do app, em cada etapa;
+- os roteiros de navegador (telas, toques, caminhos e acessibilidade) contra o banco de teste, com o endereço do Supabase do Zupt liberado na rede do ambiente;
+- os testes de segurança (S1) com as quatro contas tentando ler e mudar o que é dos outros.
+
+**Regras do repositório que continuam**
+
+- o Lovable muda a estrutura do banco (`supabase/migrations` não é editado à mão);
+- arquivos gerados não são editados;
+- segredos só nos Segredos do Lovable e do Supabase;
+- nada de reescrever o histórico.
+
+## 14. Fontes (pesquisa de 21/12/2026)
+
+- Supabase: [não dá para passar do Lovable Cloud para um Supabase próprio](https://supabase.com/docs/guides/troubleshooting/cant-access-supabase-project-lovable-cloud) e [como saber se o projeto usa o Lovable Cloud ou o Supabase](https://supabase.com/docs/guides/troubleshooting/identify-lovable-cloud-or-supabase-backend).
+- Lovable: [integração com o Supabase](https://docs.lovable.dev/integrations/supabase) e [apps com TanStack Start e funções de servidor](https://lovable.dev/en/blog/building-apps-using-tanstack-start).
+- Supabase: [e-mail próprio (SMTP) e os limites do e-mail grátis](https://supabase.com/docs/guides/auth/auth-smtp), [preços](https://supabase.com/pricing), [limite de projetos grátis](https://supabase.com/docs/guides/platform/billing-on-supabase) e [pausa por falta de uso](https://supabase.com/docs/guides/platform/free-project-pausing).
