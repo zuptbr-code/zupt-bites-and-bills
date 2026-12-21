@@ -11,7 +11,7 @@ Acompanhe o andamento em [`docs/checklist.md`](checklist.md).
 
 **A partir da Etapa 26 (versão 5)**, a linha da etapa e a tabela "O que consultar" estão na seção 15.9, e a seção 15 manda onde muda alguma coisa das seções 1 a 14 (a lista está em 15.11).
 
-**A partir da Etapa 32 (versão 6)**, a linha da etapa e a tabela "O que consultar" estão na seção 16.4 (a da Etapa 33, em 16.7, a da Etapa 34, em 16.8, a da Etapa 35, em 16.9, a da Etapa 36, em 16.10, a da Etapa 37, em 16.11, a da Etapa 38, em 16.12, a da Etapa 39, em 16.13, a da Etapa 40, em 16.14, a da Etapa 41, em 16.15, a da Etapa 42, em 16.16, e a da Etapa 43, em 16.17), e a seção 16 manda onde muda alguma coisa das seções 1 a 15 (a lista está em 16.6).
+**A partir da Etapa 32 (versão 6)**, a linha da etapa e a tabela "O que consultar" estão na seção 16.4 (a da Etapa 33, em 16.7, a da Etapa 34, em 16.8, a da Etapa 35, em 16.9, a da Etapa 36, em 16.10, a da Etapa 37, em 16.11, a da Etapa 38, em 16.12, a da Etapa 39, em 16.13, a da Etapa 40, em 16.14, a da Etapa 41, em 16.15, a da Etapa 42, em 16.16, e a da Etapa 43, em 16.17; o plano do pagamento pelo app, para depois do banco, está em 16.18), e a seção 16 manda onde muda alguma coisa das seções 1 a 15 (a lista está em 16.6).
 
 ---
 
@@ -1034,7 +1034,7 @@ Se um teste falhar ou algo não bater com este arquivo, **não fazer o merge**.
 - Cadastro de clientes e de entregadores no Painel da Zupt (só com banco de dados).
 - Cupons, fidelidade, chat com o suporte, outros idiomas, modo escuro.
 - Lojas de exemplo de Farmácia e Pet (as categorias ficam com a mensagem de vazio até alguém cadastrar uma loja).
-- Cobrança da comissão de verdade (Pix automático, boleto ou nota fiscal): na versão 4, a loja paga fora do app e o dono marca como recebida (seção 14.8).
+- Cobrança da comissão de verdade (Pix automático, boleto ou nota fiscal): na versão 4, a loja paga fora do app e o dono marca como recebida (seção 14.8). O pagamento pelo app com a parte da Zupt descontada sozinha (Mercado Pago) entra **depois do banco de dados** (16.18).
 - Impressão pela internet, sem um aparelho da loja ligado na impressora.
 - Automação com o n8n (decisão do dono na versão 6). A partir da Etapa 43 (16.17), o WhatsApp automático entra **depois do banco de dados**; antes dele, só a base, sem enviar nada.
 
@@ -1078,6 +1078,7 @@ Qualquer ideia que surgir durante as etapas é anotada aqui e só vira trabalho 
 | 6.9    | 21/12/2026 | Etapa 41, na seção 16.15: taxa de entrega por bairro; a loja dá uma taxa própria para os bairros que quiser, e o cliente paga a do bairro do endereço escolhido                                                                                                                                                                                           | Dono ("Pode fazer esses 2 extras", 20/12/2026)                                   |
 | 6.10   | 21/12/2026 | Etapa 42, na seção 16.16: cobrança das lojas; regra geral em Configurações (porcentagem por venda, mensalidade e teste grátis de até 3 meses) e regra própria por loja (tela 67); o fechamento do mês soma mensalidade e comissão                                                                                                                         | Dono ("Pode fazer então a etapa", 21/12/2026)                                    |
 | 6.11   | 21/12/2026 | Etapa 43, na seção 16.17: a base do WhatsApp automático, sem enviar nada; a loja escolhe os avisos e o atendimento automático (tela 68), o cliente autoriza no Perfil; o envio começa depois do banco de dados ([docs/whatsapp.md](whatsapp.md))                                                                                                          | Dono ("vamos fazer então a configuração… faça aí que seja coerente", 21/12/2026) |
+| 6.12   | 21/12/2026 | Seção 16.18: plano do pagamento pelo app com o Mercado Pago, para depois do banco de dados; o dinheiro vai direto para a loja e a parte da Zupt sai sozinha; nada muda no app agora ([docs/pagamentos.md](pagamentos.md))                                                                                                                                 | Dono ("Sim, pode fazer, eu quero sim", 21/12/2026)                               |
 
 ---
 
@@ -2420,3 +2421,22 @@ O dono quer, no futuro, o atendimento automático pelo WhatsApp e pediu para dei
 | 43    | Base do WhatsApp automático | Tela 68 da loja; autorização no Perfil; textos e regras de quem recebe o quê; Termos e Privacidade; docs/whatsapp.md | 14, 31, 34, 35, 68 | WhatsApp | —      |
 
 **Testes:** os avisos de começo; quem recebe o quê (autorização, aviso desligado, recusado e cancelado, etapas do meio, pedido novo); os textos com o nome da loja; o menu do robô; o número do WhatsApp; Salvar e as mensagens; os dados guardados. No navegador: a tela 68 (escolher, salvar, abrir de novo), a linha nas Configurações, o Perfil do cliente, os Termos e a Privacidade, em 360, 320 e 1366 px.
+
+### 16.18 Plano: pagamento pelo app com o Mercado Pago (depois do banco de dados)
+
+O dono pediu: "eu não quero ficar com dinheiro de ninguém preso comigo… O cliente paga direto o comerciante… a plataforma já desconta minha porcentagem… Cada um entrava com a sua conta Mercado Pago… Aí tinha a opção de pagar com Pix, em mãos". E aprovou pôr no plano: "Sim, pode fazer, eu quero sim". O estudo completo está em [docs/pagamentos.md](pagamentos.md).
+
+**Isto é só plano: nada muda no app agora.** O pagamento pelo app precisa de servidor e só começa **depois do banco de dados**, quando o dono mandar.
+
+**Decisões:**
+
+- **A Zupt não guarda dinheiro de ninguém.** O cliente paga pelo app (Pix ou cartão) e o dinheiro cai **direto na conta Mercado Pago da loja**. Na mesma hora, o Mercado Pago manda a **parte da Zupt** (a porcentagem da loja, 16.16) para a conta Mercado Pago da Zupt (divisão automática do Mercado Pago).
+- **Cada loja conecta a sua conta Mercado Pago** uma vez, no Painel da loja ("Conectar Mercado Pago"). A Zupt não vê a senha da loja.
+- **Entregador:** primeiro, a divisão em dois (loja e Zupt), e a loja paga o entregador como hoje (Etapa 29). Depois, se o Mercado Pago liberar, a divisão em três, com a taxa de entrega direto na conta Mercado Pago do entregador.
+- **Mensalidade:** continua no fechamento do mês, como hoje (16.16). Depois, a estudar: a cobrança sozinha no cartão da loja.
+- **Pagamento na entrega continua** (Pix, cartão na maquininha e dinheiro). Nele, a parte da Zupt continua no fechamento do mês. A loja escolhe as formas em Formas de pagamento (tela 54); "Pagar pelo app" só aparece para a loja conectada.
+- **Fechamento do mês:** a comissão dos pedidos pagos pelo app aparece como já recebida; só a dos pedidos pagos na entrega fica para a loja pagar.
+
+**A decidir antes de fazer** (docs/pagamentos.md, seção 6): a devolução quando a loja cancela um pedido pago pelo app; as tarifas do Mercado Pago; a conferência com o contador ou o advogado (e a nota fiscal da comissão).
+
+**Ordem, depois do banco:** conta Mercado Pago da Zupt e cadastro da aplicação → Conectar Mercado Pago (loja) → "Pagar pelo app" nas formas de pagamento e no app do cliente → o pagamento com a divisão (o pedido só vai para a loja depois de pago) → o fechamento separando o já recebido → cancelamento com devolução → teste com poucas lojas → depois, a divisão em três e a mensalidade no cartão.

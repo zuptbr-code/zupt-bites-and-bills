@@ -1343,3 +1343,4 @@ Toda a lista acima, desde o começo, foi conferida de novo na Etapa 31 (revisão
   - app do cliente: Avisos pelo WhatsApp no Perfil (começa desligado); Termos e Privacidade explicam;
   - regras e textos em `src/lib/whatsapp.ts`, com testes; o estudo e o caminho depois do banco em `docs/whatsapp.md`;
   - o envio só começa depois do banco de dados, quando o dono mandar e tiver o número oficial da Zupt.
+- 21/12/2026 — Plano do pagamento pelo app (versão 6.12, seção 16.18 e `docs/pagamentos.md`), aprovado pelo dono ("Sim, pode fazer, eu quero sim"): o cliente paga pelo app e o dinheiro vai direto para a conta Mercado Pago da loja, com a parte da Zupt saindo sozinha; o pagamento na entrega continua. **Só plano, nada mudou no app.** Entra depois do banco de dados, quando o dono mandar.
