@@ -819,6 +819,20 @@ Antes, ler a seção 16.21 da fonte da verdade (versão 6.15). O dono pediu ("Po
 
 **Como testar:** abra o Mercado Sol, toque em Muçarela fatiada, aumente para 500 g e toque em "Adicionar 500 g" (R$ 24,95). Na sacola aparece "500 g" e "R$ 49,90 o kg". Faça o pedido e veja "500 g Muçarela fatiada" no Painel da loja. No Painel da loja, abra um item e troque "Vendido por" para "Peso (kg)".
 
+## Versão 7 — Banco de dados (plano; aguardando o "pode seguir")
+
+Antes, ler a seção 17 da fonte da verdade (versão 7.0) e o [plano do banco](plano-banco.md). Regra do dono: primeiro o banco todo funcional, testado só pelo dono com dados de teste; a segurança é a última fase.
+
+- [x] Etapa 47 — Plano do banco (só documentos)
+- [ ] Etapa 48 — B0: ligar o Supabase do Zupt no Lovable
+- [ ] Etapa 49 — B1: contas
+- [ ] Etapa 50 — B2: lojas e cardápio
+- [ ] Etapa 51 — B3: pedidos ao vivo
+- [ ] Etapa 52 — B4: entregadores
+- [ ] Etapa 53 — B5: dinheiro e notas
+- [ ] Etapa 54 — B6: acabamento funcional (o Zupt funciona no banco)
+- [ ] Fase de segurança (S1 a S5), antes de qualquer usuário de verdade
+
 ## Não pode quebrar (conferido em toda etapa)
 
 Conferido por último na Etapa 7, em 19/12/2026.
@@ -1420,3 +1434,4 @@ Toda a lista acima, desde o começo, foi conferida de novo na Etapa 44, em 21/12
   - cardápio, item, sacola, Rache a conta, resumo, pedido da loja, pedido do dono, comanda e listas de pedidos mostram o peso ("500 g") e o preço do kg; o pedido guarda os dois; Repetir pede o mesmo peso;
   - exemplos: Muçarela fatiada (R$ 49,90 o kg, de 100 em 100 g) e Banana prata (R$ 7,90 o kg, de 500 em 500 g) no Mercado Sol, com fotos que já estavam no app; os pedidos de exemplo não mudaram (conferido byte a byte com a `main`);
   - 416 testes automáticos e build passando; verificação do código sem erros (7 avisos, os mesmos de antes); no navegador: a compra de 500 g de muçarela até o pedido na loja e no Painel da Zupt, o item da loja com "Peso (kg)", as 143 aberturas de tela sem erro, 1.978 toques (os novos são os botões de peso; os 4 "erros" continuam sendo os mapas, que o computador de teste não abre), os 42 passos dos caminhos completos e a acessibilidade (só o vermelho do Apagar, como combinado).
+- 21/12/2026 — Etapa 47 (versão 7.0, plano do banco de dados) feita na branch `plano-banco` e publicada na `main`, só documentos: [`plano-banco.md`](plano-banco.md) e a seção 17 da fonte da verdade. Ferramentas: Supabase no nome do dono (só do Zupt), GitHub e Lovable; o n8n não é preciso para o sistema funcionar e fica opcional, depois da segurança. Regra do dono: segurança no final. Sete etapas até o Zupt funcionar no banco (48 a 54). Nenhuma mudança no app.
