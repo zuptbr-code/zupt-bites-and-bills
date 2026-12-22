@@ -225,8 +225,8 @@ Itens da opção (a); se o dono escolher outra, esta etapa é refeita aqui.
 
 - [x] **No Painel da Zupt:** os códigos pedidos nos últimos 10 minutos (o celular e a hora), cada um com "Mandar pelo WhatsApp".
 - [x] **Só o dono vê os códigos** (trava no banco). O código continua valendo 10 minutos, um por minuto.
-- [ ] **A tela "Confirme o seu celular"** diz que o código chega pelo WhatsApp. O texto novo é mostrado ao dono antes.
-- [ ] **A Política de privacidade** diz que o código pode chegar pelo WhatsApp, e a versão dos textos sobe.
+- [x] **A tela "Confirme o seu celular"** diz que o código chega pelo WhatsApp. O texto novo é mostrado ao dono antes.
+- [x] **A Política de privacidade** diz que o código pode chegar pelo WhatsApp, e a versão dos textos sobe.
 - [ ] **Testes:** do banco e do app; build; conferência no navegador.
 
 ### Etapa F5 — A conta do dono e os textos (dono e Claude)
@@ -328,3 +328,4 @@ Itens da opção (a); se o dono escolher outra, esta etapa é refeita aqui.
   - textos para o dono aprovar: a tela "Confirme o seu celular" ("…pelo WhatsApp para…" e "Digite o código que chegou pelo WhatsApp em… Pode levar alguns minutos."), a mensagem ("Zupt: o seu código é 123456. Ele vale 10 minutos. Não passe para ninguém.") e a linha nova da Política; a versão dos textos sobe para `2026-12-22.2`;
   - 517 testes (8 novos) e build passando;
   - depois de juntar: a outra conversa do Zupt aplica a mudança no zupt-teste e roda o teste novo lá.
+- 22/12/2026 — Textos da Etapa F4 aprovados pelo dono ("ok para os textos, pode seguir"): tela do código, mensagem do WhatsApp e linha da Política. Junta na main. Falta só a outra conversa do Zupt aplicar a mudança `20261222090000_codigo_pelo_whatsapp.sql` no zupt-teste e rodar lá `supabase/tests/codigo-whatsapp.sql` (o último item "Testes" é marcado depois disso).
