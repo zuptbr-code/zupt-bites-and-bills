@@ -127,7 +127,7 @@
 - [x] **D3. O e-mail.**
   - **Recomendado:** um Gmail só da Zupt, que manda os e-mails do app.
   - A confirmação do e-mail no cadastro continua desligada no piloto, como hoje no teste. Ligar exige uma tela nova e, de preferência, o domínio.
-- [ ] **D4. O e-mail do dono no app**, para o Painel da Zupt.
+- [x] **D4. O e-mail do dono no app**, para o Painel da Zupt.
   - Use um e-mail só da Zupt; pode ser o mesmo Gmail da D3.
   - **Atenção:** o código do app é público no GitHub, então esse e-mail fica visível. Não use o pessoal.
   - Esse e-mail não serve para conta de cliente, loja ou entregador.
@@ -329,3 +329,4 @@ Itens da opção (a); se o dono escolher outra, esta etapa é refeita aqui.
   - 517 testes (8 novos) e build passando;
   - depois de juntar: a outra conversa do Zupt aplica a mudança no zupt-teste e roda o teste novo lá.
 - 22/12/2026 — Textos da Etapa F4 aprovados pelo dono ("ok para os textos, pode seguir"): tela do código, mensagem do WhatsApp e linha da Política. Junta na main. Falta só a outra conversa do Zupt aplicar a mudança `20261222090000_codigo_pelo_whatsapp.sql` no zupt-teste e rodar lá `supabase/tests/codigo-whatsapp.sql` (o último item "Testes" é marcado depois disso).
+- 22/12/2026 — D4 respondida pelo dono: "D4 pode ser o Gmail da Zupt". O e-mail do dono no app é o mesmo Gmail da Zupt da D3 (o endereço entra em `src/lib/bancos.ts`, no banco de verdade, na Etapa F3; o banco de teste continua com `dono@exemplo.com`). Faltam D5, D6 e D7.

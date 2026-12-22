@@ -1004,7 +1004,7 @@ Antes de cada etapa, ler a [contraprova da finalização](contraprova-finalizaca
 - os itens de cada etapa;
 - a lista "Não pode quebrar" da finalização.
 
-- [ ] Decisões do dono D1 a D8 (D1, D2, D3 e D8 aprovadas em 22/12/2026: "pode seguir com as recomendações"; faltam D4 a D7) (banco, código do celular, e-mail, e-mail do dono, contato dos dados, advogado, cobrança no piloto e os dois bancos pelo endereço)
+- [ ] Decisões do dono D1 a D8 (D1, D2, D3 e D8 aprovadas em 22/12/2026: "pode seguir com as recomendações"; D4 em 22/12/2026: o Gmail da Zupt; faltam D5 a D7) (banco, código do celular, e-mail, e-mail do dono, contato dos dados, advogado, cobrança no piloto e os dois bancos pelo endereço)
 - [ ] Etapa F0 — hoje, o dono no computador: publicar no Lovable, trocar a chave secreta do robô, Gmail da Zupt com senha de app, projeto novo grátis no Supabase e o acesso do Claude a ele
 - [x] Etapa F1 — os dois bancos pelo endereço (o publicado no de verdade; a prévia e os testes no de teste)
   - feita em 22/12/2026, na branch `etapa-f1-dois-bancos` (fonte da verdade 17.19, versão 7.17): `src/lib/bancos.ts`; até a Etapa F3 tudo continua no banco de teste; nada muda nas telas; 506 testes e build passando; conferido no navegador
