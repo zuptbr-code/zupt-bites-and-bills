@@ -240,6 +240,7 @@ import {
   loadCatalogDb,
   noChanges,
   saveCatalogDb,
+  readingCounts,
   saveFavoriteDb,
   type CatalogRows,
 } from "@/lib/catalog-db";
@@ -1271,7 +1272,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
     setOffline(false);
     setLoaded((now) => (now.catalog ? now : { ...now, catalog: true }));
-    if (rows.stores.length === 0 || saving.current > 0) return;
+    if (!readingCounts(rows.stores.length, examplesOn()) || saving.current > 0) return;
     const base = latestCatalog.current;
     if (synced.current && base !== synced.current) return;
     const next = catalogOfRows(rows, base);

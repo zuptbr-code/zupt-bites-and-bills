@@ -207,6 +207,15 @@ export function catalogOfRows(rows: CatalogRows, local: Catalog): Catalog {
   };
 }
 
+/**
+ * Whether a reading of the banco becomes the catalog the banco has. An empty reading counts
+ * only on the banco de verdade (it starts empty, Etapa F2): without it, the first store ever
+ * created there was never saved (22/12/2026). On the banco de teste, the examples stay.
+ */
+export function readingCounts(storeCount: number, examples: boolean) {
+  return storeCount > 0 || !examples;
+}
+
 /** The rows that are new or different in `after`: only these are sent to the banco. */
 export function changedRows(before: Catalog, after: Catalog): CatalogRows {
   const was = catalogRows(before);
