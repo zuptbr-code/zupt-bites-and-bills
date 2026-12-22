@@ -14,6 +14,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { AppProvider } from "../components/AppProvider";
 import { InstallProvider } from "../components/InstallApp";
+import { StoreApproved } from "../components/StoreApproved";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { areaHome } from "../lib/areas";
 
@@ -160,6 +161,7 @@ function RootComponent() {
       <InstallProvider>
         <AppProvider>
           <Outlet />
+          <StoreApproved />
         </AppProvider>
       </InstallProvider>
     </QueryClientProvider>
