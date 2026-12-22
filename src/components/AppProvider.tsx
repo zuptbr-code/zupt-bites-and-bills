@@ -196,7 +196,8 @@ import {
   type ChatSeen,
   type ChatSide,
 } from "@/lib/chat";
-import { STATE_KEY, deviceStore, loadSaved, saveSaved, tabStore } from "@/lib/storage";
+import { deviceStore, loadSaved, saveSaved, tabStore } from "@/lib/storage";
+import { currentBanco, stateKeyOf } from "@/lib/bancos";
 import {
   NO_CONNECTION,
   SAVE_FAILED,
@@ -1003,7 +1004,7 @@ function catalogFits(state: Saved, catalog: Catalog) {
 
 function stateFits(state: Saved) {
   const device = deviceStore();
-  return !device || saveSaved(device, savedValue(state));
+  return !device || saveSaved(device, savedValue(state), stateKeyOf(currentBanco()));
 }
 
 /**
@@ -1150,21 +1151,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   // Read after the first render so the server and the browser draw the same page.
   useEffect(() => {
-    setState(readState(loadSaved(deviceStore(), tabStore())));
+    setState(readState(loadSaved(deviceStore(), tabStore(), stateKeyOf(currentBanco()))));
     setReady(true);
   }, []);
 
   useEffect(() => {
     if (!ready) return;
     // When the device storage is blocked, everything lasts until the page is reloaded.
-    saveSaved(deviceStore(), savedValue(state));
+    saveSaved(deviceStore(), savedValue(state), stateKeyOf(currentBanco()));
   }, [ready, state]);
 
   // Two open tabs always show the same data: what one saves, the other reads (seção 8).
   useEffect(() => {
     if (!ready) return;
     const follow = (event: StorageEvent) => {
-      if (event.key !== STATE_KEY || event.newValue === null) return;
+      if (event.key !== stateKeyOf(currentBanco()) || event.newValue === null) return;
       setState(readState(event.newValue));
     };
     window.addEventListener("storage", follow);

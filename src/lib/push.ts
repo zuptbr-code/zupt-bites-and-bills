@@ -1,9 +1,10 @@
 // Etapa 54 (B6): os avisos com o app fechado (Web Push). The public key of the Zupt's avisos is
 // not a secret; the private one is only in the Supabase (secrets of the function "avisos").
+import { BANCO_DE_TESTE, currentBanco } from "./bancos";
 import { supabaseFor } from "./supabase";
 
-export const PUSH_PUBLIC_KEY =
-  "BCDkvkU5IACjQ_l3D4P3KcQ9eJxI4doeZ46xLJKvisKX5A9q7tS171pWxssKusENO5TaKODtpo7P-E3ehVJX4L4";
+/** The public key of the banco de teste (each banco has its own: `src/lib/bancos.ts`). */
+export const PUSH_PUBLIC_KEY = BANCO_DE_TESTE.pushPublicKey;
 
 /** Who gets avisos with the app closed: the store (pedido novo) and the courier (chamado). */
 export type PushArea = "loja" | "entregador";
@@ -55,7 +56,7 @@ export async function turnOnPush(area: PushArea): Promise<boolean> {
     (await worker.pushManager.getSubscription()) ??
     (await worker.pushManager.subscribe({
       userVisibleOnly: true,
-      applicationServerKey: keyBytes(PUSH_PUBLIC_KEY),
+      applicationServerKey: keyBytes(currentBanco().pushPublicKey),
     }));
   const row = subscriptionRow(subscription.toJSON(), area);
   if (!row) return false;

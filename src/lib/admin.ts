@@ -1,5 +1,6 @@
 // The Zupt owner's side (fonte da verdade, seção 8: "Situação da loja" and "Dono da Zupt").
 // There is no database: the owner is whoever signs in with the owner's e-mail.
+import { BANCO_DE_TESTE, currentBanco } from "./bancos";
 import { clockNow } from "./clock";
 import type { Catalog } from "./catalog";
 import { getStore, itemsOfStore } from "./catalog";
@@ -19,11 +20,15 @@ import type { Notice, Store, StoreStatus } from "./sample-data";
 
 export type { StoreStatus } from "./sample-data";
 
-export const OWNER_EMAIL = "dono@exemplo.com";
+/** The owner's e-mail in the banco de teste (the example accounts and "Para testar"). */
+export const OWNER_EMAIL = BANCO_DE_TESTE.ownerEmail;
 
-/** The owner's e-mail, whatever the spaces and capital letters (Etapa 16). */
-export function isOwnerEmail(email: string) {
-  return email.trim().toLowerCase() === OWNER_EMAIL;
+/**
+ * The owner's e-mail, whatever the spaces and capital letters (Etapa 16). Etapa F1: each banco
+ * has its own (`src/lib/bancos.ts`).
+ */
+export function isOwnerEmail(email: string, ownerEmail = currentBanco().ownerEmail) {
+  return email.trim().toLowerCase() === ownerEmail.trim().toLowerCase();
 }
 
 /** The owner is told apart only by the e-mail; signing out closes the Painel da Zupt. */

@@ -1,6 +1,7 @@
 // Where the app keeps everything: on the device, until "Recomeçar com os dados de exemplo"
 // (fonte da verdade, seção 8, "Onde os dados ficam"). There is no database.
 
+/** Where the state is kept for the banco de teste (Etapa F1: each banco has its own, `stateKeyOf`). */
 export const STATE_KEY = "zupt:estado";
 
 /** The part of the browser storage the app uses (so the tests can pass a stand-in). */
@@ -28,14 +29,18 @@ export function tabStore(): KeyStore | null {
  * The saved text. The first time after Etapa 9 there is nothing on the device yet:
  * what the tab kept is moved to the device, so nobody loses what they already did.
  */
-export function loadSaved(device: KeyStore | null, tab: KeyStore | null): string | null {
+export function loadSaved(
+  device: KeyStore | null,
+  tab: KeyStore | null,
+  key = STATE_KEY,
+): string | null {
   try {
-    const kept = device?.getItem(STATE_KEY) ?? null;
+    const kept = device?.getItem(key) ?? null;
     if (kept !== null) return kept;
-    const old = tab?.getItem(STATE_KEY) ?? null;
+    const old = tab?.getItem(key) ?? null;
     if (old !== null && device) {
-      device.setItem(STATE_KEY, old);
-      tab?.removeItem(STATE_KEY);
+      device.setItem(key, old);
+      tab?.removeItem(key);
     }
     return old;
   } catch {
@@ -65,12 +70,12 @@ export function stableText(value: unknown) {
 }
 
 /** Saves on the device; returns false when the device storage is blocked or full. */
-export function saveSaved(device: KeyStore | null, value: unknown) {
+export function saveSaved(device: KeyStore | null, value: unknown, key = STATE_KEY) {
   if (!device) return false;
   try {
     const text = stableText(value);
     // Writing the same text again would wake the other tabs for nothing.
-    if (device.getItem(STATE_KEY) !== text) device.setItem(STATE_KEY, text);
+    if (device.getItem(key) !== text) device.setItem(key, text);
     return true;
   } catch {
     return false;

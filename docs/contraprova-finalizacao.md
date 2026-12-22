@@ -110,10 +110,10 @@
 
 ## 3. Decisões do dono (respostas curtas)
 
-- [ ] **D1. O banco de verdade.**
+- [x] **D1. O banco de verdade.**
   - **Recomendado:** um projeto novo e grátis.
   - A outra saída é o "zupt-teste" limpo, mas aí o dono perde o banco de teste.
-- [ ] **D2. O código do celular, sem pagar SMS.**
+- [x] **D2. O código do celular, sem pagar SMS.**
   - **(a) Recomendado no piloto: pelo WhatsApp, com um toque.**
     - O código aparece no Painel da Zupt com um botão que abre o WhatsApp com a mensagem pronta ("Zupt: o seu código é …"), e o dono toca em enviar.
     - Grátis, mas precisa de alguém de olho no horário da loja.
@@ -124,7 +124,7 @@
   - **(c) SMS pago** (Twilio ou parecido).
     - Automático, por alguns centavos por código.
     - Precisa de cartão.
-- [ ] **D3. O e-mail.**
+- [x] **D3. O e-mail.**
   - **Recomendado:** um Gmail só da Zupt, que manda os e-mails do app.
   - A confirmação do e-mail no cadastro continua desligada no piloto, como hoje no teste. Ligar exige uma tela nova e, de preferência, o domínio.
 - [ ] **D4. O e-mail do dono no app**, para o Painel da Zupt.
@@ -140,7 +140,7 @@
   - A regra de hoje: 8%, sem mensalidade e sem teste grátis.
   - O app já tem "teste grátis" em dias.
   - O dono escolhe: cobrar ou dar teste grátis no piloto.
-- [ ] **D8. Os dois bancos pelo endereço.**
+- [x] **D8. Os dois bancos pelo endereço.**
   - **Recomendado:** o endereço publicado usa o banco de verdade, e a prévia do Lovable e os testes continuam no banco de teste.
   - Sem isso, a prévia passa a gravar no banco de verdade e não consegue entrar quando a caixinha estiver ligada.
 
@@ -170,17 +170,17 @@
 
 ### Etapa F1 — Os dois bancos pelo endereço (Claude, código; depende da D8)
 
-- [ ] **Um lugar só com os dados de cada banco:**
+- [x] **Um lugar só com os dados de cada banco:**
   - o endereço;
   - a chave pública;
   - a chave pública dos avisos;
   - o e-mail do dono.
-- [ ] **Quem usa cada banco:**
+- [x] **Quem usa cada banco:**
   - o endereço publicado (`zupt-bites-and-bills.lovable.app`) usa o banco de verdade;
   - qualquer outro (prévia, computador e testes) usa o de teste.
-- [ ] **Até o banco de verdade ficar pronto, tudo continua no de teste.** Nada muda para quem usa.
-- [ ] **A entrada guardada no aparelho fica separada por banco.** A entrada do banco de teste não vale no de verdade.
-- [ ] **Testes:**
+- [x] **Até o banco de verdade ficar pronto, tudo continua no de teste.** Nada muda para quem usa.
+- [x] **A entrada guardada no aparelho fica separada por banco.** A entrada do banco de teste não vale no de verdade.
+- [x] **Testes:**
   - testes novos para a escolha do banco;
   - os testes de hoje continuam passando;
   - build.
@@ -308,3 +308,11 @@ Itens da opção (a); se o dono escolher outra, esta etapa é refeita aqui.
 ## 7. Registro desta contraprova
 
 - 22/12/2026 — Criada com a auditoria e o plano (fonte da verdade 17.19, versão 7.16). Espera as decisões D1 a D8 e o "pode seguir".
+- 22/12/2026 — Decisão do dono: "pode seguir com as recomendações". Ficam valendo D1 (projeto novo e grátis), D2 (código do celular pelo WhatsApp, com um toque), D3 (Gmail da Zupt) e D8 (os dois bancos pelo endereço), e também o acesso automático por dia para o banco não dormir (2.3) e a outra conversa do Zupt montando o banco (F3). Esperam resposta: D4, D5, D6 e D7.
+- 22/12/2026 — Etapa F1 feita na branch `etapa-f1-dois-bancos` (fonte da verdade 17.19):
+  - os dados de cada banco num lugar só: `src/lib/bancos.ts` (endereço, chave pública, chave pública dos avisos, e-mail do dono e os nomes do que fica no aparelho);
+  - o endereço publicado usa o banco de verdade; a prévia, o computador e os testes, o de teste; o banco de verdade ainda é `null`, então tudo continua no de teste;
+  - o banco de teste guarda tudo com os mesmos nomes de antes (`zupt:sessao:…` e `zupt:estado`): quem já entrou continua dentro;
+  - 506 testes (8 novos em `src/test/bancos.test.ts`) e build passando; verificação do código com os mesmos 7 avisos de antes;
+  - no navegador (360 px): no computador e no endereço publicado, o app chama só o "zupt-teste" e guarda só `zupt:estado`, como antes;
+  - achado para depois: o link de uma loja compartilhado (no WhatsApp, por exemplo) mostra "Loja | Zupt", porque o título da página vem dos exemplos e não do banco; não impede o piloto.
