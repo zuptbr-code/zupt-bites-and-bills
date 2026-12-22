@@ -217,7 +217,7 @@
     - usuário: o Gmail da Zupt; senha: a senha de app;
     - remetente: o Gmail da Zupt, com o nome "Zupt";
   - **a chave secreta nova do Turnstile** (Authentication → Attack Protection → CAPTCHA, Turnstile).
-- [ ] **Com o e-mail próprio ligado**, o Claude põe os textos dos e-mails em português (`supabase/auth/textos-dos-emails.json`).
+- [x] **Com o e-mail próprio ligado**, o Claude põe os textos dos e-mails em português (`supabase/auth/textos-dos-emails.json`).
 
 ### Etapa F4 — O código do celular sem SMS pago (Claude, código; depende da D2)
 
@@ -352,3 +352,4 @@ Itens da opção (a); se o dono escolher outra, esta etapa é refeita aqui.
   - pela chave pública: sem lojas, só a configuração `banco_de_teste` = falso, e "Recarregar dados de teste" não existe para fora;
   - falta: ligar o app ao banco novo (F1, outra conversa), o dono digitar o e-mail (SMTP do Gmail) e a chave secreta do Turnstile no projeto novo, e depois os textos dos e-mails em português.
 - 22/12/2026 — F1 ligada (branch `etapa-f3-ligar`): `BANCO_DE_VERDADE` em `src/lib/bancos.ts` com o projeto `yihzxcrwzivmagmhvxpx`, a chave pública, a chave pública dos avisos mandada pela outra conversa, o dono `zupt.br@gmail.com` e o aparelho `zupt:verdade`. Vale quando o dono publicar no Lovable. Conferido no navegador (360 px, banco imitado): o endereço publicado vai só para `yihzxcrwzivmagmhvxpx.supabase.co`, sem nenhum exemplo; o computador e a prévia continuam no `zupt-teste`. 518 testes e build passando.
+- 22/12/2026 — O dono ligou o e-mail próprio no projeto novo (servidor do Gmail, porta 465, usuário e remetente `zupt.br@gmail.com`, senha de app digitada só por ele). O Claude conferiu que ficou salvo, corrigiu o nome do remetente para "Zupt" e pôs os textos dos e-mails em português (`supabase/auth/textos-dos-emails.json`), todos conferidos iguais. O envio de verdade só pode ser testado quando existir a primeira conta (o "Esqueci a senha" da F5). Falta o dono pôr a chave secreta do Turnstile.
