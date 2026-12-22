@@ -7,7 +7,7 @@
 ## 1. O que o dono precisa levar
 
 - Os dados da empresa que responde pelo Zupt (nome, CNPJ e endereço). Os textos de hoje dizem só "Zupt".
-- **Quem responde pelos dados** (o "encarregado" da LGPD): nome e e-mail. Hoje aparece "(a definir)" nos dois textos; quando o dono informar, o contato muda num lugar só (`DATA_CONTACT`, em `src/lib/account.ts`).
+- **Quem responde pelos dados** (o "encarregado" da LGPD): nome e e-mail. Desde 22/12/2026: "Equipe Zupt — zupt.br@gmail.com" nos dois textos (decisão D5 do dono), num lugar só (`DATA_CONTACT`, em `src/lib/account.ts`). O advogado confere se basta um nome de equipe ou se precisa do nome de uma pessoa.
 
 ## 2. Perguntas para o advogado
 
