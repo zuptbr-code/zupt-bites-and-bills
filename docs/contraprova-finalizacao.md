@@ -210,7 +210,7 @@
   - a confirmação do e-mail desligada, como no teste.
 - [ ] **O passo 7 do roteiro ajustado para o grátis:** 1 aviso esperado ("senha vazada") e sem cópia diária.
 - [ ] **Manter acordado:** um acesso automático por dia, pelo GitHub, só com a chave pública. Só se o dono aprovar.
-- [ ] **Ligar a F1:** o endereço publicado passa a usar o banco de verdade, valendo depois que o dono publicar.
+- [x] **Ligar a F1:** o endereço publicado passa a usar o banco de verdade, valendo depois que o dono publicar.
 - [ ] **O dono digita no Supabase do projeto novo** (nunca no chat):
   - **o e-mail** (Authentication → Emails → SMTP Settings):
     - servidor `smtp.gmail.com`, porta 465;
@@ -343,3 +343,4 @@ Itens da opção (a); se o dono escolher outra, esta etapa é refeita aqui.
   - avisos de segurança do Supabase: só o da senha vazada, que só some no plano pago;
   - no navegador, com um entregador novo: a tela diz que o código vai pelo WhatsApp; o Painel da Zupt mostra "Códigos do celular" com o nome; "Mandar pelo WhatsApp" abre o WhatsApp com o celular e o código na mensagem; o código não aparece solto na tela; outra conta não vê os códigos; o código confirma o celular; depois disso, ele sai do Painel. 7 de 7;
   - testes do app e build passando.
+- 22/12/2026 — F1 ligada (branch `etapa-f3-ligar`): `BANCO_DE_VERDADE` em `src/lib/bancos.ts` com o projeto `yihzxcrwzivmagmhvxpx`, a chave pública, a chave pública dos avisos mandada pela outra conversa, o dono `zupt.br@gmail.com` e o aparelho `zupt:verdade`. Vale quando o dono publicar no Lovable. Conferido no navegador (360 px, banco imitado): o endereço publicado vai só para `yihzxcrwzivmagmhvxpx.supabase.co`, sem nenhum exemplo; o computador e a prévia continuam no `zupt-teste`. 518 testes e build passando.

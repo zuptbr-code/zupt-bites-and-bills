@@ -31,10 +31,25 @@ describe("os dois bancos pelo endereço (Etapa F1)", () => {
     expect(PUBLISHED_HOSTS).toEqual([publicado]);
   });
 
-  it("até o banco de verdade ficar pronto, todos os endereços usam o de teste", () => {
-    expect(BANCO_DE_VERDADE).toBeNull();
-    expect(bancoFor(publicado)).toBe(BANCO_DE_TESTE);
+  it("sem o banco de verdade, todos os endereços usam o de teste", () => {
+    expect(bancoFor(publicado, null)).toBe(BANCO_DE_TESTE);
+    expect(bancoFor("localhost", null)).toBe(BANCO_DE_TESTE);
+  });
+
+  it("o banco de verdade montado na Etapa F3 vale só no endereço publicado", () => {
+    expect(BANCO_DE_VERDADE).toEqual({
+      kind: "verdade",
+      project: "yihzxcrwzivmagmhvxpx",
+      publishableKey: "sb_publishable_ojA5Mgpna4LjWh7QEJiHKA_dVxFXCC5",
+      pushPublicKey:
+        "BLmxUfB67bb2C-TV92ZI_oW5Bt2GG3_KOaQedLNcPXAc_hkklDdw2XqTvHP63oMmjxGXUKIu3eGU7wJeemx40Oo",
+      ownerEmail: "zupt.br@gmail.com",
+      devicePrefix: "zupt:verdade",
+    });
+    expect(bancoFor(publicado)).toBe(BANCO_DE_VERDADE);
+    expect(bancoFor("id-preview--1234.lovable.app")).toBe(BANCO_DE_TESTE);
     expect(bancoFor("localhost")).toBe(BANCO_DE_TESTE);
+    // Nos testes (jsdom, "localhost"), o banco é sempre o de teste.
     expect(currentBanco()).toBe(BANCO_DE_TESTE);
   });
 

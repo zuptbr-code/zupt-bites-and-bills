@@ -3,8 +3,8 @@
 //
 // - O endereço publicado do app usa o banco de verdade.
 // - A prévia do Lovable, o computador de quem programa e os testes usam o banco de teste.
-// - Enquanto o banco de verdade não estiver montado (Etapa F3), ele fica `null` e todos os
-//   endereços continuam no banco de teste: nada muda para quem usa.
+// - O banco de verdade foi montado na Etapa F3 (22/12/2026); sem ele (`null`), todos os
+//   endereços voltariam ao banco de teste.
 //
 // Nada aqui é segredo: o endereço, a chave pública (publishable), a chave pública dos avisos e o
 // e-mail da conta de dono. A chave secreta NUNCA entra no app nem no GitHub.
@@ -41,8 +41,20 @@ export const BANCO_DE_TESTE: Banco = {
   devicePrefix: "zupt",
 };
 
-/** O banco de verdade (Etapa F3). Até ele ficar pronto, `null`. */
-export const BANCO_DE_VERDADE: Banco | null = null;
+/**
+ * O banco de verdade: projeto "zupt", da organização "zupt", em São Paulo, criado pelo dono e
+ * montado do zero na Etapa F3 (22/12/2026), sem dados de teste. O e-mail do dono é o Gmail da
+ * Zupt (decisão D4).
+ */
+export const BANCO_DE_VERDADE: Banco | null = {
+  kind: "verdade",
+  project: "yihzxcrwzivmagmhvxpx",
+  publishableKey: "sb_publishable_ojA5Mgpna4LjWh7QEJiHKA_dVxFXCC5",
+  pushPublicKey:
+    "BLmxUfB67bb2C-TV92ZI_oW5Bt2GG3_KOaQedLNcPXAc_hkklDdw2XqTvHP63oMmjxGXUKIu3eGU7wJeemx40Oo",
+  ownerEmail: "zupt.br@gmail.com",
+  devicePrefix: "zupt:verdade",
+};
 
 /** Os endereços do app publicado. A prévia do Lovable fica de fora. */
 export const PUBLISHED_HOSTS = ["zupt-bites-and-bills.lovable.app"];
