@@ -278,3 +278,6 @@ export function orderTimeline(order: Order) {
     .filter((status) => order.times[status])
     .map((status) => ({ status, time: order.times[status] ?? "" }));
 }
+
+/** Etapa 54: how many lines of a long list of the Painel da Zupt show at a time. */
+export const LIST_PAGE = 50;

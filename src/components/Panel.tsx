@@ -15,6 +15,7 @@ import { CountBadge } from "@/components/CountBadge";
 import { Picture } from "@/components/Picture";
 import { ScreenNotFound } from "@/components/ScreenMessage";
 import { useNewOrderSound } from "@/components/useNewOrderSound";
+import { usePushAlerts } from "@/components/usePushAlerts";
 import { ZuptLogo } from "@/components/ZuptLogo";
 import { storeNextChange } from "@/lib/catalog";
 import { whenText } from "@/lib/hours";
@@ -212,6 +213,9 @@ export function StoreFrame({
   className?: string;
   children: ReactNode;
 }) {
+  const { storeSignedIn } = useApp();
+  // Etapa 54: the aviso of pedido novo with the panel closed.
+  usePushAlerts("loja", storeSignedIn);
   return (
     <div className="min-h-screen bg-card lg:bg-background">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 lg:block">

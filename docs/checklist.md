@@ -888,7 +888,16 @@ Antes, ler a seção 17 da fonte da verdade (versão 7.8) e o [plano do banco](p
 
 **Como testar:** no Painel da loja (loja@exemplo.com), em Financeiro, toque em "Avisar que paguei" na comissão de novembro. No Painel da Zupt (dono@exemplo.com), em outro aparelho, abra Financeiro → Comissões: o aviso aparece; toque em "Marcar como recebida". A loja vê "Paga". Confira que os valores de cada mês são iguais nos dois painéis. Depois avalie um pedido entregue e veja a nota em Avaliações, no Painel da Zupt.
 
-- [ ] Etapa 54 — B6: acabamento funcional (o Zupt funciona no banco)
+- [x] Etapa 54 — B6: acabamento funcional (o Zupt funciona no banco)
+  - feita em 22/12/2026, na branch `etapa-54` (fonte da verdade 17.13):
+    - [x] aviso com o app fechado: "Pedido novo" para a loja e "Pedido pronto" para os entregadores chamados; no iPhone, só com o app instalado;
+    - [x] "Carregando…" ao abrir e "Sem internet" com "Tentar de novo" em todas as telas;
+    - [x] Pedidos do Painel da Zupt começa em Hoje; listas longas com "Mostrar mais" (50 de cada vez);
+    - [x] o que cada lado já leu da conversa fica no banco; no aparelho só o que fica de propósito (seção 8);
+    - [x] testes e build passando; conferido no navegador com aparelhos separados (o aviso no celular de verdade fica para o dono testar).
+
+**Como testar:** instale o app na tela de início do celular (no iPhone, é obrigatório). Entre no Painel da loja (loja@exemplo.com), toque em qualquer lugar e aceite "Permitir notificações". Feche o app e apague a tela. Em outro aparelho, faça um pedido na Cantina da Nona como cliente (marina@exemplo.com): o celular da loja recebe "Pedido novo". Para o entregador, faça o mesmo no app do entregador (entregador@exemplo.com), fique Disponível e feche o app; quando a loja chamar entregador, chega "Pedido pronto". Para ver "Sem internet", ponha o celular em modo avião com o app aberto.
+
 - [ ] Etapa 55 — S1: cada um vê só o seu
 - [ ] Etapa 56 — S2: o servidor confere
 - [ ] Etapa 57 — S3: contas e trote

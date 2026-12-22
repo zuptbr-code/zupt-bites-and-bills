@@ -9,7 +9,9 @@ import {
   EmptyList,
   FilterChips,
   PanelCard,
+  ShowMore,
 } from "@/components/Admin";
+import { useListPage } from "@/components/useListPage";
 import { useApp } from "@/components/AppProvider";
 import { isAnswered, problemDate, problemDay, problemFilters, problemsIn } from "@/lib/admin";
 import { getStore } from "@/lib/catalog";
@@ -41,6 +43,8 @@ function AdminProblems() {
   const { orders, catalog } = useApp();
   const navigate = useNavigate();
   const list = problemsIn(orders, filter);
+  // Etapa 54: a long list shows a part at a time.
+  const page = useListPage(list, filter);
   const now = new Date();
   const storeName = (slug: string) => getStore(slug, catalog)?.name ?? "Loja";
 
@@ -74,7 +78,7 @@ function AdminProblems() {
           <div className="mt-2 lg:mt-4">
             <AdminTable
               label="Problemas"
-              rows={list}
+              rows={page.rows}
               rowKey={(order) => order.number}
               open={(order) =>
                 void navigate({
@@ -130,7 +134,7 @@ function AdminProblems() {
             />
 
             <ul className="divide-y divide-border lg:hidden">
-              {list.map((order) => (
+              {page.rows.map((order) => (
                 <li key={order.number}>
                   <Link
                     to="/admin/pedidos/$numero"
@@ -158,6 +162,7 @@ function AdminProblems() {
                 </li>
               ))}
             </ul>
+            <ShowMore page={page} />
           </div>
         )}
       </PanelCard>

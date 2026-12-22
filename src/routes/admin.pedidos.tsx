@@ -14,7 +14,9 @@ import {
   OrderStatusChip,
   PanelCard,
   StoreSelect,
+  ShowMore,
 } from "@/components/Admin";
+import { useListPage } from "@/components/useListPage";
 import { useApp } from "@/components/AppProvider";
 import { TextField } from "@/components/Field";
 import { orderFilters, ordersIn, type OrderFilter } from "@/lib/admin";
@@ -67,7 +69,8 @@ function AdminOrders() {
     filtro: search.filtro ?? "em-andamento",
     // A store that is not in the Zupt counts as "Todas".
     loja: search.loja && getStore(search.loja, catalog) ? search.loja : "",
-    periodo: search.periodo ?? "tudo",
+    // Etapa 54: it starts in Hoje (the list of every day is long with the banco).
+    periodo: search.periodo ?? "hoje",
     busca: text,
   };
   // Search, store and period first; the filters count inside them.
@@ -81,6 +84,8 @@ function AdminOrders() {
     catalog,
   );
   const list = ordersIn(chosen, choice.filtro);
+  // Etapa 54: a long list shows a part at a time.
+  const page = useListPage(list, `${choice.filtro}|${choice.loja}|${choice.periodo}|${text}`);
   const storeName = (slug: string) => getStore(slug, catalog)?.name ?? "Loja";
 
   const go = (next: Choice) =>
@@ -89,7 +94,7 @@ function AdminOrders() {
       search: {
         ...(next.filtro !== "em-andamento" ? { filtro: next.filtro } : {}),
         ...(next.loja ? { loja: next.loja } : {}),
-        ...(next.periodo !== "tudo" ? { periodo: next.periodo } : {}),
+        ...(next.periodo !== "hoje" ? { periodo: next.periodo } : {}),
         ...(next.busca.trim() ? { busca: next.busca } : {}),
       },
       replace: true,
@@ -157,7 +162,7 @@ function AdminOrders() {
           <div className="mt-2 lg:mt-4">
             <AdminTable
               label="Pedidos"
-              rows={list}
+              rows={page.rows}
               rowKey={(order) => order.number}
               open={(order) =>
                 void navigate({ to: "/admin/pedidos/$numero", params: { numero: order.number } })
@@ -193,7 +198,8 @@ function AdminOrders() {
                 { name: "Etapa", cell: (order) => <OrderStatusChip status={order.status} /> },
               ]}
             />
-            <OrderCards orders={list} />
+            <OrderCards orders={page.rows} />
+            <ShowMore page={page} />
           </div>
         )}
       </PanelCard>

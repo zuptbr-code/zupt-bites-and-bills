@@ -5,7 +5,7 @@
 // The banco gives the order its number, its time and its delivery code (place_order); each
 // change sends only the parts that changed (save_order), and a new step only counts when the
 // order was still in the step this device saw.
-import type { ChatMessage, ChatSide, Chats } from "./chat";
+import type { ChatMessage, ChatSeen, ChatSide, Chats } from "./chat";
 import type { Order, OrderStatus } from "./orders";
 import type { Notice } from "./sample-data";
 import { supabaseFor, type SupabaseArea } from "./supabase";
@@ -29,6 +29,7 @@ export type MessageRow = {
   time: string;
   sent_at: string;
 };
+export type ReadRow = { number: number; side: ChatSide; seen: number };
 export type NoticeRow = { id: string; data: Notice; read: boolean; created_at: string };
 
 /**
@@ -94,6 +95,8 @@ export function noticesOfRows(rows: NoticeRow[]): Notice[] {
 export type LiveData = {
   orders: Order[];
   chats: Chats;
+  /** Etapa 54: how many messages of each order each side has seen. */
+  seen: ChatSeen;
   /** Null when nobody is inside the customer's app on this device. */
   notices: Notice[] | null;
 };
@@ -113,14 +116,19 @@ export async function loadLiveDb(areas: SupabaseArea[]): Promise<LiveData | null
   const rows = new Map<number, OrderRow>();
   const codes = new Map<number, string>();
   const messages = new Map<string, MessageRow>();
+  const seen: ChatSeen = {};
   for (const area of areas) {
     const db = supabaseFor(area);
-    const [orders, orderCodes, chat] = await Promise.all([
+    const [orders, orderCodes, chat, reads] = await Promise.all([
       db.from("orders").select("number, customer_id, status, data"),
       db.from("order_codes").select("number, code"),
       db.from("order_messages").select("id, number, side, text, time, sent_at"),
+      db.from("chat_reads").select("number, side, seen"),
     ]);
-    if (orders.error || orderCodes.error || chat.error) return null;
+    if (orders.error || orderCodes.error || chat.error || reads.error) return null;
+    for (const row of reads.data as ReadRow[]) {
+      seen[String(row.number)] = { ...seen[String(row.number)], [row.side]: row.seen };
+    }
     for (const row of orders.data as OrderRow[]) rows.set(row.number, row);
     for (const row of orderCodes.data as { number: number; code: string }[]) {
       codes.set(row.number, row.code);
@@ -139,7 +147,7 @@ export async function loadLiveDb(areas: SupabaseArea[]): Promise<LiveData | null
   const orders = [...rows.values()]
     .sort((a, b) => b.number - a.number)
     .map((row) => orderOfRow(row, codes.get(row.number) ?? null, me));
-  return { orders, chats: chatsOfRows([...messages.values()]), notices };
+  return { orders, chats: chatsOfRows([...messages.values()]), seen, notices };
 }
 
 /** Places the order: the banco gives back the number, the time and the delivery code. */
@@ -203,6 +211,15 @@ export async function sendMessageDb(orderNumber: string, message: ChatMessage): 
       text: message.text,
       time: message.time,
     });
+  return !error;
+}
+
+/** Etapa 54: how many messages of the order this side has seen, in the banco. */
+export async function saveChatSeenDb(orderNumber: string, side: ChatSide, count: number) {
+  const area: SupabaseArea = side === "loja" ? "loja" : "cliente";
+  const { error } = await supabaseFor(area)
+    .from("chat_reads")
+    .upsert({ number: Number(orderNumber), side, seen: count }, { onConflict: "number,side" });
   return !error;
 }
 

@@ -34,7 +34,7 @@ import {
   type LedgerPoint,
 } from "@/lib/finance";
 import { ZuptLogo } from "@/components/ZuptLogo";
-import { orderWhen, statusNames, unansweredCount, type StoreStatus } from "@/lib/admin";
+import { LIST_PAGE, orderWhen, statusNames, unansweredCount, type StoreStatus } from "@/lib/admin";
 import { getStore } from "@/lib/catalog";
 import { dayKey, statusName, type Order, type OrderStatus } from "@/lib/orders";
 
@@ -692,5 +692,19 @@ export function EmptyList({ icon, text }: { icon: ReactNode; text: string }) {
       </span>
       <h2 className="mt-5 text-[22px] font-bold">{text}</h2>
     </div>
+  );
+}
+
+/** Etapa 54: the button under a long list of the Painel da Zupt (see `useListPage`). */
+export function ShowMore({ page }: { page: { left: number; more: () => void } }) {
+  if (page.left === 0) return null;
+  return (
+    <button
+      type="button"
+      onClick={page.more}
+      className="mx-auto mt-4 flex h-12 items-center rounded-full border border-border bg-card px-6 text-base font-bold"
+    >
+      Mostrar mais ({page.left})
+    </button>
   );
 }

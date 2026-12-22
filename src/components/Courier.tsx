@@ -10,6 +10,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
+import { usePushAlerts } from "@/components/usePushAlerts";
 
 import { appDialogClass, appQuietButtonClass, useApp } from "@/components/AppProvider";
 import {
@@ -54,6 +55,9 @@ export function CourierSignIn({ back }: { back: string }) {
 export function CourierFrame({ active, children }: { active: Tab; children: ReactNode }) {
   // Etapa 27: the aviso de entrega rings on any screen of the courier app.
   useCourierAlert();
+  // Etapa 54: and the aviso with the app closed.
+  const { courierApp } = useApp();
+  usePushAlerts("entregador", courierApp.session !== null);
   return (
     <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-32">
       {children}

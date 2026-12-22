@@ -10,7 +10,9 @@ import {
   EmptyList,
   FilterChips,
   PanelCard,
+  ShowMore,
 } from "@/components/Admin";
+import { useListPage } from "@/components/useListPage";
 import {
   appDialogClass,
   appMainButtonClass,
@@ -78,6 +80,8 @@ function AdminRatings() {
   const navigate = useNavigate();
   const entries = ratingEntries(orders, catalog);
   const list = ratingsIn(entries, filter);
+  // Etapa 54: a long list shows a part at a time.
+  const page = useListPage(list, filter);
   const [removing, setRemoving] = useState<RatingEntry | null>(null);
   const [reason, setReason] = useState<RemoveReason>("Ofensiva");
   const [otherText, setOtherText] = useState("");
@@ -144,7 +148,7 @@ function AdminRatings() {
           <div className="mt-2 lg:mt-4">
             <AdminTable
               label="Avaliações"
-              rows={list}
+              rows={page.rows}
               rowKey={(entry) => `${entry.number}-${entry.kind}`}
               columns={[
                 {
@@ -179,7 +183,7 @@ function AdminRatings() {
             />
 
             <ul className="divide-y divide-border lg:hidden">
-              {list.map((entry) => (
+              {page.rows.map((entry) => (
                 <li key={`${entry.number}-${entry.kind}`} className="py-4 leading-snug">
                   <p className="text-[17px]">
                     {orderLink(entry, `Pedido ${entry.number}`)}
@@ -205,6 +209,7 @@ function AdminRatings() {
                 </li>
               ))}
             </ul>
+            <ShowMore page={page} />
           </div>
         )}
       </PanelCard>

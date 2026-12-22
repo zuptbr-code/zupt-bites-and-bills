@@ -1026,7 +1026,7 @@ Se um teste falhar ou algo não bater com este arquivo, **não fazer o merge**.
 ## 11. Fora do escopo (não será feito)
 
 - Banco de dados, login real, pagamento real, e-mail ou SMS de verdade. A partir da versão 7, o banco de dados entra pelo plano da seção 17, **só com o "pode seguir" do dono** para a Etapa 48.
-- Mapa ou GPS do entregador; notificações push (também o aviso de pedido novo com o painel fechado ou a tela do celular apagada).
+- Mapa ou GPS do entregador. (As notificações com o app fechado entraram na Etapa 54, seção 17.13: o aviso de pedido novo para a loja e o de chamado para o entregador.)
 - Mapa dentro do app do entregador e aviso com o app do entregador fechado (a versão 5 faz o app do entregador sem eles, seção 15).
 - Fotos guardadas na internet (sem banco, as fotos enviadas pelas lojas ficam só no aparelho).
 - Endereço próprio (domínio) para cada loja: o link é do Zupt (`/loja/nome-da-loja`).
@@ -1090,6 +1090,7 @@ Qualquer ideia que surgir durante as etapas é anotada aqui e só vira trabalho 
 | 7.5    | 21/12/2026 | Etapa 50, na seção 17.9: lojas e cardápio no banco de teste; o que a loja muda no Painel (dados, horário, aberta ou fechada, pagamento, entrega e bairros, seções, itens com opções e peso, WhatsApp) e o que o dono decide (Situação da loja, cobrança) aparece em todos os aparelhos; fotos das lojas no Supabase; favoritas do cliente no banco; "Recarregar dados de teste" volta também as lojas (F6)                                                                                                                 | Dono ("Pode seguir com a Etapa 50", 21/12/2026)                                                                                                    |
 | 7.6    | 21/12/2026 | Etapa 51, na seção 17.10: pedidos ao vivo no banco de teste; o pedido é gravado de uma vez só, com número, hora e código de entrega dados pelo banco; cada etapa fica com quem mudou, data e hora completas e o motivo; conversa, problema com foto, avaliações e avisos no banco; o pedido chega na hora no Painel da loja em outro aparelho (F1, F2)                                                                                                                                                                     | Dono ("Pode seguir com a Etapa 51", 21/12/2026)                                                                                                    |
 | 7.7    | 21/12/2026 | Etapa 52, na seção 17.11: entregadores no banco de teste; convite pelo celular, pedido para entrar, aceito, recusado ou removido; o Disponível visto pela loja em outro aparelho; o entregador vê só os pedidos das lojas em que trabalha; "quem pega primeiro leva" garantido pelo banco; o código de entrega conferido pelo banco; ganhos, pagamentos e desfeitos (F28)                                                                                                                                                  | Dono ("Pode fazer a próxima", 21/12/2026)                                                                                                          |
+| 7.9    | 22/12/2026 | Etapa 54, na seção 17.13: aviso com o app fechado para a loja (pedido novo) e o entregador (chamado), no iPhone só com o app instalado; "Carregando…" e "Sem internet" em todas as telas; Pedidos do Painel da Zupt começa em Hoje e as listas longas mostram 50 de cada vez; o que cada lado já leu da conversa vai para o banco. O Zupt funciona no banco                                                                                                                                                                | Dono ("Pode fazer a próxima", 22/12/2026)                                                                                                          |
 | 7.8    | 21/12/2026 | Etapa 53, na seção 17.12: o dinheiro da Zupt no banco de teste; a regra geral de cobrança com o histórico e o teste grátis, as configurações do dono, "Avisar que paguei" e "Recebida", os lançamentos; os totais batem entre o Painel da Zupt e o de cada loja; as avaliações e as notas tiradas, com o motivo, conferidas no banco                                                                                                                                                                                       | Dono ("Pode fazer a próxima", 21/12/2026)                                                                                                          |
 
 ---
@@ -1388,7 +1389,7 @@ Telas que mudam (os botões estão em 14.7):
 | 42 — Loja (lado do dono)   | Pedidos da loja     | Abre Pedidos já filtrado pela loja                                                                                                                                                                          |
 | 42 — Loja (lado do dono)   | Fechamentos da loja | Tabela com mês, valor, vencimento e situação; a linha abre Comissões filtrado pela loja (Etapa 20)                                                                                                          |
 | 43 — Pedidos               | Busca               | Pelo número do pedido, nome da loja ou nome do cliente                                                                                                                                                      |
-| 43 — Pedidos               | Filtros             | Os que já existem, com a contagem; e mais **Loja** (Todas ou uma) e **Período** (Hoje, 7 dias, 30 dias, Este mês, Mês passado e Tudo; começa em Tudo)                                                       |
+| 43 — Pedidos               | Filtros             | Os que já existem, com a contagem; e mais **Loja** (Todas ou uma) e **Período** (Hoje, 7 dias, 30 dias, Este mês, Mês passado e Tudo; começa em Hoje desde a Etapa 54)                                      |
 | 43 — Pedidos               | Tabela              | Número, dia e hora, loja, cliente, forma de pagamento, total e etapa; a linha abre o Pedido                                                                                                                 |
 | 43 — Pedidos               | Baixar planilha     | Os pedidos da tabela, com a busca e os filtros (Etapa 19)                                                                                                                                                   |
 | 44 — Pedido (lado do dono) | Duas colunas        | À esquerda: etapa e horários, itens, conversa, avaliação e problema. À direita: loja e cliente (com Ligar), valores e divisão, entregador e Responder. O Voltar continua voltando para Pedidos ou Problemas |
@@ -1524,7 +1525,7 @@ Telas que mudam (os botões estão em 14.7):
 - Com o Painel da loja aberto (em qualquer tela da loja) e um pedido em "Aguardando a loja", toca um aviso curto a cada 10 segundos até a loja aceitar ou recusar todos. "Silenciar", na tela Pedidos, para o som até chegar outro pedido novo. Com o interruptor "Som de pedido novo" desligado, não toca.
 - O som é feito pelo próprio app (sem arquivo de música). O navegador só deixa tocar depois do primeiro toque na tela: por isso a faixa "Toque para ativar o som de pedido novo" na tela Pedidos. Qualquer toque no painel ativa o som.
 - Com pedidos esperando, o título da aba do navegador ganha na frente o número entre parênteses, por exemplo "(2) Pedidos da loja".
-- Com o celular de tela apagada ou o painel fechado, não toca (isso precisa de notificação push, fora do escopo).
+- Com o celular de tela apagada ou o painel fechado, não toca. **A partir da Etapa 54 (17.13):** chega um aviso no celular ("Pedido novo"), se a loja deixou o celular mandar avisos.
 
 **Impressora térmica** (Etapa 24, regras em `src/lib/print.ts`, com testes):
 
@@ -1930,7 +1931,7 @@ Muda o sentido de uma palavra da seção 4: **Entregue** = a loja **ou o entrega
 - Disponível: começa ligado na primeira entrada e o app lembra a escolha. Indisponível não é chamado e não vê Para pegar; continua vendo Comigo.
 - Sem limite de entregas ao mesmo tempo.
 - **Aviso**: com o app do entregador aberto (em qualquer tela dele), Disponível e com entrega em Para pegar, toca um aviso curto a cada 10 segundos (som feito pelo app, como o da loja) e vibra onde o celular deixa (Android), até não haver mais entrega para pegar. Silenciar para até chegar outro chamado. O celular só deixa tocar depois do primeiro toque: por isso a faixa "Toque para ativar o aviso de entrega".
-- Com a tela apagada ou o app fechado, não toca (precisa do banco e da notificação; seção 11). Manter a tela ligada (tela 64) ajuda enquanto o app está aberto.
+- Com a tela apagada ou o app fechado, não toca. Manter a tela ligada (tela 64) ajuda enquanto o app está aberto. **A partir da Etapa 54 (17.13):** chega um aviso no celular ("Pedido pronto"), se ele deixou o celular mandar avisos.
 
 **Endereço completo e Abrir no mapa** (Etapa 28, regras em `src/lib/maps.ts`, com testes):
 
@@ -2680,6 +2681,21 @@ Depois da Etapa 59: loja piloto, n8n e WhatsApp (se o dono confirmar), pagamento
 - **"Recarregar dados de teste"** volta também as configurações do dono, a regra geral, os fechamentos e os lançamentos de exemplo.
 - **No banco:** `supabase/migrations/20261222020000_dinheiro.sql`.
 - **Continua no aparelho:** quantas mensagens cada um já leu e as outras coisas que a Etapa 54 tira do aparelho.
+
+### 17.13 Etapa 54 feita (22/12/2026) — o Zupt funciona no banco
+
+- **Aviso com o app fechado:** chega no celular um aviso "Pedido novo" para a loja, quando entra um pedido, e "Pedido pronto" para os entregadores chamados (todos os disponíveis da loja ou o escolhido). Tocar no aviso abre o pedido. Vale com o Painel da loja ou o app do entregador fechado e com a tela apagada.
+  - O celular pede licença no primeiro toque dentro do Painel da loja ou do app do entregador. Se a pessoa disser não, o app continua tocando só com ele aberto, como antes.
+  - **No iPhone, só com o app instalado na tela de início** (o Safari não manda avisos de um site comum). No Android, funciona também pelo navegador.
+  - O banco manda o aviso sozinho, pela função "avisos" do Supabase. A chave que assina os avisos fica guardada só no Supabase, nunca no app nem no GitHub.
+  - Os pedidos de exemplo do "Recarregar dados de teste" não mandam aviso.
+- **"Carregando…"** ao abrir o app, em qualquer tela, até o banco responder a primeira vez.
+- **"Sem internet":** se o banco não responde ao abrir, a tela "Sem internet" com "Tentar de novo". Se a internet cai com o app aberto, aparece no alto a faixa "Sem internet" com "Tentar de novo", e a tela continua mostrando o que já tinha. Quando a internet volta, o app lê tudo de novo e a faixa some.
+- **Listas por período:** em Pedidos, o Painel da Zupt começa em **Hoje**. As listas longas (Pedidos, Problemas e Avaliações) mostram 50 de cada vez, com o botão **"Mostrar mais"** embaixo.
+- **Fim do que ficava só no aparelho:** quantas mensagens da conversa cada lado já leu agora fica no banco (a loja lê num aparelho e, no outro, a conversa já aparece lida).
+- **Continua no aparelho de propósito (seção 8):** a sacola antes de pedir, a observação de cada item, as buscas recentes, a forma de pagamento escolhida, a divisão da conta antes de pedir e a impressora da loja.
+- **No banco:** `supabase/migrations/20261222030000_acabamento.sql` e `20261222030100_acabamento_avisos.sql`; a função `supabase/functions/avisos`.
+- **O teste do aviso no celular de verdade é do dono:** o navegador de teste do Claude não tem o serviço de avisos dos celulares. Foi conferido que o banco chama a função, que a função acha o celular certo (loja ou entregador) e manda o aviso, e que o app mostra o aviso que chega.
 
 ### 17.6 Como cada etapa anda
 

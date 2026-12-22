@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 import type { ReactNode } from "react";
+import { WifiOff } from "lucide-react";
 
 import {
   AlertDialog,
@@ -217,6 +218,7 @@ import {
   loadLiveDb,
   markNoticesReadDb,
   placeOrderDb,
+  saveChatSeenDb,
   saveOrderDb,
   sendMessageDb,
   watchLiveDb,
@@ -1032,6 +1034,16 @@ const AREAS: SupabaseArea[] = ["cliente", "loja", "entregador", "dono"];
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
+  // Etapa 54: "Carregando…" until the banco answers the first time, and "Sem internet" when it
+  // does not answer. `accounts` counts the areas already checked; `liveKey` is the areas whose
+  // orders were read.
+  const [loaded, setLoaded] = useState({
+    accounts: 0,
+    catalog: false,
+    liveKey: null as string | null,
+  });
+  const [offline, setOffline] = useState(false);
+  const [started, setStarted] = useState(false);
   const [state, setState] = useState<Saved>(initialState);
   const [notice, setNotice] = useState({ title: "", text: "" });
   const [noticeOpen, setNoticeOpen] = useState(false);
@@ -1117,6 +1129,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         })
         .catch(() => {
           // Sem internet: the app keeps what this device remembers.
+          if (alive) setOffline(true);
+        })
+        .finally(() => {
+          if (alive) setLoaded((now) => ({ ...now, accounts: now.accounts + 1 }));
         });
     }
     const watchers = AREAS.map((area) =>
@@ -1141,7 +1157,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   latestCatalog.current = savedCatalog;
   const refreshCatalog = useCallback(async () => {
     const rows = await loadCatalogDb().catch(() => null);
-    if (!rows || rows.stores.length === 0 || saving.current > 0) return;
+    if (!rows) {
+      setOffline(true);
+      return;
+    }
+    setOffline(false);
+    setLoaded((now) => (now.catalog ? now : { ...now, catalog: true }));
+    if (rows.stores.length === 0 || saving.current > 0) return;
     const base = latestCatalog.current;
     if (synced.current && base !== synced.current) return;
     const next = catalogOfRows(rows, base);
@@ -1251,11 +1273,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
       courierAreas.length === 0 ? null : loadCouriersDb(courierAreas).catch(() => null),
       loadMoneyDb(areas).catch(() => null),
     ]);
-    if ((areas.length > 0 && !live) || (courierAreas.length > 0 && !people) || !money) return;
+    if ((areas.length > 0 && !live) || (courierAreas.length > 0 && !people) || !money) {
+      setOffline(true);
+      return;
+    }
+    setOffline(false);
+    const key = areas.join(",");
+    setLoaded((now) => (now.liveKey === key ? now : { ...now, liveKey: key }));
     if (liveSaving.current > 0 || liveChanges.current !== changes) return;
     setState((current) => {
       const orders = live?.orders ?? [];
       const chats = live?.chats ?? {};
+      // Etapa 54: what each side has read comes from the banco too.
+      const chatSeen = live ? live.seen : current.chatSeen;
       const notices = live?.notices;
       let { courierApp, catalog, commissions, entries, ownerSettings, billing } = current;
       const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -1289,6 +1319,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         billing,
         orders,
         chats,
+        chatSeen,
         // The notices belong to the customer's account: out of it, there are none.
         notices: notices ?? [],
         unread: (notices ?? []).filter((item) => item.unread).map((item) => item.id),
@@ -1297,6 +1328,26 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
   const refreshNow = useRef(() => {});
   refreshNow.current = () => void refreshLive(liveAreas);
+  // Etapa 54: until the first answer, the screens wait in "Carregando…"; then a failure shows
+  // "Sem internet" over the screen, with "Tentar de novo".
+  const loading =
+    !ready || loaded.accounts < AREAS.length || !loaded.catalog || loaded.liveKey !== liveKey;
+  useEffect(() => {
+    if (!loading) setStarted(true);
+  }, [loading]);
+  const retry = useCallback(() => {
+    void refreshCatalog();
+    refreshNow.current();
+  }, [refreshCatalog]);
+  useEffect(() => {
+    const down = () => setOffline(true);
+    window.addEventListener("offline", down);
+    window.addEventListener("online", retry);
+    return () => {
+      window.removeEventListener("offline", down);
+      window.removeEventListener("online", retry);
+    };
+  }, [retry]);
   useEffect(() => {
     if (!ready) return;
     const areas = liveKey ? (liveKey.split(",") as SupabaseArea[]) : [];
@@ -1662,6 +1713,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
           .map((notice) => notice.id);
         if (ids.length > 0) void markNoticesReadDb(ids).catch(() => false);
       }
+      // Etapa 54: saved in the banco by the side that read. Only reading: a failure shows no
+      // message (the next opening saves it again).
+      const seenNow = markSeen(chats, chatSeen, orderNumber, side);
+      const count = seenNow[orderNumber]?.[side];
+      if (seenNow !== chatSeen && count !== undefined) {
+        liveSaving.current += 1;
+        liveChanges.current += 1;
+        void saveChatSeenDb(orderNumber, side, count)
+          .catch(() => false)
+          .then(() => {
+            liveSaving.current -= 1;
+          });
+      }
       setState((current) => {
         const nextSeen = markSeen(current.chats, current.chatSeen, orderNumber, side);
         const messageIds =
@@ -1677,7 +1741,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         return { ...current, chatSeen: nextSeen, unread: nextUnread };
       });
     },
-    [signedIn, notices, unread],
+    [signedIn, notices, unread, chats, chatSeen],
   );
 
   const markRead = useCallback(
@@ -2530,7 +2594,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   return (
     <AppContext.Provider value={value}>
-      {children}
+      {started ? children : offline && ready ? <NoConnection onRetry={retry} /> : <Loading />}
+      {started && offline && (
+        <div
+          role="alert"
+          className="fixed inset-x-0 top-0 z-50 mx-auto flex w-full max-w-[480px] items-center gap-3 bg-foreground px-5 py-3 text-background lg:max-w-[720px] lg:rounded-b-2xl"
+        >
+          <WifiOff className="size-5 shrink-0" strokeWidth={2} />
+          <span className="flex-1 text-[15px] font-semibold">Sem internet</span>
+          <button
+            type="button"
+            onClick={retry}
+            className="h-10 rounded-full bg-background px-4 text-[15px] font-bold text-foreground"
+          >
+            Tentar de novo
+          </button>
+        </div>
+      )}
 
       <AlertDialog open={noticeOpen} onOpenChange={setNoticeOpen}>
         <AlertDialogContent className={dialogClass}>
@@ -2587,4 +2667,34 @@ export function useApp() {
   const value = useContext(AppContext);
   if (!value) throw new Error("useApp must be used inside AppProvider");
   return value;
+}
+
+/** Etapa 54: the first reading of the banco, on any screen. */
+function Loading() {
+  return (
+    <div
+      role="status"
+      className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col items-center justify-center bg-background px-8 text-center"
+    >
+      <p className="text-lg font-semibold text-muted-foreground">Carregando…</p>
+    </div>
+  );
+}
+
+/** Etapa 54: the banco did not answer the first time. */
+function NoConnection({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col items-center justify-center bg-background px-8 text-center">
+      <WifiOff className="size-10 text-muted-foreground" strokeWidth={2} />
+      <h1 className="mt-4 text-2xl font-bold">Sem internet</h1>
+      <p className="mt-2 text-base text-muted-foreground">{NO_CONNECTION}</p>
+      <button
+        type="button"
+        onClick={onRetry}
+        className="mt-6 h-12 rounded-full bg-primary px-6 text-base font-bold text-primary-foreground"
+      >
+        Tentar de novo
+      </button>
+    </div>
+  );
 }
