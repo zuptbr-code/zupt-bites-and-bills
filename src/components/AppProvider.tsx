@@ -203,6 +203,7 @@ import {
   deleteAccountDb,
   loadAccount,
   reloadTestDataDb,
+  isTestBankDb,
   saveAddressesDb,
   saveCourierDb,
   saveProfileDb,
@@ -305,6 +306,11 @@ type AppValue = {
    * code in the account.
    */
   phoneConfirmed: (area: "cliente" | "entregador") => boolean;
+  /**
+   * Etapa 59: the banco is the banco de teste. Only then the app shows "Para testar" and
+   * "Recarregar dados de teste"; the banco de verdade starts without them.
+   */
+  testBank: boolean;
   /** Etapa 57: after the code, the app reads the account again and the courier's deliveries. */
   phoneJustConfirmed: (area: "cliente" | "entregador") => Promise<void>;
   /** The customer cancels an order that is still waiting for the store. */
@@ -1105,6 +1111,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const timer = setInterval(() => setClock(clockMs()), 30_000);
     return () => clearInterval(timer);
+  }, []);
+  // Etapa 59: the test-only boxes show only on the banco de teste.
+  const [testBank, setTestBank] = useState(false);
+  useEffect(() => {
+    let stopped = false;
+    void isTestBankDb().then((yes) => {
+      if (!stopped) setTestBank(yes);
+    });
+    return () => {
+      stopped = true;
+    };
   }, []);
   // Etapa 56: the deadlines count by the server's clock, not by the phone's.
   useEffect(() => {
@@ -2425,6 +2442,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       placeOrder,
       phoneConfirmed,
       phoneJustConfirmed,
+      testBank,
       cancelOrder,
       moveOrder,
       callOrder,
@@ -2540,6 +2558,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       placeOrder,
       phoneConfirmed,
       phoneJustConfirmed,
+      testBank,
       cancelOrder,
       moveOrder,
       callOrder,

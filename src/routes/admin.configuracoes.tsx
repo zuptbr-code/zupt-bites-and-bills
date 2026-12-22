@@ -57,7 +57,7 @@ function AdminSettingsPage() {
 }
 
 function AdminSettings() {
-  const { ownerSettings, saveOwnerSettings, ownerResetDemo, notify } = useApp();
+  const { ownerSettings, saveOwnerSettings, ownerResetDemo, notify, testBank } = useApp();
   const [form, setForm] = useState<OwnerSettings>(ownerSettings);
   const [tried, setTried] = useState(false);
   const [askReset, setAskReset] = useState(false);
@@ -129,16 +129,19 @@ function AdminSettings() {
 
         <BillingCard />
 
-        <PanelCard>
-          <button
-            type="button"
-            onClick={() => setAskReset(true)}
-            className="flex h-12 w-fit items-center gap-3 text-base font-semibold text-muted-foreground"
-          >
-            <RotateCcw className="size-5" strokeWidth={2} />
-            Recarregar dados de teste
-          </button>
-        </PanelCard>
+        {/* Etapa 59: only on the banco de teste (the banco refuses it anywhere else). */}
+        {testBank && (
+          <PanelCard>
+            <button
+              type="button"
+              onClick={() => setAskReset(true)}
+              className="flex h-12 w-fit items-center gap-3 text-base font-semibold text-muted-foreground"
+            >
+              <RotateCcw className="size-5" strokeWidth={2} />
+              Recarregar dados de teste
+            </button>
+          </PanelCard>
+        )}
       </main>
 
       <AlertDialog open={askReset} onOpenChange={setAskReset}>

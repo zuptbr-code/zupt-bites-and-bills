@@ -1,6 +1,7 @@
 import { Eye, EyeOff, Lock } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
+import { useApp } from "@/components/AppProvider";
 import { TextField } from "@/components/Field";
 import { ZuptLogo } from "@/components/ZuptLogo";
 
@@ -93,6 +94,9 @@ export function PasswordInput({
  * teste (seção 14.7; Etapa 49, decisão G).
  */
 export function TestHint({ email }: { email: string }) {
+  // Etapa 59: only on the banco de teste.
+  const { testBank } = useApp();
+  if (!testBank) return null;
   return (
     <p className="mb-5 rounded-3xl bg-background p-[18px] text-[15px] leading-snug">
       <span className="font-bold">Para testar:</span> {email} e a senha 123456.

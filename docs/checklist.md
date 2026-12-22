@@ -952,6 +952,17 @@ Antes, ler a seção 17 da fonte da verdade (versão 7.8) e o [plano do banco](p
 **Como testar:** primeiro publique o app no Lovable. No app do entregador (`entregador@exemplo.com`), veja um pedido chamado em Para pegar: aparece só o bairro. Toque em "Peguei o pedido": o nome, o celular e o endereço aparecem. Depois de entregue, só a loja, o dia, o bairro e o valor. No app do cliente, crie uma conta de teste e exclua-a em Editar perfil → Excluir minha conta: a janela diz que os pedidos ficam com a loja sem o seu nome, celular e endereço.
 
 - [ ] Etapa 59 — S5: banco de verdade
+  - feita em parte em 22/12/2026, na branch `etapa-59` (fonte da verdade 17.18):
+    - [x] avisos de segurança do Supabase: de 13 para 1 (o que sobra só some no plano pago);
+    - [x] "Para testar" e "Recarregar dados de teste" só no banco de teste (o banco de verdade começa sem eles);
+    - [x] teste final completo no banco de teste (quatro áreas, 143 telas, testes do banco);
+    - [x] testes e build passando;
+    - [ ] **espera o dono:** a decisão do banco de verdade (recomendação: um projeto novo);
+    - [ ] **espera o dono:** o plano pago do Supabase (cópias de segurança diárias e senha vazada);
+    - [ ] **espera o dono:** o projeto novo e o token dele; depois, o Claude monta o banco de verdade limpo, com chaves novas;
+    - [ ] antes da primeira loja de verdade: os itens que esperam o dono nas Etapas 57 e 58.
+
+**Como testar:** primeiro publique o app no Lovable. Tudo continua igual no banco de teste: os quadros "Para testar" e o "Recarregar dados de teste" continuam aparecendo. (No teste daqui, o banco foi marcado por um instante como "de verdade", e os quadros sumiram.)
 
 **O que o dono pode adiantar em paralelo** (seção 7 do plano): a chave do Google, um domínio da Zupt, o WhatsApp oficial na Meta (se quiser no lançamento), a conta Mercado Pago da Zupt, o contato do responsável pelos dados, o advogado e uma loja piloto.
 

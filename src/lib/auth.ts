@@ -407,6 +407,23 @@ export async function reloadTestDataDb(today: Date = clockNow()) {
   return !reloaded.error;
 }
 
+/**
+ * Etapa 59: whether the banco is the banco de teste. Only there the app shows the boxes
+ * "Para testar" and "Recarregar dados de teste". Without an answer, it is not.
+ */
+export async function isTestBankDb() {
+  try {
+    const { data, error } = await client("cliente")
+      .from("app_settings")
+      .select("value")
+      .eq("key", "banco_de_teste")
+      .maybeSingle();
+    return !error && (data as { value: unknown } | null)?.value === true;
+  } catch {
+    return false;
+  }
+}
+
 /** "Esqueci a senha": manda o e-mail com o link para criar outra senha. */
 export async function sendPasswordReset(email: string, back: string) {
   const { error } = await client("cliente").auth.resetPasswordForEmail(email.trim().toLowerCase(), {
