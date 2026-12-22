@@ -16,8 +16,10 @@ import {
   confirmedOf,
   PHONE_IN_OTHER_ACCOUNT,
   phoneForCode,
+  readOwnerCodes,
   WAIT_TO_RESEND,
   WRONG_CODE,
+  type OwnerCode,
 } from "./phone-code";
 
 export const WRONG_LOGIN = "E-mail ou senha errados.";
@@ -517,6 +519,12 @@ export async function confirmedPhoneDb(area: SupabaseArea) {
 }
 
 /** "Para testar" (banco de teste only): the last code sent to this account. */
+/** Etapa F4: the codes of the last 10 minutes, for the dono only (null: no connection). */
+export async function phoneCodesForOwner(): Promise<OwnerCode[] | null> {
+  const { data, error } = await client("dono").rpc("phone_codes_for_owner");
+  return error ? null : readOwnerCodes(data);
+}
+
 export async function testPhoneCode(area: SupabaseArea) {
   const { data, error } = await client(area).rpc("test_sms_code");
   return error || typeof data !== "string" ? null : data;

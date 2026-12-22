@@ -21,6 +21,7 @@ import {
   StatCard,
 } from "@/components/Admin";
 import { useApp } from "@/components/AppProvider";
+import { OwnerCodes } from "@/components/OwnerCodes";
 import { Picture } from "@/components/Picture";
 import { ownerSummary, unansweredCount } from "@/lib/admin";
 import { formatBRL } from "@/lib/cart";
@@ -135,6 +136,7 @@ function AdminHome() {
   return (
     <AdminLayout active="visao-geral" title="Visão geral">
       <main className="space-y-6">
+        <OwnerCodes />
         <PanelCard title="Hoje">
           <div className="grid gap-3 lg:grid-cols-3">
             <StatCard label="Pedidos feitos hoje" value={String(todayOrders.length)} />

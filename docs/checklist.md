@@ -1013,6 +1013,8 @@ Antes de cada etapa, ler a [contraprova da finalização](contraprova-finalizaca
   - [x] a frase de "Avisos" sem nenhum aviso, aprovada pelo dono em 22/12/2026 (branch `etapa-f2-avisos`)
 - [ ] Etapa F3 — montar o banco de verdade (grátis), com o e-mail próprio e a chave secreta do robô digitados pelo dono
 - [ ] Etapa F4 — o código do celular sem SMS pago (decisão D2)
+  - pronta em 22/12/2026 na branch `etapa-f4-codigo-whatsapp` (fonte da verdade 17.19, versão 7.19): banco conferido num banco separado (40 de 40; teste novo 11 de 11); 517 testes e build passando
+  - [ ] **espera o dono:** aprovar os textos (tela do código, mensagem do WhatsApp e linha da Política); depois, juntar na main e a outra conversa aplicar a mudança no zupt-teste
 - [ ] Etapa F5 — a conta do dono, as Configurações e o contato do responsável pelos dados
 - [ ] Etapa F6 — a hamburgueria piloto: loja, cardápio, entregadores e impressora
 - [ ] Etapa F7 — o teste final (por último, como o dono decidiu)

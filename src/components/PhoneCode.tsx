@@ -53,7 +53,7 @@ export function PhoneCode({
     setSent(true);
     setCode("");
     setWait(RESEND_SECONDS);
-    // "Para testar" (banco de teste): the code shows here while SMS is not on.
+    // "Para testar" (banco de teste): the code also shows here.
     setTestCode(await testPhoneCode(area));
   }
 
@@ -81,7 +81,8 @@ export function PhoneCode({
       {!sent ? (
         <div className="space-y-5">
           <p className="text-base">
-            Vamos mandar um código de 6 números por SMS para{" "}
+            {/* Etapa F4 (D2): the code goes by WhatsApp, sent by the Zupt team. */}
+            Vamos mandar um código de 6 números pelo WhatsApp para{" "}
             <span className="font-bold">{hiddenPhone(phone)}</span>.
           </p>
           <FormError message={error} />
@@ -103,8 +104,8 @@ export function PhoneCode({
           }}
         >
           <p className="text-base">
-            Digite o código que chegou por SMS em{" "}
-            <span className="font-bold">{hiddenPhone(phone)}</span>.
+            Digite o código que chegou pelo WhatsApp em{" "}
+            <span className="font-bold">{hiddenPhone(phone)}</span>. Pode levar alguns minutos.
           </p>
           {testCode && (
             <p className="rounded-3xl bg-background p-[18px] text-[15px] leading-snug">

@@ -223,8 +223,8 @@
 
 Itens da opção (a); se o dono escolher outra, esta etapa é refeita aqui.
 
-- [ ] **No Painel da Zupt:** os códigos pedidos nos últimos 10 minutos (o celular e a hora), cada um com "Mandar pelo WhatsApp".
-- [ ] **Só o dono vê os códigos** (trava no banco). O código continua valendo 10 minutos, um por minuto.
+- [x] **No Painel da Zupt:** os códigos pedidos nos últimos 10 minutos (o celular e a hora), cada um com "Mandar pelo WhatsApp".
+- [x] **Só o dono vê os códigos** (trava no banco). O código continua valendo 10 minutos, um por minuto.
 - [ ] **A tela "Confirme o seu celular"** diz que o código chega pelo WhatsApp. O texto novo é mostrado ao dono antes.
 - [ ] **A Política de privacidade** diz que o código pode chegar pelo WhatsApp, e a versão dos textos sobe.
 - [ ] **Testes:** do banco e do app; build; conferência no navegador.
@@ -322,3 +322,9 @@ Itens da opção (a); se o dono escolher outra, esta etapa é refeita aqui.
   - 509 testes (3 novos em `src/test/exemplos.test.ts`) e build passando;
   - **espera o dono:** a frase de "Avisos" sem nenhum aviso (proposta: "Nenhum aviso por enquanto. Os avisos dos seus pedidos aparecem aqui."). As telas com conta nova nas outras áreas são conferidas no banco de verdade (F3 e F7).
 - 22/12/2026 — Frase de "Avisos" aprovada pelo dono ("ok para a frase dos Avisos"): "Nenhum aviso por enquanto. Os avisos dos seus pedidos aparecem aqui.", com o sininho, como as outras telas vazias (branch `etapa-f2-avisos`). Conferido no navegador em 360 e 320 px. Etapa F2 feita; as telas com conta nova nas outras áreas são conferidas de novo no teste final (F7).
+- 22/12/2026 — Etapa F4 pronta na branch `etapa-f4-codigo-whatsapp`, **esperando o dono aprovar os textos** antes de juntar na main ("pode seguir" do dono):
+  - banco: mudança nova `20261222090000_codigo_pelo_whatsapp.sql` (só o dono vê o último código de cada conta, dos últimos 10 minutos; some quando o celular já foi confirmado). Conferida num banco vazio e separado: as 20 mudanças montam, 40 de 40 na conferência, e o teste novo `supabase/tests/codigo-whatsapp.sql` deu 11 de 11 (o dono vê; cliente, entregador e quem não entrou não veem);
+  - Painel da Zupt, Visão geral: o cartão "Códigos do celular" aparece só quando há código, olha o banco a cada 10 segundos e tem "Mandar pelo WhatsApp" em cada um (o código não aparece na tela, só dentro da mensagem);
+  - textos para o dono aprovar: a tela "Confirme o seu celular" ("…pelo WhatsApp para…" e "Digite o código que chegou pelo WhatsApp em… Pode levar alguns minutos."), a mensagem ("Zupt: o seu código é 123456. Ele vale 10 minutos. Não passe para ninguém.") e a linha nova da Política; a versão dos textos sobe para `2026-12-22.2`;
+  - 517 testes (8 novos) e build passando;
+  - depois de juntar: a outra conversa do Zupt aplica a mudança no zupt-teste e roda o teste novo lá.

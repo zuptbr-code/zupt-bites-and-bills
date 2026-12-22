@@ -77,8 +77,8 @@ describe("excluir a conta guardando só o que a lei manda", () => {
 });
 
 describe("os aceites com data", () => {
-  it("a versão dos textos aceitos é uma data", () => {
-    expect(TERMS_VERSION).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  it("a versão dos textos aceitos é uma data (com .2, .3… quando o texto muda no mesmo dia)", () => {
+    expect(TERMS_VERSION).toMatch(/^\d{4}-\d{2}-\d{2}(\.\d+)?$/);
   });
 });
 
