@@ -1,0 +1,4 @@
+# Só para a conferência local: imita as funções do pg_net que o Zupt usa (não manda nada).
+comment = 'pg_net de conferência: guarda os pedidos em net.pedidos em vez de mandar'
+default_version = '0.0'
+relocatable = false

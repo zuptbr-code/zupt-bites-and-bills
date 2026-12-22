@@ -2836,6 +2836,13 @@ O que já está pronto:
 3. **Com o plano pago, o dono cria o projeto novo** (região São Paulo) e salva no ambiente do Claude um token que abra só esse projeto, como na Etapa 48. Depois, o Claude monta o banco com as mudanças registradas no GitHub, deixa o banco como "não é de teste", liga as cópias de segurança e confere os avisos de segurança.
 4. **Antes da primeira loja de verdade:** os itens das Etapas 57 e 58 (SMS, domínio e e-mail próprio, proteção contra robôs, contato do responsável pelos dados e revisão do advogado).
 
+**Adiantado em 22/12/2026 (versão 7.15): o roteiro do banco de verdade.**
+
+- **O roteiro:** [`supabase/banco-de-verdade`](../supabase/banco-de-verdade/README.md). Ele aplica, na ordem, as mesmas mudanças do banco de teste, sem os dados de teste (`supabase/dados-de-teste.sql` fica de fora). Depois, o acerto final deixa o banco como "não é de teste" e manda os avisos para a função do projeto novo. Por fim, a conferência, que só lê. As funções de teste continuam no banco, mas recusam fora do banco de teste.
+- **Conferido num banco vazio e separado:** um Postgres 17 na máquina do Claude, com a base de um projeto novo do Supabase. Não foi no Supabase, não foi no "zupt-teste" e não teve conta nova. As 19 mudanças montaram sem erro e a conferência deu **40 de 40 ok**: nenhuma conta, todas as tabelas vazias, as pastas de fotos certas, as travas ligadas e as funções de teste recusando. O resultado está em `supabase/banco-de-verdade/conferencia-local/`.
+- **O passo a passo do dono:** [`docs/banco-de-verdade-passo-a-passo.md`](banco-de-verdade-passo-a-passo.md). Ele diz o que o dono decide antes, o que faz, o que o Claude faz e o que o dono faz depois.
+- **Achado:** o banco novo começa sem nenhuma conta de dono. Depois de montado, o dono cria a conta dele no app de verdade e diz o e-mail ao Claude. O Claude libera o Painel da Zupt para essa conta. As Configurações do Painel da Zupt (Pix, quem recebe, vencimento e regra de cobrança) também começam vazias.
+
 ### 17.6 Como cada etapa anda
 
 - **Ciclo:** plano nesta seção e no checklist → o Claude cria as tabelas da etapa direto no Supabase do Zupt e registra no GitHub (o dono não cola nada) → código → testes, build e navegador com as quatro áreas em aparelhos separados → merge → o dono testa no celular → "pode seguir".

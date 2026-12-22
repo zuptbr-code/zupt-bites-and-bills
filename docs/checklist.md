@@ -972,6 +972,13 @@ Antes, ler a seção 17 da fonte da verdade (versão 7.8) e o [plano do banco](p
     - [ ] **espera o dono:** o plano pago do Supabase (cópias de segurança diárias e senha vazada);
     - [ ] **espera o dono:** o projeto novo e o token dele; depois, o Claude monta o banco de verdade limpo, com chaves novas;
     - [ ] antes da primeira loja de verdade: os itens que esperam o dono nas Etapas 57 e 58.
+  - adiantado em 22/12/2026, na branch `etapa-59-roteiro` (autorização do dono de 22/12; fonte da verdade 17.18 e versão 7.15):
+    - [x] o roteiro para montar o banco de verdade do zero, sem dados de teste: [`supabase/banco-de-verdade`](../supabase/banco-de-verdade/README.md) (as mudanças do banco na ordem, o acerto final e a conferência);
+    - [x] conferido num banco vazio e separado (Postgres 17 na máquina do Claude, sem Supabase, sem o "zupt-teste" e sem conta nova): as 19 mudanças montaram sem erro e a conferência deu 40 de 40 ok;
+    - [x] o passo a passo do dono: [`banco-de-verdade-passo-a-passo.md`](banco-de-verdade-passo-a-passo.md);
+    - [x] testes (`banco-de-verdade.test.ts`) e build passando;
+    - [ ] **espera o dono:** as três decisões acima (projeto novo, plano pago, o projeto e o acesso do Claude a ele) e o "pode montar o banco de verdade";
+    - [ ] **espera o dono, depois de montado:** publicar o app, criar a conta de dono no app de verdade e dizer o e-mail, preencher as Configurações do Painel da Zupt e ligar a proteção contra senha vazada.
 
 **Como testar:** primeiro publique o app no Lovable. Tudo continua igual no banco de teste: os quadros "Para testar" e o "Recarregar dados de teste" continuam aparecendo. (No teste daqui, o banco foi marcado por um instante como "de verdade", e os quadros sumiram.)
 

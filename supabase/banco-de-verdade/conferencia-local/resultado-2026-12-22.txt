@@ -1,0 +1,76 @@
+Conferência local do roteiro do banco de verdade — 22/12/2026
+Banco: PostgreSQL 17.12 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit, vazio e separado, na máquina do Claude (não é o Supabase).
+Código do Zupt: f6ef8ca + esta pasta
+Scripts de início do Supabase (github.com/supabase/postgres, branch develop, migrations/db/init-scripts), sha256:
+  84588fff60ff3cadcd361c820fe502052f4c5fd5aa273740e0690c5ee59ec813  00000000000000-initial-schema.sql
+  65a4a55ba3248716eb4946a8677be41c94bc90eafaa22c0eb95b09908f96fa4f  00000000000001-auth-schema.sql
+  1071677a0f0a57e35dc7cb62aeae4fd5417b2e9b7e58be5fd212749dff357f02  00000000000002-storage-schema.sql
+  5195d05b066ac01758b2742ca019c44da484a6f3b27c07361f92d93eef47eb35  00000000000003-post-setup.sql
+
+== base do Supabase
+== as mudanças do Zupt, em ordem
+   20261221220000_contas.sql
+   20261221230000_lojas.sql
+   20261221233000_lojas_ajuste.sql
+   20261222000000_pedidos.sql
+   20261222010000_entregadores.sql
+   20261222020000_dinheiro.sql
+   20261222030000_acabamento.sql
+   20261222030100_acabamento_avisos.sql
+   20261222040000_travas.sql
+   20261222040100_travas_ajuste.sql
+   20261222040200_travas_ajuste_lojas.sql
+   20261222040300_travas_peguei.sql
+   20261222050000_servidor_confere.sql
+   20261222050100_servidor_confere_ajuste.sql
+   20261222050200_servidor_confere_leitura.sql
+   20261222060000_celular_por_codigo.sql
+   20261222060100_limite_de_tentativas.sql
+   20261222070000_lei_de_dados.sql
+   20261222080000_avisos_de_seguranca.sql
+== o acerto final sem trocar o código do projeto (tem que recusar)
+   recusou, como deve
+== o acerto final com um código de projeto de exemplo
+== a conferência
+ok    o banco não é o de teste (false)
+ok    os avisos vão para a função deste projeto (https://abcdefghijklmnopqrst.supabase.co/functions/v1/avisos)
+ok    só as duas configurações do banco (avisos_url, banco_de_teste)
+ok    nenhuma conta (0)
+ok    private.code_tries vazia (0)
+ok    private.sms_codes vazia (0)
+ok    public.addresses vazia (0)
+ok    public.chat_reads vazia (0)
+ok    public.commission_records vazia (0)
+ok    public.consents vazia (0)
+ok    public.courier_links vazia (0)
+ok    public.courier_payments vazia (0)
+ok    public.courier_profiles vazia (0)
+ok    public.courier_requests vazia (0)
+ok    public.favorite_stores vazia (0)
+ok    public.ledger_entries vazia (0)
+ok    public.menu_items vazia (0)
+ok    public.notices vazia (0)
+ok    public.order_codes vazia (0)
+ok    public.order_contacts vazia (0)
+ok    public.order_events vazia (0)
+ok    public.order_hidden_ratings vazia (0)
+ok    public.order_messages vazia (0)
+ok    public.orders vazia (0)
+ok    public.owner_settings vazia (0)
+ok    public.profiles vazia (0)
+ok    public.push_subscriptions vazia (0)
+ok    public.store_billing vazia (0)
+ok    public.store_couriers vazia (0)
+ok    public.stores vazia (0)
+ok    public.test_examples vazia (0)
+ok    public.user_roles vazia (0)
+ok    nenhuma foto guardada (0)
+ok    as fotos das lojas ficam abertas (1)
+ok    as fotos dos problemas ficam fechadas (1)
+ok    as travas ligadas em todas as tabelas do app 
+ok    recusa criar as contas de exemplo (só no banco de teste)
+ok    recusa recarregar os dados de teste (só o dono)
+ok    não mostra código do celular 
+ok    as tabelas que avisam na hora (chat_reads, commission_records, courier_links, courier_payments, courier_profiles, courier_requests, ledger_entries, notices, order_contacts, order_hidden_ratings, order_messages, orders, owner_settings, store_billing, store_couriers)
+40 de 40 conferências ok
+saída: 0
