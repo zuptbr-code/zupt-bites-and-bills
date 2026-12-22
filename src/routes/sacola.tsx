@@ -430,6 +430,15 @@ function BagPage() {
               return;
             }
             if (placing) return;
+            // Entrar com Google brings no phone: the customer types it in the profile first.
+            if (!profile.phone.trim()) {
+              notify(
+                "Falta o seu celular",
+                "Coloque o seu celular no perfil. A loja liga para este número se precisar.",
+              );
+              void navigate({ to: "/perfil/editar" });
+              return;
+            }
             if (!phoneConfirmed("cliente")) {
               setConfirming(true);
               return;

@@ -5,13 +5,13 @@ import { describe, expect, it } from "vitest";
 
 import {
   ACCOUNT_EXISTS,
-  GOOGLE_READY,
   NO_CONNECTION,
   TOO_MANY,
   WRONG_LOGIN,
   addressRows,
   addressesOfRows,
   authMessage,
+  isGoogleReturn,
   isPasswordLink,
   profileOfRow,
 } from "@/lib/auth";
@@ -57,8 +57,11 @@ describe("Etapa 49: contas de verdade", () => {
     expect(isPasswordLink("")).toBe(false);
   });
 
-  it("Entrar com Google fica escondido até a chave ficar pronta", () => {
-    expect(GOOGLE_READY).toBe(false);
+  it("Entrar com Google: reconhece a volta da tela do Google", () => {
+    expect(isGoogleReturn("#access_token=abc&refresh_token=def")).toBe(true);
+    expect(isGoogleReturn("#error_description=Cancelado")).toBe(true);
+    expect(isGoogleReturn("")).toBe(false);
+    expect(isGoogleReturn("#secao")).toBe(false);
   });
 
   it("a conta de entregador do banco entra no lugar da guardada no aparelho", () => {

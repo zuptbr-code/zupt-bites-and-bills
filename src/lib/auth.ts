@@ -4,7 +4,8 @@
 import { clockNow } from "./clock";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { NOT_OWNER, STORE_EMAIL_TAKEN_SIGN_UP, TERMS_VERSION } from "./account";
+import { NOT_OWNER, OWNER_EMAIL_TAKEN, STORE_EMAIL_TAKEN_SIGN_UP, TERMS_VERSION } from "./account";
+import { bancoUrl, currentBanco } from "./bancos";
 import { exampleCouriersPayload } from "./couriers-db";
 import { exampleMoneyPayload } from "./money-db";
 import { exampleOrdersPayload } from "./orders-db";
@@ -30,8 +31,68 @@ export const SAVE_FAILED = "Não deu para salvar no Zupt. Confira a internet e t
 export const ACCOUNT_EXISTS = STORE_EMAIL_TAKEN_SIGN_UP;
 export const TOO_MANY = "Muitas tentativas seguidas. Espere um pouco e tente de novo.";
 
-/** "Entrar com Google" fica escondido até a chave do Google ficar pronta (decisão H). */
-export const GOOGLE_READY = false;
+/**
+ * "Entrar com Google" (pedido do dono, 22/12/2026): o botão aparece sozinho quando o banco tem
+ * o Google ligado (a chave do Google é posta pelo dono no Supabase, decisão H). Só na área do
+ * cliente.
+ */
+export async function googleReady(): Promise<boolean> {
+  try {
+    const banco = currentBanco();
+    const response = await fetch(`${bancoUrl(banco)}/auth/v1/settings`, {
+      headers: { apikey: banco.publishableKey },
+    });
+    if (!response.ok) return false;
+    const settings = (await response.json()) as { external?: { google?: boolean } };
+    return settings.external?.google === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Goes to the Google screen; it comes back to `back` with the entrada in the address. */
+export async function startGoogle(back: string): Promise<string | null> {
+  const { error } = await client("cliente").auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: back, queryParams: { prompt: "select_account" } },
+  });
+  return error ? NO_CONNECTION : null;
+}
+
+/** Whether the address is the way back from the Google screen. */
+export function isGoogleReturn(hash: string) {
+  const values = new URLSearchParams(hash.replace(/^#/, ""));
+  return values.has("access_token") || values.has("error_description");
+}
+
+export const GOOGLE_FAILED = "Não deu para entrar com o Google. Tente de novo.";
+
+/**
+ * Back from Google: keeps the entrada of the cliente, gives the account the cliente area,
+ * records the acceptance of the terms (the phrase under the button) and loads the account.
+ */
+export async function finishGoogle(hash: string, ownerEmail: string): Promise<AuthResult> {
+  const values = new URLSearchParams(hash.replace(/^#/, ""));
+  const access_token = values.get("access_token");
+  const refresh_token = values.get("refresh_token");
+  if (!access_token || !refresh_token) return { error: GOOGLE_FAILED };
+  const db = client("cliente");
+  const session = await db.auth.setSession({ access_token, refresh_token }).catch(() => null);
+  const user = session?.data.user;
+  if (!session || session.error || !user) return { error: GOOGLE_FAILED };
+  // The owner's e-mail belongs only to the Painel da Zupt (Etapa 16).
+  if ((user.email ?? "").toLowerCase() === ownerEmail.toLowerCase()) {
+    await signOutArea("cliente");
+    return { error: OWNER_EMAIL_TAKEN };
+  }
+  const role = await db.rpc("add_my_role", { area: "cliente" });
+  const accepted = await db.rpc("accept_terms", { p_version: TERMS_VERSION });
+  if (role.error || accepted.error) {
+    await signOutArea("cliente");
+    return { error: NO_CONNECTION };
+  }
+  return load("cliente");
+}
 
 /** A conta com os dados que estão no banco. */
 export type AccountData = {

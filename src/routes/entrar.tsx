@@ -1,6 +1,6 @@
 import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
 import { Eye, EyeOff, Lock, Mail } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 
 import { useApp } from "@/components/AppProvider";
@@ -11,7 +11,7 @@ import { LegalLinks } from "@/components/LegalPage";
 import { pageHead } from "@/lib/head";
 import { ROBOT_NOT_CHECKED } from "@/lib/robots";
 import { signInEmailError } from "@/lib/account";
-import { GOOGLE_READY } from "@/lib/auth";
+import { googleReady, isGoogleReturn } from "@/lib/auth";
 import { customer } from "@/lib/sample-data";
 import { checkPassword, safeReturn } from "@/lib/validation";
 
@@ -29,7 +29,10 @@ export const Route = createFileRoute("/entrar")({
 function SignInPage() {
   const { volta, conta } = Route.useSearch();
   const router = useRouter();
-  const { signIn, signInWithGoogle } = useApp();
+  const { signIn, signInWithGoogle, finishGoogleSignIn } = useApp();
+  // Entrar com Google shows only when the banco has Google on (pedido do dono, 22/12/2026).
+  const [google, setGoogle] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
   const [visible, setVisible] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -41,6 +44,29 @@ function SignInPage() {
   const emailError = tried ? (signInEmailError(email) ?? undefined) : undefined;
   const passwordError = tried ? (checkPassword(password) ?? undefined) : undefined;
   const goOn = () => router.history.push(safeReturn(volta));
+
+  useEffect(() => {
+    let alive = true;
+    void googleReady().then((on) => alive && setGoogle(on));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // Back from the Google screen: the entrada comes in the address (read once, then cleared).
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (!isGoogleReturn(hash)) return;
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    setGoogleBusy(true);
+    void finishGoogleSignIn(hash).then((error) => {
+      setGoogleBusy(false);
+      if (error) setFailed(error);
+      else router.history.push(safeReturn(volta));
+    });
+    // Runs once, when the screen opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <AuthScreen
@@ -129,13 +155,20 @@ function SignInPage() {
         <button type="submit" className={authMainButton} disabled={busy}>
           {busy ? "Entrando…" : "Entrar"}
         </button>
-        {GOOGLE_READY && (
+        {google && (
           <>
             <button
               type="button"
+              disabled={googleBusy}
               onClick={() => {
-                signInWithGoogle();
-                goOn();
+                setFailed(null);
+                setGoogleBusy(true);
+                void signInWithGoogle(window.location.href).then((error) => {
+                  if (error) {
+                    setGoogleBusy(false);
+                    setFailed(error);
+                  }
+                });
               }}
               className="flex h-14 w-full items-center justify-center gap-2.5 rounded-full border border-google-border bg-card text-base font-medium text-google-text"
             >
@@ -163,7 +196,7 @@ function SignInPage() {
                   d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
                 />
               </svg>
-              Entrar com Google
+              {googleBusy ? "Entrando com o Google…" : "Entrar com Google"}
             </button>
             <p className="-mt-2 text-center text-sm leading-snug text-muted-foreground">
               Ao entrar com o Google, você aceita os{" "}

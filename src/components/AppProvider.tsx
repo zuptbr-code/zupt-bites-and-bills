@@ -211,6 +211,8 @@ import {
   saveProfileDb,
   saveWhatsappDb,
   signInArea,
+  startGoogle,
+  finishGoogle,
   signInCourier as signInCourierDb,
   signInOwner,
   signOutArea,
@@ -426,7 +428,10 @@ type AppValue = {
   /** Marcar como pago and Desfazer pagamento (tela 65, Etapa 29): false when not allowed. */
   markCourierPaid: (slug: string, phone: string, way: PayWay) => boolean;
   undoCourierPayment: (id: string) => boolean;
-  signInWithGoogle: () => void;
+  /** Entrar com Google: goes to the Google screen; an error when it could not go. */
+  signInWithGoogle: (back: string) => Promise<string | null>;
+  /** Back from the Google screen: null when the cliente is in, or why not. */
+  finishGoogleSignIn: (hash: string) => Promise<string | null>;
   signUp: (profile: Profile, password: string, robot?: RobotToken) => Promise<string | null>;
   signOut: () => void;
   /**
@@ -1873,9 +1878,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       enterWith("cliente", await signInArea("cliente", email, password, robot)),
     [enterWith],
   );
-  const signInWithGoogle = useCallback(() => {
-    setState((current) => ({ ...current, signedIn: true, profile: customer }));
-  }, []);
+  const signInWithGoogle = useCallback((back: string) => startGoogle(back), []);
+  const finishGoogleSignIn = useCallback(
+    async (hash: string) =>
+      enterWith("cliente", await finishGoogle(hash, currentBanco().ownerEmail)),
+    [enterWith],
+  );
   const signUp = useCallback(
     async (next: Profile, password: string, robot?: RobotToken) =>
       enterWith(
@@ -2555,6 +2563,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       markCourierPaid,
       undoCourierPayment,
       signInWithGoogle,
+      finishGoogleSignIn,
       signUp,
       signOut,
       deleteAccount,
@@ -2671,6 +2680,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       markCourierPaid,
       undoCourierPayment,
       signInWithGoogle,
+      finishGoogleSignIn,
       signUp,
       signOut,
       deleteAccount,
