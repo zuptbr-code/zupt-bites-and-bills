@@ -55,6 +55,7 @@ import { byNewest, orderTitle } from "@/lib/orders";
 
 const periodIds = storePeriods.map((period) => period.id) as [StorePeriodId, ...StorePeriodId[]];
 
+import { pixKeyToCopy, pixTypeName, pixTypeOf } from "@/lib/pix";
 export const Route = createFileRoute("/painel/$slug_/vendas")({
   // Starts at "Este mês" (tela 32); the period stays in the address.
   validateSearch: z.object({ periodo: z.enum(periodIds).optional().catch(undefined) }),
@@ -264,7 +265,9 @@ function CommissionPart({ store, closings }: { store: Store; closings: Closing[]
 
   const copyKey = async () => {
     try {
-      await navigator.clipboard.writeText(ownerSettings.pixKey);
+      await navigator.clipboard.writeText(
+        pixKeyToCopy(pixTypeOf(ownerSettings), ownerSettings.pixKey),
+      );
       setCopied(true);
     } catch {
       setCopied(false);
@@ -356,7 +359,9 @@ function CommissionPart({ store, closings }: { store: Store; closings: Closing[]
                   <dd className="font-bold">{formatBRL(ask.closing.totalCents)}</dd>
                 </div>
                 <div className="flex justify-between gap-3">
-                  <dt className="shrink-0 text-muted-foreground">Chave Pix</dt>
+                  <dt className="shrink-0 text-muted-foreground">
+                    Chave Pix ({pixTypeName(pixTypeOf(ownerSettings))})
+                  </dt>
                   <dd className="min-w-0 text-right font-bold break-all">{ownerSettings.pixKey}</dd>
                 </div>
                 <div className="flex justify-between gap-3">

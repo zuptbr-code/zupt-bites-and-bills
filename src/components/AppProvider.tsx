@@ -283,6 +283,7 @@ import {
   type TrialMonths,
 } from "@/lib/billing";
 import { readWhatsapp, type StoreWhatsapp } from "@/lib/whatsapp";
+import { isPixKeyType } from "@/lib/pix";
 
 export type { Rating } from "@/lib/orders";
 
@@ -681,7 +682,13 @@ function readOwnerSettings(value: unknown): OwnerSettings | null {
   ) {
     return null;
   }
-  return { pixKey: raw.pixKey, receiver: raw.receiver, dueDay: raw.dueDay };
+  const settings: OwnerSettings = {
+    pixKey: raw.pixKey,
+    receiver: raw.receiver,
+    dueDay: raw.dueDay,
+  };
+  if (isPixKeyType(raw.pixType)) settings.pixType = raw.pixType;
+  return settings;
 }
 
 const paymentMethods: PaymentMethod[] = ["pix", "cartao", "dinheiro"];

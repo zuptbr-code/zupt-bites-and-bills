@@ -39,6 +39,7 @@ import {
 } from "@/lib/finance";
 import { NO_CONNECTION } from "@/lib/auth";
 import { pageHead } from "@/lib/head";
+import { isPixKeyType, pixKeyTypes, pixTypeOf, typingPixKey } from "@/lib/pix";
 import { sampleOwnerSettings } from "@/lib/sample-data";
 
 export const Route = createFileRoute("/admin/configuracoes")({
@@ -58,11 +59,19 @@ function AdminSettingsPage() {
 
 function AdminSettings() {
   const { ownerSettings, saveOwnerSettings, ownerResetDemo, notify, testBank } = useApp();
-  const [form, setForm] = useState<OwnerSettings>(ownerSettings);
+  // A key saved before the type existed gets the type it looks like.
+  const [form, setForm] = useState<OwnerSettings>(() =>
+    ownerSettings.pixKey.trim()
+      ? { ...ownerSettings, pixType: pixTypeOf(ownerSettings) }
+      : ownerSettings,
+  );
   const [tried, setTried] = useState(false);
   const [askReset, setAskReset] = useState(false);
   const dayId = useId();
+  const typeId = useId();
   const errors = tried ? checkSettings(form) : {};
+  const typeError = tried && !form.pixType ? "Escolha o tipo da chave." : undefined;
+  const pixType = form.pixType ? pixKeyTypes.find((type) => type.id === form.pixType) : undefined;
 
   return (
     <AdminLayout active="configuracoes" title="Configurações">
@@ -74,7 +83,7 @@ function AdminSettings() {
             onSubmit={(event) => {
               event.preventDefault();
               setTried(true);
-              if (saveOwnerSettings(form)) {
+              if (form.pixType && saveOwnerSettings(form)) {
                 setTried(false);
                 setForm((current) => ({
                   ...current,
@@ -85,19 +94,72 @@ function AdminSettings() {
               }
             }}
           >
+            <div>
+              <label htmlFor={typeId} className="block text-[15px] font-bold">
+                Tipo da chave Pix
+              </label>
+              <select
+                id={typeId}
+                value={form.pixType ?? ""}
+                aria-invalid={typeError ? true : undefined}
+                onChange={(event) => {
+                  const type = event.target.value;
+                  if (!isPixKeyType(type)) return;
+                  // Another type: the key is typed again in its own shape.
+                  setForm({
+                    ...form,
+                    pixType: type,
+                    pixKey: type === form.pixType ? form.pixKey : "",
+                  });
+                }}
+                className={`mt-2 h-[58px] w-full px-5 ${boxClass}`}
+              >
+                <option value="" disabled>
+                  Escolha: CPF, CNPJ, celular…
+                </option>
+                {pixKeyTypes.map((type) => (
+                  <option key={type.id} value={type.id}>
+                    {type.name}
+                  </option>
+                ))}
+              </select>
+              {typeError && (
+                <p role="alert" className="mt-1.5 text-sm font-semibold text-secondary-foreground">
+                  {typeError}
+                </p>
+              )}
+            </div>
             <TextField
-              label="Chave Pix da Zupt"
+              label={pixType ? `Chave Pix da Zupt (${pixType.name})` : "Chave Pix da Zupt"}
               value={form.pixKey}
               maxLength={PIX_KEY_LENGTH}
               autoComplete="off"
+              inputMode={
+                pixType?.id === "email"
+                  ? "email"
+                  : pixType && pixType.id !== "aleatoria"
+                    ? "numeric"
+                    : undefined
+              }
+              placeholder={pixType?.placeholder ?? "Escolha o tipo primeiro"}
+              disabled={!pixType}
               error={errors.pixKey}
-              onChange={(event) => setForm({ ...form, pixKey: event.target.value })}
+              onChange={(event) =>
+                setForm({
+                  ...form,
+                  pixKey: pixType
+                    ? typingPixKey(pixType.id, event.target.value)
+                    : event.target.value,
+                })
+              }
             />
             <TextField
               label="Nome de quem recebe"
               value={form.receiver}
               maxLength={RECEIVER_LENGTH}
               autoComplete="off"
+              placeholder="O nome que o banco mostra no Pix"
+              hint="Aparece para a loja conferir, antes de pagar, se o Pix vai para a Zupt."
               error={errors.receiver}
               onChange={(event) => setForm({ ...form, receiver: event.target.value })}
             />

@@ -160,6 +160,7 @@ describe("fechamentos de exemplo", () => {
       pixKey: "financeiro@zupt.exemplo",
       receiver: "Zupt (exemplo)",
       dueDay: 10,
+      pixType: "email",
     });
   });
 });

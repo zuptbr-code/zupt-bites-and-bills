@@ -12,10 +12,13 @@ import {
   sampleOrdersFor,
   sampleOwnerSettings,
 } from "./sample-data";
+import { isPixKeyType } from "./pix";
 import { supabaseFor, type SupabaseArea } from "./supabase";
 
 export type SettingsRow = {
   pix_key: string;
+  /** The kind of the Pix key; "" for a key saved before it existed. */
+  pix_type?: string;
   receiver: string;
   due_day: number;
   billing: GeneralBilling;
@@ -30,6 +33,7 @@ export type CommissionRow = {
 export function settingsRow(settings: OwnerSettings, billing: GeneralBilling): SettingsRow {
   return {
     pix_key: settings.pixKey,
+    ...(settings.pixType ? { pix_type: settings.pixType } : {}),
     receiver: settings.receiver,
     due_day: settings.dueDay,
     billing,
@@ -38,7 +42,12 @@ export function settingsRow(settings: OwnerSettings, billing: GeneralBilling): S
 
 export function settingsOfRow(row: SettingsRow) {
   return {
-    ownerSettings: { pixKey: row.pix_key, receiver: row.receiver, dueDay: row.due_day },
+    ownerSettings: {
+      pixKey: row.pix_key,
+      receiver: row.receiver,
+      dueDay: row.due_day,
+      ...(isPixKeyType(row.pix_type) ? { pixType: row.pix_type } : {}),
+    },
     billing: row.billing,
   };
 }
@@ -76,7 +85,7 @@ export async function loadMoneyDb(areas: SupabaseArea[]): Promise<MoneyData | nu
   if (areas.length === 0) return { settings: null, commissions: null, entries: null };
   const settings = await supabaseFor(areas[0] ?? "cliente")
     .from("owner_settings")
-    .select("pix_key, receiver, due_day, billing")
+    .select("pix_key, pix_type, receiver, due_day, billing")
     .maybeSingle();
   if (settings.error) return null;
   const panels = areas.filter((area) => area === "loja" || area === "dono");

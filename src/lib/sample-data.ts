@@ -947,6 +947,7 @@ export const sampleOwnerSettings: OwnerSettings = {
   pixKey: "financeiro@zupt.exemplo",
   receiver: "Zupt (exemplo)",
   dueDay: 10,
+  pixType: "email",
 };
 
 /**

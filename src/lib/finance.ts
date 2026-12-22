@@ -7,6 +7,7 @@ import { statusName, type Order } from "./orders";
 import { chargeMonths, defaultGeneral, monthlyFor, orderCommission as zuptPart } from "./billing";
 import type { GeneralBilling } from "./billing";
 import { closingKey, type Store } from "./sample-data";
+import { checkPixKey, type PixKeyType } from "./pix";
 
 /** The periods of Pedidos (tela 43). "Tudo" is only there; it starts there too. */
 export const periods = [
@@ -324,7 +325,13 @@ export type CommissionRecord = { received?: Receipt; informed?: string };
 export type CommissionRecords = Record<string, CommissionRecord>;
 
 /** Configurações do dono (tela 52). */
-export type OwnerSettings = { pixKey: string; receiver: string; dueDay: number };
+export type OwnerSettings = {
+  pixKey: string;
+  receiver: string;
+  dueDay: number;
+  /** The kind of the Pix key (pedido do dono, 22/12/2026); older keys have none. */
+  pixType?: PixKeyType;
+};
 
 export const PIX_KEY_LENGTH = 77;
 export const RECEIVER_LENGTH = 60;
@@ -333,13 +340,21 @@ export const RECEIVER_LENGTH = 60;
 export const dueDays = Array.from({ length: 28 }, (_, index) => index + 1);
 
 /** Salvar (tela 52): the messages of each field; empty when everything is right. */
-export function checkSettings(form: { pixKey: string; receiver: string; dueDay: number }) {
+export function checkSettings(form: {
+  pixKey: string;
+  receiver: string;
+  dueDay: number;
+  pixType?: PixKeyType;
+}) {
   const errors: Partial<Record<"pixKey" | "receiver" | "dueDay", string>> = {};
   const pixKey = form.pixKey.trim();
   const receiver = form.receiver.trim();
   if (!pixKey) errors.pixKey = "Escreva a chave Pix.";
   else if (pixKey.length > PIX_KEY_LENGTH) {
     errors.pixKey = `A chave Pix pode ter até ${PIX_KEY_LENGTH} letras.`;
+  } else if (form.pixType) {
+    const problem = checkPixKey(form.pixType, pixKey);
+    if (problem) errors.pixKey = problem;
   }
   if (!receiver) errors.receiver = "Escreva o nome de quem recebe.";
   else if (receiver.length > RECEIVER_LENGTH) {
@@ -351,7 +366,13 @@ export function checkSettings(form: { pixKey: string; receiver: string; dueDay: 
 
 /** The settings as they are kept: no spaces around the texts. */
 export function cleanSettings(form: OwnerSettings): OwnerSettings {
-  return { pixKey: form.pixKey.trim(), receiver: form.receiver.trim(), dueDay: form.dueDay };
+  const clean: OwnerSettings = {
+    pixKey: form.pixKey.trim(),
+    receiver: form.receiver.trim(),
+    dueDay: form.dueDay,
+  };
+  if (form.pixType) clean.pixType = form.pixType;
+  return clean;
 }
 
 export const closingStatuses = [
