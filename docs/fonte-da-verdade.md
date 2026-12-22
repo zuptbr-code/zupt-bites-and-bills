@@ -1090,6 +1090,7 @@ Qualquer ideia que surgir durante as etapas é anotada aqui e só vira trabalho 
 | 7.5    | 21/12/2026 | Etapa 50, na seção 17.9: lojas e cardápio no banco de teste; o que a loja muda no Painel (dados, horário, aberta ou fechada, pagamento, entrega e bairros, seções, itens com opções e peso, WhatsApp) e o que o dono decide (Situação da loja, cobrança) aparece em todos os aparelhos; fotos das lojas no Supabase; favoritas do cliente no banco; "Recarregar dados de teste" volta também as lojas (F6)                                                                                                                 | Dono ("Pode seguir com a Etapa 50", 21/12/2026)                                                                                                    |
 | 7.6    | 21/12/2026 | Etapa 51, na seção 17.10: pedidos ao vivo no banco de teste; o pedido é gravado de uma vez só, com número, hora e código de entrega dados pelo banco; cada etapa fica com quem mudou, data e hora completas e o motivo; conversa, problema com foto, avaliações e avisos no banco; o pedido chega na hora no Painel da loja em outro aparelho (F1, F2)                                                                                                                                                                     | Dono ("Pode seguir com a Etapa 51", 21/12/2026)                                                                                                    |
 | 7.7    | 21/12/2026 | Etapa 52, na seção 17.11: entregadores no banco de teste; convite pelo celular, pedido para entrar, aceito, recusado ou removido; o Disponível visto pela loja em outro aparelho; o entregador vê só os pedidos das lojas em que trabalha; "quem pega primeiro leva" garantido pelo banco; o código de entrega conferido pelo banco; ganhos, pagamentos e desfeitos (F28)                                                                                                                                                  | Dono ("Pode fazer a próxima", 21/12/2026)                                                                                                          |
+| 7.8    | 21/12/2026 | Etapa 53, na seção 17.12: o dinheiro da Zupt no banco de teste; a regra geral de cobrança com o histórico e o teste grátis, as configurações do dono, "Avisar que paguei" e "Recebida", os lançamentos; os totais batem entre o Painel da Zupt e o de cada loja; as avaliações e as notas tiradas, com o motivo, conferidas no banco                                                                                                                                                                                       | Dono ("Pode fazer a próxima", 21/12/2026)                                                                                                          |
 
 ---
 
@@ -2667,6 +2668,18 @@ Depois da Etapa 59: loja piloto, n8n e WhatsApp (se o dono confirmar), pagamento
 - **"Recarregar dados de teste"** volta também as listas das lojas, os vínculos do Rafael e os pagamentos de exemplo.
 - **No banco:** `supabase/migrations/20261222010000_entregadores.sql`. As travas completas ficam para a Etapa 55.
 - **Continua no aparelho até a Etapa 53:** as comissões, os lançamentos e as configurações do dono, e quantas mensagens cada um já leu.
+
+### 17.12 Etapa 53 feita (21/12/2026)
+
+- **No banco agora:** a regra geral de cobrança, com o histórico das mudanças (cada mudança vale a partir de um mês) e o teste grátis; as configurações do dono (chave Pix, nome de quem recebe e dia do vencimento); "Avisar que paguei" (o dia em que a loja avisou) e "Recebida" (a forma, o dia e o vencimento); os lançamentos feitos à mão.
+- **Já estavam no banco:** as regras próprias de cada loja, com o histórico, o teste grátis e a mensalidade (na loja, Etapa 50), e as avaliações (da loja, do entregador e as dos dois lados) e as notas que o dono tirou, com o motivo (nos pedidos, Etapa 51).
+- **O fechamento do mês continua calculado pelo app**, pelas regras de hoje, a partir dos pedidos do banco. Os totais batem ao centavo entre o Painel da Zupt e o de cada loja. A comissão recebida entra sozinha nos lançamentos.
+- **Ao vivo:** "Avisar que paguei" aparece na hora no Painel da Zupt, em outro aparelho, e "Recebida" aparece na hora no Painel da loja. A chave Pix nova aparece para as lojas.
+- **Quem vê o quê, até a Etapa 55:** a regra geral e a chave Pix, todos; os fechamentos, a loja (os dela) e o dono; os lançamentos, só o dono.
+- **Uma leitura do banco que cruzou uma mudança é jogada fora** e lida de novo, para a tela nunca voltar por um instante ao que era antes.
+- **"Recarregar dados de teste"** volta também as configurações do dono, a regra geral, os fechamentos e os lançamentos de exemplo.
+- **No banco:** `supabase/migrations/20261222020000_dinheiro.sql`.
+- **Continua no aparelho:** quantas mensagens cada um já leu e as outras coisas que a Etapa 54 tira do aparelho.
 
 ### 17.6 Como cada etapa anda
 

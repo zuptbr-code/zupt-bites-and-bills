@@ -219,40 +219,37 @@ export async function markNoticesReadDb(ids: string[]): Promise<boolean> {
   return !error;
 }
 
-/** Calls `onChange` whenever an order, a message, a notice or a courier changes in the banco. */
+/**
+ * The tables the app follows live: `onChange` is called whenever an order, a message, a notice,
+ * a courier or the money of the Zupt changes in the banco.
+ */
+const LIVE_TABLES = [
+  "orders",
+  "order_messages",
+  "notices",
+  // Etapa 52: the lists of the stores, the links, the requests, the payments and the
+  // Disponível of the couriers.
+  "store_couriers",
+  "courier_links",
+  "courier_requests",
+  "courier_payments",
+  "courier_profiles",
+  // Etapa 53: the money of the Zupt.
+  "owner_settings",
+  "commission_records",
+  "ledger_entries",
+];
+
 export function watchLiveDb(areas: SupabaseArea[], onChange: () => void) {
   const channels = areas.map((area) => {
-    const db = supabaseFor(area);
-    return (
-      db
-        .channel(`zupt-pedidos-${area}`)
-        .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, onChange)
-        .on("postgres_changes", { event: "*", schema: "public", table: "order_messages" }, onChange)
-        .on("postgres_changes", { event: "*", schema: "public", table: "notices" }, onChange)
-        // Etapa 52: the lists of the stores, the links, the requests, the payments and the
-        // Disponível of the couriers.
-        .on("postgres_changes", { event: "*", schema: "public", table: "store_couriers" }, onChange)
-        .on("postgres_changes", { event: "*", schema: "public", table: "courier_links" }, onChange)
-        .on(
-          "postgres_changes",
-          { event: "*", schema: "public", table: "courier_requests" },
-          onChange,
-        )
-        .on(
-          "postgres_changes",
-          { event: "*", schema: "public", table: "courier_payments" },
-          onChange,
-        )
-        .on(
-          "postgres_changes",
-          { event: "*", schema: "public", table: "courier_profiles" },
-          onChange,
-        )
-        // What changed while the device was connecting is read as soon as it is connected.
-        .subscribe((status) => {
-          if (status === "SUBSCRIBED") onChange();
-        })
-    );
+    let channel = supabaseFor(area).channel(`zupt-pedidos-${area}`);
+    for (const table of LIVE_TABLES) {
+      channel = channel.on("postgres_changes", { event: "*", schema: "public", table }, onChange);
+    }
+    // What changed while the device was connecting is read as soon as it is connected.
+    return channel.subscribe((status) => {
+      if (status === "SUBSCRIBED") onChange();
+    });
   });
   return () => {
     areas.forEach((area, index) => {

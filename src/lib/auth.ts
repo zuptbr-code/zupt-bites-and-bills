@@ -5,6 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { NOT_OWNER, STORE_EMAIL_TAKEN_SIGN_UP } from "./account";
 import { exampleCouriersPayload } from "./couriers-db";
+import { exampleMoneyPayload } from "./money-db";
 import { exampleOrdersPayload } from "./orders-db";
 import { customer, sampleNoticesFor, sampleOrdersFor, type Address } from "./sample-data";
 import { recoveryClient, supabaseFor, type SupabaseArea } from "./supabase";
@@ -383,6 +384,7 @@ export async function reloadTestDataDb(today: Date = new Date()) {
     p_notices: sampleNoticesFor(today),
     p_notices_email: customer.email,
     p_couriers: exampleCouriersPayload(today),
+    p_money: exampleMoneyPayload(today),
   });
   return !reloaded.error;
 }

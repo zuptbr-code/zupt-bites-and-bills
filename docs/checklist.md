@@ -821,7 +821,7 @@ Antes, ler a seção 16.21 da fonte da verdade (versão 6.15). O dono pediu ("Po
 
 ## Versão 7 — Banco de dados (plano; aguardando o "pode seguir")
 
-Antes, ler a seção 17 da fonte da verdade (versão 7.7) e o [plano do banco](plano-banco.md), que diz, para cada etapa, o que o dono faz, o que o Claude faz, como testar e quando está pronta. Regra do dono: primeiro o banco todo funcional, testado só pelo dono com dados de teste; a segurança é a última fase.
+Antes, ler a seção 17 da fonte da verdade (versão 7.8) e o [plano do banco](plano-banco.md), que diz, para cada etapa, o que o dono faz, o que o Claude faz, como testar e quando está pronta. Regra do dono: primeiro o banco todo funcional, testado só pelo dono com dados de teste; a segurança é a última fase.
 
 - [x] Etapa 47 — Plano do banco, etapa por etapa (só documentos)
 - [x] Etapa 48 — B0: ligar o Supabase do Zupt ao app (sem o Lovable)
@@ -877,7 +877,17 @@ Antes, ler a seção 17 da fonte da verdade (versão 7.7) e o [plano do banco](p
 
 **Como testar:** no Painel da loja (loja@exemplo.com), em Configurações → Entrega e entregadores, adicione o celular de um entregador com conta e toque em Salvar. No celular do entregador, em Lojas, toque em Aceitar. Com dois entregadores Disponíveis, chame um pedido para "Todos os disponíveis" e toque em "Peguei o pedido" nos dois ao mesmo tempo: só um leva. Entregue com o código e veja os ganhos; na loja, em Pagar entregadores, toque em "Marcar como pago".
 
-- [ ] Etapa 53 — B5: dinheiro da Zupt e avaliações
+- [x] Etapa 53 — B5: dinheiro da Zupt e avaliações
+  - feita em 21/12/2026, na branch `etapa-53` (fonte da verdade 17.12):
+    - [x] tabelas no banco de teste: configurações do dono com a regra geral (e o histórico), fechamentos de cada loja e lançamentos; exemplos de hoje;
+    - [x] "Avisar que paguei" no Painel da loja e "Recebida" no Painel da Zupt, em aparelhos diferentes, ao vivo;
+    - [x] os totais batem entre o Painel da Zupt e o da loja; a comissão recebida entra nos lançamentos;
+    - [x] lançamento feito à mão e chave Pix nova no banco;
+    - [x] avaliação no banco, vista no Painel da Zupt, e nota tirada com o motivo;
+    - [x] testes e build passando; conferido no navegador com aparelhos separados.
+
+**Como testar:** no Painel da loja (loja@exemplo.com), em Financeiro, toque em "Avisar que paguei" na comissão de novembro. No Painel da Zupt (dono@exemplo.com), em outro aparelho, abra Financeiro → Comissões: o aviso aparece; toque em "Marcar como recebida". A loja vê "Paga". Confira que os valores de cada mês são iguais nos dois painéis. Depois avalie um pedido entregue e veja a nota em Avaliações, no Painel da Zupt.
+
 - [ ] Etapa 54 — B6: acabamento funcional (o Zupt funciona no banco)
 - [ ] Etapa 55 — S1: cada um vê só o seu
 - [ ] Etapa 56 — S2: o servidor confere

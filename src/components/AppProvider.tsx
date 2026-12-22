@@ -119,6 +119,13 @@ import {
   WRONG_CODE as WRONG_DELIVERY_CODE,
 } from "@/lib/courier";
 import {
+  addEntryDb,
+  loadMoneyDb,
+  removeEntryDb,
+  saveCommissionDb,
+  saveSettingsDb,
+} from "@/lib/money-db";
+import {
   courierChanges,
   courierRows,
   couriersOfRows,
@@ -1231,20 +1238,37 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
   const liveKey = liveAreas.join(",");
   const liveSaving = useRef(0);
+  // Etapa 53: each change sent counts here. A reading that a change crossed (it began before the
+  // change was saved) may hold the old values, so it is thrown away; the next one is right.
+  const liveChanges = useRef(0);
   const refreshLive = useCallback(async (areas: SupabaseArea[]) => {
-    const live = areas.length === 0 ? null : await loadLiveDb(areas).catch(() => null);
-    if (areas.length > 0 && !live) return;
-    // Etapa 52: the couriers, for the store, the courier and the dono.
+    const changes = liveChanges.current;
+    // Etapa 52: the couriers, for the store, the courier and the dono; Etapa 53: the money of
+    // the Zupt (each area sees its part).
     const courierAreas = areas.filter((area) => area !== "cliente");
-    const people =
-      courierAreas.length === 0 ? null : await loadCouriersDb(courierAreas).catch(() => null);
-    if (courierAreas.length > 0 && !people) return;
-    if (liveSaving.current > 0) return;
+    const [live, people, money] = await Promise.all([
+      areas.length === 0 ? null : loadLiveDb(areas).catch(() => null),
+      courierAreas.length === 0 ? null : loadCouriersDb(courierAreas).catch(() => null),
+      loadMoneyDb(areas).catch(() => null),
+    ]);
+    if ((areas.length > 0 && !live) || (courierAreas.length > 0 && !people) || !money) return;
+    if (liveSaving.current > 0 || liveChanges.current !== changes) return;
     setState((current) => {
       const orders = live?.orders ?? [];
       const chats = live?.chats ?? {};
       const notices = live?.notices;
-      let { courierApp, catalog } = current;
+      let { courierApp, catalog, commissions, entries, ownerSettings, billing } = current;
+      const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+      if (money.commissions && !same(money.commissions, commissions)) {
+        commissions = money.commissions;
+      }
+      if (money.entries && !same(money.entries, entries)) entries = money.entries;
+      if (money.settings && !same(money.settings.ownerSettings, ownerSettings)) {
+        ownerSettings = money.settings.ownerSettings;
+      }
+      if (money.settings && !same(money.settings.billing, billing)) {
+        billing = money.settings.billing;
+      }
       if (people) {
         const found = couriersOfRows(people, current.courierApp, current.catalog);
         // Only what changed is put in place, so the screens do not draw again for nothing.
@@ -1259,6 +1283,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         ...current,
         courierApp,
         catalog,
+        commissions,
+        entries,
+        ownerSettings,
+        billing,
         orders,
         chats,
         // The notices belong to the customer's account: out of it, there are none.
@@ -1295,6 +1323,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const saveLive = useCallback(
     (work: () => Promise<boolean | SaveResult>, changed = ORDER_CHANGED) => {
       liveSaving.current += 1;
+      liveChanges.current += 1;
       work()
         .catch(() => "failed" as const)
         .then((result) => {
@@ -1361,6 +1390,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!order) return null;
     // Etapa 51: the banco gives the number, the time and the delivery code, all at once.
     liveSaving.current += 1;
+    liveChanges.current += 1;
     const placed = await placeOrderDb(order).catch(() => null);
     liveSaving.current -= 1;
     if (!placed) {
@@ -2155,9 +2185,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const next = closing && receiveClosing(commissions, closing, way, new Date());
       if (!next) return false;
       setState((current) => ({ ...current, commissions: next }));
+      // Etapa 53: saved in the banco.
+      saveLive(() => saveCommissionDb(key, next[key] ?? {}, "dono"));
       return true;
     },
-    [closings, commissions],
+    [closings, commissions, saveLive],
   );
   const undoCommission = useCallback(
     (key: string) => {
@@ -2165,9 +2197,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const next = closing && undoReceipt(commissions, closing);
       if (!next) return false;
       setState((current) => ({ ...current, commissions: next }));
+      // Etapa 53: saved in the banco.
+      saveLive(() => saveCommissionDb(key, next[key] ?? {}, "dono"));
       return true;
     },
-    [closings, commissions],
+    [closings, commissions, saveLive],
   );
   const informCommission = useCallback(
     (key: string) => {
@@ -2175,18 +2209,24 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const next = closing && informClosingRule(commissions, closing, new Date());
       if (!next) return false;
       setState((current) => ({ ...current, commissions: next }));
+      // Etapa 53: saved in the banco.
+      saveLive(() => saveCommissionDb(key, next[key] ?? {}, "loja"));
       return true;
     },
-    [closings, commissions],
+    [closings, commissions, saveLive],
   );
   const entries = useMemo(() => ledgerEntries(manualEntries, closings), [manualEntries, closings]);
-  const addEntry = useCallback((form: EntryForm) => {
-    const id = `lanc-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
-    const entry = newEntry(form, id, new Date());
-    if (!entry) return false;
-    setState((current) => ({ ...current, entries: [...current.entries, entry] }));
-    return true;
-  }, []);
+  const addEntry = useCallback(
+    (form: EntryForm) => {
+      const id = `lanc-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+      const entry = newEntry(form, id, new Date());
+      if (!entry) return false;
+      setState((current) => ({ ...current, entries: [...current.entries, entry] }));
+      saveLive(() => addEntryDb(entry));
+      return true;
+    },
+    [saveLive],
+  );
   // The received commission leaves only through Desfazer recebimento (tela 53).
   const removeEntry = useCallback(
     (id: string) => {
@@ -2195,15 +2235,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
         ...current,
         entries: current.entries.filter((entry) => entry.id !== id),
       }));
+      saveLive(() => removeEntryDb(id));
       return true;
     },
-    [manualEntries],
+    [manualEntries, saveLive],
   );
-  const saveOwnerSettings = useCallback((form: OwnerSettings) => {
-    if (Object.keys(checkSettings(form)).length > 0) return false;
-    setState((current) => ({ ...current, ownerSettings: cleanSettings(form) }));
-    return true;
-  }, []);
+  const saveOwnerSettings = useCallback(
+    (form: OwnerSettings) => {
+      if (Object.keys(checkSettings(form)).length > 0) return false;
+      const next = cleanSettings(form);
+      setState((current) => ({ ...current, ownerSettings: next }));
+      saveLive(() => saveSettingsDb(next, billing));
+      return true;
+    },
+    [billing, saveLive],
+  );
 
   // Etapa 42: the charge of the stores (seção 16.16); the rules are in src/lib/billing.ts.
   const saveBilling = useCallback(
@@ -2212,9 +2258,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (!next) return false;
       setCurrentGeneral(next);
       setState((current) => ({ ...current, billing: next }));
+      saveLive(() => saveSettingsDb(ownerSettings, next));
       return true;
     },
-    [billing],
+    [billing, ownerSettings, saveLive],
   );
   const saveStoreBilling = useCallback(
     (slug: string, form: StoreBillingForm) => {
