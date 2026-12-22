@@ -13,8 +13,10 @@ import {
   authMainButton,
 } from "@/components/AuthScreen";
 import { TextField } from "@/components/Field";
+import { useRobotCheck } from "@/components/RobotCheck";
 import { panelReturn, signInEmailError } from "@/lib/account";
 import { pageHead } from "@/lib/head";
+import { ROBOT_NOT_CHECKED } from "@/lib/robots";
 import { COURIER_ACCOUNT_EMAIL } from "@/lib/sample-data";
 import { checkPassword } from "@/lib/validation";
 
@@ -38,6 +40,7 @@ function CourierSignInPage() {
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
+  const robot = useRobotCheck();
   // Etapa 49: whether the e-mail has a conta de entregador is said by the banco.
   const emailError = tried ? (signInEmailError(email) ?? undefined) : undefined;
   const passwordError = tried ? (checkPassword(password) ?? undefined) : undefined;
@@ -70,11 +73,17 @@ function CourierSignInPage() {
           setTried(true);
           setFailed(null);
           if (signInEmailError(email) || checkPassword(password) || busy) return;
+          if (robot.missing) {
+            setFailed(ROBOT_NOT_CHECKED);
+            return;
+          }
           setBusy(true);
-          void courierSignIn(email, password).then((error) => {
+          void courierSignIn(email, password, robot.token).then((error) => {
             setBusy(false);
-            if (error) setFailed(error);
-            else router.history.push(panelReturn(volta, "/entregador"));
+            if (error) {
+              setFailed(error);
+              robot.done();
+            } else router.history.push(panelReturn(volta, "/entregador"));
           });
         }}
         className="space-y-5"
@@ -101,6 +110,7 @@ function CourierSignInPage() {
             </Link>
           </div>
         </div>
+        {robot.box}
         <FormError message={failed} />
         <button type="submit" className={authMainButton} disabled={busy}>
           {busy ? "Entrando…" : "Entrar"}

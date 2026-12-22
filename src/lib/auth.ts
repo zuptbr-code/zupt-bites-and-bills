@@ -9,6 +9,7 @@ import { exampleCouriersPayload } from "./couriers-db";
 import { exampleMoneyPayload } from "./money-db";
 import { exampleOrdersPayload } from "./orders-db";
 import { customer, sampleNoticesFor, sampleOrdersFor, type Address } from "./sample-data";
+import { ROBOT_FAILED, isRobotError, type RobotToken } from "./robots";
 import { recoveryClient, supabaseFor, type SupabaseArea } from "./supabase";
 import { cleanProfile, type Profile } from "./validation";
 import {
@@ -111,6 +112,8 @@ export function authMessage(
   const text = (error.message ?? "").toLowerCase();
   if (code === "invalid_credentials" || text.includes("invalid login")) return WRONG_LOGIN;
   if (code === "user_already_exists" || text.includes("already registered")) return ACCOUNT_EXISTS;
+  // Etapa 57: only when the owner turned on the protection against robots.
+  if (isRobotError(error)) return ROBOT_FAILED;
   if (
     code === "over_request_rate_limit" ||
     code === "over_email_send_rate_limit" ||
@@ -123,6 +126,16 @@ export function authMessage(
 
 function client(area: SupabaseArea): SupabaseClient {
   return supabaseFor(area);
+}
+
+/**
+ * Etapa 57: the token of the box "Não sou um robô", only when the box is on. Without the box,
+ * nothing more is sent to the Supabase, as before.
+ */
+async function robotOptions(robot: RobotToken | undefined) {
+  if (!robot) return undefined;
+  const captchaToken = await robot();
+  return captchaToken ? { captchaToken } : undefined;
 }
 
 /** Reads the account of the area's session, or null when nobody entered there. */
@@ -187,10 +200,12 @@ export async function loadAccount(area: SupabaseArea): Promise<AccountData | nul
 
 export type AuthResult = { error: string } | { account: AccountData };
 
-async function enter(area: SupabaseArea, email: string, password: string) {
+async function enter(area: SupabaseArea, email: string, password: string, robot?: RobotToken) {
+  const options = await robotOptions(robot);
   const { error } = await client(area).auth.signInWithPassword({
     email: email.trim().toLowerCase(),
     password,
+    ...(options ? { options } : {}),
   });
   return authMessage(error);
 }
@@ -209,8 +224,9 @@ export async function signInArea(
   area: "cliente" | "loja",
   email: string,
   password: string,
+  robot?: RobotToken,
 ): Promise<AuthResult> {
-  const error = await enter(area, email, password);
+  const error = await enter(area, email, password, robot);
   if (error) return { error };
   const role = await client(area).rpc("add_my_role", { area });
   if (role.error) {
@@ -221,8 +237,12 @@ export async function signInArea(
 }
 
 /** Entrar (dono): só a conta com o papel de dono. */
-export async function signInOwner(email: string, password: string): Promise<AuthResult> {
-  const error = await enter("dono", email, password);
+export async function signInOwner(
+  email: string,
+  password: string,
+  robot?: RobotToken,
+): Promise<AuthResult> {
+  const error = await enter("dono", email, password, robot);
   if (error) return { error };
   const result = await load("dono");
   if ("account" in result && !result.account.roles.includes("dono")) {
@@ -237,8 +257,9 @@ export async function signInCourier(
   email: string,
   password: string,
   noCourierAccount: string,
+  robot?: RobotToken,
 ): Promise<AuthResult> {
-  const error = await enter("entregador", email, password);
+  const error = await enter("entregador", email, password, robot);
   if (error) return { error };
   const result = await load("entregador");
   if ("account" in result && !result.account.courier) {
@@ -257,6 +278,7 @@ export async function signUpArea(
   form: Profile,
   password: string,
   messages: { phoneTaken: string },
+  robot?: RobotToken,
 ): Promise<AuthResult> {
   const profile = cleanProfile(form);
   const email = form.email.trim().toLowerCase();
@@ -266,16 +288,18 @@ export async function signUpArea(
     if (taken.error) return { error: NO_CONNECTION };
     if (taken.data === true) return { error: messages.phoneTaken };
   }
+  const robotSent = await robotOptions(robot);
   const { data, error } = await db.auth.signUp({
     email,
     password,
-    options: { data: { area, name: profile.name, phone: profile.phone } },
+    options: { data: { area, name: profile.name, phone: profile.phone }, ...robotSent },
   });
   const message = authMessage(error);
   if (message && message !== ACCOUNT_EXISTS) return { error: message };
   if (message === ACCOUNT_EXISTS || !data.session) {
-    // The e-mail already has an account: it enters with its own password.
-    const wrong = await enter(area, email, password);
+    // The e-mail already has an account: it enters with its own password (with the box on, a
+    // new token: each one is good for one try only).
+    const wrong = await enter(area, email, password, robot);
     if (wrong) return { error: wrong === WRONG_LOGIN ? ACCOUNT_EXISTS : wrong };
     const added =
       area === "entregador"
@@ -425,9 +449,11 @@ export async function isTestBankDb() {
 }
 
 /** "Esqueci a senha": manda o e-mail com o link para criar outra senha. */
-export async function sendPasswordReset(email: string, back: string) {
+export async function sendPasswordReset(email: string, back: string, robot?: RobotToken) {
+  const options = await robotOptions(robot);
   const { error } = await client("cliente").auth.resetPasswordForEmail(email.trim().toLowerCase(), {
     redirectTo: back,
+    ...options,
   });
   return error ? authMessage(error) : null;
 }

@@ -13,8 +13,10 @@ import {
   authMainButton,
 } from "@/components/AuthScreen";
 import { TextField } from "@/components/Field";
+import { useRobotCheck } from "@/components/RobotCheck";
 import { panelReturn, signInEmailError } from "@/lib/account";
 import { pageHead } from "@/lib/head";
+import { ROBOT_NOT_CHECKED } from "@/lib/robots";
 import { STORE_ACCOUNT_EMAIL } from "@/lib/sample-data";
 import { checkPassword } from "@/lib/validation";
 
@@ -38,6 +40,7 @@ function StoreSignInPage() {
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
+  const robot = useRobotCheck();
   const emailError = tried ? (signInEmailError(email) ?? undefined) : undefined;
   const passwordError = tried ? (checkPassword(password) ?? undefined) : undefined;
 
@@ -69,11 +72,17 @@ function StoreSignInPage() {
           setTried(true);
           setFailed(null);
           if (signInEmailError(email) || checkPassword(password) || busy) return;
+          if (robot.missing) {
+            setFailed(ROBOT_NOT_CHECKED);
+            return;
+          }
           setBusy(true);
-          void storeSignIn(email, password).then((error) => {
+          void storeSignIn(email, password, robot.token).then((error) => {
             setBusy(false);
-            if (error) setFailed(error);
-            else router.history.push(panelReturn(volta, "/painel"));
+            if (error) {
+              setFailed(error);
+              robot.done();
+            } else router.history.push(panelReturn(volta, "/painel"));
           });
         }}
         className="space-y-5"
@@ -100,6 +109,7 @@ function StoreSignInPage() {
             </Link>
           </div>
         </div>
+        {robot.box}
         <FormError message={failed} />
         <button type="submit" className={authMainButton} disabled={busy}>
           {busy ? "Entrando…" : "Entrar"}

@@ -3,10 +3,18 @@ import { KeyRound, Mail, MailCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
-import { AuthScreen, PasswordInput, authLink, authMainButton } from "@/components/AuthScreen";
+import {
+  AuthScreen,
+  FormError,
+  PasswordInput,
+  authLink,
+  authMainButton,
+} from "@/components/AuthScreen";
 import { TextField } from "@/components/Field";
+import { useRobotCheck } from "@/components/RobotCheck";
 import { isPasswordLink, saveNewPassword, sendPasswordReset } from "@/lib/auth";
 import { pageHead } from "@/lib/head";
+import { ROBOT_NOT_CHECKED } from "@/lib/robots";
 import { checkEmail, checkPassword } from "@/lib/validation";
 
 export const Route = createFileRoute("/esqueci-senha")({
@@ -29,6 +37,9 @@ function ForgotPage() {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
   const emailError = tried ? (checkEmail(email) ?? failed ?? undefined) : undefined;
+  // Etapa 57: with the protection against robots on, the Supabase asks for the box here too.
+  const robot = useRobotCheck();
+  const [robotError, setRobotError] = useState<string | null>(null);
   const [fromLink, setFromLink] = useState(false);
   useEffect(() => setFromLink(isPasswordLink(window.location.hash)), []);
 
@@ -66,13 +77,20 @@ function ForgotPage() {
             event.preventDefault();
             setTried(true);
             setFailed(null);
+            setRobotError(null);
             if (checkEmail(email) || busy) return;
+            if (robot.missing) {
+              setRobotError(ROBOT_NOT_CHECKED);
+              return;
+            }
             setBusy(true);
             const back = `${window.location.origin}/esqueci-senha${de ? `?de=${de}` : ""}`;
-            void sendPasswordReset(email, back).then((error) => {
+            void sendPasswordReset(email, back, robot.token).then((error) => {
               setBusy(false);
-              if (error) setFailed(error);
-              else setSent(true);
+              if (error) {
+                setFailed(error);
+                robot.done();
+              } else setSent(true);
             });
           }}
           className="space-y-5"
@@ -87,6 +105,8 @@ function ForgotPage() {
             onChange={(event) => setEmail(event.target.value)}
             error={emailError}
           />
+          {robot.box}
+          <FormError message={robotError} />
           <button type="submit" className={authMainButton} disabled={busy}>
             {busy ? "Enviando…" : "Enviar link"}
           </button>

@@ -5,8 +5,10 @@ import { useState } from "react";
 import { useApp } from "@/components/AppProvider";
 import { AuthScreen, FormError, authLink, authMainButton } from "@/components/AuthScreen";
 import { TextField } from "@/components/Field";
+import { useRobotCheck } from "@/components/RobotCheck";
 import { LegalLinks } from "@/components/LegalPage";
 import { pageHead } from "@/lib/head";
+import { ROBOT_NOT_CHECKED } from "@/lib/robots";
 import { ACCEPT_ERROR, OWNER_EMAIL_TAKEN } from "@/lib/account";
 import { isOwnerEmail } from "@/lib/admin";
 import { checkPassword, checkProfile, type Profile } from "@/lib/validation";
@@ -42,6 +44,7 @@ function SignUpPage() {
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
+  const robot = useRobotCheck();
   const errors = tried ? signUpErrors(form) : {};
   const passwordError = tried ? (checkPassword(password) ?? undefined) : undefined;
   const acceptError = tried && !accepted ? ACCEPT_ERROR : undefined;
@@ -85,11 +88,16 @@ function SignUpPage() {
           ) {
             return;
           }
+          if (robot.missing) {
+            setFailed(ROBOT_NOT_CHECKED);
+            return;
+          }
           setBusy(true);
-          void signUp(form, password).then((error) => {
+          void signUp(form, password, robot.token).then((error) => {
             setBusy(false);
             if (error) {
               setFailed(error);
+              robot.done();
               return;
             }
             draft = { form: { name: "", phone: "", email: "" }, accepted: false };
@@ -164,6 +172,7 @@ function SignUpPage() {
             </p>
           )}
         </div>
+        {robot.box}
         <FormError message={failed} />
         <button type="submit" className={authMainButton} disabled={busy}>
           {busy ? "Criando…" : "Criar conta"}

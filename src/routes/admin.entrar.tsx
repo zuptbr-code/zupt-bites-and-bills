@@ -12,9 +12,11 @@ import {
   authMainButton,
 } from "@/components/AuthScreen";
 import { TextField } from "@/components/Field";
+import { useRobotCheck } from "@/components/RobotCheck";
 import { ownerEmailError, panelReturn } from "@/lib/account";
 import { OWNER_EMAIL } from "@/lib/admin";
 import { pageHead } from "@/lib/head";
+import { ROBOT_NOT_CHECKED } from "@/lib/robots";
 import { checkPassword } from "@/lib/validation";
 
 export const Route = createFileRoute("/admin/entrar")({
@@ -36,6 +38,7 @@ function OwnerSignInPage() {
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
+  const robot = useRobotCheck();
   const emailError = tried ? (ownerEmailError(email) ?? undefined) : undefined;
   const passwordError = tried ? (checkPassword(password) ?? undefined) : undefined;
 
@@ -49,11 +52,17 @@ function OwnerSignInPage() {
           setTried(true);
           setFailed(null);
           if (ownerEmailError(email) || checkPassword(password) || busy) return;
+          if (robot.missing) {
+            setFailed(ROBOT_NOT_CHECKED);
+            return;
+          }
           setBusy(true);
-          void ownerSignIn(email, password).then((error) => {
+          void ownerSignIn(email, password, robot.token).then((error) => {
             setBusy(false);
-            if (error) setFailed(error);
-            else router.history.push(panelReturn(volta, "/admin"));
+            if (error) {
+              setFailed(error);
+              robot.done();
+            } else router.history.push(panelReturn(volta, "/admin"));
           });
         }}
         className="space-y-5"
@@ -69,6 +78,7 @@ function OwnerSignInPage() {
           error={emailError}
         />
         <PasswordInput value={password} onChange={setPassword} error={passwordError} />
+        {robot.box}
         <FormError message={failed} />
         <button type="submit" className={authMainButton} disabled={busy}>
           {busy ? "Entrando…" : "Entrar"}

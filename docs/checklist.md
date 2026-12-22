@@ -934,6 +934,12 @@ Antes, ler a seção 17 da fonte da verdade (versão 7.8) e o [plano do banco](p
     - [ ] **espera o dono:** conta num serviço de SMS (por exemplo, Twilio), com a chave digitada no Supabase;
     - [ ] **espera o dono:** domínio da Zupt e serviço de envio de e-mail; depois, o Claude liga a confirmação do e-mail e os textos em português;
     - [ ] **espera o dono:** chave da proteção contra robôs (Cloudflare Turnstile ou hCaptcha), digitada no Supabase; depois, o Claude liga a caixinha nas telas de criar conta e entrar.
+  - adiantado em 22/12/2026, na branch `etapa-57-robos` (autorização do dono de 22/12; fonte da verdade 17.16 e versão 7.15):
+    - [x] caixinha "Não sou um robô" pronta no Entrar e no Criar conta das quatro áreas e no Esqueci a senha, **desligada e invisível** até a chave;
+    - [x] sem a chave, as 8 telas iguais às de antes (comparadas no navegador, imagem por imagem, em 360 px) e o mesmo pedido ao Supabase (testes);
+    - [x] com uma chave de teste, conferido no navegador (360 e 320 px): sem marcar, o aviso; marcada, a confirmação vai ao Supabase; depois de errar a senha, a caixinha confere de novo;
+    - [x] testes (`robots.test.ts` e `robot-check.test.tsx`) e build passando;
+    - [ ] **espera o dono:** criar a chave e passar a chave pública ao Claude; depois de publicar o app, digitar a chave secreta no Supabase (nessa ordem).
 
 **Como testar:** primeiro publique o app no Lovable. No app do entregador, crie uma conta nova: aparece "Confirme o seu celular". Toque em "Mandar código"; o código aparece no quadro "Para testar". Digite um código errado (aparece o aviso) e depois o certo: as entregas aparecem. No app do cliente, com uma conta nova, faça o primeiro pedido: o código é pedido antes de o pedido ir.
 

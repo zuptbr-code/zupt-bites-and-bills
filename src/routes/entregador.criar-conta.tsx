@@ -5,10 +5,12 @@ import { useState } from "react";
 import { useApp } from "@/components/AppProvider";
 import { AuthScreen, FormError, authLink, authMainButton } from "@/components/AuthScreen";
 import { TextField } from "@/components/Field";
+import { useRobotCheck } from "@/components/RobotCheck";
 import { LegalLinks } from "@/components/LegalPage";
 import { ACCEPT_ERROR } from "@/lib/account";
 import { COURIER_PHONE_HINT, courierAccountErrors } from "@/lib/courier";
 import { pageHead } from "@/lib/head";
+import { ROBOT_NOT_CHECKED } from "@/lib/robots";
 import { checkPassword, type Profile } from "@/lib/validation";
 
 export const Route = createFileRoute("/entregador/criar-conta")({
@@ -43,6 +45,7 @@ function CourierSignUpPage() {
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
+  const robot = useRobotCheck();
   const errors = tried ? courierAccountErrors(form, courierApp) : {};
   const passwordError = tried ? (checkPassword(password) ?? undefined) : undefined;
   const acceptError = tried && !accepted ? ACCEPT_ERROR : undefined;
@@ -86,11 +89,16 @@ function CourierSignUpPage() {
           ) {
             return;
           }
+          if (robot.missing) {
+            setFailed(ROBOT_NOT_CHECKED);
+            return;
+          }
           setBusy(true);
-          void courierSignUp(form, password).then((error) => {
+          void courierSignUp(form, password, robot.token).then((error) => {
             setBusy(false);
             if (error) {
               setFailed(error);
+              robot.done();
               return;
             }
             draft = { form: { name: "", phone: "", email: "" }, accepted: false };
@@ -166,6 +174,7 @@ function CourierSignUpPage() {
             </p>
           )}
         </div>
+        {robot.box}
         <FormError message={failed} />
         <button type="submit" className={authMainButton} disabled={busy}>
           {busy ? "Criando…" : "Criar conta de entregador"}

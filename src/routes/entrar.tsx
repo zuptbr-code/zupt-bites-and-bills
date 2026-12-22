@@ -6,8 +6,10 @@ import { z } from "zod";
 import { useApp } from "@/components/AppProvider";
 import { AuthScreen, FormError, TestHint, authLink, authMainButton } from "@/components/AuthScreen";
 import { TextField } from "@/components/Field";
+import { useRobotCheck } from "@/components/RobotCheck";
 import { LegalLinks } from "@/components/LegalPage";
 import { pageHead } from "@/lib/head";
+import { ROBOT_NOT_CHECKED } from "@/lib/robots";
 import { signInEmailError } from "@/lib/account";
 import { GOOGLE_READY } from "@/lib/auth";
 import { customer } from "@/lib/sample-data";
@@ -34,6 +36,7 @@ function SignInPage() {
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
+  const robot = useRobotCheck();
   // The owner's e-mail belongs only to the Painel da Zupt (Etapa 16).
   const emailError = tried ? (signInEmailError(email) ?? undefined) : undefined;
   const passwordError = tried ? (checkPassword(password) ?? undefined) : undefined;
@@ -68,11 +71,17 @@ function SignInPage() {
           setTried(true);
           setFailed(null);
           if (signInEmailError(email) || checkPassword(password) || busy) return;
+          if (robot.missing) {
+            setFailed(ROBOT_NOT_CHECKED);
+            return;
+          }
           setBusy(true);
-          void signIn(email, password).then((error) => {
+          void signIn(email, password, robot.token).then((error) => {
             setBusy(false);
-            if (error) setFailed(error);
-            else goOn();
+            if (error) {
+              setFailed(error);
+              robot.done();
+            } else goOn();
           });
         }}
         className="space-y-5"
@@ -115,6 +124,7 @@ function SignInPage() {
             </Link>
           </div>
         </div>
+        {robot.box}
         <FormError message={failed} />
         <button type="submit" className={authMainButton} disabled={busy}>
           {busy ? "Entrando…" : "Entrar"}

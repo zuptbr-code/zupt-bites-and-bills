@@ -216,6 +216,7 @@ import {
   type AccountData,
   type AuthResult,
 } from "@/lib/auth";
+import type { RobotToken } from "@/lib/robots";
 import { supabaseFor, type SupabaseArea } from "@/lib/supabase";
 import {
   ORDER_CHANGED,
@@ -369,18 +370,18 @@ type AppValue = {
   profile: Profile;
   signedIn: boolean;
   /** Entrar (Etapa 49): the password is checked in the banco; the message when it fails. */
-  signIn: (email: string, password: string) => Promise<string | null>;
+  signIn: (email: string, password: string, robot?: RobotToken) => Promise<string | null>;
   /** Inside the Painel da Zupt, with its own account (Etapa 16). */
   isOwner: boolean;
   /** Entrar (dono): only the account with the owner's role enters; the message otherwise. */
-  ownerSignIn: (email: string, password: string) => Promise<string | null>;
+  ownerSignIn: (email: string, password: string, robot?: RobotToken) => Promise<string | null>;
   /** Sai só do Painel da Zupt. */
   ownerSignOut: () => void;
   /** The conta de loja (Etapa 16): its data stays while signed out, like the app's. */
   storeProfile: Profile;
   storeSignedIn: boolean;
-  storeSignIn: (email: string, password: string) => Promise<string | null>;
-  storeSignUp: (profile: Profile, password: string) => Promise<string | null>;
+  storeSignIn: (email: string, password: string, robot?: RobotToken) => Promise<string | null>;
+  storeSignUp: (profile: Profile, password: string, robot?: RobotToken) => Promise<string | null>;
   storeSignOut: () => void;
   /** Minha conta (loja): changing the e-mail takes the stores along. */
   saveStoreAccount: (profile: Profile) => void;
@@ -390,9 +391,9 @@ type AppValue = {
   courierApp: Couriers;
   /** The conta de entregador in use, or null (outside the courier app). */
   courierAccount: CourierAccount | null;
-  courierSignIn: (email: string, password: string) => Promise<string | null>;
+  courierSignIn: (email: string, password: string, robot?: RobotToken) => Promise<string | null>;
   /** Criar conta de entregador: the message when it cannot be created. */
-  courierSignUp: (profile: Profile, password: string) => Promise<string | null>;
+  courierSignUp: (profile: Profile, password: string, robot?: RobotToken) => Promise<string | null>;
   /** Sai só do app do entregador. */
   courierSignOut: () => void;
   /** Salvar (Conta do entregador): false when a field is wrong. */
@@ -423,7 +424,7 @@ type AppValue = {
   markCourierPaid: (slug: string, phone: string, way: PayWay) => boolean;
   undoCourierPayment: (id: string) => boolean;
   signInWithGoogle: () => void;
-  signUp: (profile: Profile, password: string) => Promise<string | null>;
+  signUp: (profile: Profile, password: string, robot?: RobotToken) => Promise<string | null>;
   signOut: () => void;
   /**
    * "Excluir minha conta" (Etapa 14): false with an order on its way. Erases the account's
@@ -1823,18 +1824,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signIn = useCallback(
-    async (email: string, password: string) =>
-      enterWith("cliente", await signInArea("cliente", email, password)),
+    async (email: string, password: string, robot?: RobotToken) =>
+      enterWith("cliente", await signInArea("cliente", email, password, robot)),
     [enterWith],
   );
   const signInWithGoogle = useCallback(() => {
     setState((current) => ({ ...current, signedIn: true, profile: customer }));
   }, []);
   const signUp = useCallback(
-    async (next: Profile, password: string) =>
+    async (next: Profile, password: string, robot?: RobotToken) =>
       enterWith(
         "cliente",
-        await signUpArea("cliente", next, password, { phoneTaken: COURIER_PHONE_TAKEN }),
+        await signUpArea("cliente", next, password, { phoneTaken: COURIER_PHONE_TAKEN }, robot),
       ),
     [enterWith],
   );
@@ -1938,8 +1939,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
   const isOwner = ownerSignedIn;
   const ownerSignIn = useCallback(
-    async (email: string, password: string) =>
-      enterWith("dono", await signInOwner(email, password)),
+    async (email: string, password: string, robot?: RobotToken) =>
+      enterWith("dono", await signInOwner(email, password, robot)),
     [enterWith],
   );
   const ownerSignOut = useCallback(() => {
@@ -1947,15 +1948,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     void signOutArea("dono");
   }, []);
   const storeSignIn = useCallback(
-    async (email: string, password: string) =>
-      enterWith("loja", await signInArea("loja", email, password)),
+    async (email: string, password: string, robot?: RobotToken) =>
+      enterWith("loja", await signInArea("loja", email, password, robot)),
     [enterWith],
   );
   const storeSignUp = useCallback(
-    async (next: Profile, password: string) =>
+    async (next: Profile, password: string, robot?: RobotToken) =>
       enterWith(
         "loja",
-        await signUpArea("loja", next, password, { phoneTaken: COURIER_PHONE_TAKEN }),
+        await signUpArea("loja", next, password, { phoneTaken: COURIER_PHONE_TAKEN }, robot),
       ),
     [enterWith],
   );
@@ -2038,15 +2039,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [courierApp, savedCatalog, saveCouriers],
   );
   const courierSignIn = useCallback(
-    async (email: string, password: string) =>
-      enterWith("entregador", await signInCourierDb(email, password, NO_COURIER_ACCOUNT)),
+    async (email: string, password: string, robot?: RobotToken) =>
+      enterWith("entregador", await signInCourierDb(email, password, NO_COURIER_ACCOUNT, robot)),
     [enterWith],
   );
   const courierSignUp = useCallback(
-    async (profile: Profile, password: string) =>
+    async (profile: Profile, password: string, robot?: RobotToken) =>
       enterWith(
         "entregador",
-        await signUpArea("entregador", profile, password, { phoneTaken: COURIER_PHONE_TAKEN }),
+        await signUpArea(
+          "entregador",
+          profile,
+          password,
+          { phoneTaken: COURIER_PHONE_TAKEN },
+          robot,
+        ),
       ),
     [enterWith],
   );

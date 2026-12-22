@@ -5,9 +5,11 @@ import { useState } from "react";
 import { useApp } from "@/components/AppProvider";
 import { AuthScreen, FormError, authLink, authMainButton } from "@/components/AuthScreen";
 import { TextField } from "@/components/Field";
+import { useRobotCheck } from "@/components/RobotCheck";
 import { LegalLinks } from "@/components/LegalPage";
 import { ACCEPT_ERROR, storeAccountErrors } from "@/lib/account";
 import { pageHead } from "@/lib/head";
+import { ROBOT_NOT_CHECKED } from "@/lib/robots";
 import { checkPassword, type Profile } from "@/lib/validation";
 
 export const Route = createFileRoute("/painel/criar-conta")({
@@ -38,6 +40,7 @@ function StoreSignUpPage() {
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
+  const robot = useRobotCheck();
   const errors = tried ? storeAccountErrors(form, catalog) : {};
   const passwordError = tried ? (checkPassword(password) ?? undefined) : undefined;
   const acceptError = tried && !accepted ? ACCEPT_ERROR : undefined;
@@ -81,11 +84,16 @@ function StoreSignUpPage() {
           ) {
             return;
           }
+          if (robot.missing) {
+            setFailed(ROBOT_NOT_CHECKED);
+            return;
+          }
           setBusy(true);
-          void storeSignUp(form, password).then((error) => {
+          void storeSignUp(form, password, robot.token).then((error) => {
             setBusy(false);
             if (error) {
               setFailed(error);
+              robot.done();
               return;
             }
             draft = { form: { name: "", phone: "", email: "" }, accepted: false };
@@ -160,6 +168,7 @@ function StoreSignUpPage() {
             </p>
           )}
         </div>
+        {robot.box}
         <FormError message={failed} />
         <button type="submit" className={authMainButton} disabled={busy}>
           {busy ? "Criando…" : "Criar conta de loja"}
