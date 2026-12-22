@@ -1,0 +1,34 @@
+# Manter o banco acordado (Etapa F3 da finalização, aprovada pelo dono em 22/12/2026).
+# O Supabase grátis desliga o banco depois de 7 dias sem uso. Uma visita por dia lê uma
+# linha pública de cada banco, só com a chave pública (a mesma do app, em src/lib/bancos.ts).
+# Não grava nada e não usa nenhuma chave secreta. Se uma visita falhar, o GitHub avisa por e-mail.
+name: Manter o banco acordado
+
+on:
+  schedule:
+    - cron: "17 9 * * *" # todo dia, 6h17 em Brasília
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  visita:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Visita aos dois bancos
+        run: |
+          visita() {
+            for tentativa in 1 2 3; do
+              codigo=$(curl -s -o /dev/null -w "%{http_code}" -H "apikey: $3" \
+                "https://$2.supabase.co/rest/v1/app_settings?select=key&limit=1")
+              if [ "$codigo" = "200" ]; then echo "$1: acordado"; return 0; fi
+              echo "$1: resposta $codigo, tentando de novo"; sleep 20
+            done
+            echo "::error::$1 não respondeu. Veja se o projeto está pausado no Supabase."
+            return 1
+          }
+          falhou=0
+          visita "banco de verdade" yihzxcrwzivmagmhvxpx sb_publishable_ojA5Mgpna4LjWh7QEJiHKA_dVxFXCC5 || falhou=1
+          visita "banco de teste" ajgludnzgjplxvoaltom sb_publishable_vlCSwQvqVNLyiHuzUeMwSw_X4Bje4Bj || falhou=1
+          exit $falhou
