@@ -1,6 +1,6 @@
 import { clockNow } from "@/lib/clock";
 import { createFileRoute } from "@tanstack/react-router";
-import { RotateCcw } from "lucide-react";
+import { CircleCheck, RotateCcw } from "lucide-react";
 import { useId, useState } from "react";
 
 import { AdminGate, AdminLayout, PanelCard } from "@/components/Admin";
@@ -69,6 +69,8 @@ function AdminSettings() {
   const [askReset, setAskReset] = useState(false);
   const dayId = useId();
   const typeId = useId();
+  // What was saved last: the "Salvo" line stays while the form is still the same.
+  const [savedAs, setSavedAs] = useState<string | null>(null);
   const errors = tried ? checkSettings(form) : {};
   const typeError = tried && !form.pixType ? "Escolha o tipo da chave." : undefined;
   const pixType = form.pixType ? pixKeyTypes.find((type) => type.id === form.pixType) : undefined;
@@ -85,12 +87,16 @@ function AdminSettings() {
               setTried(true);
               if (form.pixType && saveOwnerSettings(form)) {
                 setTried(false);
-                setForm((current) => ({
-                  ...current,
-                  pixKey: current.pixKey.trim(),
-                  receiver: current.receiver.trim(),
-                }));
+                const saved = {
+                  ...form,
+                  pixKey: form.pixKey.trim(),
+                  receiver: form.receiver.trim(),
+                };
+                setForm(saved);
+                setSavedAs(JSON.stringify(saved));
                 notify("Configurações salvas", "As comissões já seguem o que mudou.");
+              } else {
+                setSavedAs(null);
               }
             }}
           >
@@ -186,6 +192,11 @@ function AdminSettings() {
             >
               Salvar
             </button>
+            <SaveStatus
+              saved={savedAs !== null && savedAs === JSON.stringify(form)}
+              failed={tried && (!form.pixType || Object.keys(errors).length > 0)}
+              text="Configurações salvas."
+            />
           </form>
         </PanelCard>
 
@@ -255,6 +266,7 @@ function BillingCard() {
   const [trial, setTrial] = useState<TrialMonths>(billing.trialMonths);
   const [tried, setTried] = useState(false);
   const errors = tried ? checkRuleForm(form) : {};
+  const [savedAs, setSavedAs] = useState<string | null>(null);
 
   return (
     <PanelCard title="Cobrança das lojas">
@@ -266,6 +278,7 @@ function BillingCard() {
           setTried(true);
           if (saveBilling(form, trial)) {
             setTried(false);
+            setSavedAs(JSON.stringify({ form, trial }));
             notify(
               "Cobrança salva",
               `A porcentagem vale para os pedidos novos. A mensalidade vale a partir de ${changeMonthText(clockNow())}.`,
@@ -294,7 +307,31 @@ function BillingCard() {
         >
           Salvar cobrança
         </button>
+        <SaveStatus
+          saved={savedAs !== null && savedAs === JSON.stringify({ form, trial })}
+          failed={tried && Object.keys(errors).length > 0}
+          text="Cobrança salva."
+        />
       </form>
     </PanelCard>
+  );
+}
+
+/**
+ * Under Salvar (pedido do dono, 22/12/2026): "Configurações salvas." in green while nothing
+ * changed since, or what to check when a field is wrong.
+ */
+function SaveStatus({ saved, failed, text }: { saved: boolean; failed: boolean; text: string }) {
+  return (
+    <p role="status" className="min-h-6 text-[15px] font-semibold">
+      {failed ? (
+        <span className="text-secondary-foreground">Confira os campos marcados acima.</span>
+      ) : saved ? (
+        <span className="flex items-center gap-1.5 text-success">
+          <CircleCheck className="size-5 shrink-0" strokeWidth={2} />
+          {text}
+        </span>
+      ) : null}
+    </p>
   );
 }
