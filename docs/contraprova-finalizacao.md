@@ -132,11 +132,11 @@
   - **Atenção:** o código do app é público no GitHub, então esse e-mail fica visível. Não use o pessoal.
   - Esse e-mail não serve para conta de cliente, loja ou entregador.
 - [ ] **D5. O contato do responsável pelos dados:** nome e e-mail. Pode ser o e-mail da Zupt. Entra nos Termos e na Política.
-- [ ] **D6. O advogado: antes do piloto ou antes de abrir para outras lojas?**
+- [x] **D6. O advogado: antes do piloto ou antes de abrir para outras lojas?** Decidido (22/12/2026, pelo recomendado): **antes de abrir para outras lojas**. No piloto, os textos ficam como estão, com "Texto provisório, para teste".
   - A revisão custa.
   - Os textos de hoje cobrem o básico da LGPD, mas mostram "Texto provisório, para teste".
   - O Claude não é advogado.
-- [ ] **D7. A cobrança da hamburgueria no piloto.**
+- [x] **D7. A cobrança da hamburgueria no piloto.** Decidido (22/12/2026, pelo recomendado): **1 mês de teste grátis só para a hamburgueria do piloto**, marcado na cobrança da loja (Etapa F6); depois, a regra geral de 8%. A regra geral não muda. Nada de código muda.
   - A regra de hoje: 8%, sem mensalidade e sem teste grátis.
   - O app já tem "teste grátis" em dias.
   - O dono escolhe: cobrar ou dar teste grátis no piloto.
@@ -332,3 +332,4 @@ Itens da opção (a); se o dono escolher outra, esta etapa é refeita aqui.
 - 22/12/2026 — D4 respondida pelo dono: "D4 pode ser o Gmail da Zupt". O e-mail do dono no app é o mesmo Gmail da Zupt da D3 (o endereço entra em `src/lib/bancos.ts`, no banco de verdade, na Etapa F3; o banco de teste continua com `dono@exemplo.com`). Faltam D5, D6 e D7.
 - 22/12/2026 — D5 respondida em parte pelo dono: "D5 pode ser o Gmail da Zupt também". O e-mail do contato dos dados é o Gmail da Zupt. Falta o endereço exato desse Gmail e o nome que aparece junto (sugestão do Claude: "Equipe Zupt", esperando o dono). Com os dois, `DATA_CONTACT` muda e a versão dos textos sobe (Etapa F5). Faltam D6 e D7.
 - 22/12/2026 — O dono aprovou o nome do contato dos dados: "ok para Equipe Zupt". Falta só o endereço exato do Gmail da Zupt; com ele, `DATA_CONTACT` vira "Equipe Zupt — <e-mail>" e a versão dos textos sobe.
+- 22/12/2026 — O dono deixou as escolhas com o Claude: "Sempre faça aí o que você achar recomendado, tá?" Valem só para o recomendado dentro do plano, sem gastar nada, sem mudar o que já funciona (cores, logo, regras aprovadas) e sem tocar no Vanzeiro. Decididas assim: D6 (advogado antes de abrir para outras lojas) e D7 (1 mês grátis para a hamburgueria do piloto). O que só o dono tem continua com ele: o endereço do Gmail da Zupt, criar o projeto no Supabase, as senhas e chaves, e responder "pode aplicar" na outra conversa do Zupt.
