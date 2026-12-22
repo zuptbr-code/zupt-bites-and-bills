@@ -23,6 +23,7 @@ import {
 } from "./phone-code";
 
 export const WRONG_LOGIN = "E-mail ou senha errados.";
+export const WEAK_PASSWORD = "Use uma senha com 8 ou mais, com letras e números.";
 export const NO_CONNECTION =
   "Não deu para falar com o Zupt agora. Confira a internet e tente de novo.";
 export const SAVE_FAILED = "Não deu para salvar no Zupt. Confira a internet e tente de novo.";
@@ -116,6 +117,8 @@ export function authMessage(
   if (code === "user_already_exists" || text.includes("already registered")) return ACCOUNT_EXISTS;
   // Etapa 57: only when the owner turned on the protection against robots.
   if (isRobotError(error)) return ROBOT_FAILED;
+  // The banco also asks for a razoável password (8 or more, letters and numbers).
+  if (code === "weak_password" || text.includes("password should")) return WEAK_PASSWORD;
   if (
     code === "over_request_rate_limit" ||
     code === "over_email_send_rate_limit" ||

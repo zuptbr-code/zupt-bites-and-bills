@@ -1,16 +1,18 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Lock, Mail, Phone, User } from "lucide-react";
+import { Mail, Phone, User } from "lucide-react";
 import { useState } from "react";
 
 import { useApp } from "@/components/AppProvider";
 import { AuthScreen, FormError, authLink, authMainButton } from "@/components/AuthScreen";
 import { TextField } from "@/components/Field";
+import { NewPasswordFields } from "@/components/NewPasswordFields";
 import { useRobotCheck } from "@/components/RobotCheck";
 import { LegalLinks } from "@/components/LegalPage";
 import { ACCEPT_ERROR, storeAccountErrors } from "@/lib/account";
+import { newPasswordProblem } from "@/lib/password";
 import { pageHead } from "@/lib/head";
 import { ROBOT_NOT_CHECKED } from "@/lib/robots";
-import { checkPassword, type Profile } from "@/lib/validation";
+import { type Profile } from "@/lib/validation";
 
 export const Route = createFileRoute("/painel/criar-conta")({
   head: () =>
@@ -37,12 +39,12 @@ function StoreSignUpPage() {
   const [form, setFormState] = useState<Profile>(draft.form);
   const [accepted, setAcceptedState] = useState(draft.accepted);
   const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
   const robot = useRobotCheck();
   const errors = tried ? storeAccountErrors(form, catalog) : {};
-  const passwordError = tried ? (checkPassword(password) ?? undefined) : undefined;
   const acceptError = tried && !accepted ? ACCEPT_ERROR : undefined;
   const setForm = (update: (current: Profile) => Profile) =>
     setFormState((current) => {
@@ -78,7 +80,7 @@ function StoreSignUpPage() {
           setFailed(null);
           if (
             Object.keys(storeAccountErrors(form, catalog)).length > 0 ||
-            checkPassword(password) ||
+            newPasswordProblem(password, confirm) ||
             !accepted ||
             busy
           ) {
@@ -133,15 +135,12 @@ function StoreSignUpPage() {
           onChange={change("email")}
           error={errors.email}
         />
-        <TextField
-          label="Senha"
-          icon={Lock}
-          type="password"
-          autoComplete="off"
-          placeholder="Crie uma senha"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          error={passwordError}
+        <NewPasswordFields
+          password={password}
+          confirm={confirm}
+          onPassword={setPassword}
+          onConfirm={setConfirm}
+          tried={tried}
         />
         <div>
           <div className="flex items-start gap-3">

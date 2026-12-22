@@ -3,19 +3,15 @@ import { KeyRound, Mail, MailCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
-import {
-  AuthScreen,
-  FormError,
-  PasswordInput,
-  authLink,
-  authMainButton,
-} from "@/components/AuthScreen";
+import { AuthScreen, FormError, authLink, authMainButton } from "@/components/AuthScreen";
 import { TextField } from "@/components/Field";
+import { NewPasswordFields } from "@/components/NewPasswordFields";
 import { useRobotCheck } from "@/components/RobotCheck";
 import { isPasswordLink, saveNewPassword, sendPasswordReset } from "@/lib/auth";
 import { pageHead } from "@/lib/head";
 import { ROBOT_NOT_CHECKED } from "@/lib/robots";
-import { checkEmail, checkPassword } from "@/lib/validation";
+import { newPasswordProblem } from "@/lib/password";
+import { checkEmail } from "@/lib/validation";
 
 export const Route = createFileRoute("/esqueci-senha")({
   // "?de=loja" or "?de=entregador": opened by Entrar (loja) or Entrar (entregador), so its
@@ -123,11 +119,11 @@ function NewPassword({
   signInPage: "/entrar" | "/painel/entrar" | "/entregador/entrar";
 }) {
   const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
   const [done, setDone] = useState(false);
-  const error = tried ? (checkPassword(password) ?? failed ?? undefined) : undefined;
 
   return (
     <AuthScreen
@@ -159,7 +155,7 @@ function NewPassword({
             event.preventDefault();
             setTried(true);
             setFailed(null);
-            if (checkPassword(password) || busy) return;
+            if (newPasswordProblem(password, confirm) || busy) return;
             setBusy(true);
             void saveNewPassword(password).then((problem) => {
               setBusy(false);
@@ -169,11 +165,13 @@ function NewPassword({
           }}
           className="space-y-5"
         >
-          <PasswordInput
-            value={password}
-            onChange={setPassword}
-            error={error}
-            placeholder="Crie uma senha"
+          <NewPasswordFields
+            password={password}
+            confirm={confirm}
+            onPassword={setPassword}
+            onConfirm={setConfirm}
+            tried={tried}
+            failed={failed}
           />
           <button type="submit" className={authMainButton} disabled={busy}>
             {busy ? "Salvando…" : "Salvar a senha nova"}
