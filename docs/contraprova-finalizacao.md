@@ -231,13 +231,13 @@ Itens da opção (a); se o dono escolher outra, esta etapa é refeita aqui.
 
 ### Etapa F5 — A conta do dono e os textos (dono e Claude)
 
-- [ ] **O dono cria a conta** no app publicado, com o e-mail da D4, e avisa o Claude.
+- [x] **O dono cria a conta** no app publicado, com o e-mail da D4, e avisa o Claude.
 - [x] **O Claude libera o Painel da Zupt** para essa conta e põe o e-mail no banco de verdade do app (F1).
-- [ ] **O dono preenche as Configurações** no Painel da Zupt:
+- [x] **O dono preenche as Configurações** no Painel da Zupt:
   - o Pix e quem recebe;
   - o vencimento;
   - a regra de cobrança (D7).
-- [ ] **O contato do responsável pelos dados** (D5) entra nos Termos e na Política, e a versão dos textos sobe.
+- [x] **O contato do responsável pelos dados** (D5) entra nos Termos e na Política, e a versão dos textos sobe.
 
 ### Etapa F6 — A hamburgueria piloto (dono e hamburgueria, no app publicado)
 
@@ -355,3 +355,4 @@ Itens da opção (a); se o dono escolher outra, esta etapa é refeita aqui.
 - 22/12/2026 — O dono ligou o e-mail próprio no projeto novo (servidor do Gmail, porta 465, usuário e remetente `zupt.br@gmail.com`, senha de app digitada só por ele). O Claude conferiu que ficou salvo, corrigiu o nome do remetente para "Zupt" e pôs os textos dos e-mails em português (`supabase/auth/textos-dos-emails.json`), todos conferidos iguais. O envio de verdade só pode ser testado quando existir a primeira conta (o "Esqueci a senha" da F5). Falta o dono pôr a chave secreta do Turnstile.
 - 22/12/2026 — O dono trocou a chave secreta do Turnstile na Cloudflare ("Rotate secret key", a antiga tinha aparecido numa foto) e digitou a nova no projeto novo (Attack Protection, Turnstile). O Claude conferiu: a proteção está ligada com o Turnstile e a chave guardada, e um cadastro sem a caixinha "Não sou um robô" é recusado pelo banco ("captcha_failed"). O nome do remetente do e-mail continua "Zupt".
 - 22/12/2026 — A conta do dono no banco de verdade. O app não deixa criar conta com o e-mail do Painel da Zupt ("Este e-mail é do Painel da Zupt."), de propósito: a conta de dono não nasce como cliente. Por isso o Claude criou a conta `zupt.br@gmail.com` direto no Supabase do projeto novo, **sem senha** e com o e-mail já confirmado, com o nome e o celular que o dono digitou, e deu a ela só o papel `dono`. A chave secreta do projeto foi usada só nessa hora, fora do chat e do GitHub. A senha quem cria é o dono, pelo "Esqueci a senha" (`/esqueci-senha`), que também prova o envio de e-mail pelo Gmail. Falta: o dono criar a senha e entrar no Painel da Zupt (`/admin/entrar`).
+- 22/12/2026 — Etapa F5 completa. O dono criou a senha da conta de dono pelo "Esqueci a senha" e entrou no Painel da Zupt. Nas Configurações, salvou (conferido no banco de verdade): a chave Pix do tipo CPF e o nome de quem recebe, o vencimento no dia 5, e a regra geral de cobrança com 8% por venda, mensalidade de R$ 149,00 a partir de janeiro de 2027 e 3 meses grátis para loja nova (escolha do dono; a D7 falava em 1 mês para o piloto). O contato dos dados (D5) já estava nos Termos e na Política. O dono também instalou o app pelo convite de "Baixar" e disse que está tudo certo.
