@@ -1,3 +1,4 @@
+import { clockNow } from "@/lib/clock";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { Phone, Store as StoreIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -58,7 +59,7 @@ function StoreEarningsPage() {
     );
   }
 
-  const now = new Date();
+  const now = clockNow();
   const unpaid = unpaidOf(orders, courierApp.payments, loja, courierAccount.phone);
   const unpaidTotal = unpaid.reduce((sum, order) => sum + deliveryValue(order, catalog), 0);
   const payments = paymentsOf(courierApp.payments, loja, courierAccount.phone);

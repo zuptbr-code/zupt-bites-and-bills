@@ -1,3 +1,4 @@
+import { clockNow } from "@/lib/clock";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Bluetooth, Printer, Usb } from "lucide-react";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
@@ -275,7 +276,7 @@ function PrinterForm({ store }: { store: Store }) {
 
         <button
           type="button"
-          onClick={() => void send(testTicket(store.name, new Date()), printer)}
+          onClick={() => void send(testTicket(store.name, clockNow()), printer)}
           className="mt-5 flex h-[52px] w-full items-center justify-center gap-2 rounded-full border-2 border-border bg-card text-[17px] font-bold"
         >
           <Printer className="size-5" strokeWidth={2} />

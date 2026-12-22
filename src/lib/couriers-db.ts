@@ -2,6 +2,7 @@
 // the same Couriers (src/lib/courier.ts) and the lists of each store (catalog.couriers); this
 // file turns them into the rows of public.store_couriers, courier_links, courier_requests and
 // courier_payments and back, and finds what changed to save.
+import { clockNow } from "./clock";
 import { sameEmail } from "./account";
 import { sampleCatalog, type Catalog } from "./catalog";
 import {
@@ -160,7 +161,7 @@ export async function saveCouriersDb(
             ? await table
                 .update({
                   id: `${(row as PaymentRow).id}~${Date.now()}`,
-                  undone_at: new Date().toISOString(),
+                  undone_at: clockNow().toISOString(),
                 })
                 .eq("store_slug", row.store_slug)
                 .eq("id", (row as PaymentRow).id)

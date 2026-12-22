@@ -3,6 +3,7 @@
 // copy, which starts from the examples in sample-data.ts. The AppProvider keeps the current
 // catalog here, so every rule (bag, orders, search) reads the same stores and items the screens
 // show.
+import { clockNow } from "./clock";
 import { centsFromDigits, type PaymentMethod } from "./cart";
 import type { WeekHours } from "./hours";
 import type { OptionGroup } from "./options";
@@ -453,7 +454,7 @@ export function setStoreOpen(
   catalog: Catalog,
   slug: string,
   open: boolean,
-  now: Date = new Date(),
+  now: Date = clockNow(),
 ): Catalog {
   if (open && getStore(slug, catalog)?.status !== "aprovada") return catalog;
   return changeStore(catalog, slug, (store) => {

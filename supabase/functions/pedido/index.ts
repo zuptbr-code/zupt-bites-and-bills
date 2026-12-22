@@ -1,0 +1,141 @@
+// Etapa 56 (S2, plano do banco): fazer o pedido no servidor.
+//
+// The phone sends only the bag and the choices (the address it picked, the way to pay, the
+// split). This function reads the stores, the items, the charge of the stores and the regra
+// geral from the banco, and runs the same rules of the app (src/lib/order-check.ts, with the
+// clock of the server, in Brasília). Only then the banco saves the order and gives its number
+// and delivery code (place_checked_order). So the price never comes from the phone.
+//
+// It is built with the rules of src/lib into one file before it goes to the Supabase:
+//   bun build supabase/functions/pedido/index.ts --target=browser --format=esm \
+//     --outfile <pasta>/index.ts
+// When a rule of the price changes in src/lib, the function is built and sent again.
+import "./hora-de-brasilia.ts";
+import { createClient } from "@supabase/supabase-js";
+import { setCurrentGeneral, defaultGeneral, type GeneralBilling } from "@/lib/billing";
+import { setCurrentCatalog, type Catalog } from "@/lib/catalog";
+import {
+  catalogOfRows,
+  ITEM_COLUMNS,
+  STORE_COLUMNS,
+  type ItemRow,
+  type StoreRow,
+} from "@/lib/catalog-db";
+import type { Cart, Payment, Split } from "@/lib/cart";
+import { placeCheck } from "@/lib/order-check";
+import { orderToPlace } from "@/lib/orders-db";
+import type { Address } from "@/lib/sample-data";
+
+declare const Deno: {
+  env: { get(name: string): string | undefined };
+  serve(handler: (request: Request) => Response | Promise<Response>): void;
+};
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+function answer(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...cors, "Content-Type": "application/json" },
+  });
+}
+
+/** What the phone sends. */
+type Sent = {
+  cart?: Cart;
+  notes?: Record<string, string>;
+  addressId?: string;
+  payment?: Payment;
+  split?: Split;
+};
+
+const emptyCatalog: Catalog = { stores: [], items: [], couriers: {} };
+
+Deno.serve(async (request) => {
+  if (request.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (request.method !== "POST") return answer({ problem: "metodo" }, 405);
+  const url = Deno.env.get("SUPABASE_URL") ?? "";
+  const server = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  // Who is asking: the account of the customer, from the entry of the phone.
+  const token = (request.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+  const { data: who } = await server.auth.getUser(token);
+  const customerId = who?.user?.id;
+  if (!customerId) return answer({ problem: "entre-na-conta" }, 401);
+
+  let sent: Sent;
+  try {
+    sent = (await request.json()) as Sent;
+  } catch {
+    return answer({ problem: "pedido-errado" }, 400);
+  }
+  if (!sent.cart || !sent.payment || !sent.addressId) {
+    return answer({ problem: "pedido-errado" }, 400);
+  }
+
+  const [stores, items, billing, settings, address, profile] = await Promise.all([
+    server.from("stores").select(STORE_COLUMNS),
+    server.from("menu_items").select(ITEM_COLUMNS),
+    server.from("store_billing").select("store_slug, billing"),
+    server.from("owner_settings").select("billing").maybeSingle(),
+    server
+      .from("addresses")
+      .select("id, label, street, number, complement, district, city, reference")
+      .eq("user_id", customerId)
+      .eq("id", sent.addressId)
+      .maybeSingle(),
+    server.from("profiles").select("name, phone").eq("id", customerId).maybeSingle(),
+  ]);
+  if (stores.error || items.error || billing.error || settings.error || address.error) {
+    return answer({ problem: "sem-conexao" }, 503);
+  }
+  if (!address.data) return answer({ problem: "endereco" }, 400);
+
+  const billingOf = new Map(
+    (billing.data as { store_slug: string; billing: unknown }[]).map((row) => [
+      row.store_slug,
+      row.billing,
+    ]),
+  );
+  const catalog = catalogOfRows(
+    {
+      stores: (stores.data as unknown as StoreRow[]).map((row) => ({
+        ...row,
+        billing: (billingOf.get(row.slug) ?? null) as StoreRow["billing"],
+      })),
+      items: items.data as unknown as ItemRow[],
+    },
+    emptyCatalog,
+  );
+  const general =
+    ((settings.data as { billing: GeneralBilling } | null)?.billing ?? null) || defaultGeneral;
+  // The rules read the current catalog and regra geral; nothing waits between here and the
+  // check, so two orders at the same time never mix.
+  setCurrentCatalog(catalog);
+  setCurrentGeneral(general);
+  const result = placeCheck(
+    {
+      cart: sent.cart,
+      notes: sent.notes ?? {},
+      address: address.data as Address,
+      payment: sent.payment,
+      split: sent.split ?? { friends: [], units: {} },
+    },
+    catalog,
+    { name: profile.data?.name ?? "", phone: profile.data?.phone ?? "" },
+    new Date(),
+  );
+  if ("problem" in result) return answer({ problem: result.problem }, 409);
+
+  const saved = await server.rpc("place_checked_order", {
+    p_customer: customerId,
+    p_order: orderToPlace(result.order),
+  });
+  if (saved.error) return answer({ problem: "sem-conexao" }, 503);
+  return answer(saved.data);
+});

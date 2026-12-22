@@ -1,3 +1,4 @@
+import { clockNow } from "@/lib/clock";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import {
   Bell,
@@ -157,7 +158,7 @@ function StoreDataPage() {
             slug={slug}
             icon={Clock}
             title="Horário"
-            text={todayText(store.hours, new Date()) ?? MISSING}
+            text={todayText(store.hours, clockNow()) ?? MISSING}
           />
           <MenuRow
             to="/painel/$slug/entrega"

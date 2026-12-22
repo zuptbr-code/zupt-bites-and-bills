@@ -1,3 +1,4 @@
+import { clockNow } from "@/lib/clock";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, Minus, NotebookPen, Plus } from "lucide-react";
 import { useId, useState } from "react";
@@ -92,7 +93,7 @@ function AdminLedger() {
   const search = Route.useSearch();
   const { entries, addEntry, removeEntry } = useApp();
   const navigate = useNavigate();
-  const now = new Date();
+  const now = clockNow();
   const thisMonth = dayKey(now).slice(0, 7);
   const choice: Choice = {
     // A month after this one counts as this month.
@@ -320,7 +321,7 @@ function EntryDialog({
   onClose: () => void;
   onSave: (form: EntryForm) => boolean;
 }) {
-  const now = new Date();
+  const now = clockNow();
   const today = dayKey(now);
   const [form, setForm] = useState<EntryForm>({
     kind,

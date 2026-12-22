@@ -1,3 +1,4 @@
+import { clockNow } from "@/lib/clock";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
@@ -81,7 +82,7 @@ function PayCouriersPage() {
   if (!storeSignedIn) return <PanelSignIn back={`/painel/${slug}/entregadores`} />;
   if (!store) return <StoreNotFound />;
 
-  const now = new Date();
+  const now = clockNow();
   const toPay = toPayOf(orders, courierApp.payments, catalog, slug);
   const done = paymentsOf(courierApp.payments, slug);
   const open = toPay.find((one) => phoneKey(one.courier.phone) === shown) ?? null;

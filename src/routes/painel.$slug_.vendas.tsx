@@ -1,3 +1,4 @@
+import { clockNow } from "@/lib/clock";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ChevronRight, Copy, Wallet } from "lucide-react";
 import { useState } from "react";
@@ -82,7 +83,7 @@ function StoreFinancePage() {
   if (!store) return <StoreNotFound />;
 
   const period = periodo ?? "este-mes";
-  const now = new Date();
+  const now = clockNow();
   const range = periodRange(period, now)!;
   const mine = orders.filter((order) => order.storeSlug === slug);
   const chosen = ordersBetween(mine, range);
@@ -259,7 +260,7 @@ function CommissionPart({ store, closings }: { store: Store; closings: Closing[]
   const [ask, setAsk] = useState<{ kind: "pix" | "avisar"; closing: Closing } | null>(null);
   const [copied, setCopied] = useState(false);
   const title = (closing: Closing) => closingTitle(closing);
-  const trial = trialText(store, billing, new Date());
+  const trial = trialText(store, billing, clockNow());
 
   const copyKey = async () => {
     try {

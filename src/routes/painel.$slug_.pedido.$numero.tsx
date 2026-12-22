@@ -1,3 +1,4 @@
+import { clockNow } from "@/lib/clock";
 import { ProblemPhoto } from "@/components/ProblemPhoto";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { MessageCircle, Phone, Printer, Star } from "lucide-react";
@@ -148,7 +149,7 @@ function StoreOrderPage() {
   const picked = pickedLabel(order);
   // Avaliar o entregador (Etapa 30): delivered with a courier, up to 7 days, one time.
   const storeRated = ratingOf(order, "loja-entregador");
-  const canRateCourier = canRate(order, "loja-entregador", new Date());
+  const canRateCourier = canRate(order, "loja-entregador", clockNow());
 
   const openCall = () => {
     setCallChoice("todos");

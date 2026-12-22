@@ -1,3 +1,4 @@
+import { clockNow } from "@/lib/clock";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ChevronRight, MessageCircleWarning } from "lucide-react";
 import { z } from "zod";
@@ -45,7 +46,7 @@ function AdminProblems() {
   const list = problemsIn(orders, filter);
   // Etapa 54: a long list shows a part at a time.
   const page = useListPage(list, filter);
-  const now = new Date();
+  const now = clockNow();
   const storeName = (slug: string) => getStore(slug, catalog)?.name ?? "Loja";
 
   return (

@@ -1,3 +1,4 @@
+import { clockNow } from "@/lib/clock";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowLeft, ChevronRight, MessageCircle, Phone, Sandwich, Star, Store } from "lucide-react";
 import { useState } from "react";
@@ -89,7 +90,7 @@ function OrderPage() {
   const step = trackSteps[situation];
   const rating = order.rating;
   // Avaliar até 7 dias depois do dia da entrega (Etapa 30).
-  const timeOver = rateTimeOver(order, new Date());
+  const timeOver = rateTimeOver(order, clockNow());
   const store = getStore(order.storeSlug);
   const storeName = store?.name ?? "A loja";
   const courier = order.courier?.name;

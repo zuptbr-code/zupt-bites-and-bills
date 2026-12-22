@@ -1,3 +1,4 @@
+import { clockNow } from "@/lib/clock";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Store as StoreIcon } from "lucide-react";
 import { useState } from "react";
@@ -83,7 +84,7 @@ const ruleChoices = [
 function BillingForm({ store }: { store: Store }) {
   const { billing, saveStoreBilling, notify } = useApp();
   const navigate = useNavigate();
-  const now = new Date();
+  const now = clockNow();
   const [form, setForm] = useState<StoreBillingForm>(() => storeBillingFormOf(store, billing));
   const [tried, setTried] = useState(false);
   const errors = tried && form.own ? checkRuleForm(form.rule) : {};

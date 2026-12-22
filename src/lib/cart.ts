@@ -1,4 +1,5 @@
 // Cart and money rules. All amounts are integer cents.
+import { clockNow } from "./clock";
 import { type MenuItem } from "./sample-data";
 import { currentGeneral, orderCommission, rateFor } from "./billing";
 import { deliveryFor, getItem, getStore } from "./catalog";
@@ -163,7 +164,7 @@ export function cartTotals(cart: Cart, district?: string | null) {
   const deliveryCents = count > 0 && store ? deliveryFor(store, district) : 0;
   // Etapa 42: the percentage the store pays now (0 in the teste grátis).
   const zuptCents = store
-    ? orderCommission({ itemsCents, zuptRate: rateFor(store, currentGeneral(), new Date()) })
+    ? orderCommission({ itemsCents, zuptRate: rateFor(store, currentGeneral(), clockNow()) })
     : 0;
   const minOrderCents = store ? store.minOrderCents : 0;
   return {

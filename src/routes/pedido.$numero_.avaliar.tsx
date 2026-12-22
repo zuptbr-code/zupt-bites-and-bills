@@ -1,3 +1,4 @@
+import { clockNow } from "@/lib/clock";
 import { Link, Navigate, createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
@@ -112,7 +113,7 @@ function RateOrderPage() {
               Voltar para os pedidos
             </Link>
           </>
-        ) : rateTimeOver(order, new Date()) ? (
+        ) : rateTimeOver(order, clockNow()) ? (
           <>
             <h2 className="text-[22px] font-bold">{RATE_TIME_OVER}</h2>
             <Link to="/pedidos" className={backToOrders}>

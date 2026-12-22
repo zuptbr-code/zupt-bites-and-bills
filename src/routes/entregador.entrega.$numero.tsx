@@ -1,3 +1,4 @@
+import { clockNow } from "@/lib/clock";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { MapPin, MessageCircle, Package, Phone, PackageCheck } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -155,7 +156,7 @@ function DeliveryPage() {
               <TagList tags={courierRated.tags ?? []} />
             </section>
           ) : (
-            canRate(order, "entregador-loja", new Date()) && (
+            canRate(order, "entregador-loja", clockNow()) && (
               <button
                 type="button"
                 onClick={() => setRateStore(true)}

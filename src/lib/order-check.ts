@@ -1,0 +1,98 @@
+// Etapa 56 (S2, plano do banco): fazer o pedido com as mesmas regras no app e no servidor.
+// The app checks the bag with this before sending it, and the server (the Edge Function
+// "pedido", supabase/functions/pedido) runs this same code again with the catalog of the banco
+// and the clock of the server, so the price never comes from the phone.
+import { addressLine } from "./addresses";
+import { cartLines, cartTotals, type Cart, type Payment, type Split } from "./cart";
+import { acceptedMethods, canOrderItem, getStore, withHours, type Catalog } from "./catalog";
+import { newOrder, type Order } from "./orders";
+import type { Address } from "./sample-data";
+
+/** What the phone sends to make an order: the bag and the choices, never a price. */
+export type PlaceInput = {
+  cart: Cart;
+  notes: Record<string, string>;
+  address: Address;
+  payment: Payment;
+  split: Split;
+};
+
+/** What goes to the server: the address goes by its id, and the server reads it in the banco. */
+export type PlaceSent = Omit<PlaceInput, "address"> & { addressId: string };
+
+/** Why an order cannot be made now. */
+export const placeProblems = [
+  "sacola-vazia",
+  "loja-fechada",
+  "pedido-minimo",
+  "forma-de-pagamento",
+  "item-indisponivel",
+  "loja-nao-aprovada",
+  "endereco",
+  "entre-na-conta",
+] as const;
+export type PlaceProblem = (typeof placeProblems)[number];
+
+/** What the bag shows when the server does not make the order. */
+export const placeProblemText: Record<PlaceProblem, string> = {
+  "sacola-vazia": "A sacola está vazia.",
+  "loja-fechada": "A loja fechou. Dá para pedir quando ela abrir.",
+  "pedido-minimo": "Falta para o pedido mínimo da loja.",
+  "forma-de-pagamento": "A loja não aceita mais essa forma de pagamento. Escolha outra.",
+  "item-indisponivel": "Um item da sacola acabou. Tire da sacola para pedir.",
+  "loja-nao-aprovada": "Esta loja não está recebendo pedidos.",
+  endereco: "Não achamos o endereço de entrega. Escolha o endereço de novo.",
+  "entre-na-conta": "Entre na sua conta para fazer o pedido.",
+};
+
+export type PlaceResult = { order: Order } | { problem: PlaceProblem };
+
+/**
+ * The order the bag makes now, with the prices of the catalog, or why it cannot be made. The
+ * catalog and the regra geral must be the current ones (setCurrentCatalog and
+ * setCurrentGeneral), because the price rules read them. The number and the delivery code are
+ * given by the banco.
+ */
+export function placeCheck(
+  input: PlaceInput,
+  catalog: Catalog,
+  customer: { name: string; phone: string },
+  now: Date,
+): PlaceResult {
+  const shown = withHours(catalog, now);
+  const { cart, address } = input;
+  const totals = cartTotals(cart, address.district);
+  if (!cart.storeSlug || totals.count === 0) return { problem: "sacola-vazia" };
+  const store = getStore(cart.storeSlug, shown);
+  if (store?.status !== "aprovada") return { problem: "loja-nao-aprovada" };
+  if (!store.open) return { problem: "loja-fechada" };
+  if (totals.missingForMinimumCents > 0) return { problem: "pedido-minimo" };
+  // Etapa 22: only a way the store accepts.
+  if (!acceptedMethods(store).includes(input.payment.method)) {
+    return { problem: "forma-de-pagamento" };
+  }
+  if (cartLines(cart).some((line) => !canOrderItem(line.item, shown))) {
+    return { problem: "item-indisponivel" };
+  }
+  const order = newOrder({
+    number: "0",
+    cart,
+    notes: input.notes,
+    address: addressLine(address),
+    // Etapa 28: the full address goes with the order, frozen.
+    place: {
+      street: address.street,
+      number: address.number,
+      complement: address.complement,
+      district: address.district,
+      city: address.city,
+      reference: address.reference,
+    },
+    payment: input.payment,
+    now,
+    code: "",
+    split: input.split,
+    customer,
+  });
+  return order ? { order } : { problem: "sacola-vazia" };
+}

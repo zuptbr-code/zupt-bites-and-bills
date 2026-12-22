@@ -909,7 +909,19 @@ Antes, ler a seção 17 da fonte da verdade (versão 7.8) e o [plano do banco](p
 
 **Como testar:** primeiro publique o app no Lovable. No Painel da loja, crie uma conta de loja nova e cadastre uma loja. Com essa conta, abra no navegador o endereço de um pedido da Cantina da Nona (por exemplo, `/painel/cantina-da-nona/pedido/1041`): aparece "Loja não encontrada". No app do cliente, a loja nova só aparece depois que você aprovar no Painel da Zupt.
 
-- [ ] Etapa 56 — S2: o servidor confere
+- [x] Etapa 56 — S2: o servidor confere
+  - feita em 22/12/2026, na branch `etapa-56` (fonte da verdade 17.15):
+    - [x] o preço do pedido refeito no servidor com as mesmas regras do app (função "pedido");
+    - [x] quem pode mudar cada etapa e o que cada um pode mudar no pedido;
+    - [x] o código de entrega escondido da loja e do entregador;
+    - [x] avaliações: uma por pedido, até 7 dias;
+    - [x] pagamentos aos entregadores conferidos;
+    - [x] os prazos pela hora do servidor;
+    - [x] teste do servidor (`supabase/tests/servidor.sql`, 51 testes) e testes no navegador;
+    - [x] testes e build passando.
+
+**Como testar:** primeiro publique o app no Lovable. Faça um pedido e veja que o total é o do cardápio. No celular, adiante a data em 10 dias e abra a avaliação de um pedido entregue hoje: ainda dá para avaliar. Na tela da loja, o código de entrega não aparece; digite um código errado: o pedido não é entregue.
+
 - [ ] Etapa 57 — S3: contas e trote
 - [ ] Etapa 58 — S4: lei de dados (LGPD)
 - [ ] Etapa 59 — S5: banco de verdade

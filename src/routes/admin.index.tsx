@@ -1,3 +1,4 @@
+import { clockNow } from "@/lib/clock";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   CalendarClock,
@@ -58,7 +59,7 @@ const count = (value: number, one: string, many: string) =>
 function AdminHome() {
   const { catalog, orders, closings } = useApp();
   const navigate = useNavigate();
-  const now = new Date();
+  const now = clockNow();
   const summary = ownerSummary(catalog, orders);
   const unanswered = unansweredCount(orders);
   const todayOrders = ordersInPeriod(orders, "hoje", now);

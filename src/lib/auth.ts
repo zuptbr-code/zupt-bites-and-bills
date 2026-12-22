@@ -1,6 +1,7 @@
 // Etapa 49 (B1, plano do banco): as contas de verdade no banco do Zupt.
 // Cada área (cliente, loja, entregador, dono) entra com a sua própria sessão (F14). As telas
 // continuam lendo o mesmo estado do app; aqui ficam a ida e a volta com o banco.
+import { clockNow } from "./clock";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { NOT_OWNER, STORE_EMAIL_TAKEN_SIGN_UP } from "./account";
@@ -84,7 +85,7 @@ export function addressRows(userId: string, addresses: Address[]) {
     city: address.city,
     reference: address.reference,
     position,
-    updated_at: new Date().toISOString(),
+    updated_at: clockNow().toISOString(),
   }));
 }
 
@@ -310,7 +311,7 @@ export async function saveProfileDb(area: SupabaseArea, next: Profile) {
       name: profile.name,
       phone: profile.phone,
       email,
-      updated_at: new Date().toISOString(),
+      updated_at: clockNow().toISOString(),
     })
     .eq("id", id);
   return !saved.error;
@@ -339,7 +340,7 @@ export async function saveWhatsappDb(accepted: boolean) {
   if (!id) return false;
   const saved = await client("cliente")
     .from("consents")
-    .upsert({ user_id: id, kind: "whatsapp", accepted, decided_at: new Date().toISOString() });
+    .upsert({ user_id: id, kind: "whatsapp", accepted, decided_at: clockNow().toISOString() });
   return !saved.error;
 }
 
@@ -359,7 +360,7 @@ export async function saveCourierDb(courier: {
       phone: courier.phone,
       available: courier.available,
       screen_on: courier.screenOn,
-      updated_at: new Date().toISOString(),
+      updated_at: clockNow().toISOString(),
     })
     .eq("user_id", id);
   return !saved.error;
@@ -378,7 +379,7 @@ export async function deleteAccountDb(area: "cliente" | "entregador") {
  * "Recarregar dados de teste": the example accounts, stores and items (Etapas 49 and 50) and,
  * from Etapa 51, the example orders and notices of today, made by the app.
  */
-export async function reloadTestDataDb(today: Date = new Date()) {
+export async function reloadTestDataDb(today: Date = clockNow()) {
   const reloaded = await client("dono").rpc("reload_test_data", {
     p_orders: exampleOrdersPayload(sampleOrdersFor(today), customer.email),
     p_notices: sampleNoticesFor(today),

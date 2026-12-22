@@ -1,3 +1,4 @@
+import { clockNow } from "@/lib/clock";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ClipboardList,
@@ -270,7 +271,7 @@ export function OnOff({
 export function OpenSwitch({ store }: { store: Store }) {
   const { setStoreOpen } = useApp();
   // Etapa 36: when the store opens or closes by itself (the hours, or the switch holding).
-  const now = new Date();
+  const now = clockNow();
   const next = storeNextChange(store, now);
   const when = next ? ` ${store.open ? "Fecha" : "Abre"} ${whenText(next, now)}.` : "";
   return (

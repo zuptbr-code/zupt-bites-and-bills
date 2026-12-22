@@ -1,3 +1,4 @@
+import { clockNow } from "@/lib/clock";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 import { useId } from "react";
@@ -76,7 +77,7 @@ function AdminFinance() {
   const dates = { from: search.de ?? "", to: search.ate ?? "" };
   const { orders, catalog } = useApp();
   const navigate = useNavigate();
-  const now = new Date();
+  const now = clockNow();
   const today = dayKey(now);
   const range = financeRange(period, now, dates);
   const problem = period === "datas" ? checkDates(dates.from, dates.to) : null;

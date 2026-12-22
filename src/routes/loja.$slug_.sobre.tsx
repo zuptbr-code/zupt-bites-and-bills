@@ -1,3 +1,4 @@
+import { clockNow } from "@/lib/clock";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowLeft, Clock, MapPin, Phone, Share2, Star } from "lucide-react";
 import { useState } from "react";
@@ -72,7 +73,7 @@ function StoreAbout({ store, from }: { store: Store; from: PreviewFrom | null })
   const [calling, setCalling] = useState(false);
   const address = storeAddressLine(store.address);
   const comments = storeComments(orders, store.slug);
-  const today = dayIndex(new Date());
+  const today = dayIndex(clockNow());
 
   return (
     <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-10">

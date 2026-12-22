@@ -1,3 +1,4 @@
+import { clockNow } from "@/lib/clock";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -90,7 +91,7 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
   const { cart, totals, add, favorites, toggleFavorite, catalog, address } = useApp();
   const navigate = useNavigate();
   const share = useShareStore();
-  const today = todayText(store.hours, new Date());
+  const today = todayText(store.hours, clockNow());
   const items = itemsOfStore(store.slug, catalog);
   const sections = sectionsWithItems(store.slug, catalog);
   const tabs = ["Mais pedidos", ...sections];

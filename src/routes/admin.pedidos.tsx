@@ -1,3 +1,4 @@
+import { clockNow } from "@/lib/clock";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ClipboardList, Search } from "lucide-react";
 import { useState } from "react";
@@ -78,7 +79,7 @@ function AdminOrders() {
     ordersInPeriod(
       choice.loja ? orders.filter((order) => order.storeSlug === choice.loja) : orders,
       choice.periodo,
-      new Date(),
+      clockNow(),
     ),
     text,
     catalog,
@@ -148,7 +149,7 @@ function AdminOrders() {
           {/* Etapa 19: the orders of the table, with the search and the filters. */}
           {list.length > 0 && (
             <DownloadButton
-              onClick={() => downloadCsv(csvName("pedidos", new Date()), ordersCsv(list, catalog))}
+              onClick={() => downloadCsv(csvName("pedidos", clockNow()), ordersCsv(list, catalog))}
             />
           )}
         </div>

@@ -1,3 +1,4 @@
+import { clockMs, clockNow, serverOffset, setClockOffset } from "@/lib/clock";
 import {
   createContext,
   useCallback,
@@ -21,6 +22,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { addressLine } from "@/lib/addresses";
+import { placeCheck, placeProblemText } from "@/lib/order-check";
 import {
   addFriend as addFriendRule,
   addToCart,
@@ -530,7 +532,7 @@ type Saved = {
 
 function initialState(): Saved {
   // The example orders are made from today (seção 14.8), also when "Recomeçar" is tapped.
-  const today = new Date();
+  const today = clockNow();
   const notices = sampleNoticesFor(today);
   const orders = sampleOrdersFor(today);
   return {
@@ -808,7 +810,7 @@ function readState(text: string | null): Saved {
               Array.isArray(order.lines)
             );
           })
-          .map((order) => withFullDay(order, new Date()))
+          .map((order) => withFullDay(order, clockNow()))
       : start.orders;
 
     const notices = Array.isArray(raw.notices)
@@ -937,14 +939,14 @@ function readState(text: string | null): Saved {
         typeof raw.storeSignedIn === "boolean" ? raw.storeSignedIn : start.storeSignedIn,
       favorites: strings(raw.favorites, start.favorites).filter((slug) => getStore(slug)),
       // Etapa 20: who used the app before gets the example closings of the orders it has.
-      commissions: readCommissions(raw.commissions) ?? sampleCommissionsFor(orders, new Date()),
+      commissions: readCommissions(raw.commissions) ?? sampleCommissionsFor(orders, clockNow()),
       ownerSettings: readOwnerSettings(raw.ownerSettings) ?? start.ownerSettings,
       // Etapa 21: who used the app before gets the example expenses.
       entries: readEntries(raw.entries) ?? start.entries,
       // Etapa 29: who used the app before gets the example payments of the orders it has.
       courierApp: hasSavedPayments(raw.courierApp)
         ? courierApp
-        : { ...courierApp, payments: samplePaymentsFor(orders, catalog, new Date()) },
+        : { ...courierApp, payments: samplePaymentsFor(orders, catalog, clockNow()) },
       // Etapa 42: who used the app before starts with the 8% of before.
       billing: readGeneral(raw.billing) ?? start.billing,
       customerWhatsapp: raw.customerWhatsapp === true,
@@ -1032,6 +1034,11 @@ function withAccount(current: Saved, area: SupabaseArea, account: AccountData | 
 
 const AREAS: SupabaseArea[] = ["cliente", "loja", "entregador", "dono"];
 
+/** The customer's notices for the step the order reached (Pronto creates none). */
+function stepNotices(order: Order) {
+  return noticesFor(order, getStore(order.storeSlug)?.name ?? "A loja");
+}
+
 export function AppProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   // Etapa 54: "Carregando…" until the banco answers the first time, and "Sem internet" when it
@@ -1081,10 +1088,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
   setCurrentGeneral(billing);
 
   // Etapa 36: the stores open and close by their hours; the clock is checked every 30 s.
-  const [clock, setClock] = useState(() => Date.now());
+  const [clock, setClock] = useState(() => clockMs());
   useEffect(() => {
-    const timer = setInterval(() => setClock(Date.now()), 30_000);
+    const timer = setInterval(() => setClock(clockMs()), 30_000);
     return () => clearInterval(timer);
+  }, []);
+  // Etapa 56: the deadlines count by the server's clock, not by the phone's.
+  useEffect(() => {
+    let stopped = false;
+    const sentAt = Date.now();
+    void Promise.resolve(supabaseFor("cliente").rpc("server_now"))
+      .then(({ data, error }) => {
+        if (stopped || error || typeof data !== "string") return;
+        setClockOffset(serverOffset(data, sentAt, Date.now()));
+        setClock(clockMs());
+      })
+      .catch(() => undefined);
+    return () => {
+      stopped = true;
+    };
   }, []);
   // The ratings the customers send update the store's rating (seção 8). Before the saved
   // state is read, the hours are left out so the server and the browser draw the same page.
@@ -1411,48 +1433,30 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const address = addresses.find((item) => item.id === addressId);
 
   const placeOrder = useCallback(async () => {
-    const totals = cartTotals(cart, address?.district);
-    if (
-      !signedIn ||
-      !cart.storeSlug ||
-      totals.count === 0 ||
-      totals.missingForMinimumCents > 0 ||
-      !address ||
-      !getStore(cart.storeSlug, catalog)?.open ||
-      // Etapa 22: only a way the store accepts.
-      !acceptedMethods(getStore(cart.storeSlug, catalog)).includes(payment.method) ||
-      cartLines(cart).some((line) => !canOrderItem(line.item, catalog))
-    ) {
-      return null;
-    }
-    const order = newOrder({
-      number: nextOrderNumber(orders),
-      cart,
-      notes,
-      address: addressLine(address),
-      // Etapa 28: the full address goes with the order, frozen.
-      place: {
-        street: address.street,
-        number: address.number,
-        complement: address.complement,
-        district: address.district,
-        city: address.city,
-        reference: address.reference,
-      },
-      payment,
-      now: new Date(),
-      code: newDeliveryCode(),
-      split,
-      customer: { name: profile.name, phone: profile.phone },
-    });
-    if (!order) return null;
+    if (!signedIn || !address) return null;
+    const input = { cart, notes, address, payment, split };
+    const customer = { name: profile.name, phone: profile.phone };
+    // Etapa 56: the same rules the server runs again; the price that counts is the server's.
+    const checked = placeCheck(input, catalog, customer, clockNow());
+    if ("problem" in checked) return null;
     // Etapa 51: the banco gives the number, the time and the delivery code, all at once.
     liveSaving.current += 1;
     liveChanges.current += 1;
-    const placed = await placeOrderDb(order).catch(() => null);
+    const placed = await placeOrderDb({
+      cart,
+      notes,
+      addressId: address.id,
+      payment,
+      split,
+    }).catch(() => null);
     liveSaving.current -= 1;
-    if (!placed) {
+    if (placed === null) {
       notify("Não deu para fazer o pedido", NO_CONNECTION);
+      return null;
+    }
+    if (typeof placed === "string") {
+      notify("Não deu para fazer o pedido", placeProblemText[placed]);
+      refreshNow.current();
       return null;
     }
     setState((current) => ({
@@ -1463,7 +1467,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       split: noSplit,
     }));
     return placed.number;
-  }, [signedIn, cart, notes, address, payment, orders, split, catalog, profile, notify]);
+  }, [signedIn, cart, notes, address, payment, split, catalog, profile, notify]);
 
   const updateOrder = useCallback(
     (
@@ -1471,17 +1475,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
       change: (order: Order) => Order | null,
       area: SupabaseArea,
       code: string | null = null,
+      withNotices = false,
     ) => {
       const order = orders.find((item) => item.number === orderNumber);
       const changed = order ? change(order) : null;
       if (!order || !changed) return null;
+      // Etapa 56: the customer's notices of the step go with the change, and the banco keeps
+      // them only if the change goes in.
+      const created = withNotices ? stepNotices(changed) : [];
       setState((current) => ({
         ...current,
         orders: current.orders.map((item) => (item.number === orderNumber ? changed : item)),
       }));
       // Etapa 51: saved in the banco by the area that changed it; Etapa 52: the banco checks
       // the delivery code.
-      saveLive(() => saveOrderDb(order, changed, area, code));
+      saveLive(() => saveOrderDb(order, changed, area, code, created));
       return changed;
     },
     [orders, saveLive],
@@ -1491,30 +1499,28 @@ export function AppProvider({ children }: { children: ReactNode }) {
     (orderNumber: string) =>
       updateOrder(
         orderNumber,
-        (order) => moveOrderRule(order, "cancelado", "cliente", new Date()),
+        (order) => moveOrderRule(order, "cancelado", "cliente", clockNow()),
         "cliente",
       ) !== null,
     [updateOrder],
   );
 
-  /** The customer's notices for the step the order reached (Pronto creates none). */
-  const addNotices = useCallback(
-    (moved: Order, area: SupabaseArea) => {
-      const created = noticesFor(moved, getStore(moved.storeSlug)?.name ?? "A loja");
-      if (created.length === 0) return;
-      // Etapa 51: the notices go to the order's customer, on any device.
-      saveLive(() => addNoticesDb(moved.number, created, area));
-      setState((current) => ({
-        ...current,
-        notices: [
-          ...created,
-          ...current.notices.filter((item) => !created.some((n) => n.id === item.id)),
-        ],
-        unread: [...created.map((item) => item.id), ...current.unread],
-      }));
-    },
-    [saveLive],
-  );
+  /**
+   * The customer's notices for the step the order reached (Pronto creates none), on this
+   * device; on the others they come from the banco (save_order keeps them, Etapa 56).
+   */
+  const addNotices = useCallback((moved: Order) => {
+    const created = stepNotices(moved);
+    if (created.length === 0) return;
+    setState((current) => ({
+      ...current,
+      notices: [
+        ...created,
+        ...current.notices.filter((item) => !created.some((n) => n.id === item.id)),
+      ],
+      unread: [...created.map((item) => item.id), ...current.unread],
+    }));
+  }, []);
 
   const moveOrder = useCallback(
     (
@@ -1531,7 +1537,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const moved = updateOrder(
         orderNumber,
         (order) =>
-          moveOrderRule(order, to, "loja", new Date(), {
+          moveOrderRule(order, to, "loja", clockNow(), {
             ...extra,
             minutes: getStore(order.storeSlug)?.minutes ?? 0,
             // Etapa 29: the value of the delivery for the courier is frozen when it goes out.
@@ -1539,9 +1545,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
           }),
         "loja",
         extra.code ?? null,
+        true,
       );
       if (!moved) return false;
-      addNotices(moved, "loja");
+      addNotices(moved);
       return true;
     },
     [updateOrder, addNotices],
@@ -1557,7 +1564,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     (orderNumber: string, given: Partial<Record<RatingKind, RatingDraft>>) =>
       updateOrder(
         orderNumber,
-        (order) => rateOrder(order, given, new Date(), getStore(order.storeSlug)),
+        (order) => rateOrder(order, given, clockNow(), getStore(order.storeSlug)),
         "loja-entregador" in given ? "loja" : "entregador-loja" in given ? "entregador" : "cliente",
       ) !== null,
     [updateOrder],
@@ -1577,7 +1584,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const reportProblem = useCallback(
     (orderNumber: string, problem: Pick<Problem, "reason" | "text" | "photo">) => {
-      const report = newProblemRule(problem, new Date());
+      const report = newProblemRule(problem, clockNow());
       const orders = state.orders.map((order) =>
         order.number === orderNumber ? { ...order, problem: report } : order,
       );
@@ -1593,7 +1600,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const answerProblem = useCallback(
     (orderNumber: string, text: string) => {
       const answered = updateOrder(orderNumber, (order) => answerProblemRule(order, text), "dono");
-      const notice = answered ? answerNoticeRule(answered, new Date()) : null;
+      const notice = answered ? answerNoticeRule(answered, clockNow()) : null;
       if (!notice) return false;
       saveLive(() => addNoticesDb(orderNumber, [notice], "dono"));
       setState((current) => ({
@@ -1611,7 +1618,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const order = orders.find((item) => item.number === orderNumber);
       if (!order) return false;
       const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-      const next = sendMessageRule(chats, order, from, text, clockTime(new Date()), id);
+      const next = sendMessageRule(chats, order, from, text, clockTime(clockNow()), id);
       const sent = next?.[orderNumber]?.at(-1);
       if (!next || !sent) return false;
       // The customer gets a notice when the store writes.
@@ -2102,7 +2109,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     (orderNumber: string) => {
       const order = orders.find((item) => item.number === orderNumber);
       if (!order || !courierAccount) return false;
-      const result = pickUpRule(courierApp, savedCatalog, order, courierAccount, new Date());
+      const result = pickUpRule(courierApp, savedCatalog, order, courierAccount, clockNow());
       if (result === null) return false;
       if (typeof result === "string") return result;
       setState((current) => ({
@@ -2110,8 +2117,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
         orders: current.orders.map((item) => (item.number === orderNumber ? result : item)),
       }));
       // Etapa 52: whoever takes it first keeps it; the banco says who was first.
-      saveLive(() => saveOrderDb(order, result, "entregador"), TAKEN_BY_OTHER);
-      addNotices(result, "entregador");
+      saveLive(
+        () => saveOrderDb(order, result, "entregador", null, stepNotices(result)),
+        TAKEN_BY_OTHER,
+      );
+      addNotices(result);
       return true;
     },
     [orders, courierAccount, courierApp, savedCatalog, addNotices, saveLive],
@@ -2121,10 +2131,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (!courierAccount) return false;
       const moved = updateOrder(
         orderNumber,
-        (order) => arriveRule(order, courierAccount, new Date()),
+        (order) => arriveRule(order, courierAccount, clockNow()),
         "entregador",
+        null,
+        true,
       );
-      if (moved) addNotices(moved, "entregador");
+      if (moved) addNotices(moved);
       return moved !== null;
     },
     [courierAccount, updateOrder, addNotices],
@@ -2135,11 +2147,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (!courierAccount) return false;
       const moved = updateOrder(
         orderNumber,
-        (order) => deliverRule(order, courierAccount, code, new Date()),
+        (order) => deliverRule(order, courierAccount, code, clockNow()),
         "entregador",
         code,
+        true,
       );
-      if (moved) addNotices(moved, "entregador");
+      if (moved) addNotices(moved);
       return moved !== null;
     },
     [courierAccount, updateOrder, addNotices],
@@ -2148,7 +2161,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const markCourierPaid = useCallback(
     (slug: string, phone: string, way: PayWay) =>
       setCourierApp(
-        only(markPaidRule(courierApp, orders, savedCatalog, slug, phone, way, new Date())),
+        only(markPaidRule(courierApp, orders, savedCatalog, slug, phone, way, clockNow())),
         "loja",
       ),
     [courierApp, orders, savedCatalog, setCourierApp],
@@ -2247,13 +2260,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [refreshCatalog, refreshLive]);
 
   const closings = useMemo(
-    () => closingsRule(orders, catalog, commissions, ownerSettings, new Date(), billing),
+    () => closingsRule(orders, catalog, commissions, ownerSettings, clockNow(), billing),
     [orders, catalog, commissions, ownerSettings, billing],
   );
   const receiveCommission = useCallback(
     (key: string, way: CommissionWay) => {
       const closing = closings.find((one) => one.key === key);
-      const next = closing && receiveClosing(commissions, closing, way, new Date());
+      const next = closing && receiveClosing(commissions, closing, way, clockNow());
       if (!next) return false;
       setState((current) => ({ ...current, commissions: next }));
       // Etapa 53: saved in the banco.
@@ -2277,7 +2290,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const informCommission = useCallback(
     (key: string) => {
       const closing = closings.find((one) => one.key === key);
-      const next = closing && informClosingRule(commissions, closing, new Date());
+      const next = closing && informClosingRule(commissions, closing, clockNow());
       if (!next) return false;
       setState((current) => ({ ...current, commissions: next }));
       // Etapa 53: saved in the banco.
@@ -2290,7 +2303,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const addEntry = useCallback(
     (form: EntryForm) => {
       const id = `lanc-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
-      const entry = newEntry(form, id, new Date());
+      const entry = newEntry(form, id, clockNow());
       if (!entry) return false;
       setState((current) => ({ ...current, entries: [...current.entries, entry] }));
       saveLive(() => addEntryDb(entry));
@@ -2325,7 +2338,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // Etapa 42: the charge of the stores (seção 16.16); the rules are in src/lib/billing.ts.
   const saveBilling = useCallback(
     (form: RuleForm, trialMonths: TrialMonths) => {
-      const next = saveGeneral(billing, form, trialMonths, new Date());
+      const next = saveGeneral(billing, form, trialMonths, clockNow());
       if (!next) return false;
       setCurrentGeneral(next);
       setState((current) => ({ ...current, billing: next }));
@@ -2337,7 +2350,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const saveStoreBilling = useCallback(
     (slug: string, form: StoreBillingForm) => {
       const store = getStore(slug, savedCatalog);
-      const next = store ? saveStoreBillingRule(store, billing, form, new Date()) : null;
+      const next = store ? saveStoreBillingRule(store, billing, form, clockNow()) : null;
       if (!next) return false;
       changeCatalog((current) => ({
         ...current,

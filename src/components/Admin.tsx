@@ -1,3 +1,4 @@
+import { clockNow } from "@/lib/clock";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Link, Navigate, useNavigate } from "@tanstack/react-router";
 import {
@@ -634,7 +635,7 @@ export function OrderStatusChip({ status }: { status: OrderStatus }) {
 /** The order cards of the phone (Pedidos and Últimos pedidos), as before Etapa 18. */
 export function OrderCards({ orders }: { orders: Order[] }) {
   const { catalog } = useApp();
-  const today = dayKey(new Date());
+  const today = dayKey(clockNow());
   return (
     <ul className="divide-y divide-border lg:hidden">
       {orders.map((order) => (

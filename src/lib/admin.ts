@@ -1,5 +1,6 @@
 // The Zupt owner's side (fonte da verdade, seção 8: "Situação da loja" and "Dono da Zupt").
 // There is no database: the owner is whoever signs in with the owner's e-mail.
+import { clockNow } from "./clock";
 import type { Catalog } from "./catalog";
 import { getStore, itemsOfStore } from "./catalog";
 import { dayFromLabel } from "./dates";
@@ -72,7 +73,7 @@ export function moveStoreStatus(
   to: StoreStatus,
   by: StatusActor,
   reason = "",
-  now = new Date(),
+  now = clockNow(),
 ): Catalog | null {
   const store = getStore(slug, catalog);
   const move = statusMoves.find(

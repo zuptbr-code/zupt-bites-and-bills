@@ -1,3 +1,4 @@
+import { clockNow } from "@/lib/clock";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Banknote, ChevronRight, Wallet } from "lucide-react";
 import { z } from "zod";
@@ -45,7 +46,7 @@ function EarningsPage() {
   if (!courierAccount) return <CourierSignIn back="/entregador/ganhos" />;
 
   const period = periodo ?? "hoje";
-  const now = new Date();
+  const now = clockNow();
   const numbers = earningsOf(
     orders,
     courierApp.payments,

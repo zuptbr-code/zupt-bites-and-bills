@@ -6,6 +6,7 @@
 // change sends only the parts that changed (save_order), and a new step only counts when the
 // order was still in the step this device saw.
 import type { ChatMessage, ChatSeen, ChatSide, Chats } from "./chat";
+import { placeProblems, type PlaceProblem, type PlaceSent } from "./order-check";
 import type { Order, OrderStatus } from "./orders";
 import type { Notice } from "./sample-data";
 import { supabaseFor, type SupabaseArea } from "./supabase";
@@ -173,14 +174,30 @@ export function withHiddenRatings(row: OrderRow, hidden: HiddenRatingRow[]): Ord
   return { ...row, data: { ...data, ratings } as OrderRow["data"] };
 }
 
-/** Places the order: the banco gives back the number, the time and the delivery code. */
-export async function placeOrderDb(order: Order): Promise<Order | null> {
-  const { data, error } = await supabaseFor("cliente").rpc("place_order", {
-    p_order: orderToPlace(order),
+/**
+ * Places the order (Etapa 56): the phone sends only the bag and the choices to the function
+ * "pedido", which makes the order again with the rules of the app, the catalog of the banco and
+ * the clock of the server. It gives back the order with its number, time and delivery code, or
+ * why it cannot be made now; null when the banco does not answer.
+ */
+export async function placeOrderDb(sent: PlaceSent): Promise<Order | PlaceProblem | null> {
+  const { data, error } = await supabaseFor("cliente").functions.invoke("pedido", {
+    body: sent,
   });
-  if (error || !data) return null;
-  const result = data as { order: Order; code: string };
-  return { ...result.order, deliveryCode: result.code };
+  if (error) {
+    const context = (error as { context?: unknown }).context;
+    if (context instanceof Response) {
+      const body = (await context.json().catch(() => null)) as { problem?: string } | null;
+      const problem = body?.problem;
+      if (problem && (placeProblems as readonly string[]).includes(problem)) {
+        return problem as PlaceProblem;
+      }
+    }
+    return null;
+  }
+  const result = data as { order?: Order; code?: string } | null;
+  if (!result?.order) return null;
+  return { ...result.order, deliveryCode: result.code ?? "" };
 }
 
 /** "code": the delivery code did not match the one the banco has (Etapa 52). */
@@ -195,6 +212,7 @@ export async function saveOrderDb(
   after: Order,
   area: SupabaseArea,
   code: string | null = null,
+  notices: Notice[] = [],
 ): Promise<SaveResult> {
   const patch = orderPatch(before, after);
   if (Object.keys(patch).length === 0) return "ok";
@@ -204,6 +222,7 @@ export async function saveOrderDb(
     p_from: before.status,
     p_actor: area,
     p_code: code,
+    p_notices: notices,
   });
   if (error) return "failed";
   return data === "ok" ? "ok" : data === "codigo" ? "code" : "changed";

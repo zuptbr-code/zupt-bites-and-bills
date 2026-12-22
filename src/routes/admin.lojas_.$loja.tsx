@@ -1,3 +1,4 @@
+import { clockNow } from "@/lib/clock";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ChevronRight, ClipboardList, Eye, Phone, Store as StoreIcon, Wallet } from "lucide-react";
 import { useState } from "react";
@@ -101,7 +102,7 @@ function AdminStore({ slug }: { slug: string }) {
   // Etapa 18: the store's sales this month and since the beginning (seção 14.7, tela 42).
   const storeOrders = orders.filter((order) => order.storeSlug === slug);
   const sales: [string, ReturnType<typeof salesTotals>][] = [
-    ["Este mês", salesTotals(ordersInPeriod(storeOrders, "este-mes", new Date()))],
+    ["Este mês", salesTotals(ordersInPeriod(storeOrders, "este-mes", clockNow()))],
     ["Desde o começo", salesTotals(storeOrders)],
   ];
   const storeClosings = closings.filter((closing) => closing.storeSlug === slug);
@@ -204,8 +205,8 @@ function AdminStore({ slug }: { slug: string }) {
             </p>
             <p className="text-[15px] text-muted-foreground">
               {usesGeneral(store) ? "Regra geral" : "Regra própria"}
-              {trialText(store, billing, new Date())
-                ? ` · ${trialText(store, billing, new Date())}`
+              {trialText(store, billing, clockNow())
+                ? ` · ${trialText(store, billing, clockNow())}`
                 : ""}
             </p>
             <Link

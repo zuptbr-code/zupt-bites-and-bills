@@ -1,3 +1,4 @@
+import { clockNow } from "@/lib/clock";
 import { createFileRoute } from "@tanstack/react-router";
 import { RotateCcw } from "lucide-react";
 import { useId, useState } from "react";
@@ -202,7 +203,7 @@ function BillingCard() {
             setTried(false);
             notify(
               "Cobrança salva",
-              `A porcentagem vale para os pedidos novos. A mensalidade vale a partir de ${changeMonthText(new Date())}.`,
+              `A porcentagem vale para os pedidos novos. A mensalidade vale a partir de ${changeMonthText(clockNow())}.`,
             );
           }
         }}
@@ -220,7 +221,7 @@ function BillingCard() {
         />
         <p className="rounded-2xl bg-background px-4 py-3 text-[15px] leading-snug">
           Mudar a porcentagem vale para os pedidos novos. Mudar a mensalidade vale a partir de{" "}
-          {changeMonthText(new Date())}.
+          {changeMonthText(clockNow())}.
         </p>
         <button
           type="submit"

@@ -1,4 +1,5 @@
 // Order rules (fonte da verdade, seção 8). Pure functions: no screen decides how an order moves.
+import { clockNow } from "./clock";
 import {
   cartLines,
   cartTotals,
@@ -197,6 +198,14 @@ const moves: { from: OrderStatus; to: OrderStatus; by: Actor }[] = [
   { from: "chegou", to: "cancelado", by: "loja" },
 ];
 
+/**
+ * Every move, as [from, to, who]. Etapa 56: the banco keeps the same list (save_order); a test
+ * checks that both are the same.
+ */
+export function allMoves() {
+  return moves.map((move) => [move.from, move.to, move.by] as const);
+}
+
 export function canMove(from: OrderStatus, to: OrderStatus, by: Actor) {
   return moves.some((move) => move.from === from && move.to === to && move.by === by);
 }
@@ -350,7 +359,16 @@ export function moveOrder(
   const storeCancels = to === "cancelado" && by === "loja";
   if (storeCancels && !extra.reason?.trim()) return null;
   const noCode = to === "entregue" && by === "loja" ? extra.noCodeReason?.trim() : undefined;
-  if (to === "entregue" && !noCode && extra.code !== order.deliveryCode) return null;
+  // Etapa 56: the store and the courier do not have the code (it stays in the banco, only with
+  // the customer); then any code of 4 numbers goes, and the banco says if it is the right one.
+  const codeKnown = order.deliveryCode !== "";
+  if (
+    to === "entregue" &&
+    !noCode &&
+    (codeKnown ? extra.code !== order.deliveryCode : !/^\d{4}$/.test(extra.code ?? ""))
+  ) {
+    return null;
+  }
   const time = clockTime(now);
   return {
     ...order,
@@ -501,7 +519,7 @@ export function ordersInTab(
   orders: Order[],
   storeSlug: string,
   tab: PanelTabId,
-  today = dayKey(new Date()),
+  today = dayKey(clockNow()),
 ) {
   return byNewest(
     orders.filter(

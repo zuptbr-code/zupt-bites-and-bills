@@ -1,3 +1,4 @@
+import { clockNow } from "@/lib/clock";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Bike, MapPin, Package, PackageCheck, Store } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -153,9 +154,9 @@ function DeliveriesPage() {
 
 /** The clock for "Pronto há 3 min", every 30 seconds. */
 function useNow() {
-  const [now, setNow] = useState(() => new Date());
+  const [now, setNow] = useState(() => clockNow());
   useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 30_000);
+    const timer = setInterval(() => setNow(clockNow()), 30_000);
     return () => clearInterval(timer);
   }, []);
   return now;

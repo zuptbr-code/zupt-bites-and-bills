@@ -1,3 +1,4 @@
+import { clockNow } from "@/lib/clock";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Wallet } from "lucide-react";
 import { useState } from "react";
@@ -88,7 +89,7 @@ function AdminCommissions() {
   const search = Route.useSearch();
   const { closings, catalog, receiveCommission, undoCommission, notify } = useApp();
   const navigate = useNavigate();
-  const now = new Date();
+  const now = clockNow();
   const [ask, setAsk] = useState<Ask | null>(null);
   const [way, setWay] = useState<CommissionWay>("pix");
   const choice: Choice = {
