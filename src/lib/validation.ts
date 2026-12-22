@@ -23,6 +23,20 @@ export function formatPhone(phone: string) {
   return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
 }
 
+/**
+ * While typing: the numbers take the shape "(35) 99999-0000" as they come, up to 11. A number
+ * pasted with the country code (+55) loses it.
+ */
+export function typingPhone(phone: string) {
+  let digits = phoneDigits(phone);
+  if (digits.length > 11 && digits.startsWith("55")) digits = digits.slice(2);
+  digits = digits.slice(0, 11);
+  if (!digits) return "";
+  if (digits.length <= 2) return `(${digits}`;
+  if (digits.length <= 7) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+}
+
 /** Needs an "@" with text before it and a dot in the part after it. */
 export function checkEmail(email: string) {
   const text = email.trim();

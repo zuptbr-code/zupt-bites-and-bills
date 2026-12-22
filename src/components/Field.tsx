@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import { useId, type ComponentProps, type ReactNode } from "react";
 
 import { formatBRL } from "@/lib/cart";
+import { typingPhone } from "@/lib/validation";
 
 export const boxClass =
   "rounded-[22px] border border-border bg-background text-base outline-hidden placeholder:text-muted-foreground focus-within:border-brand focus:border-brand";
@@ -23,6 +24,14 @@ export function TextField({
   hint?: string;
 }) {
   const id = useId();
+  // A celular takes the shape "(35) 99999-0000" while it is typed, in every screen.
+  const onChange: ComponentProps<"input">["onChange"] =
+    input.type === "tel" && input.onChange
+      ? (event) => {
+          event.target.value = typingPhone(event.target.value);
+          input.onChange?.(event);
+        }
+      : input.onChange;
   return (
     <div>
       <label htmlFor={id} className="block text-[15px] font-bold">
@@ -34,6 +43,7 @@ export function TextField({
           id={id}
           aria-invalid={error ? true : undefined}
           {...input}
+          onChange={onChange}
           className="h-full min-w-0 flex-1 bg-transparent outline-hidden placeholder:text-muted-foreground"
         />
         {trailing}
