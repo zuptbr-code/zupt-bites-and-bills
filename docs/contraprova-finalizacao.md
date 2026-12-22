@@ -227,7 +227,7 @@ Itens da opção (a); se o dono escolher outra, esta etapa é refeita aqui.
 - [x] **Só o dono vê os códigos** (trava no banco). O código continua valendo 10 minutos, um por minuto.
 - [x] **A tela "Confirme o seu celular"** diz que o código chega pelo WhatsApp. O texto novo é mostrado ao dono antes.
 - [x] **A Política de privacidade** diz que o código pode chegar pelo WhatsApp, e a versão dos textos sobe.
-- [ ] **Testes:** do banco e do app; build; conferência no navegador.
+- [x] **Testes:** do banco e do app; build; conferência no navegador (feito em 22/12/2026, no "zupt-teste"; ver o Registro).
 
 ### Etapa F5 — A conta do dono e os textos (dono e Claude)
 
@@ -336,3 +336,10 @@ Itens da opção (a); se o dono escolher outra, esta etapa é refeita aqui.
 - 22/12/2026 — O dono mandou o Gmail da Zupt: zupt.br@gmail.com (branch `contato-dos-dados`). D5 feita: os Termos e a Política mostram "Equipe Zupt — zupt.br@gmail.com" e a versão dos textos sobe para `2026-12-22.3`. D4: é o e-mail do dono no banco de verdade (`ownerEmail` em `src/lib/bancos.ts`, na Etapa F3); o banco de teste continua com `dono@exemplo.com`. É também o e-mail que manda os e-mails do app (D3).
 - 22/12/2026 — O dono criou o projeto do banco de verdade: "zupt", organização "zupt", South America (São Paulo), plano Free, código `yihzxcrwzivmagmhvxpx` (endereço `https://yihzxcrwzivmagmhvxpx.supabase.co`, chave pública `sb_publishable_ojA5Mgpna4LjWh7QEJiHKA_dVxFXCC5`). Na criação: Data API ligada, "Grant API access to new tables automatically" ligado (como no banco de teste e na conferência local) e "Enable RLS automatically" desligado (o roteiro liga as travas e confere). A senha do banco ficou só com o dono. `BANCO_DE_VERDADE` continua vazio em `src/lib/bancos.ts` até o banco estar montado e conferido (F3), para o endereço publicado não apontar para um banco vazio. Pedido da F3 mandado para a outra conversa do Zupt; ela espera a palavra do dono.
 - 22/12/2026 — O dono ligou a verificação em duas etapas no zupt.br@gmail.com e criou a senha de app "Supabase Zupt" (guardada só com ele). Ela é digitada pelo dono no Supabase do projeto novo depois da F3.
+- 22/12/2026 — Contraprova da Etapa F4 no "zupt-teste", com a palavra do dono ("Pode aplicar a F4 no zupt-teste"), pela conversa das Etapas 57 a 59 (branch `f4-contraprova-banco`):
+  - aplicada a mudança `20261222090000_codigo_pelo_whatsapp.sql` (nome "codigo_pelo_whatsapp");
+  - **achado e corrigido:** o gancho de SMS da Etapa 57 guardava o código **sem o celular**. Na troca de celular, o Supabase manda o número novo no campo `new_phone`, e não em `phone_change`. Por isso o "Mandar pelo WhatsApp" abria sem o número e o código não saía da lista depois de confirmado. A correção é a mudança nova `20261222090100_codigo_com_o_celular.sql` (nome "codigo_com_o_celular"), aplicada no "zupt-teste". O roteiro do banco de verdade já a inclui, porque aplica todas as mudanças da pasta, na ordem. O código antigo sem celular foi apagado do banco de teste;
+  - testes do banco: `codigo-whatsapp.sql` 11 de 11; `celular.sql` 17 de 17 (1 novo, para o celular novo no gancho); `lgpd.sql` 25 de 25; `travas.sql` 50 de 50; `servidor.sql` 51 de 51;
+  - avisos de segurança do Supabase: só o da senha vazada, que só some no plano pago;
+  - no navegador, com um entregador novo: a tela diz que o código vai pelo WhatsApp; o Painel da Zupt mostra "Códigos do celular" com o nome; "Mandar pelo WhatsApp" abre o WhatsApp com o celular e o código na mensagem; o código não aparece solto na tela; outra conta não vê os códigos; o código confirma o celular; depois disso, ele sai do Painel. 7 de 7;
+  - testes do app e build passando.

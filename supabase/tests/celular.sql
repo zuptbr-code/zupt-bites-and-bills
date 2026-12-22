@@ -163,4 +163,12 @@ reset role;
 select pg_temp.vale('as tentativas do pedido entregue são apagadas',
   $q$select not exists (select 1 from private.code_tries where number = 99571)$q$);
 
+-- O gancho de SMS guarda o celular novo, que o Supabase manda em "new_phone" (correção da F4)
+select private.send_sms(jsonb_build_object(
+  'user', jsonb_build_object('id', (select id from quem where email = 'loja@exemplo.com'),
+                             'phone', '', 'new_phone', '5535977776666'),
+  'sms', jsonb_build_object('otp', '333333')));
+select pg_temp.vale('o código fica guardado com o celular novo',
+  $q$select exists (select 1 from private.sms_codes where code = '333333' and phone = '5535977776666')$q$);
+
 select json_agg(r order by n) as resultado from r;
