@@ -948,6 +948,7 @@ Antes, ler a seção 17 da fonte da verdade (versão 7.8) e o [plano do banco](p
     - [ ] **espera o dono:** publicar o app no Lovable e conferir a caixinha no celular, em `zupt-bites-and-bills.lovable.app`;
     - decisão do dono em 22/12/2026: "Os testes eu quero fazer só por último, a hora depois que terminar o aplicativo, tudo." A conferência no celular e a chave secreta no Supabase ficam para o teste final. Atenção: na próxima vez que o app for publicado, a caixinha passa a aparecer no endereço publicado.
     - [ ] **espera o dono:** a chave secreta apareceu numa foto no chat: antes de usá-la, trocar por uma nova no Cloudflare (Rotate secret key) e só então digitá-la no Supabase do "zupt-teste" (Authentication → Attack Protection → CAPTCHA, Turnstile). O Claude manda o passo a passo.
+    - correção em 22/12/2026 (auditoria da finalização, fonte da verdade 17.19): a chave secreta vai **só no banco de verdade**, não no "zupt-teste". No banco de teste, ela trancaria o Entrar da prévia do Lovable e dos testes, onde a caixinha não aparece. Ver a [contraprova da finalização](contraprova-finalizacao.md), B7.
 
 **Como testar:** primeiro publique o app no Lovable. No app do entregador, crie uma conta nova: aparece "Confirme o seu celular". Toque em "Mandar código"; o código aparece no quadro "Para testar". Digite um código errado (aparece o aviso) e depois o certo: as entregas aparecem. No app do cliente, com uma conta nova, faça o primeiro pedido: o código é pedido antes de o pedido ir.
 
@@ -992,6 +993,26 @@ Antes, ler a seção 17 da fonte da verdade (versão 7.8) e o [plano do banco](p
 **Como testar:** primeiro publique o app no Lovable. Tudo continua igual no banco de teste: os quadros "Para testar" e o "Recarregar dados de teste" continuam aparecendo. (No teste daqui, o banco foi marcado por um instante como "de verdade", e os quadros sumiram.)
 
 **O que o dono pode adiantar em paralelo** (seção 7 do plano): a chave do Google, um domínio da Zupt, o WhatsApp oficial na Meta (se quiser no lançamento), a conta Mercado Pago da Zupt, o contato do responsável pelos dados, o advogado e uma loja piloto.
+
+## Finalização — piloto numa hamburgueria, sem gastar nada no começo (plano de 22/12/2026; aguardando o "pode seguir")
+
+Antes de cada etapa, ler a [contraprova da finalização](contraprova-finalizacao.md) e a seção 17.19 da fonte da verdade. A contraprova tem os detalhes:
+
+- a auditoria (B1 a B9);
+- as ferramentas e a saída grátis de cada uma;
+- as decisões D1 a D8;
+- os itens de cada etapa;
+- a lista "Não pode quebrar" da finalização.
+
+- [ ] Decisões do dono D1 a D8 (banco, código do celular, e-mail, e-mail do dono, contato dos dados, advogado, cobrança no piloto e os dois bancos pelo endereço)
+- [ ] Etapa F0 — hoje, o dono no computador: publicar no Lovable, trocar a chave secreta do robô, Gmail da Zupt com senha de app, projeto novo grátis no Supabase e o acesso do Claude a ele
+- [ ] Etapa F1 — os dois bancos pelo endereço (o publicado no de verdade; a prévia e os testes no de teste)
+- [ ] Etapa F2 — sem exemplos no banco de verdade e sem telas em branco com conta nova
+- [ ] Etapa F3 — montar o banco de verdade (grátis), com o e-mail próprio e a chave secreta do robô digitados pelo dono
+- [ ] Etapa F4 — o código do celular sem SMS pago (decisão D2)
+- [ ] Etapa F5 — a conta do dono, as Configurações e o contato do responsável pelos dados
+- [ ] Etapa F6 — a hamburgueria piloto: loja, cardápio, entregadores e impressora
+- [ ] Etapa F7 — o teste final (por último, como o dono decidiu)
 
 ## Não pode quebrar (conferido em toda etapa)
 
@@ -1597,3 +1618,13 @@ Toda a lista acima, desde o começo, foi conferida de novo na Etapa 44, em 21/12
 - 21/12/2026 — Etapa 47 (versão 7.0, plano do banco de dados) feita na branch `plano-banco` e publicada na `main`, só documentos: [`plano-banco.md`](plano-banco.md) e a seção 17 da fonte da verdade. Ferramentas: Supabase no nome do dono (só do Zupt), GitHub e Lovable; o n8n não é preciso para o sistema funcionar e fica opcional, depois da segurança. Regra do dono: segurança no final. Sete etapas até o Zupt funcionar no banco (48 a 54). Nenhuma mudança no app.
 - 21/12/2026 — Etapa 47 revista (versão 7.1, pedido do dono: "um plano por etapas… de forma rápida e segura"), na branch `plano-banco-etapas`, só documentos: o [plano do banco](plano-banco.md) ficou etapa por etapa (48 a 54 para funcionar, 55 a 59 para a segurança). Pesquisa de 21/12/2026: o Lovable Cloud não pode ser ligado (com ele, o projeto não passa para um Supabase próprio); o plano grátis do Supabase tem limite de 2 projetos ativos por pessoa, e os do Vanzeiro contam; o e-mail grátis do Supabase só chega para a equipe do projeto, por isso a confirmação do e-mail fica desligada no banco de teste até a Etapa 57. O fechamento do mês já é calculado pelas regras de hoje e não precisa de tarefa agendada no banco. Nenhuma mudança no app.
 - 21/12/2026 — Etapa 47 revista de novo (versão 7.2, decisão do dono: "tem que ser o Supabase mesmo, Supabase, sem ser Lovable"), na branch `plano-banco-sem-lovable`, só documentos: o Lovable fica fora do banco (não liga o banco, não cria tabelas, o Lovable Cloud não é usado; só publica o app). O Claude cria as tabelas direto no Supabase do Zupt, conferindo antes que é o projeto "zupt-teste" da organização "Zupt", e registra cada mudança no GitHub. O que precisa da chave secreta roda dentro do Supabase. Nenhuma mudança no app.
+- 22/12/2026 — Auditoria e plano de finalização (versão 7.16, pedido do dono: "uma outra auditoria completa (…) faz um plano para a gente fazer por etapa (…) você vai salvar uma contraprova"), na branch `finalizacao-plano`, só documentos:
+  - a [contraprova da finalização](contraprova-finalizacao.md) e a seção 17.19 da fonte da verdade;
+  - plano para um piloto numa hamburgueria sem gastar nada no começo, nas etapas F0 a F7;
+  - achados novos, conferidos abrindo o app com o banco vazio:
+    - exemplos aparecendo para quem usa de verdade;
+    - "Avisos" em branco;
+    - o Painel da Zupt preso ao e-mail de exemplo;
+    - código do celular e e-mails sem envio no banco de verdade;
+  - correção: a chave secreta do robô vai só no banco de verdade;
+  - espera as decisões D1 a D8 e o "pode seguir".
