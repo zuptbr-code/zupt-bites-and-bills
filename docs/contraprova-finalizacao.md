@@ -131,7 +131,7 @@
   - Use um e-mail só da Zupt; pode ser o mesmo Gmail da D3.
   - **Atenção:** o código do app é público no GitHub, então esse e-mail fica visível. Não use o pessoal.
   - Esse e-mail não serve para conta de cliente, loja ou entregador.
-- [ ] **D5. O contato do responsável pelos dados:** nome e e-mail. Pode ser o e-mail da Zupt. Entra nos Termos e na Política.
+- [x] **D5. O contato do responsável pelos dados:** nome e e-mail. Pode ser o e-mail da Zupt. Entra nos Termos e na Política.
 - [x] **D6. O advogado: antes do piloto ou antes de abrir para outras lojas?** Decidido (22/12/2026, pelo recomendado): **antes de abrir para outras lojas**. No piloto, os textos ficam como estão, com "Texto provisório, para teste".
   - A revisão custa.
   - Os textos de hoje cobrem o básico da LGPD, mas mostram "Texto provisório, para teste".
@@ -148,10 +148,10 @@
 
 ### Etapa F0 — Hoje, o dono no computador (só coisas manuais, grátis)
 
-- [ ] **1. Publicar no Lovable a versão de hoje** ("Publish" → "Update").
+- [x] **1. Publicar no Lovable a versão de hoje** ("Publish" → "Update").
   - A caixinha "Não sou um robô" passa a aparecer no endereço publicado.
   - O app publicado continua no banco de teste.
-- [ ] **2. Cloudflare → Turnstile → widget "Zupt" → "Rotate secret key".**
+- [x] **2. Cloudflare → Turnstile → widget "Zupt" → "Rotate secret key".**
   - Guarde a chave secreta nova num lugar seguro.
   - Não mande no chat.
 - [x] **3. Gmail da Zupt:** feito em 22/12/2026 (zupt.br@gmail.com: verificação em duas etapas ligada e senha de app "Supabase Zupt" criada e guardada pelo dono).
@@ -164,7 +164,7 @@
   - guarde a senha do banco;
   - mande ao Claude o endereço do projeto (`https://….supabase.co`), que não é segredo;
   - se o Supabase recusar por limite de projetos grátis, avise o Claude.
-- [ ] **5. Dar ao Claude do ambiente do Zupt o acesso a esse projeto**, como na Etapa 48. O Claude manda o passo a passo na hora.
+- [x] **5. Dar ao Claude do ambiente do Zupt o acesso a esse projeto**, como na Etapa 48. O Claude manda o passo a passo na hora.
 - [x] **6. Responder as decisões D1 a D8.** Feito em 22/12/2026 (D6 e D7 pelo recomendado, com a escolha deixada pelo dono).
 - [ ] **7. Com a hamburgueria, juntar os dados da Etapa F6.**
 
@@ -283,7 +283,7 @@ Itens da opção (a); se o dono escolher outra, esta etapa é refeita aqui.
 - **SMS automático pago,** se o WhatsApp com um toque ficar pesado.
 - **WhatsApp automático** (n8n e Meta): cerca de 20 € por mês, mais uns R$ 0,035 por aviso.
 - **Mercado Pago:** pagamento pelo app.
-- **Entrar com Google.**
+- **Entrar com Google:** feito em 22/12/2026 para o cliente (grátis). Painel da loja e entregador ficaram para depois.
 - **Play Store:** uma taxa única do Google.
 - **A revisão do advogado,** se não for antes (D6).
 

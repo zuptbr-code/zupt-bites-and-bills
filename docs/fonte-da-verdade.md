@@ -1056,6 +1056,7 @@ Qualquer ideia que surgir durante as etapas é anotada aqui e só vira trabalho 
 - Ponto exato do endereço (latitude e longitude), para o Waze abrir direto (com banco de dados).
 - Esconder o número do cliente na ligação do entregador (com banco de dados).
 - App do entregador (e do cliente) nas lojas de aplicativos, Play Store e depois App Store, com o mesmo código (depois do banco de dados).
+- "Entrar com Google" no Painel da loja e no app do entregador (a chave do Google já está ligada; o dono deixou para depois, 22/12/2026).
 
 ## 13. Registro de mudanças deste arquivo
 
