@@ -23,6 +23,13 @@ export const ACCEPT_ERROR = "Marque que você aceita os termos para criar a cont
 export const TERMS_VERSION = "2026-12-22";
 
 /**
+ * Etapa 58 (LGPD): the contact of who answers for the data in the Zupt (the "encarregado"), in
+ * one place for the Termos de uso and the Política de privacidade. "(a definir)" until the owner
+ * says who it is (fonte da verdade 17.17). A new contact is a new text: TERMS_VERSION changes too.
+ */
+export const DATA_CONTACT = "(a definir)";
+
+/**
  * Whether the customer's app shows the order: not one of a deleted account, and never an
  * example order of another customer (Etapa 17).
  */

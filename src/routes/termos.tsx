@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { LegalPage, legalSearch } from "@/components/LegalPage";
+import { DATA_CONTACT } from "@/lib/account";
 import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/termos")({
@@ -75,7 +76,7 @@ const sections = [
   },
   {
     title: "Contato",
-    text: ["(a definir)"],
+    text: [DATA_CONTACT],
   },
 ];
 

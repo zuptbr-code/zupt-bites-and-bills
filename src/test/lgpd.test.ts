@@ -81,3 +81,17 @@ describe("os aceites com data", () => {
     expect(TERMS_VERSION).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });
+
+describe("o contato do responsável pelos dados (Etapa 58)", () => {
+  it("fica num lugar só e continua (a definir) até o dono informar", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { resolve } = await import("node:path");
+    const { DATA_CONTACT } = await import("@/lib/account");
+    expect(DATA_CONTACT).toBe("(a definir)");
+    for (const page of ["termos.tsx", "privacidade.tsx"]) {
+      const text = readFileSync(resolve(__dirname, "../routes", page), "utf8");
+      expect(text).toContain("[DATA_CONTACT]");
+      expect(text).not.toContain("(a definir)");
+    }
+  });
+});

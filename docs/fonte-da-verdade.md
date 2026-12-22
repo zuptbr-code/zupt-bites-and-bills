@@ -2812,6 +2812,11 @@ O que já funciona no banco de teste:
 
 - **Depois desta etapa, o dono precisa publicar no Lovable:** a versão publicada antes desta etapa não lê o nome, o celular e o endereço do cliente no lugar novo.
 
+**Adiantado em 22/12/2026 (versão 7.15):**
+
+- **O contato do responsável pelos dados fica num lugar só** (`DATA_CONTACT`, em `src/lib/account.ts`), valendo para os Termos de uso ("Contato") e para a Política de privacidade ("Contato do responsável pelos dados"). Continua "(a definir)"; nada muda nas telas. Quando o dono informar o nome e o e-mail, o Claude muda só ali e sobe a versão dos textos (`TERMS_VERSION`).
+- **A folha para o advogado:** [docs/revisao-do-advogado.md](revisao-do-advogado.md), em português simples, com o que o dono leva e as perguntas para a revisão dos Termos e da Política.
+
 ### 17.18 Etapa 59 feita em parte (22/12/2026): banco de verdade
 
 O que já está pronto:

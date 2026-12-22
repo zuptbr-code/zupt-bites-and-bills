@@ -954,6 +954,11 @@ Antes, ler a seção 17 da fonte da verdade (versão 7.8) e o [plano do banco](p
     - [x] testes e build passando;
     - [ ] **espera o dono:** o contato do responsável pelos dados (nome e e-mail);
     - [ ] **espera o dono:** a revisão do advogado nos Termos de uso e na Política de privacidade.
+  - adiantado em 22/12/2026, na branch `etapa-58-contato` (autorização do dono de 22/12; fonte da verdade 17.17 e versão 7.15):
+    - [x] o contato do responsável pelos dados num lugar só (`DATA_CONTACT`), valendo para os Termos e a Política; continua "(a definir)" e as telas não mudam;
+    - [x] a folha para o advogado: [`revisao-do-advogado.md`](revisao-do-advogado.md);
+    - [x] testes e build passando;
+    - [ ] **espera o dono:** o nome e o e-mail do responsável pelos dados; e levar a folha ao advogado.
 
 **Como testar:** primeiro publique o app no Lovable. No app do entregador (`entregador@exemplo.com`), veja um pedido chamado em Para pegar: aparece só o bairro. Toque em "Peguei o pedido": o nome, o celular e o endereço aparecem. Depois de entregue, só a loja, o dia, o bairro e o valor. No app do cliente, crie uma conta de teste e exclua-a em Editar perfil → Excluir minha conta: a janela diz que os pedidos ficam com a loja sem o seu nome, celular e endereço.
 
