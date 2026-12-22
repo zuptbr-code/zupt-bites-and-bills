@@ -198,17 +198,17 @@
 
 ### Etapa F3 — Montar o banco de verdade (Claude do ambiente do Zupt; depende da F0.4, da F0.5 e da D1)
 
-- [ ] **Conferir o projeto:** é o novo, da organização "zupt", em São Paulo, e está vazio. Nunca mexer no "zupt-teste".
-- [ ] **O roteiro:**
-  - as 19 mudanças, na ordem;
+- [x] **Conferir o projeto:** é o novo, da organização "zupt", em São Paulo, e está vazio. Nunca mexer no "zupt-teste".
+- [x] **O roteiro:**
+  - as 19 mudanças, na ordem (foram 21, com as da F4);
   - o acerto final;
   - a conferência: 40 de 40 ok.
-- [ ] **As funções "avisos" e "pedido"**, com um par novo de chaves dos avisos. A secreta fica só nos segredos da função.
-- [ ] **As configurações do Entrar:**
+- [x] **As funções "avisos" e "pedido"**, com um par novo de chaves dos avisos. A secreta fica só nos segredos da função.
+- [x] **As configurações do Entrar:**
   - o código do celular: o gancho, 10 minutos, um por minuto e o texto;
   - o endereço do app e os links de volta (`/esqueci-senha`);
   - a confirmação do e-mail desligada, como no teste.
-- [ ] **O passo 7 do roteiro ajustado para o grátis:** 1 aviso esperado ("senha vazada") e sem cópia diária.
+- [x] **O passo 7 do roteiro ajustado para o grátis:** 1 aviso esperado ("senha vazada") e sem cópia diária.
 - [ ] **Manter acordado:** um acesso automático por dia, pelo GitHub, só com a chave pública. Só se o dono aprovar.
 - [ ] **Ligar a F1:** o endereço publicado passa a usar o banco de verdade, valendo depois que o dono publicar.
 - [ ] **O dono digita no Supabase do projeto novo** (nunca no chat):
@@ -343,3 +343,11 @@ Itens da opção (a); se o dono escolher outra, esta etapa é refeita aqui.
   - avisos de segurança do Supabase: só o da senha vazada, que só some no plano pago;
   - no navegador, com um entregador novo: a tela diz que o código vai pelo WhatsApp; o Painel da Zupt mostra "Códigos do celular" com o nome; "Mandar pelo WhatsApp" abre o WhatsApp com o celular e o código na mensagem; o código não aparece solto na tela; outra conta não vê os códigos; o código confirma o celular; depois disso, ele sai do Painel. 7 de 7;
   - testes do app e build passando.
+- 22/12/2026 — Etapa F3 montada no projeto novo `yihzxcrwzivmagmhvxpx` ("zupt", organização "zupt", São Paulo), com a palavra do dono ("pode montar a F3 no projeto novo"), pela conversa das Etapas 57 a 59 (branch `f3-banco-de-verdade`). O dono trocou a chave de acesso do ambiente por uma que abre só a organização "zupt" e vence em 90 dias:
+  - conferido antes: o projeto é o novo, da organização "zupt", e estava vazio (nenhuma tabela, função ou conta);
+  - as 21 mudanças de `supabase/migrations`, na ordem e com os mesmos nomes, sem erro; depois o acerto final (nome "banco_de_verdade"); a conferência deu **40 de 40 ok**;
+  - as funções "avisos" e "pedido" estão publicadas e respondem. As chaves dos avisos com o app fechado são um par novo: a secreta ficou só nos segredos do projeto novo, e a pública foi mandada à outra conversa do Zupt para `src/lib/bancos.ts` (que esta conversa não mexe);
+  - o Entrar foi copiado do "zupt-teste": o endereço do app e os links de volta, o celular com o gancho do código, 10 minutos, um por minuto e o texto em português, e a confirmação do e-mail desligada;
+  - avisos de segurança do Supabase: nenhum. Sem cópia diária (plano grátis);
+  - pela chave pública: sem lojas, só a configuração `banco_de_teste` = falso, e "Recarregar dados de teste" não existe para fora;
+  - falta: ligar o app ao banco novo (F1, outra conversa), o dono digitar o e-mail (SMTP do Gmail) e a chave secreta do Turnstile no projeto novo, e depois os textos dos e-mails em português.
