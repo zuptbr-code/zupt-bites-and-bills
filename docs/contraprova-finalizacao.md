@@ -211,7 +211,7 @@
 - [x] **O passo 7 do roteiro ajustado para o grátis:** 1 aviso esperado ("senha vazada") e sem cópia diária.
 - [ ] **Manter acordado:** um acesso automático por dia, pelo GitHub, só com a chave pública. Só se o dono aprovar.
 - [x] **Ligar a F1:** o endereço publicado passa a usar o banco de verdade, valendo depois que o dono publicar.
-- [ ] **O dono digita no Supabase do projeto novo** (nunca no chat):
+- [x] **O dono digita no Supabase do projeto novo** (nunca no chat):
   - **o e-mail** (Authentication → Emails → SMTP Settings):
     - servidor `smtp.gmail.com`, porta 465;
     - usuário: o Gmail da Zupt; senha: a senha de app;
@@ -353,3 +353,4 @@ Itens da opção (a); se o dono escolher outra, esta etapa é refeita aqui.
   - falta: ligar o app ao banco novo (F1, outra conversa), o dono digitar o e-mail (SMTP do Gmail) e a chave secreta do Turnstile no projeto novo, e depois os textos dos e-mails em português.
 - 22/12/2026 — F1 ligada (branch `etapa-f3-ligar`): `BANCO_DE_VERDADE` em `src/lib/bancos.ts` com o projeto `yihzxcrwzivmagmhvxpx`, a chave pública, a chave pública dos avisos mandada pela outra conversa, o dono `zupt.br@gmail.com` e o aparelho `zupt:verdade`. Vale quando o dono publicar no Lovable. Conferido no navegador (360 px, banco imitado): o endereço publicado vai só para `yihzxcrwzivmagmhvxpx.supabase.co`, sem nenhum exemplo; o computador e a prévia continuam no `zupt-teste`. 518 testes e build passando.
 - 22/12/2026 — O dono ligou o e-mail próprio no projeto novo (servidor do Gmail, porta 465, usuário e remetente `zupt.br@gmail.com`, senha de app digitada só por ele). O Claude conferiu que ficou salvo, corrigiu o nome do remetente para "Zupt" e pôs os textos dos e-mails em português (`supabase/auth/textos-dos-emails.json`), todos conferidos iguais. O envio de verdade só pode ser testado quando existir a primeira conta (o "Esqueci a senha" da F5). Falta o dono pôr a chave secreta do Turnstile.
+- 22/12/2026 — O dono trocou a chave secreta do Turnstile na Cloudflare ("Rotate secret key", a antiga tinha aparecido numa foto) e digitou a nova no projeto novo (Attack Protection, Turnstile). O Claude conferiu: a proteção está ligada com o Turnstile e a chave guardada, e um cadastro sem a caixinha "Não sou um robô" é recusado pelo banco ("captcha_failed"). O nome do remetente do e-mail continua "Zupt".
