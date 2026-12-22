@@ -193,7 +193,7 @@ function StoreOrdersPage() {
 
       <nav
         aria-label="Situação dos pedidos"
-        className="sticky top-0 z-10 grid grid-cols-4 border-b border-border bg-card px-3 lg:hidden"
+        className="sticky top-[env(safe-area-inset-top)] z-10 grid grid-cols-4 border-b border-border bg-card px-3 lg:hidden"
       >
         {panelTabs.map((item) => {
           const count = inTab(item.id).length;

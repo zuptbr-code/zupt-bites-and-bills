@@ -15,16 +15,21 @@ export function AuthScreen({
   subtitle,
   children,
   footer,
+  compact = false,
 }: {
   title: string;
   subtitle: string;
   children: ReactNode;
+  /** Criar conta: a lower top, so the whole form fits the phone without scrolling. */
+  compact?: boolean;
   /** Entrar (dono) has no footer (Etapa 16). */
   footer?: ReactNode;
 }) {
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col bg-brand">
-      <header className="relative overflow-hidden px-6 pt-7 pb-[86px] text-brand-foreground">
+      <header
+        className={`relative overflow-hidden px-6 text-brand-foreground ${compact ? "pt-5 pb-11" : "pt-7 pb-[86px]"}`}
+      >
         <div
           aria-hidden
           className="absolute -top-10 right-[-60px] h-[80px] w-[270px] rounded-[40px] bg-brand-soft"
@@ -34,15 +39,23 @@ export function AuthScreen({
           className="absolute right-[-150px] bottom-[-170px] h-[320px] w-[320px] rotate-45 rounded-[48px] bg-brand-soft"
         />
         <div className="relative">
-          <ZuptLogo className="-ml-1 h-[62px] w-auto" />
-          <h1 className="mt-7 text-[28px] leading-tight font-bold">{title}</h1>
-          <p className="mt-1.5 text-base text-brand-foreground/85">{subtitle}</p>
+          <ZuptLogo className={`-ml-1 w-auto ${compact ? "h-[38px]" : "h-[62px]"}`} />
+          <h1
+            className={`leading-tight font-bold ${compact ? "mt-3 text-[24px]" : "mt-7 text-[28px]"}`}
+          >
+            {title}
+          </h1>
+          {!compact && <p className="mt-1.5 text-base text-brand-foreground/85">{subtitle}</p>}
         </div>
       </header>
-      <main className="relative -mt-7 flex flex-1 flex-col rounded-t-[28px] bg-card px-6 pt-7 pb-8">
+      <main
+        className={`relative -mt-7 flex flex-1 flex-col rounded-t-[28px] bg-card px-6 ${compact ? "pt-5 pb-4" : "pt-7 pb-8"}`}
+      >
         {children}
         {footer ? (
-          <div className="mt-auto space-y-2 pt-10 text-center text-base text-muted-foreground">
+          <div
+            className={`mt-auto space-y-2 text-center text-base text-muted-foreground ${compact ? "pt-3" : "pt-10"}`}
+          >
             {footer}
           </div>
         ) : null}

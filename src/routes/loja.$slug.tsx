@@ -412,7 +412,7 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
           <>
             <nav
               aria-label="Categorias do cardápio"
-              className="sticky top-0 z-10 -mx-5 flex gap-6 overflow-x-auto border-b border-border bg-card px-5"
+              className="sticky top-[env(safe-area-inset-top)] z-10 -mx-5 flex gap-6 overflow-x-auto border-b border-border bg-card px-5"
             >
               {tabs.map((tab, index) => (
                 <button

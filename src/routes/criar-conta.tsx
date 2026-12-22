@@ -65,6 +65,7 @@ function SignUpPage() {
 
   return (
     <AuthScreen
+      compact
       title="Crie a sua conta"
       subtitle="Leva menos de um minuto."
       footer={
@@ -106,9 +107,10 @@ function SignUpPage() {
             void navigate({ to: "/" });
           });
         }}
-        className="space-y-5"
+        className="space-y-2.5"
       >
         <TextField
+          compact
           label="Nome"
           icon={User}
           type="text"
@@ -119,6 +121,7 @@ function SignUpPage() {
           error={errors.name}
         />
         <TextField
+          compact
           label="Celular"
           icon={Phone}
           type="tel"
@@ -130,6 +133,7 @@ function SignUpPage() {
           error={errors.phone}
         />
         <TextField
+          compact
           label="E-mail"
           icon={Mail}
           type="email"
@@ -145,6 +149,7 @@ function SignUpPage() {
           onPassword={setPassword}
           onConfirm={setConfirm}
           tried={tried}
+          compact
         />
         <div>
           <div className="flex items-start gap-3">
@@ -157,7 +162,7 @@ function SignUpPage() {
               onChange={(event) => setAccepted(event.target.checked)}
               className="mt-0.5 size-6 shrink-0 accent-brand"
             />
-            <label htmlFor="aceite" className="text-base leading-snug">
+            <label htmlFor="aceite" className="text-[15px] leading-snug">
               Li e aceito os <LegalLinks from="criar-conta" className={authLink} />
             </label>
           </div>

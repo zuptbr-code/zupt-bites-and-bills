@@ -54,6 +54,7 @@ export function NewPasswordFields({
   tried,
   failed,
   placeholder = "Crie uma senha",
+  compact = false,
 }: {
   password: string;
   confirm: string;
@@ -63,6 +64,8 @@ export function NewPasswordFields({
   /** A problem from the banco, shown under the password. */
   failed?: string | null | undefined;
   placeholder?: string;
+  /** Criar conta: the labels are read aloud but not shown. */
+  compact?: boolean;
 }) {
   const [visible, setVisible] = useState(false);
   const passwordError = tried ? (checkNewPassword(password) ?? failed ?? undefined) : undefined;
@@ -86,6 +89,7 @@ export function NewPasswordFields({
       <div>
         <TextField
           label="Senha"
+          compact={compact}
           icon={Lock}
           type={visible ? "text" : "password"}
           autoComplete="new-password"
@@ -99,6 +103,7 @@ export function NewPasswordFields({
       </div>
       <TextField
         label="Confirme a senha"
+        compact={compact}
         icon={Lock}
         type={visible ? "text" : "password"}
         autoComplete="new-password"

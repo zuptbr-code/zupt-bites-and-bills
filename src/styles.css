@@ -153,5 +153,32 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    /* The strip behind the camera and the clock of the phone (installed app): the screens start
+       below it, and it is painted with the Zupt green (pedido do dono, 22/12/2026). */
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: env(safe-area-inset-top, 0px);
+    background-color: var(--color-brand);
+    z-index: 100;
+    pointer-events: none;
+  }
+}
+
+/* The screens are as tall as the phone minus the strip behind the camera, so nothing scrolls
+   because of it (pedido do dono, 22/12/2026). Without that strip, nothing changes. */
+@layer utilities {
+  @media (width < 64rem) {
+    .min-h-screen {
+      min-height: calc(100vh - env(safe-area-inset-top, 0px));
+    }
+
+    .h-dvh {
+      height: calc(100dvh - env(safe-area-inset-top, 0px));
+    }
   }
 }

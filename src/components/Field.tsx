@@ -14,8 +14,11 @@ export function TextField({
   trailing,
   error,
   hint,
+  compact = false,
   ...input
 }: ComponentProps<"input"> & {
+  /** Short screens (criar conta): the label is read aloud but not shown, and the box is lower. */
+  compact?: boolean;
   label: string;
   icon?: LucideIcon;
   trailing?: ReactNode;
@@ -34,10 +37,12 @@ export function TextField({
       : input.onChange;
   return (
     <div>
-      <label htmlFor={id} className="block text-[15px] font-bold">
+      <label htmlFor={id} className={compact ? "sr-only" : "block text-[15px] font-bold"}>
         {label}
       </label>
-      <div className={`mt-2 flex h-[58px] items-center gap-3 px-5 ${boxClass}`}>
+      <div
+        className={`flex items-center gap-3 px-5 ${compact ? "h-[48px]" : "mt-2 h-[58px]"} ${boxClass}`}
+      >
         {Icon && <Icon className="size-5 shrink-0 text-muted-foreground" strokeWidth={2} />}
         <input
           id={id}

@@ -61,6 +61,7 @@ function StoreSignUpPage() {
 
   return (
     <AuthScreen
+      compact
       title="Crie a sua conta de loja"
       subtitle="Depois, cadastre a sua loja."
       footer={
@@ -102,9 +103,10 @@ function StoreSignUpPage() {
             void navigate({ to: "/painel" });
           });
         }}
-        className="space-y-5"
+        className="space-y-2.5"
       >
         <TextField
+          compact
           label="Nome"
           icon={User}
           type="text"
@@ -115,6 +117,7 @@ function StoreSignUpPage() {
           error={errors.name}
         />
         <TextField
+          compact
           label="Celular"
           icon={Phone}
           type="tel"
@@ -126,6 +129,7 @@ function StoreSignUpPage() {
           error={errors.phone}
         />
         <TextField
+          compact
           label="E-mail"
           icon={Mail}
           type="email"
@@ -141,6 +145,7 @@ function StoreSignUpPage() {
           onPassword={setPassword}
           onConfirm={setConfirm}
           tried={tried}
+          compact
         />
         <div>
           <div className="flex items-start gap-3">
@@ -153,7 +158,7 @@ function StoreSignUpPage() {
               onChange={(event) => setAccepted(event.target.checked)}
               className="mt-0.5 size-6 shrink-0 accent-brand"
             />
-            <label htmlFor="aceite" className="text-base leading-snug">
+            <label htmlFor="aceite" className="text-[15px] leading-snug">
               Li e aceito os <LegalLinks from="criar-conta-loja" className={authLink} />
             </label>
           </div>

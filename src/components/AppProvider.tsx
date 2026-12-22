@@ -2721,7 +2721,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       {started && offline && (
         <div
           role="alert"
-          className="fixed inset-x-0 top-0 z-50 mx-auto flex w-full max-w-[480px] items-center gap-3 bg-foreground px-5 py-3 text-background lg:max-w-[720px] lg:rounded-b-2xl"
+          className="fixed inset-x-0 top-[env(safe-area-inset-top)] z-50 mx-auto flex w-full max-w-[480px] items-center gap-3 bg-foreground px-5 py-3 text-background lg:max-w-[720px] lg:rounded-b-2xl"
         >
           <WifiOff className="size-5 shrink-0" strokeWidth={2} />
           <span className="flex-1 text-[15px] font-semibold">Sem internet</span>

@@ -66,6 +66,7 @@ function CourierSignUpPage() {
 
   return (
     <AuthScreen
+      compact
       title="Crie a sua conta de entregador"
       subtitle="Pegue as entregas das lojas onde você trabalha."
       footer={
@@ -107,9 +108,10 @@ function CourierSignUpPage() {
             void navigate({ to: "/entregador" });
           });
         }}
-        className="space-y-5"
+        className="space-y-2.5"
       >
         <TextField
+          compact
           label="Nome"
           icon={User}
           type="text"
@@ -120,6 +122,7 @@ function CourierSignUpPage() {
           error={errors.name}
         />
         <TextField
+          compact
           label="Celular"
           icon={Phone}
           type="tel"
@@ -132,6 +135,7 @@ function CourierSignUpPage() {
           hint={COURIER_PHONE_HINT}
         />
         <TextField
+          compact
           label="E-mail"
           icon={Mail}
           type="email"
@@ -147,6 +151,7 @@ function CourierSignUpPage() {
           onPassword={setPassword}
           onConfirm={setConfirm}
           tried={tried}
+          compact
         />
         <div>
           <div className="flex items-start gap-3">
@@ -159,7 +164,7 @@ function CourierSignUpPage() {
               onChange={(event) => setAccepted(event.target.checked)}
               className="mt-0.5 size-6 shrink-0 accent-brand"
             />
-            <label htmlFor="aceite" className="text-base leading-snug">
+            <label htmlFor="aceite" className="text-[15px] leading-snug">
               Li e aceito os <LegalLinks from="criar-conta-entregador" className={authLink} />
             </label>
           </div>

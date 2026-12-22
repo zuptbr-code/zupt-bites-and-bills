@@ -216,7 +216,7 @@ export function AdminLayout({
       </aside>
       <div className="lg:pl-64">
         <div className="mx-auto w-full max-w-[480px] pb-12 lg:max-w-[1280px] lg:px-8 lg:pt-8">
-          <header className="sticky top-0 z-10 flex items-center gap-3 bg-card px-5 pt-[18px] pb-3 lg:static lg:bg-transparent lg:px-0 lg:pt-0 lg:pb-6">
+          <header className="sticky top-[env(safe-area-inset-top)] z-10 flex items-center gap-3 bg-card px-5 pt-[18px] pb-3 lg:static lg:bg-transparent lg:px-0 lg:pt-0 lg:pb-6">
             {back}
             <h1 className="min-w-0 flex-1 truncate text-2xl font-bold lg:text-[28px]">{title}</h1>
             <div className="lg:hidden">

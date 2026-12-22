@@ -90,7 +90,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       // twitter:image here: every page without its own would inherit the root's preview image.
       meta: [
         { charSet: "utf-8" },
-        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        // "viewport-fit=cover": the app fills the whole phone, also behind the camera and the clock
+        // (pedido do dono, 22/12/2026); styles.css paints that strip with the Zupt green.
+        { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
         { title: "Zupt" },
         {
           name: "description",
@@ -109,7 +111,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { name: "mobile-web-app-capable", content: "yes" },
         { name: "apple-mobile-web-app-capable", content: "yes" },
         { name: "apple-mobile-web-app-title", content: courier ? "Zupt Entregador" : "Zupt" },
-        { name: "apple-mobile-web-app-status-bar-style", content: "black" },
+        { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       ],
       links: [
         {

@@ -90,7 +90,7 @@ function DeliveriesPage() {
 
       <nav
         aria-label="Entregas"
-        className="sticky top-0 z-10 mt-3 grid grid-cols-2 border-b border-border bg-card px-3"
+        className="sticky top-[env(safe-area-inset-top)] z-10 mt-3 grid grid-cols-2 border-b border-border bg-card px-3"
       >
         {tabs.map((item) => {
           const active = item.id === tab;
