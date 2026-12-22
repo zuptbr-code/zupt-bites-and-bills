@@ -198,6 +198,7 @@ import {
 } from "@/lib/chat";
 import { deviceStore, loadSaved, saveSaved, tabStore } from "@/lib/storage";
 import { currentBanco, stateKeyOf } from "@/lib/bancos";
+import { emptyCatalog, examplesOn, noCouriers, noOwnerSettings, noProfile } from "@/lib/exemplos";
 import {
   NO_CONNECTION,
   SAVE_FAILED,
@@ -548,6 +549,8 @@ type Saved = {
 };
 
 function initialState(): Saved {
+  // Etapa F2: the examples only in the banco de teste; the banco de verdade starts empty.
+  if (!examplesOn()) return realStart();
   // The example orders are made from today (seção 14.8), also when "Recomeçar" is tapped.
   const today = clockNow();
   const notices = sampleNoticesFor(today);
@@ -581,6 +584,37 @@ function initialState(): Saved {
       ...sampleCourierState,
       payments: samplePaymentsFor(orders, sampleCatalog, today),
     },
+    billing: defaultGeneral,
+    customerWhatsapp: false,
+  };
+}
+
+/** Etapa F2: the banco de verdade starts with nothing but what the banco sends. */
+function realStart(): Saved {
+  return {
+    cart: emptyCart,
+    notes: {},
+    orders: [],
+    notices: [],
+    unread: [],
+    addresses: [],
+    addressId: null,
+    payment: { method: "pix", cashCents: null },
+    recentSearches: [],
+    profile: noProfile,
+    signedIn: false,
+    favorites: [],
+    split: noSplit,
+    catalog: emptyCatalog,
+    chats: {},
+    chatSeen: {},
+    storeProfile: noProfile,
+    storeSignedIn: false,
+    ownerSignedIn: false,
+    commissions: {},
+    ownerSettings: noOwnerSettings,
+    entries: [],
+    courierApp: noCouriers,
     billing: defaultGeneral,
     customerWhatsapp: false,
   };
@@ -791,6 +825,7 @@ function readState(text: string | null): Saved {
     let catalog = readCatalog(raw.catalog) ?? start.catalog;
     // Etapa 26: who used the app before gets the example conta de entregador (seção 15.8).
     let courierApp = readCouriers(raw.courierApp, catalog);
+    if (!courierApp && !examplesOn()) courierApp = noCouriers;
     if (!courierApp) {
       courierApp = sampleCourierState;
       catalog = catalogWithSampleCourier(catalog, sampleCourier, sampleCourierStores);
@@ -956,7 +991,9 @@ function readState(text: string | null): Saved {
         typeof raw.storeSignedIn === "boolean" ? raw.storeSignedIn : start.storeSignedIn,
       favorites: strings(raw.favorites, start.favorites).filter((slug) => getStore(slug)),
       // Etapa 20: who used the app before gets the example closings of the orders it has.
-      commissions: readCommissions(raw.commissions) ?? sampleCommissionsFor(orders, clockNow()),
+      commissions:
+        readCommissions(raw.commissions) ??
+        (examplesOn() ? sampleCommissionsFor(orders, clockNow()) : start.commissions),
       ownerSettings: readOwnerSettings(raw.ownerSettings) ?? start.ownerSettings,
       // Etapa 21: who used the app before gets the example expenses.
       entries: readEntries(raw.entries) ?? start.entries,

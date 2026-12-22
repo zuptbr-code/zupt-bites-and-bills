@@ -187,14 +187,14 @@
 
 ### Etapa F2 — Sem exemplos no banco de verdade (Claude, código)
 
-- [ ] **Só no banco de verdade:** no banco de teste nada muda, e os exemplos e os testes continuam.
-- [ ] **Quem não entrou** não vê os endereços nem as "Buscas recentes" de exemplo.
-- [ ] **Sem nenhuma loja no banco**, não aparecem as lojas de exemplo.
-- [ ] **A cobrança das lojas** não mostra o Pix de exemplo; ela espera as Configurações do dono.
+- [x] **Só no banco de verdade:** no banco de teste nada muda, e os exemplos e os testes continuam.
+- [x] **Quem não entrou** não vê os endereços nem as "Buscas recentes" de exemplo.
+- [x] **Sem nenhuma loja no banco**, não aparecem as lojas de exemplo.
+- [x] **A cobrança das lojas** não mostra o Pix de exemplo; ela espera as Configurações do dono.
 - [ ] **As telas em branco** com conta nova, nas quatro áreas, ganham uma frase curta.
   - Começa por "Avisos".
   - Os textos novos são mostrados ao dono antes.
-- [ ] **Testes:** os testes de hoje continuam passando; testes novos; build; conferência no navegador.
+- [x] **Testes:** os testes de hoje continuam passando; testes novos; build; conferência no navegador.
 
 ### Etapa F3 — Montar o banco de verdade (Claude do ambiente do Zupt; depende da F0.4, da F0.5 e da D1)
 
@@ -316,3 +316,8 @@ Itens da opção (a); se o dono escolher outra, esta etapa é refeita aqui.
   - 506 testes (8 novos em `src/test/bancos.test.ts`) e build passando; verificação do código com os mesmos 7 avisos de antes;
   - no navegador (360 px): no computador e no endereço publicado, o app chama só o "zupt-teste" e guarda só `zupt:estado`, como antes;
   - achado para depois: o link de uma loja compartilhado (no WhatsApp, por exemplo) mostra "Loja | Zupt", porque o título da página vem dos exemplos e não do banco; não impede o piloto.
+- 22/12/2026 — Etapa F2 feita em parte, na branch `etapa-f2-sem-exemplos` (fonte da verdade 17.19, versão 7.18):
+  - no banco de verdade, o app começa vazio (`src/lib/exemplos.ts`): nenhum endereço, busca, loja, item, pedido, aviso, entregador, conta, Pix ou quem recebe de exemplo; no banco de teste, tudo igual;
+  - conferido no navegador (360 px), com um banco de verdade de mentira ligado só no teste daqui: Início com "Adicionar endereço" e "Ainda não há lojas de comida perto de você."; Buscar sem "Buscas recentes"; Onde entregar? com "Você ainda não tem endereço."; a loja de exemplo dá "Loja não encontrada"; o app guarda só `zupt:verdade:estado`. No computador (banco de teste), tudo como antes;
+  - 509 testes (3 novos em `src/test/exemplos.test.ts`) e build passando;
+  - **espera o dono:** a frase de "Avisos" sem nenhum aviso (proposta: "Nenhum aviso por enquanto. Os avisos dos seus pedidos aparecem aqui."). As telas com conta nova nas outras áreas são conferidas no banco de verdade (F3 e F7).
