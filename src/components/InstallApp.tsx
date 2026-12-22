@@ -1,6 +1,7 @@
 import { useRouterState } from "@tanstack/react-router";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 
+import { InstallBanner } from "@/components/InstallBanner";
 import { InstallContext, type InstallPrompt } from "@/hooks/use-install-app";
 
 // O Zupt instalável (fonte da verdade, seção 8, Etapa 8).
@@ -48,6 +49,9 @@ export function InstallProvider({ children }: { children: ReactNode }) {
   }, [prompt]);
 
   return (
-    <InstallContext.Provider value={{ installed, install }}>{children}</InstallContext.Provider>
+    <InstallContext.Provider value={{ installed, install }}>
+      {children}
+      <InstallBanner installed={installed} install={install} />
+    </InstallContext.Provider>
   );
 }
