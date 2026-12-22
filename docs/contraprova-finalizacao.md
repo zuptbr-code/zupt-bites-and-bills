@@ -159,13 +159,13 @@
   - ligue a "Verificação em duas etapas";
   - crie uma "Senha de app" com o nome "Supabase Zupt";
   - guarde a senha. Não mande no chat.
-- [ ] **4. Supabase → organização "zupt" → "New project":**
+- [x] **4. Supabase → organização "zupt" → "New project":** feito em 22/12/2026: projeto "zupt", código `yihzxcrwzivmagmhvxpx`, São Paulo, plano grátis.
   - nome "zupt" e região São Paulo;
   - guarde a senha do banco;
   - mande ao Claude o endereço do projeto (`https://….supabase.co`), que não é segredo;
   - se o Supabase recusar por limite de projetos grátis, avise o Claude.
 - [ ] **5. Dar ao Claude do ambiente do Zupt o acesso a esse projeto**, como na Etapa 48. O Claude manda o passo a passo na hora.
-- [ ] **6. Responder as decisões D1 a D8.**
+- [x] **6. Responder as decisões D1 a D8.** Feito em 22/12/2026 (D6 e D7 pelo recomendado, com a escolha deixada pelo dono).
 - [ ] **7. Com a hamburgueria, juntar os dados da Etapa F6.**
 
 ### Etapa F1 — Os dois bancos pelo endereço (Claude, código; depende da D8)
@@ -334,3 +334,4 @@ Itens da opção (a); se o dono escolher outra, esta etapa é refeita aqui.
 - 22/12/2026 — O dono aprovou o nome do contato dos dados: "ok para Equipe Zupt". Falta só o endereço exato do Gmail da Zupt; com ele, `DATA_CONTACT` vira "Equipe Zupt — <e-mail>" e a versão dos textos sobe.
 - 22/12/2026 — O dono deixou as escolhas com o Claude: "Sempre faça aí o que você achar recomendado, tá?" Valem só para o recomendado dentro do plano, sem gastar nada, sem mudar o que já funciona (cores, logo, regras aprovadas) e sem tocar no Vanzeiro. Decididas assim: D6 (advogado antes de abrir para outras lojas) e D7 (1 mês grátis para a hamburgueria do piloto). O que só o dono tem continua com ele: o endereço do Gmail da Zupt, criar o projeto no Supabase, as senhas e chaves, e responder "pode aplicar" na outra conversa do Zupt.
 - 22/12/2026 — O dono mandou o Gmail da Zupt: zupt.br@gmail.com (branch `contato-dos-dados`). D5 feita: os Termos e a Política mostram "Equipe Zupt — zupt.br@gmail.com" e a versão dos textos sobe para `2026-12-22.3`. D4: é o e-mail do dono no banco de verdade (`ownerEmail` em `src/lib/bancos.ts`, na Etapa F3); o banco de teste continua com `dono@exemplo.com`. É também o e-mail que manda os e-mails do app (D3).
+- 22/12/2026 — O dono criou o projeto do banco de verdade: "zupt", organização "zupt", South America (São Paulo), plano Free, código `yihzxcrwzivmagmhvxpx` (endereço `https://yihzxcrwzivmagmhvxpx.supabase.co`, chave pública `sb_publishable_ojA5Mgpna4LjWh7QEJiHKA_dVxFXCC5`). Na criação: Data API ligada, "Grant API access to new tables automatically" ligado (como no banco de teste e na conferência local) e "Enable RLS automatically" desligado (o roteiro liga as travas e confere). A senha do banco ficou só com o dono. `BANCO_DE_VERDADE` continua vazio em `src/lib/bancos.ts` até o banco estar montado e conferido (F3), para o endereço publicado não apontar para um banco vazio. Pedido da F3 mandado para a outra conversa do Zupt; ela espera a palavra do dono.
