@@ -10,7 +10,7 @@ import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { useMyOrder } from "@/components/useOrder";
 import { pageHead } from "@/lib/head";
 import { isActive } from "@/lib/orders";
-import { uploadPhoto } from "@/lib/catalog-db";
+import { uploadProblemPhoto } from "@/lib/catalog-db";
 import { NO_ROOM, PHOTO_NOT_SENT, reducePhoto } from "@/lib/upload";
 
 export const Route = createFileRoute("/pedido/$numero_/problema")({
@@ -27,6 +27,8 @@ function ProblemPage() {
   const [reason, setReason] = useState<string | null>(null);
   const [text, setText] = useState("");
   const [photo, setPhoto] = useState<string | null>(null);
+  // Etapa 55: the photo is closed in the banco; here it shows from the phone itself.
+  const [preview, setPreview] = useState<string | null>(null);
   const [photoError, setPhotoError] = useState("");
   const [sent, setSent] = useState(false);
   const { ready, reportProblem } = useApp();
@@ -126,7 +128,7 @@ function ProblemPage() {
         {photo ? (
           <div className="relative mt-2.5 w-fit">
             <img
-              src={photo}
+              src={preview ?? ""}
               alt="Foto escolhida para o relato"
               className="size-28 rounded-3xl object-cover"
             />
@@ -159,10 +161,11 @@ function ProblemPage() {
                 const result = await reducePhoto(file, "relato");
                 if (!result.ok) return setPhotoError(result.error);
                 // Etapa 51: the photo goes to the Supabase, with the order.
-                const address = await uploadPhoto(result.url, "problemas", "cliente");
+                const address = await uploadProblemPhoto(result.url, numero);
                 if (!address) return setPhotoError(PHOTO_NOT_SENT);
                 setPhotoError("");
                 setPhoto(address);
+                setPreview(result.url);
               }}
             />
           </label>

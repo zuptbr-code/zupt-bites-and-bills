@@ -1,3 +1,4 @@
+import { ProblemPhoto } from "@/components/ProblemPhoto";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ClipboardList, Phone } from "lucide-react";
 import { useState } from "react";
@@ -408,13 +409,7 @@ function ProblemCard({ order, onAnswer }: { order: Order; onAnswer: () => void }
       <p className="text-[15px] text-muted-foreground">{problemDate(order)}</p>
       <p className="mt-1 text-base font-semibold">{problem.reason}</p>
       {problem.text && <p className="mt-1 text-base break-words">{problem.text}</p>}
-      {problem.photo && (
-        <img
-          src={problem.photo}
-          alt="Foto enviada pelo cliente"
-          className="mt-3 max-h-56 w-full rounded-[16px] object-cover"
-        />
-      )}
+      {problem.photo && <ProblemPhoto photo={problem.photo} area="dono" />}
       {answered ? (
         <div className="mt-3 rounded-3xl bg-card p-[18px]">
           <h3 className="text-[17px] font-bold text-brand">Resposta da Zupt</h3>

@@ -1,3 +1,4 @@
+import { ProblemPhoto } from "@/components/ProblemPhoto";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { MessageCircle, Phone, Printer, Star } from "lucide-react";
 import { useState } from "react";
@@ -345,13 +346,7 @@ function StoreOrderPage() {
                 {order.problem.text && (
                   <p className="mt-1 text-base break-words">{order.problem.text}</p>
                 )}
-                {order.problem.photo && (
-                  <img
-                    src={order.problem.photo}
-                    alt="Foto enviada pelo cliente"
-                    className="mt-3 max-h-56 w-full rounded-[16px] object-cover"
-                  />
-                )}
+                {order.problem.photo && <ProblemPhoto photo={order.problem.photo} area="loja" />}
                 <ZuptAnswer problem={order.problem} title="Respondido pela Zupt" inside />
               </section>
             )}

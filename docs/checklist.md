@@ -898,7 +898,17 @@ Antes, ler a seção 17 da fonte da verdade (versão 7.8) e o [plano do banco](p
 
 **Como testar:** instale o app na tela de início do celular (no iPhone, é obrigatório). Entre no Painel da loja (loja@exemplo.com), toque em qualquer lugar e aceite "Permitir notificações". Feche o app e apague a tela. Em outro aparelho, faça um pedido na Cantina da Nona como cliente (marina@exemplo.com): o celular da loja recebe "Pedido novo". Para o entregador, faça o mesmo no app do entregador (entregador@exemplo.com), fique Disponível e feche o app; quando a loja chamar entregador, chega "Pedido pronto". Para ver "Sem internet", ponha o celular em modo avião com o app aberto.
 
-- [ ] Etapa 55 — S1: cada um vê só o seu
+- [x] Etapa 55 — S1: cada um vê só o seu
+  - feita em 22/12/2026, na branch `etapa-55` (fonte da verdade 17.14):
+    - [x] travas por conta: o cliente vê só o dele; a loja, só os pedidos dela; o entregador, só as entregas dele; o dono, o que precisa;
+    - [x] a loja não muda a Situação, a nota, a cobrança nem o "Recebida"; loja esperando aprovação só para ela e o dono;
+    - [x] a avaliação do entregador para a loja só para a Zupt; a conversa do lado certo;
+    - [x] fotos dos problemas fechadas;
+    - [x] teste das travas (`supabase/tests/travas.sql`, 50 testes) e testes no navegador com uma loja nova tentando abrir o pedido de outra;
+    - [x] testes e build passando.
+
+**Como testar:** primeiro publique o app no Lovable. No Painel da loja, crie uma conta de loja nova e cadastre uma loja. Com essa conta, abra no navegador o endereço de um pedido da Cantina da Nona (por exemplo, `/painel/cantina-da-nona/pedido/1041`): aparece "Loja não encontrada". No app do cliente, a loja nova só aparece depois que você aprovar no Painel da Zupt.
+
 - [ ] Etapa 56 — S2: o servidor confere
 - [ ] Etapa 57 — S3: contas e trote
 - [ ] Etapa 58 — S4: lei de dados (LGPD)

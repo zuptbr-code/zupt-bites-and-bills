@@ -117,15 +117,23 @@ export async function loadLiveDb(areas: SupabaseArea[]): Promise<LiveData | null
   const codes = new Map<number, string>();
   const messages = new Map<string, MessageRow>();
   const seen: ChatSeen = {};
+  const hidden: HiddenRatingRow[] = [];
   for (const area of areas) {
     const db = supabaseFor(area);
-    const [orders, orderCodes, chat, reads] = await Promise.all([
+    const [orders, orderCodes, chat, reads, ratings] = await Promise.all([
       db.from("orders").select("number, customer_id, status, data"),
       db.from("order_codes").select("number, code"),
       db.from("order_messages").select("id, number, side, text, time, sent_at"),
       db.from("chat_reads").select("number, side, seen"),
+      // Etapa 55: the rating the courier gave the store, only for the Zupt and the courier.
+      area === "dono" || area === "entregador"
+        ? db.from("order_hidden_ratings").select("number, kind, rating")
+        : null,
     ]);
-    if (orders.error || orderCodes.error || chat.error || reads.error) return null;
+    if (orders.error || orderCodes.error || chat.error || reads.error || ratings?.error) {
+      return null;
+    }
+    hidden.push(...((ratings?.data ?? []) as HiddenRatingRow[]));
     for (const row of reads.data as ReadRow[]) {
       seen[String(row.number)] = { ...seen[String(row.number)], [row.side]: row.seen };
     }
@@ -146,8 +154,23 @@ export async function loadLiveDb(areas: SupabaseArea[]): Promise<LiveData | null
   }
   const orders = [...rows.values()]
     .sort((a, b) => b.number - a.number)
-    .map((row) => orderOfRow(row, codes.get(row.number) ?? null, me));
+    .map((row) => orderOfRow(withHiddenRatings(row, hidden), codes.get(row.number) ?? null, me));
   return { orders, chats: chatsOfRows([...messages.values()]), seen, notices };
+}
+
+export type HiddenRatingRow = { number: number; kind: string; rating: unknown };
+
+/**
+ * Etapa 55: the ratings kept apart from the order (the courier's to the store, seção 15.8: only
+ * the Zupt sees) go back into it, for whoever can read them.
+ */
+export function withHiddenRatings(row: OrderRow, hidden: HiddenRatingRow[]): OrderRow {
+  const mine = hidden.filter((one) => one.number === row.number);
+  if (mine.length === 0) return row;
+  const data = row.data as Record<string, unknown>;
+  const ratings = { ...((data["ratings"] as Record<string, unknown> | undefined) ?? {}) };
+  for (const one of mine) ratings[one.kind] = one.rating;
+  return { ...row, data: { ...data, ratings } as OrderRow["data"] };
 }
 
 /** Places the order: the banco gives back the number, the time and the delivery code. */
@@ -255,6 +278,8 @@ const LIVE_TABLES = [
   "owner_settings",
   "commission_records",
   "ledger_entries",
+  // Etapa 55: the ratings only the Zupt and the courier see.
+  "order_hidden_ratings",
 ];
 
 export function watchLiveDb(areas: SupabaseArea[], onChange: () => void) {

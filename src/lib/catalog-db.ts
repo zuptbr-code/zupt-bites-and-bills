@@ -70,7 +70,7 @@ export type ItemRow = {
 };
 
 const STORE_COLUMNS =
-  "slug, owner_email, position, name, kind, category, rating, reviews, minutes, delivery_cents, min_order_cents, courier_cents, photo, cover, alt, sections, open, open_until, about, address, phone, hours, status, status_reason, payments, new_order_sound, district_fees, billing, whatsapp";
+  "slug, owner_email, position, name, kind, category, rating, reviews, minutes, delivery_cents, min_order_cents, courier_cents, photo, cover, alt, sections, open, open_until, about, address, phone, hours, status, status_reason, payments, new_order_sound, district_fees, whatsapp";
 const ITEM_COLUMNS =
   "id, store_slug, position, section, name, description, price_cents, photo, alt, available, removed, options, weight_step";
 
@@ -225,15 +225,45 @@ export function noChanges(rows: CatalogRows) {
 
 // --- The banco ---------------------------------------------------------------------------
 
-/** Reads every store and item (anyone can read them); null when the banco does not answer. */
-export async function loadCatalogDb(): Promise<CatalogRows | null> {
-  const db = supabaseFor("cliente");
-  const [stores, items] = await Promise.all([
-    db.from("stores").select(STORE_COLUMNS),
-    db.from("menu_items").select(ITEM_COLUMNS),
-  ]);
-  if (stores.error || items.error) return null;
-  return { stores: stores.data as StoreRow[], items: items.data as ItemRow[] };
+type BillingRow = { store_slug: string; billing: StoreBilling };
+
+/**
+ * Reads the stores and items; null when the banco does not answer. Etapa 55: anyone reads the
+ * approved stores; a store not approved yet only its conta de loja and the owner read, and the
+ * charge of each store (`store_billing`) too. So it reads with each of those areas inside.
+ */
+export async function loadCatalogDb(areas: SupabaseArea[] = []): Promise<CatalogRows | null> {
+  const readers: SupabaseArea[] = [
+    "cliente",
+    ...areas.filter((area) => area === "loja" || area === "dono"),
+  ];
+  const stores = new Map<string, StoreRow>();
+  const items = new Map<string, ItemRow>();
+  const billing = new Map<string, StoreBilling>();
+  const answers = await Promise.all(
+    readers.map((area) => {
+      const db = supabaseFor(area);
+      return Promise.all([
+        db.from("stores").select(STORE_COLUMNS),
+        db.from("menu_items").select(ITEM_COLUMNS),
+        area === "cliente" ? null : db.from("store_billing").select("store_slug, billing"),
+      ]);
+    }),
+  );
+  for (const [storeRows, itemRows, billingRows] of answers) {
+    if (storeRows.error || itemRows.error || billingRows?.error) return null;
+    for (const row of storeRows.data as Omit<StoreRow, "billing">[]) {
+      stores.set(row.slug, { ...row, billing: null });
+    }
+    for (const row of itemRows.data as ItemRow[]) items.set(row.id, row);
+    for (const row of (billingRows?.data ?? []) as BillingRow[]) {
+      billing.set(row.store_slug, row.billing);
+    }
+  }
+  return {
+    stores: [...stores.values()].map((row) => ({ ...row, billing: billing.get(row.slug) ?? null })),
+    items: [...items.values()],
+  };
 }
 
 /**
@@ -243,8 +273,28 @@ export async function loadCatalogDb(): Promise<CatalogRows | null> {
 export async function saveCatalogDb(rows: CatalogRows, area: SupabaseArea): Promise<boolean> {
   const db = supabaseFor(area);
   if (rows.stores.length > 0) {
-    const { error } = await db.from("stores").upsert(rows.stores, { onConflict: "slug" });
+    // Etapa 55: the charge of each store is kept apart, and only the owner changes it.
+    const stores = rows.stores.map(({ billing: _billing, ...row }) => row);
+    const { error } = await db.from("stores").upsert(stores, { onConflict: "slug" });
     if (error) return false;
+    if (area === "dono") {
+      const withBilling = rows.stores.filter((row) => row.billing !== null);
+      const without = rows.stores.filter((row) => row.billing === null).map((row) => row.slug);
+      if (withBilling.length > 0) {
+        const { error: billingError } = await db.from("store_billing").upsert(
+          withBilling.map((row) => ({ store_slug: row.slug, billing: row.billing })),
+          { onConflict: "store_slug" },
+        );
+        if (billingError) return false;
+      }
+      if (without.length > 0) {
+        const { error: clearError } = await db
+          .from("store_billing")
+          .delete()
+          .in("store_slug", without);
+        if (clearError) return false;
+      }
+    }
   }
   if (rows.items.length > 0) {
     const { error } = await db.from("menu_items").upsert(rows.items, { onConflict: "id" });
@@ -282,12 +332,11 @@ export function photoBytes(dataUrl: string): { type: string; bytes: Uint8Array }
 
 /**
  * Sends a photo to the Supabase and returns its address, or null when it could not be sent:
- * the store photos (logo, capa, item) by the conta de loja and, from Etapa 51, the photo of a
- * problem by the customer.
+ * the store photos (logo, capa, item) by the conta de loja.
  */
 export async function uploadPhoto(
   dataUrl: string,
-  folder: "lojas" | "problemas",
+  folder: "lojas",
   area: SupabaseArea,
 ): Promise<string | null> {
   const photo = photoBytes(dataUrl);
@@ -299,6 +348,35 @@ export async function uploadPhoto(
     .upload(name, photo.bytes, { contentType: photo.type, upsert: false });
   if (error) return null;
   return db.storage.from("fotos").getPublicUrl(name).data.publicUrl;
+}
+
+/**
+ * Etapa 55: the photo of a problem is closed. It goes to the folder of the order, and the
+ * order keeps only where it is (PROBLEM_PHOTO and the name); only the customer of the order,
+ * the store and the Zupt open it (problemPhotoUrl).
+ */
+export const PROBLEM_PHOTO = "problemas:";
+
+export function isProblemPhoto(photo: string) {
+  return photo.startsWith(PROBLEM_PHOTO);
+}
+
+export async function uploadProblemPhoto(dataUrl: string, orderNumber: string) {
+  const photo = photoBytes(dataUrl);
+  if (!photo) return null;
+  const name = `${orderNumber}/${crypto.randomUUID()}.jpg`;
+  const { error } = await supabaseFor("cliente")
+    .storage.from("problemas")
+    .upload(name, photo.bytes, { contentType: photo.type, upsert: false });
+  return error ? null : PROBLEM_PHOTO + name;
+}
+
+/** An address that opens the closed photo for one hour, or null when this area cannot. */
+export async function problemPhotoUrl(photo: string, area: SupabaseArea) {
+  const { data, error } = await supabaseFor(area)
+    .storage.from("problemas")
+    .createSignedUrl(photo.slice(PROBLEM_PHOTO.length), 3600);
+  return error ? null : data.signedUrl;
 }
 
 /** A store photo (logo, capa or item); it needs the conta de loja inside the Painel. */

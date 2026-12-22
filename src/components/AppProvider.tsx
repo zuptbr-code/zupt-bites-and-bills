@@ -1155,8 +1155,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const saving = useRef(0);
   const latestCatalog = useRef(savedCatalog);
   latestCatalog.current = savedCatalog;
+  // Etapa 55: the areas inside this device (set below); the store not approved yet and the
+  // charge of each store are read only with the conta de loja or the owner's.
+  const catalogAreas = useRef<SupabaseArea[]>([]);
   const refreshCatalog = useCallback(async () => {
-    const rows = await loadCatalogDb().catch(() => null);
+    const rows = await loadCatalogDb(catalogAreas.current).catch(() => null);
     if (!rows) {
       setOffline(true);
       return;
@@ -1259,6 +1262,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [signedIn, storeSignedIn, ownerSignedIn, courierApp.session],
   );
   const liveKey = liveAreas.join(",");
+  catalogAreas.current = liveAreas;
+  useEffect(() => {
+    if (ready && liveKey) void refreshCatalog();
+  }, [ready, liveKey, refreshCatalog]);
   const liveSaving = useRef(0);
   // Etapa 53: each change sent counts here. A reading that a change crossed (it began before the
   // change was saved) may hold the old values, so it is thrown away; the next one is right.
