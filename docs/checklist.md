@@ -946,6 +946,7 @@ Antes, ler a seção 17 da fonte da verdade (versão 7.8) e o [plano do banco](p
     - [x] conferido no navegador: fora do endereço publicado, nada muda nas telas; no endereço publicado, a caixinha aparece com a chave do dono no Entrar, no Criar conta e no Esqueci a senha;
     - [x] testes e build passando;
     - [ ] **espera o dono:** publicar o app no Lovable e conferir a caixinha no celular, em `zupt-bites-and-bills.lovable.app`;
+    - decisão do dono em 22/12/2026: "Os testes eu quero fazer só por último, a hora depois que terminar o aplicativo, tudo." A conferência no celular e a chave secreta no Supabase ficam para o teste final. Atenção: na próxima vez que o app for publicado, a caixinha passa a aparecer no endereço publicado.
     - [ ] **espera o dono:** a chave secreta apareceu numa foto no chat: antes de usá-la, trocar por uma nova no Cloudflare (Rotate secret key) e só então digitá-la no Supabase do "zupt-teste" (Authentication → Attack Protection → CAPTCHA, Turnstile). O Claude manda o passo a passo.
 
 **Como testar:** primeiro publique o app no Lovable. No app do entregador, crie uma conta nova: aparece "Confirme o seu celular". Toque em "Mandar código"; o código aparece no quadro "Para testar". Digite um código errado (aparece o aviso) e depois o certo: as entregas aparecem. No app do cliente, com uma conta nova, faça o primeiro pedido: o código é pedido antes de o pedido ir.
