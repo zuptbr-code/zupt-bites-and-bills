@@ -2787,6 +2787,7 @@ O que já funciona no banco de teste:
   2. o dono passa ao Claude a **chave pública** (site key; não é segredo), e o Claude põe em `ROBOT_CHECK`, em `src/lib/robots.ts`;
   3. o dono publica o app no Lovable;
   4. só então o dono digita a **chave secreta** no Supabase (Authentication → Attack Protection → CAPTCHA), nunca no chat nem no GitHub.
+- **Chave pública ligada em 22/12/2026:** o dono criou a chave grátis no Cloudflare Turnstile (widget "Zupt", endereço `zupt-bites-and-bills.lovable.app`) e passou a chave pública. A caixinha aparece **só no endereço publicado do app**: na prévia do Lovable a chave não funciona, e lá a caixinha continua desligada. Falta: publicar o app, conferir no celular e, depois, a chave secreta no Supabase. Como a chave secreta apareceu numa foto no chat, ela é trocada por uma nova no Cloudflare antes de ir para o Supabase.
 - **No código:** `src/lib/robots.ts` (a chave e as regras), `src/components/RobotCheck.tsx` (a caixinha) e `src/lib/auth.ts` (a confirmação vai junto do Entrar, do Criar conta e do Esqueci a senha). Testes: `src/test/robots.test.ts` e `src/test/robot-check.test.tsx`.
 - **Depois desta etapa, o dono precisa publicar no Lovable:** a versão publicada antes desta etapa não mostra a tela do código, e o servidor já recusa o pedido de quem não confirmou o celular.
 

@@ -31,6 +31,7 @@ import {
   isRobotError,
   robotBoxSize,
   robotCheckOn,
+  robotHostOn,
   robotScriptUrl,
 } from "@/lib/robots";
 
@@ -47,9 +48,21 @@ describe("Etapa 57: caixinha Não sou um robô", () => {
     signUpError = null;
   });
 
-  it("fica desligada e invisível até o dono criar a chave", () => {
-    expect(ROBOT_CHECK).toBeNull();
-    expect(robotCheckOn(ROBOT_CHECK)).toBe(false);
+  it("ligada com a chave pública do dono, só no endereço publicado do app", () => {
+    expect(ROBOT_CHECK).toEqual({
+      provider: "turnstile",
+      siteKey: "0x4AAAAAAG8vUDerFRO8QA42",
+      hosts: ["zupt-bites-and-bills.lovable.app"],
+    });
+    expect(robotHostOn(ROBOT_CHECK, "zupt-bites-and-bills.lovable.app")).toBe(true);
+    // A prévia do Lovable e o computador de quem programa continuam sem a caixinha.
+    expect(robotHostOn(ROBOT_CHECK, "id-preview--abc.lovable.app")).toBe(false);
+    expect(robotHostOn(ROBOT_CHECK, "localhost")).toBe(false);
+    expect(robotHostOn(null, "zupt-bites-and-bills.lovable.app")).toBe(false);
+  });
+
+  it("sem a chave, fica desligada e invisível", () => {
+    expect(robotCheckOn(null)).toBe(false);
     expect(robotCheckOn({ provider: "turnstile", siteKey: "  " })).toBe(false);
     expect(robotCheckOn({ provider: "hcaptcha", siteKey: "chave" })).toBe(true);
   });

@@ -940,6 +940,13 @@ Antes, ler a seção 17 da fonte da verdade (versão 7.8) e o [plano do banco](p
     - [x] com uma chave de teste, conferido no navegador (360 e 320 px): sem marcar, o aviso; marcada, a confirmação vai ao Supabase; depois de errar a senha, a caixinha confere de novo;
     - [x] testes (`robots.test.ts` e `robot-check.test.tsx`) e build passando;
     - [ ] **espera o dono:** criar a chave e passar a chave pública ao Claude; depois de publicar o app, digitar a chave secreta no Supabase (nessa ordem).
+  - 22/12/2026, na branch `etapa-57-chave-robo`:
+    - [x] o dono criou a chave grátis no Cloudflare Turnstile (widget "Zupt", endereço `zupt-bites-and-bills.lovable.app`, modo Managed) e passou a chave pública;
+    - [x] a caixinha ligada com essa chave **só no endereço publicado do app**; na prévia do Lovable e no computador de quem programa, ela continua desligada (a chave não funciona fora do endereço cadastrado);
+    - [x] conferido no navegador: fora do endereço publicado, nada muda nas telas; no endereço publicado, a caixinha aparece com a chave do dono no Entrar, no Criar conta e no Esqueci a senha;
+    - [x] testes e build passando;
+    - [ ] **espera o dono:** publicar o app no Lovable e conferir a caixinha no celular, em `zupt-bites-and-bills.lovable.app`;
+    - [ ] **espera o dono:** a chave secreta apareceu numa foto no chat: antes de usá-la, trocar por uma nova no Cloudflare (Rotate secret key) e só então digitá-la no Supabase do "zupt-teste" (Authentication → Attack Protection → CAPTCHA, Turnstile). O Claude manda o passo a passo.
 
 **Como testar:** primeiro publique o app no Lovable. No app do entregador, crie uma conta nova: aparece "Confirme o seu celular". Toque em "Mandar código"; o código aparece no quadro "Para testar". Digite um código errado (aparece o aviso) e depois o certo: as entregas aparecem. No app do cliente, com uma conta nova, faça o primeiro pedido: o código é pedido antes de o pedido ir.
 

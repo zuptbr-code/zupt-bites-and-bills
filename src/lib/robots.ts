@@ -12,10 +12,18 @@
 
 export type RobotProvider = "turnstile" | "hcaptcha";
 
-export type RobotCheckSetting = { provider: RobotProvider; siteKey: string };
+/**
+ * hosts: os endereços cadastrados junto com a chave. Em outro endereço (a prévia do Lovable, o
+ * computador de quem programa), a caixinha não abriria; lá ela fica desligada.
+ */
+export type RobotCheckSetting = { provider: RobotProvider; siteKey: string; hosts?: string[] };
 
-/** Desligada até o dono criar a chave (Etapa 57). Ex.: { provider: "turnstile", siteKey: "…" }. */
-export const ROBOT_CHECK: RobotCheckSetting | null = null;
+/** Ligada em 22/12/2026 com a chave pública do Cloudflare Turnstile criada pelo dono (Etapa 57). */
+export const ROBOT_CHECK: RobotCheckSetting | null = {
+  provider: "turnstile",
+  siteKey: "0x4AAAAAAG8vUDerFRO8QA42",
+  hosts: ["zupt-bites-and-bills.lovable.app"],
+};
 
 /**
  * Asks the box for a token to send to the Supabase. Each token is good for one try only; when
@@ -37,6 +45,13 @@ export function robotCheckOn(
   setting: RobotCheckSetting | null | undefined,
 ): setting is RobotCheckSetting {
   return !!setting && setting.siteKey.trim() !== "";
+}
+
+/** Whether the box works at this address: the key only works at the addresses given with it. */
+export function robotHostOn(setting: RobotCheckSetting | null | undefined, hostname: string) {
+  if (!robotCheckOn(setting)) return false;
+  if (!setting.hosts) return true;
+  return setting.hosts.includes(hostname.toLowerCase());
 }
 
 /** The provider's page script, loaded only when the box is on. */

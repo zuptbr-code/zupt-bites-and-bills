@@ -5,7 +5,7 @@ import {
   ROBOT_NOT_LOADED,
   ROBOT_WAIT_MS,
   robotBoxSize,
-  robotCheckOn,
+  robotHostOn,
   robotScriptUrl,
   type RobotCheckSetting,
   type RobotProvider,
@@ -70,7 +70,10 @@ export type RobotCheck = {
  * on the screen, and nothing more is sent to the Supabase.
  */
 export function useRobotCheck(setting: RobotCheckSetting | null = ROBOT_CHECK): RobotCheck {
-  const on = robotCheckOn(setting);
+  // The address is known only in the browser: the box turns on after the screen opens.
+  const [hostname, setHostname] = useState<string | null>(null);
+  useEffect(() => setHostname(window.location.hostname), []);
+  const on = hostname !== null && robotHostOn(setting, hostname);
   const provider = setting?.provider ?? "turnstile";
   const siteKey = setting?.siteKey ?? "";
   const container = useRef<HTMLDivElement | null>(null);
