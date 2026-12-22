@@ -4,7 +4,7 @@
 import { clockNow } from "./clock";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { NOT_OWNER, STORE_EMAIL_TAKEN_SIGN_UP } from "./account";
+import { NOT_OWNER, STORE_EMAIL_TAKEN_SIGN_UP, TERMS_VERSION } from "./account";
 import { exampleCouriersPayload } from "./couriers-db";
 import { exampleMoneyPayload } from "./money-db";
 import { exampleOrdersPayload } from "./orders-db";
@@ -285,6 +285,13 @@ export async function signUpArea(
       await signOutArea(area);
       return { error: NO_CONNECTION };
     }
+  }
+  // Etapa 58 (LGPD): the acceptance of the Termos and the Política, with the version and the
+  // date of the server.
+  const accepted = await db.rpc("accept_terms", { p_version: TERMS_VERSION });
+  if (accepted.error) {
+    await signOutArea(area);
+    return { error: NO_CONNECTION };
   }
   return load(area);
 }

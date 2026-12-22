@@ -3,7 +3,7 @@
 // account stay with the store and the Zupt as "Cliente" (delete_my_account, in the banco).
 import { isOwnerEmail } from "./admin";
 import type { Catalog } from "./catalog";
-import { isActive, type Order } from "./orders";
+import { isActive, type Order, type Place } from "./orders";
 import { STORE_ACCOUNT_EMAIL, customer, storeAccount, type Store } from "./sample-data";
 import { checkEmail, checkProfile, cleanProfile, type Profile } from "./validation";
 
@@ -14,6 +14,13 @@ export const DELETED_NAME = "Cliente";
 
 /** Criar conta and Criar conta de loja need the Termos de uso accepted (seção 8). */
 export const ACCEPT_ERROR = "Marque que você aceita os termos para criar a conta.";
+
+/**
+ * Etapa 58 (LGPD): the version of the Termos de uso and the Política de privacidade that the
+ * person accepts when creating the account; the banco keeps it with the date. A new text gets a
+ * new version.
+ */
+export const TERMS_VERSION = "2026-12-22";
 
 /**
  * Whether the customer's app shows the order: not one of a deleted account, and never an
@@ -41,8 +48,27 @@ export function ordersAfterDelete(orders: Order[]): Order[] {
   return orders.map((order) =>
     !isMyOrder(order)
       ? order
-      : { ...order, customer: { name: DELETED_NAME, phone: "" }, deletedAccount: true },
+      : {
+          ...order,
+          customer: { name: DELETED_NAME, phone: "" },
+          // Etapa 58 (LGPD): only the bairro and the city of the address stay.
+          address: "",
+          ...(order.place ? { place: districtOnly(order.place) } : {}),
+          deletedAccount: true,
+        },
   );
+}
+
+/** The address with only the bairro and the city (Etapa 58). */
+export function districtOnly(place: Place): Place {
+  return {
+    street: "",
+    number: "",
+    complement: "",
+    district: place.district,
+    city: place.city,
+    reference: "",
+  };
 }
 
 export const emptyProfile: Profile = { name: "", phone: "", email: "" };

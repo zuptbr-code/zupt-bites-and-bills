@@ -22,6 +22,7 @@ const sections = [
       "Das lojas: nome, endereço, celular, horário, fotos e o nome e o celular dos entregadores.",
       "Das contas de loja: nome, celular e e-mail do lojista.",
       "Dos entregadores: nome, celular, e-mail, entregas, ganhos, pagamentos, avaliações e se está disponível.",
+      "A data em que você aceitou estes textos e os Termos de uso, e se o seu celular foi confirmado por código.",
     ],
   },
   {
@@ -41,13 +42,16 @@ const sections = [
   },
   {
     title: "Onde ficam",
-    text: ["Nesta versão de teste, só neste aparelho."],
+    text: [
+      "No banco de dados do Zupt (Supabase), em servidores no Brasil (São Paulo). Nesta versão de teste, só com dados de teste.",
+    ],
   },
   {
     title: "Seus direitos (LGPD)",
     text: [
       "Você pode ver e corrigir os seus dados em Editar perfil.",
       "E pode excluir a conta em Editar perfil → Excluir minha conta.",
+      "Ao excluir, apagamos os seus dados, endereços, favoritas e avisos. Os pedidos que você já fez ficam com as lojas, porque são o registro delas, sem o seu nome, o seu celular e o seu endereço (só o bairro).",
     ],
   },
   {

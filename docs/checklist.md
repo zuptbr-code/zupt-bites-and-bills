@@ -938,6 +938,19 @@ Antes, ler a seção 17 da fonte da verdade (versão 7.8) e o [plano do banco](p
 **Como testar:** primeiro publique o app no Lovable. No app do entregador, crie uma conta nova: aparece "Confirme o seu celular". Toque em "Mandar código"; o código aparece no quadro "Para testar". Digite um código errado (aparece o aviso) e depois o certo: as entregas aparecem. No app do cliente, com uma conta nova, faça o primeiro pedido: o código é pedido antes de o pedido ir.
 
 - [ ] Etapa 58 — S4: lei de dados (LGPD)
+  - feita em parte em 22/12/2026, na branch `etapa-58` (fonte da verdade 17.17):
+    - [x] o entregador vê o nome, o celular e o endereço do cliente só durante a entrega (o banco guarda à parte);
+    - [x] a conversa do pedido só para o cliente, a loja e a Zupt;
+    - [x] o aceite dos Termos e da Política com a data e a versão;
+    - [x] excluir a conta guardando só o que a lei manda (os pedidos ficam com a loja só com o bairro);
+    - [x] a Política conta onde os dados ficam e o que fica depois de excluir;
+    - [x] teste da lei de dados (`supabase/tests/lgpd.sql`, 25 testes) e testes no navegador;
+    - [x] testes e build passando;
+    - [ ] **espera o dono:** o contato do responsável pelos dados (nome e e-mail);
+    - [ ] **espera o dono:** a revisão do advogado nos Termos de uso e na Política de privacidade.
+
+**Como testar:** primeiro publique o app no Lovable. No app do entregador (`entregador@exemplo.com`), veja um pedido chamado em Para pegar: aparece só o bairro. Toque em "Peguei o pedido": o nome, o celular e o endereço aparecem. Depois de entregue, só a loja, o dia, o bairro e o valor. No app do cliente, crie uma conta de teste e exclua-a em Editar perfil → Excluir minha conta: a janela diz que os pedidos ficam com a loja sem o seu nome, celular e endereço.
+
 - [ ] Etapa 59 — S5: banco de verdade
 
 **O que o dono pode adiantar em paralelo** (seção 7 do plano): a chave do Google, um domínio da Zupt, o WhatsApp oficial na Meta (se quiser no lançamento), a conta Mercado Pago da Zupt, o contato do responsável pelos dados, o advogado e uma loja piloto.

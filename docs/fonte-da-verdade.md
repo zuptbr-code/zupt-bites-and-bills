@@ -932,7 +932,7 @@ A partir da Etapa 10, vira o **menu da loja**: os campos e o Salvar passam para 
   1. Dados que guardamos: nome, celular, e-mail, endereços de entrega, pedidos, mensagens com a loja, avaliações e relatos (com a foto, se você mandar). Das lojas: nome, endereço, celular, horário, fotos e o nome e o celular dos entregadores.
   2. Para que usamos: fazer o pedido chegar (a loja vê o seu nome, celular, endereço e o pedido), mostrar os seus pedidos, responder aos problemas e calcular as vendas.
   3. Quem vê: a loja do pedido e a equipe da Zupt, para ajudar em problemas. Não vendemos os seus dados.
-  4. Onde ficam: nesta versão de teste, só neste aparelho.
+  4. Onde ficam: no banco de dados do Zupt (Supabase), em servidores no Brasil (São Paulo); na versão de teste, só com dados de teste. **(Etapa 58, 17.17.)**
   5. Seus direitos (LGPD): ver e corrigir os seus dados (Editar perfil) e excluir a conta (Editar perfil → Excluir minha conta).
   6. Contato do responsável pelos dados: (a definir).
 
@@ -942,7 +942,7 @@ A partir da Etapa 10, vira o **menu da loja**: os campos e o Salvar passam para 
 
 - Fica no fim do Editar perfil. Não aparece para o dono.
 - Com pedido em andamento, não exclui: "Você tem um pedido em andamento. Espere ele terminar para excluir a conta."
-- A janela "Excluir sua conta?" diz: "Seus dados, endereços e lojas favoritas serão apagados. Os pedidos que você já fez continuam com as lojas, sem o seu nome e o seu celular. Isso não tem volta." Botões: "Excluir conta" (vermelho) e "Voltar".
+- A janela "Excluir sua conta?" diz: "Seus dados, endereços e lojas favoritas serão apagados. Os pedidos que você já fez continuam com as lojas, sem o seu nome, o seu celular e o seu endereço (só o bairro). Isso não tem volta." Botões: "Excluir conta" (vermelho) e "Voltar".
 - Confirmando: apaga nome, celular, e-mail, endereços, favoritos, sacola, conta rachada e avisos. Nos pedidos já feitos, o nome vira "Cliente" e o celular sai; esses pedidos somem de Pedidos e de "Seu último pedido", mas continuam no Painel da loja e no Painel da Zupt (e as conversas também). Sai da conta e abre Entrar com "Sua conta foi excluída."
 - As lojas não são apagadas: no protótipo, as lojas não pertencem a uma conta.
 - Sem banco, depois de excluir não sobra conta no aparelho: Entrar passa a usar os dados da conta de exemplo, com o e-mail digitado (como o Entrar com Google), e Criar conta cria uma conta nova.
@@ -1090,6 +1090,7 @@ Qualquer ideia que surgir durante as etapas é anotada aqui e só vira trabalho 
 | 7.5    | 21/12/2026 | Etapa 50, na seção 17.9: lojas e cardápio no banco de teste; o que a loja muda no Painel (dados, horário, aberta ou fechada, pagamento, entrega e bairros, seções, itens com opções e peso, WhatsApp) e o que o dono decide (Situação da loja, cobrança) aparece em todos os aparelhos; fotos das lojas no Supabase; favoritas do cliente no banco; "Recarregar dados de teste" volta também as lojas (F6)                                                                                                                 | Dono ("Pode seguir com a Etapa 50", 21/12/2026)                                                                                                    |
 | 7.6    | 21/12/2026 | Etapa 51, na seção 17.10: pedidos ao vivo no banco de teste; o pedido é gravado de uma vez só, com número, hora e código de entrega dados pelo banco; cada etapa fica com quem mudou, data e hora completas e o motivo; conversa, problema com foto, avaliações e avisos no banco; o pedido chega na hora no Painel da loja em outro aparelho (F1, F2)                                                                                                                                                                     | Dono ("Pode seguir com a Etapa 51", 21/12/2026)                                                                                                    |
 | 7.7    | 21/12/2026 | Etapa 52, na seção 17.11: entregadores no banco de teste; convite pelo celular, pedido para entrar, aceito, recusado ou removido; o Disponível visto pela loja em outro aparelho; o entregador vê só os pedidos das lojas em que trabalha; "quem pega primeiro leva" garantido pelo banco; o código de entrega conferido pelo banco; ganhos, pagamentos e desfeitos (F28)                                                                                                                                                  | Dono ("Pode fazer a próxima", 21/12/2026)                                                                                                          |
+| 7.13   | 22/12/2026 | Etapa 58, na seção 17.17 (em parte): o entregador vê o cliente só durante a entrega, também no banco; a conversa só entre a loja e o cliente; o aceite dos Termos e da Política com a data; excluir a conta guardando só o que a lei manda; a Política conta onde os dados ficam. Esperam o dono: o contato do responsável pelos dados e a revisão do advogado                                                                                                                                                             | Dono ("Pode fazer a próxima", 22/12/2026)                                                                                                          |
 | 7.12   | 22/12/2026 | Etapa 57, na seção 17.16 (em parte): o celular confirmado por código (o entregador sempre, o cliente no primeiro pedido), conferido pelo servidor e pelo banco; o quadro "Para testar" com o código; o limite de tentativas do código de entrega e do código do celular. Esperam o dono: o envio de SMS, o domínio e o envio de e-mail, e a proteção contra robôs                                                                                                                                                          | Dono ("Pode fazer a próxima", 22/12/2026)                                                                                                          |
 | 7.11   | 22/12/2026 | Etapa 56, na seção 17.15: o preço do pedido refeito no servidor com as mesmas regras do app, quem muda cada etapa, o código de entrega escondido da loja e do entregador, as avaliações, os pagamentos aos entregadores e os prazos pela hora do servidor                                                                                                                                                                                                                                                                  | Dono ("Pode fazer a próxima", 22/12/2026)                                                                                                          |
 | 7.10   | 22/12/2026 | Etapa 55, na seção 17.14: as travas do banco por conta (cliente, loja, entregador, dono e sem conta), a loja esperando aprovação só para ela e o dono, a cobrança de cada loja à parte, a avaliação do entregador para a loja só para a Zupt, a conversa do lado certo, as fotos dos problemas fechadas e o teste das travas                                                                                                                                                                                               | Dono ("Pode fazer a próxima", 22/12/2026)                                                                                                          |
@@ -2773,6 +2774,28 @@ O que já funciona no banco de teste:
 
 - **A senha vazada:** a proteção do Supabase que recusa senhas já vazadas na internet só existe no plano pago. Fica anotada para a Etapa 59 (banco de verdade).
 - **Depois desta etapa, o dono precisa publicar no Lovable:** a versão publicada antes desta etapa não mostra a tela do código, e o servidor já recusa o pedido de quem não confirmou o celular.
+
+### 17.17 Etapa 58 feita em parte (22/12/2026): lei de dados (LGPD)
+
+O que já funciona no banco de teste:
+
+- **O entregador vê o cliente só durante a entrega, também no banco.** A regra da Etapa 28 (antes de pegar, só o bairro; depois de pegar e até entregar, o nome, o celular e o endereço completo; depois de entregue, só a loja, o dia, o bairro e o valor) era seguida pelas telas, mas o banco mandava tudo para o celular do entregador. Agora o nome, o celular e o endereço do cliente ficam guardados à parte do pedido. O banco só entrega esses dados ao entregador enquanto o pedido está com ele (Saiu para entrega ou Chegou). No pedido fica só o bairro e a cidade. O cliente, a loja e a Zupt continuam vendo tudo.
+- **A conversa do pedido é só da loja com o cliente** (e da Zupt): o banco deixou de mandar a conversa para o entregador.
+- **Os aceites com data:** ao criar a conta (cliente, loja ou entregador), o banco guarda o aceite dos Termos de uso e da Política de privacidade com a data do servidor e a versão dos textos (`TERMS_VERSION` em `src/lib/account.ts`). O app não consegue mudar essa data. O aceite dos avisos pelo WhatsApp continua com a data, como na Etapa 49.
+- **Excluir a conta guardando só o que a lei manda:**
+  - apaga os dados, os endereços, as favoritas, os avisos, os aceites, os códigos do celular e os avisos no celular;
+  - os pedidos já feitos ficam com a loja, porque são o registro dela, sem o nome, o celular e o endereço: só o bairro e a cidade;
+  - a janela "Excluir sua conta?" diz isso.
+- **A Política de privacidade conta onde os dados ficam** (no Supabase, em São Paulo), que guardamos a data do aceite e o que fica depois de excluir a conta.
+- **Testes:** `supabase/tests/lgpd.sql` (25 testes, tudo desfeito no fim), os testes do app e testes no navegador.
+- **No banco:** `supabase/migrations/20261222070000_lei_de_dados.sql`.
+
+**O que espera o dono:**
+
+1. **O contato do responsável pelos dados** (nome e e-mail de quem responde pelos dados na Zupt; a lei chama de "encarregado"). Ele entra na Política de privacidade e nos Termos, no lugar de "(a definir)".
+2. **A revisão do advogado** nos Termos de uso e na Política de privacidade. Até lá, os dois continuam com o aviso "Texto provisório, para teste".
+
+- **Depois desta etapa, o dono precisa publicar no Lovable:** a versão publicada antes desta etapa não lê o nome, o celular e o endereço do cliente no lugar novo.
 
 ### 17.6 Como cada etapa anda
 

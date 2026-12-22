@@ -163,7 +163,8 @@ function DeleteAccount() {
             </AlertDialogTitle>
             <AlertDialogDescription className="text-base text-muted-foreground">
               Seus dados, endereços e lojas favoritas serão apagados. Os pedidos que você já fez
-              continuam com as lojas, sem o seu nome e o seu celular. Isso não tem volta.
+              continuam com as lojas, sem o seu nome, o seu celular e o seu endereço (só o bairro).
+              Isso não tem volta.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
