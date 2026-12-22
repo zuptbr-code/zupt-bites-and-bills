@@ -216,6 +216,24 @@ export function readingCounts(storeCount: number, examples: boolean) {
   return storeCount > 0 || !examples;
 }
 
+/**
+ * Who saves a changed store (22/12/2026): the Situação, its reason and the cobrança are the
+ * dono's, so they go as the dono when the dono is in, even on the phone where the conta de
+ * loja of that store is in too (the banco refuses them from the loja). Everything else goes
+ * as the loja that owns the store; with no such loja in, as the dono.
+ */
+export function storeSaveArea(
+  before: StoreRow | undefined,
+  after: StoreRow,
+  ownsIt: boolean,
+  ownerIn: boolean,
+): "loja" | "dono" {
+  const ownerPart = (row: StoreRow) => JSON.stringify([row.status, row.status_reason, row.billing]);
+  if (ownerIn && before && ownerPart(before) !== ownerPart(after)) return "dono";
+  if (ownsIt) return "loja";
+  return ownerIn ? "dono" : "loja";
+}
+
 /** The rows that are new or different in `after`: only these are sent to the banco. */
 export function changedRows(before: Catalog, after: Catalog): CatalogRows {
   const was = catalogRows(before);

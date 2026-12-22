@@ -241,6 +241,8 @@ import {
   noChanges,
   saveCatalogDb,
   readingCounts,
+  storeSaveArea,
+  catalogRows,
   saveFavoriteDb,
   type CatalogRows,
 } from "@/lib/catalog-db";
@@ -1742,8 +1744,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!ready || !synced.current || synced.current === savedCatalog) return;
     const rows = changedRows(synced.current, savedCatalog);
+    const before = new Map(catalogRows(synced.current).stores.map((row) => [row.slug, row]));
     synced.current = savedCatalog;
     if (noChanges(rows)) return;
+    const ownsIt = (slug: string) => {
+      const store = getStore(slug, savedCatalog);
+      return storeSignedIn && !!store && sameEmail(store.ownerEmail, storeProfile.email);
+    };
     const areaOf = (slug: string): SupabaseArea => {
       const store = getStore(slug, savedCatalog);
       if (storeSignedIn && store && sameEmail(store.ownerEmail, storeProfile.email)) return "loja";
@@ -1755,7 +1762,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
       byArea.set(area, found);
       return found;
     };
-    for (const row of rows.stores) rowsOf(areaOf(row.slug)).stores.push(row);
+    for (const row of rows.stores) {
+      rowsOf(storeSaveArea(before.get(row.slug), row, ownsIt(row.slug), ownerSignedIn)).stores.push(
+        row,
+      );
+    }
     for (const row of rows.items) rowsOf(areaOf(row.store_slug)).items.push(row);
     for (const [area, part] of byArea) {
       saving.current += 1;
