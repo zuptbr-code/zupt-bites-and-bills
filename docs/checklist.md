@@ -979,6 +979,7 @@ Antes, ler a seção 17 da fonte da verdade (versão 7.8) e o [plano do banco](p
     - [x] testes (`banco-de-verdade.test.ts`) e build passando;
     - [ ] **espera o dono:** as três decisões acima (projeto novo, plano pago, o projeto e o acesso do Claude a ele) e o "pode montar o banco de verdade";
     - [ ] **espera o dono, depois de montado:** publicar o app, criar a conta de dono no app de verdade e dizer o e-mail, preencher as Configurações do Painel da Zupt e ligar a proteção contra senha vazada.
+    - decisão do dono em 22/12/2026: "o plano pago aí, esse daí é por último, tá? Eu não quero pagar nada agora não." O plano pago, o projeto novo e a montagem do banco de verdade ficam para o fim; até lá, nada é pago e o banco de teste continua como está.
 
 **Como testar:** primeiro publique o app no Lovable. Tudo continua igual no banco de teste: os quadros "Para testar" e o "Recarregar dados de teste" continuam aparecendo. (No teste daqui, o banco foi marcado por um instante como "de verdade", e os quadros sumiram.)
 
