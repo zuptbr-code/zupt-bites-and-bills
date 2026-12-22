@@ -24,6 +24,7 @@ import {
 import type { Cart, Payment, Split } from "@/lib/cart";
 import { placeCheck } from "@/lib/order-check";
 import { orderToPlace } from "@/lib/orders-db";
+import { confirmedOf, isConfirmed } from "@/lib/phone-code";
 import type { Address } from "@/lib/sample-data";
 
 declare const Deno: {
@@ -95,6 +96,10 @@ Deno.serve(async (request) => {
     return answer({ problem: "sem-conexao" }, 503);
   }
   if (!address.data) return answer({ problem: "endereco" }, 400);
+  // Etapa 57: the phone of the profile was confirmed by code in the account.
+  if (!who.user || !isConfirmed(confirmedOf(who.user), profile.data?.phone ?? "")) {
+    return answer({ problem: "celular" }, 409);
+  }
 
   const billingOf = new Map(
     (billing.data as { store_slug: string; billing: unknown }[]).map((row) => [

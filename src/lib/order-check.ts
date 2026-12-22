@@ -30,6 +30,7 @@ export const placeProblems = [
   "loja-nao-aprovada",
   "endereco",
   "entre-na-conta",
+  "celular",
 ] as const;
 export type PlaceProblem = (typeof placeProblems)[number];
 
@@ -43,6 +44,7 @@ export const placeProblemText: Record<PlaceProblem, string> = {
   "loja-nao-aprovada": "Esta loja não está recebendo pedidos.",
   endereco: "Não achamos o endereço de entrega. Escolha o endereço de novo.",
   "entre-na-conta": "Entre na sua conta para fazer o pedido.",
+  celular: "Confirme o seu celular por código para fazer o pedido.",
 };
 
 export type PlaceResult = { order: Order } | { problem: PlaceProblem };

@@ -1,3 +1,4 @@
+import { PhoneCode } from "@/components/PhoneCode";
 import { useState } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
@@ -57,13 +58,43 @@ function BagPage() {
     signedIn,
     split,
     shares: bill,
+    profile,
+    phoneConfirmed,
   } = useApp();
   const navigate = useNavigate();
   const [placing, setPlacing] = useState(false);
+  // Etapa 57: before the first order, the customer confirms the phone by code.
+  const [confirming, setConfirming] = useState(false);
   const store = cart.storeSlug ? getStore(cart.storeSlug) : undefined;
 
   if (!ready) {
     return <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card" />;
+  }
+
+  if (confirming) {
+    return (
+      <PhoneCode
+        area="cliente"
+        phone={profile.phone}
+        title="Confirme o seu celular"
+        subtitle="Só no primeiro pedido. A loja liga para este número se precisar."
+        onDone={() => setConfirming(false)}
+        footer={
+          <>
+            <Link to="/perfil/editar" className="font-bold text-secondary-foreground">
+              Trocar o celular
+            </Link>
+            <button
+              type="button"
+              onClick={() => setConfirming(false)}
+              className="block w-full font-bold text-secondary-foreground"
+            >
+              Voltar para a sacola
+            </button>
+          </>
+        }
+      />
+    );
   }
 
   if (!store || totals.count === 0) {
@@ -399,6 +430,10 @@ function BagPage() {
               return;
             }
             if (placing) return;
+            if (!phoneConfirmed("cliente")) {
+              setConfirming(true);
+              return;
+            }
             setPlacing(true);
             // Etapa 51: the order goes to the banco, which gives it its number.
             const numero = await placeOrder();

@@ -201,7 +201,7 @@ export async function placeOrderDb(sent: PlaceSent): Promise<Order | PlaceProble
 }
 
 /** "code": the delivery code did not match the one the banco has (Etapa 52). */
-export type SaveResult = "ok" | "changed" | "code" | "failed";
+export type SaveResult = "ok" | "changed" | "code" | "tries" | "failed";
 
 /**
  * Saves what changed in the order, by the area that changed it. Confirmar entrega sends the
@@ -225,7 +225,10 @@ export async function saveOrderDb(
     p_notices: notices,
   });
   if (error) return "failed";
-  return data === "ok" ? "ok" : data === "codigo" ? "code" : "changed";
+  if (data === "ok") return "ok";
+  if (data === "codigo") return "code";
+  // Etapa 57: too many wrong codes in this order; the banco waits 15 minutes.
+  return data === "tentativas" ? "tries" : "changed";
 }
 
 /** The notices of an order go to its customer. */

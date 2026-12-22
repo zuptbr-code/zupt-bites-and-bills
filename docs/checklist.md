@@ -923,6 +923,20 @@ Antes, ler a seção 17 da fonte da verdade (versão 7.8) e o [plano do banco](p
 **Como testar:** primeiro publique o app no Lovable. Faça um pedido e veja que o total é o do cardápio. No celular, adiante a data em 10 dias e abra a avaliação de um pedido entregue hoje: ainda dá para avaliar. Na tela da loja, o código de entrega não aparece; digite um código errado: o pedido não é entregue.
 
 - [ ] Etapa 57 — S3: contas e trote
+  - feita em parte em 22/12/2026, na branch `etapa-57` (fonte da verdade 17.16):
+    - [x] celular confirmado por código: o entregador antes das entregas; o cliente no primeiro pedido;
+    - [x] o servidor e o banco conferem o celular confirmado (o pedido e o entregador);
+    - [x] um celular confirmado em uma conta só;
+    - [x] quadro "Para testar" com o código, enquanto o SMS não está ligado;
+    - [x] limite de tentativas: 5 códigos de entrega errados param o pedido por 15 minutos; um código do celular por minuto;
+    - [x] teste do celular (`supabase/tests/celular.sql`, 16 testes) e testes no navegador;
+    - [x] testes e build passando;
+    - [ ] **espera o dono:** conta num serviço de SMS (por exemplo, Twilio), com a chave digitada no Supabase;
+    - [ ] **espera o dono:** domínio da Zupt e serviço de envio de e-mail; depois, o Claude liga a confirmação do e-mail e os textos em português;
+    - [ ] **espera o dono:** chave da proteção contra robôs (Cloudflare Turnstile ou hCaptcha), digitada no Supabase; depois, o Claude liga a caixinha nas telas de criar conta e entrar.
+
+**Como testar:** primeiro publique o app no Lovable. No app do entregador, crie uma conta nova: aparece "Confirme o seu celular". Toque em "Mandar código"; o código aparece no quadro "Para testar". Digite um código errado (aparece o aviso) e depois o certo: as entregas aparecem. No app do cliente, com uma conta nova, faça o primeiro pedido: o código é pedido antes de o pedido ir.
+
 - [ ] Etapa 58 — S4: lei de dados (LGPD)
 - [ ] Etapa 59 — S5: banco de verdade
 

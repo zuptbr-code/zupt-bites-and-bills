@@ -576,6 +576,9 @@ export function calledOrder(list: Order[], silenced: string[]) {
 // --- Entrega na rua (Etapa 28) -------------------------------------------------------------
 
 export const WRONG_CODE = "O código não confere.";
+/** Etapa 57: after 5 wrong codes in the same order, the banco stops checking for 15 minutes. */
+export const TOO_MANY_CODES =
+  "Muitos códigos errados neste pedido. Espere 15 minutos e peça o código ao cliente de novo.";
 
 function isHis(order: Order, account: CourierAccount) {
   return order.courier !== null && samePhone(order.courier.phone, account.phone);

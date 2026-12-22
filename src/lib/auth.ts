@@ -11,6 +11,13 @@ import { exampleOrdersPayload } from "./orders-db";
 import { customer, sampleNoticesFor, sampleOrdersFor, type Address } from "./sample-data";
 import { recoveryClient, supabaseFor, type SupabaseArea } from "./supabase";
 import { cleanProfile, type Profile } from "./validation";
+import {
+  confirmedOf,
+  PHONE_IN_OTHER_ACCOUNT,
+  phoneForCode,
+  WAIT_TO_RESEND,
+  WRONG_CODE,
+} from "./phone-code";
 
 export const WRONG_LOGIN = "E-mail ou senha errados.";
 export const NO_CONNECTION =
@@ -32,6 +39,8 @@ export type AccountData = {
   courier: { name: string; phone: string; available: boolean; screenOn: boolean } | null;
   /** Etapa 50: the customer's favorite stores, in the order they were marked. */
   favorites: string[];
+  /** Etapa 57: the phone confirmed by code (only its numbers), or null. */
+  confirmedPhone: string | null;
 };
 
 type ProfileRow = { name: string | null; phone: string | null; email: string | null };
@@ -172,6 +181,7 @@ export async function loadAccount(area: SupabaseArea): Promise<AccountData | nul
       ? { name: c.name, phone: c.phone, available: c.available, screenOn: c.screen_on }
       : null,
     favorites: (favorites.data ?? []).map((row: { store_slug: string }) => row.store_slug),
+    confirmedPhone: confirmedOf(user),
   };
 }
 
@@ -412,4 +422,52 @@ export async function saveNewPassword(password: string) {
   if (error) return authMessage(error);
   await db.auth.signOut({ scope: "local" });
   return null;
+}
+
+// --- Etapa 57: o celular confirmado por código -------------------------------------------
+
+/** Sends the code of 6 numbers to the phone. Null when it went, or why not. */
+export async function sendPhoneCode(area: SupabaseArea, phone: string): Promise<string | null> {
+  const to = phoneForCode(phone);
+  if (!to) return "Digite o celular com DDD: 11 números.";
+  const { error } = await client(area).auth.updateUser({ phone: to });
+  if (!error) return null;
+  const text = `${error.message} ${(error as { code?: string }).code ?? ""}`.toLowerCase();
+  if (text.includes("phone_exists") || text.includes("already been registered")) {
+    return PHONE_IN_OTHER_ACCOUNT;
+  }
+  if (text.includes("rate") || text.includes("seconds") || error.status === 429) {
+    return WAIT_TO_RESEND;
+  }
+  return NO_CONNECTION;
+}
+
+/** Confirms the code. Null when the phone was confirmed, or why not. */
+export async function confirmPhoneCode(
+  area: SupabaseArea,
+  phone: string,
+  code: string,
+): Promise<string | null> {
+  const to = phoneForCode(phone);
+  if (!to) return WRONG_CODE;
+  const { error } = await client(area).auth.verifyOtp({
+    phone: to,
+    token: code,
+    type: "phone_change",
+  });
+  if (!error) return null;
+  if (error.status === 429) return TOO_MANY;
+  return error.status && error.status < 500 ? WRONG_CODE : NO_CONNECTION;
+}
+
+/** The phone confirmed in the account of this area (only its numbers), or null. */
+export async function confirmedPhoneDb(area: SupabaseArea) {
+  const { data } = await client(area).auth.getUser();
+  return data.user ? confirmedOf(data.user) : null;
+}
+
+/** "Para testar" (banco de teste only): the last code sent to this account. */
+export async function testPhoneCode(area: SupabaseArea) {
+  const { data, error } = await client(area).rpc("test_sms_code");
+  return error || typeof data !== "string" ? null : data;
 }

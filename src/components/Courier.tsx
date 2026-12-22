@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { usePushAlerts } from "@/components/usePushAlerts";
+import { PhoneCode } from "@/components/PhoneCode";
 
 import { appDialogClass, appQuietButtonClass, useApp } from "@/components/AppProvider";
 import {
@@ -56,8 +57,25 @@ export function CourierFrame({ active, children }: { active: Tab; children: Reac
   // Etapa 27: the aviso de entrega rings on any screen of the courier app.
   useCourierAlert();
   // Etapa 54: and the aviso with the app closed.
-  const { courierApp } = useApp();
+  const { courierApp, courierAccount, phoneConfirmed } = useApp();
   usePushAlerts("entregador", courierApp.session !== null);
+  // Etapa 57: the stores call the courier by his phone, so it is confirmed by code first. The
+  // Conta screen stays open, to change the phone or leave.
+  if (courierAccount && active !== "conta" && !phoneConfirmed("entregador")) {
+    return (
+      <PhoneCode
+        area="entregador"
+        phone={courierAccount.phone}
+        title="Confirme o seu celular"
+        subtitle="As lojas chamam você por este número."
+        footer={
+          <Link to="/entregador/conta" className="font-bold text-secondary-foreground">
+            Trocar o celular ou sair
+          </Link>
+        }
+      />
+    );
+  }
   return (
     <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-32">
       {children}

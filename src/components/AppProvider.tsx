@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { addressLine } from "@/lib/addresses";
 import { placeCheck, placeProblemText } from "@/lib/order-check";
+import { isConfirmed } from "@/lib/phone-code";
 import {
   addFriend as addFriendRule,
   addToCart,
@@ -120,6 +121,7 @@ import {
   type Couriers,
   TAKEN_BY_OTHER,
   WRONG_CODE as WRONG_DELIVERY_CODE,
+  TOO_MANY_CODES,
 } from "@/lib/courier";
 import {
   addEntryDb,
@@ -298,6 +300,13 @@ type AppValue = {
   /** Sends the bag as a new order; returns its number, or null when it cannot go yet. */
   /** Etapa 51: the banco gives the number; null when the order could not be placed. */
   placeOrder: () => Promise<string | null>;
+  /**
+   * Etapa 57: the phone of the area (the customer's profile, the courier's) was confirmed by
+   * code in the account.
+   */
+  phoneConfirmed: (area: "cliente" | "entregador") => boolean;
+  /** Etapa 57: after the code, the app reads the account again and the courier's deliveries. */
+  phoneJustConfirmed: (area: "cliente" | "entregador") => Promise<void>;
   /** The customer cancels an order that is still waiting for the store. */
   cancelOrder: (orderNumber: string) => boolean;
   /** The store moves an order one step (seção 8). */
@@ -1050,6 +1059,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     liveKey: null as string | null,
   });
   const [offline, setOffline] = useState(false);
+  // Etapa 57: the phone each area confirmed by code (only its numbers), read with the account.
+  const [confirmedPhones, setConfirmedPhones] = useState<
+    Partial<Record<SupabaseArea, string | null>>
+  >({});
   const [started, setStarted] = useState(false);
   const [state, setState] = useState<Saved>(initialState);
   const [notice, setNotice] = useState({ title: "", text: "" });
@@ -1147,7 +1160,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     for (const area of AREAS) {
       loadAccount(area)
         .then((account) => {
-          if (alive) setState((current) => withAccount(current, area, account));
+          if (!alive) return;
+          setState((current) => withAccount(current, area, account));
+          setConfirmedPhones((now) => ({ ...now, [area]: account?.confirmedPhone ?? null }));
         })
         .catch(() => {
           // Sem internet: the app keeps what this device remembers.
@@ -1410,6 +1425,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           liveSaving.current -= 1;
           if (result === "changed") notify("O pedido mudou", changed);
           else if (result === "code") notify("Código errado", WRONG_DELIVERY_CODE);
+          else if (result === "tries") notify("Código errado", TOO_MANY_CODES);
           else if (result === false || result === "failed") {
             notify("Não deu para salvar", SAVE_FAILED);
           }
@@ -1431,6 +1447,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const address = addresses.find((item) => item.id === addressId);
+
+  const phoneJustConfirmed = useCallback(async (area: "cliente" | "entregador") => {
+    const account = await loadAccount(area).catch(() => null);
+    if (account) {
+      setState((current) => withAccount(current, area, account));
+      setConfirmedPhones((now) => ({ ...now, [area]: account.confirmedPhone }));
+    }
+    refreshNow.current();
+  }, []);
 
   const placeOrder = useCallback(async () => {
     if (!signedIn || !address) return null;
@@ -1965,6 +1990,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
     () => courierAccountOf(courierApp, courierApp.session),
     [courierApp],
   );
+  const phoneConfirmed = useCallback(
+    (area: "cliente" | "entregador") =>
+      // Until the banco answers, nothing asks for the code (the banco checks it anyway).
+      confirmedPhones[area] === undefined ||
+      isConfirmed(
+        confirmedPhones[area],
+        area === "cliente" ? profile.phone : (courierAccount?.phone ?? ""),
+      ),
+    [confirmedPhones, profile.phone, courierAccount],
+  );
   const setCourierApp = useCallback(
     (next: { couriers: Couriers; catalog?: Catalog } | null, area: SupabaseArea) => {
       if (!next) return false;
@@ -2388,6 +2423,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setNote,
       orders,
       placeOrder,
+      phoneConfirmed,
+      phoneJustConfirmed,
       cancelOrder,
       moveOrder,
       callOrder,
@@ -2501,6 +2538,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setNote,
       orders,
       placeOrder,
+      phoneConfirmed,
+      phoneJustConfirmed,
       cancelOrder,
       moveOrder,
       callOrder,
