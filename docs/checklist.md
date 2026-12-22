@@ -1008,9 +1008,9 @@ Antes de cada etapa, ler a [contraprova da finalização](contraprova-finalizaca
 - [ ] Etapa F0 — hoje, o dono no computador: publicar no Lovable, trocar a chave secreta do robô, Gmail da Zupt com senha de app, projeto novo grátis no Supabase e o acesso do Claude a ele
 - [x] Etapa F1 — os dois bancos pelo endereço (o publicado no de verdade; a prévia e os testes no de teste)
   - feita em 22/12/2026, na branch `etapa-f1-dois-bancos` (fonte da verdade 17.19, versão 7.17): `src/lib/bancos.ts`; até a Etapa F3 tudo continua no banco de teste; nada muda nas telas; 506 testes e build passando; conferido no navegador
-- [ ] Etapa F2 — sem exemplos no banco de verdade e sem telas em branco com conta nova
+- [x] Etapa F2 — sem exemplos no banco de verdade e sem telas em branco com conta nova
   - feita em parte em 22/12/2026, na branch `etapa-f2-sem-exemplos` (fonte da verdade 17.19, versão 7.18): no banco de verdade o app começa sem nenhum exemplo; no de teste, tudo igual; 509 testes e build passando; conferido no navegador
-  - [ ] **espera o dono:** a frase de "Avisos" sem nenhum aviso
+  - [x] a frase de "Avisos" sem nenhum aviso, aprovada pelo dono em 22/12/2026 (branch `etapa-f2-avisos`)
 - [ ] Etapa F3 — montar o banco de verdade (grátis), com o e-mail próprio e a chave secreta do robô digitados pelo dono
 - [ ] Etapa F4 — o código do celular sem SMS pago (decisão D2)
 - [ ] Etapa F5 — a conta do dono, as Configurações e o contato do responsável pelos dados

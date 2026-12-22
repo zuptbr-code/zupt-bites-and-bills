@@ -191,7 +191,7 @@
 - [x] **Quem não entrou** não vê os endereços nem as "Buscas recentes" de exemplo.
 - [x] **Sem nenhuma loja no banco**, não aparecem as lojas de exemplo.
 - [x] **A cobrança das lojas** não mostra o Pix de exemplo; ela espera as Configurações do dono.
-- [ ] **As telas em branco** com conta nova, nas quatro áreas, ganham uma frase curta.
+- [x] **As telas em branco** com conta nova, nas quatro áreas, ganham uma frase curta.
   - Começa por "Avisos".
   - Os textos novos são mostrados ao dono antes.
 - [x] **Testes:** os testes de hoje continuam passando; testes novos; build; conferência no navegador.
@@ -321,3 +321,4 @@ Itens da opção (a); se o dono escolher outra, esta etapa é refeita aqui.
   - conferido no navegador (360 px), com um banco de verdade de mentira ligado só no teste daqui: Início com "Adicionar endereço" e "Ainda não há lojas de comida perto de você."; Buscar sem "Buscas recentes"; Onde entregar? com "Você ainda não tem endereço."; a loja de exemplo dá "Loja não encontrada"; o app guarda só `zupt:verdade:estado`. No computador (banco de teste), tudo como antes;
   - 509 testes (3 novos em `src/test/exemplos.test.ts`) e build passando;
   - **espera o dono:** a frase de "Avisos" sem nenhum aviso (proposta: "Nenhum aviso por enquanto. Os avisos dos seus pedidos aparecem aqui."). As telas com conta nova nas outras áreas são conferidas no banco de verdade (F3 e F7).
+- 22/12/2026 — Frase de "Avisos" aprovada pelo dono ("ok para a frase dos Avisos"): "Nenhum aviso por enquanto. Os avisos dos seus pedidos aparecem aqui.", com o sininho, como as outras telas vazias (branch `etapa-f2-avisos`). Conferido no navegador em 360 e 320 px. Etapa F2 feita; as telas com conta nova nas outras áreas são conferidas de novo no teste final (F7).

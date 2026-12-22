@@ -1,5 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { Star } from "lucide-react";
+import { Bell, Star } from "lucide-react";
 import type { ReactNode } from "react";
 import { z } from "zod";
 
@@ -60,7 +60,7 @@ function NoticeLink({
 
 function NoticesPage() {
   const { de } = Route.useSearch();
-  const { notices, unread, markRead } = useApp();
+  const { ready, notices, unread, markRead } = useApp();
   const groups = (["Hoje", "Antes"] as const)
     .map((name) => ({
       name,
@@ -77,6 +77,17 @@ function NoticesPage() {
       </ScreenHeader>
 
       <main>
+        {/* Etapa F2 (texto aprovado pelo dono em 22/12/2026): Avisos sem nenhum aviso. */}
+        {ready && groups.length === 0 && (
+          <div className="flex flex-col items-center px-8 pt-16 text-center">
+            <span className="flex size-[72px] items-center justify-center rounded-full bg-tint-pink text-secondary-foreground">
+              <Bell className="size-8" strokeWidth={1.75} />
+            </span>
+            <p className="mt-5 text-[17px] leading-snug text-muted-foreground">
+              Nenhum aviso por enquanto. Os avisos dos seus pedidos aparecem aqui.
+            </p>
+          </div>
+        )}
         {groups.map((group) => (
           <section key={group.name} aria-label={group.name}>
             <h2 className="border-b border-border bg-background px-5 py-3.5 text-[15px] font-bold text-muted-foreground">
