@@ -70,7 +70,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | F0–F5 | Finalização: preparar o piloto      | feitas em 22/12/2026                           |
 | F6    | A hamburgueria piloto               | em andamento, com o dono                       |
 | F7    | O teste final                       | em andamento, com o dono                       |
-| —     | Fechamento (modo automático)        | feito em 23/12/2026 (falta o dono publicar)    |
+| —     | Fechamento (modo automático)        | feito e publicado em 23/12/2026                |
 
 ---
 

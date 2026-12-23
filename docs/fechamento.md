@@ -68,7 +68,7 @@
 | ----- | ------------------------------------------------------------- | ------------------------------------ |
 | 1     | Documentos em dia                                             | feita em 23/12/2026                  |
 | 2     | A mesma função do pedido nos dois bancos                      | feita em 23/12/2026 (já eram iguais) |
-| 3     | O nome da loja no link                                        | feita em 23/12/2026 (falta publicar) |
+| 3     | O nome da loja no link                                        | feita e publicada em 23/12/2026      |
 | 4     | As permissões do banco de verdade iguais às do banco de teste | feita em 23/12/2026                  |
 | 5     | Os avisos de desempenho do Supabase                           | feita em 23/12/2026                  |
 | 6     | Conferência final e o relatório para o dono                   | feita em 23/12/2026                  |
@@ -126,7 +126,7 @@
 
 ## 5. Espera o dono (só o dono faz)
 
-- **Publicar no Lovable**, uma vez, depois do fechamento: https://lovable.dev/projects/3e2a9957-8bb6-4791-bab4-4de98fc86736 ("Publish" → "Update").
+- **Publicar no Lovable** (feito pelo dono em 23/12/2026; conferido pelo Claude no endereço publicado: "Curto Burguer | Zupt", "X-Salada completo | Curto Burguer | Zupt" e "Sobre a Curto Burguer | Zupt", lidos do banco de verdade), uma vez, depois do fechamento: https://lovable.dev/projects/3e2a9957-8bb6-4791-bab4-4de98fc86736 ("Publish" → "Update").
 - **Os avisos com o app fechado**, no Android e no iPhone, com o app instalado (F7).
 - **A Curto Burguer preenche** dados, horário, formas de pagamento, bairros, itens com fotos e o WhatsApp (F6).
 - **A impressora** da loja (F6).
@@ -144,3 +144,4 @@
 - 23/12/2026 — Etapa 4 feita (branch `fechamento-4`): as permissões do banco de verdade ficaram iguais às do banco de teste (286 a menos no de verdade, nenhum dado mudou); conferido nos dois bancos, com o visitante, a conta da loja e as funções do servidor.
 - 23/12/2026 — Etapa 5 feita (branch `fechamento-5`): 4 índices novos e 13 regras escritas do jeito que o Supabase recomenda (mesmo sentido), primeiro no banco de teste (154 de 154 e os roteiros no navegador certos) e depois no de verdade (nenhum dado mudou). Um roteiro antigo de teste do Claude no navegador (fora do repositório) foi ajustado: ele não fechava a janela "Parabéns" da loja que ele mesmo aprova, e de madrugada precisa das lojas de exemplo abertas o dia todo.
 - 23/12/2026 — Etapa 6 feita (branch `fechamento-6`): tudo conferido de novo (571 testes, build, 145 aberturas de tela, 13 roteiros no navegador, 154 testes do banco), os dois bancos iguais onde devem, as contas de teste apagadas e os exemplos recarregados. **Fechamento feito.** Falta só o que é do dono (seção 5), a começar pelo Publicar.
+- 23/12/2026 — O dono publicou no Lovable. Conferido no endereço publicado: o link da Curto Burguer mostra "Curto Burguer | Zupt" (também no WhatsApp), o do item mostra "X-Salada completo | Curto Burguer | Zupt", e uma loja que não existe no banco de verdade mostra "Loja | Zupt" sem entrar nas buscas.

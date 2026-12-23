@@ -301,9 +301,9 @@ Itens da opção (a); se o dono escolher outra, esta etapa é refeita aqui.
 - [x] **Toda a lista "Não pode quebrar" do checklist** (conferida no fechamento, 23/12/2026, pelos 571 testes, a varredura das telas e os roteiros no navegador; o app instalado e os avisos com o app fechado só o dono confere, no celular).
 - [x] **Sem segredos fora do lugar:** nenhuma chave secreta no app, no GitHub ou no chat; nada pago e nenhuma conta criada pelo Claude. (Procurado no repositório no fechamento, 23/12/2026: nenhuma chave secreta.)
 - [x] **O Vanzeiro não é tocado.** (Fechamento, 23/12/2026: só os dois bancos do Zupt, conferidos pelo nome antes de cada mudança.)
-- [ ] **Em toda etapa:**
+- [x] **Em toda etapa:**
   - testes e build passando antes da `main` (no fechamento, em todas as etapas);
-  - o dono publica no Lovable depois de cada etapa com código (**falta publicar a Etapa 3 do fechamento**, o nome da loja no link).
+  - o dono publica no Lovable depois de cada etapa com código (a Etapa 3 do fechamento, o nome da loja no link, foi publicada pelo dono em 23/12/2026).
 
 ## 7. Registro desta contraprova
 
