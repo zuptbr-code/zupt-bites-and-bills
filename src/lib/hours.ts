@@ -148,3 +148,12 @@ export function whenText(moment: Date, now: Date) {
   if (days === 1) return `amanhã às ${time}`;
   return `${weekDayNames[dayIndex(moment)] ?? ""} às ${time}`;
 }
+
+/**
+ * Polimento 6 (7.40): what a closed store page says about opening: "Abre hoje às 18:00",
+ * "Abre amanhã às 08:00" or "Abre segunda às 08:00".
+ */
+export function opensText(moment: Date, now: Date) {
+  const when = whenText(moment, now);
+  return `Abre ${when.startsWith("às") ? `hoje ${when}` : when}`;
+}

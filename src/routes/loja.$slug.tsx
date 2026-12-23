@@ -26,13 +26,14 @@ import {
   getStore,
   itemsOfStore,
   menuGroups,
+  storeNextChange,
   storeShows,
 } from "@/lib/catalog";
 import { searchStore } from "@/lib/search";
 import { MIN_RATINGS } from "@/lib/sales";
 import { Picture } from "@/components/Picture";
 import { useShareStore } from "@/components/useShareStore";
-import { todayText } from "@/lib/hours";
+import { opensText, todayText } from "@/lib/hours";
 import { PREVIEW_FROM_ADMIN, previewFrom, type PreviewFrom } from "@/lib/preview";
 import { readLinkOnServer } from "@/lib/link-da-loja";
 import { coverShift, tabsScrollTo, tabsStuck, topBarShows } from "@/lib/store-top";
@@ -397,7 +398,10 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
   const { cart, totals, add, favorites, toggleFavorite, catalog, address } = useApp();
   const navigate = useNavigate();
   const share = useShareStore();
-  const today = todayText(store.hours, clockNow());
+  const now = clockNow();
+  const today = todayText(store.hours, now);
+  // Polimento 6: a closed store says when it opens again, when the hours tell.
+  const opensAt = store.open ? null : storeNextChange(store, now);
   const items = itemsOfStore(store.slug, catalog);
   // Each item shows once, in its section (pedido do dono, 23/12/2026).
   const groups = menuGroups(store.slug, catalog);
@@ -680,7 +684,14 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
         <div className="flex items-start justify-between gap-3">
           <h1 className="min-w-0 text-[28px] leading-tight font-bold">{store.name}</h1>
           {store.open ? (
-            <span className="flex h-8 shrink-0 items-center rounded-full bg-tint-mint px-3.5 text-sm font-semibold text-brand">
+            <span className="flex h-8 shrink-0 items-center gap-2 rounded-full bg-tint-mint px-3.5 text-sm font-semibold text-brand">
+              <span aria-hidden className="relative flex size-2.5">
+                <span
+                  data-bolinha-pulsando=""
+                  className="pulsa absolute inset-0 rounded-full bg-success"
+                />
+                <span className="relative size-2.5 rounded-full bg-success" />
+              </span>
               Aberta
             </span>
           ) : (
@@ -724,6 +735,11 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
         )}
         {!store.open && (
           <p role="status" className="mt-3 rounded-3xl bg-background p-4 text-[15px]">
+            {opensAt && (
+              <span data-quando-abre="" className="mb-0.5 block text-[17px] font-bold">
+                {opensText(opensAt, now)}
+              </span>
+            )}
             A loja está fechada agora. Dá para olhar o cardápio, mas não dá para pedir.
           </p>
         )}
