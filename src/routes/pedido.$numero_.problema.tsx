@@ -11,7 +11,7 @@ import { useMyOrder } from "@/components/useOrder";
 import { pageHead } from "@/lib/head";
 import { isActive } from "@/lib/orders";
 import { uploadProblemPhoto } from "@/lib/catalog-db";
-import { NO_ROOM, PHOTO_NOT_SENT, reducePhoto } from "@/lib/upload";
+import { ACCEPTED_PHOTOS, NO_ROOM, PHOTO_NOT_SENT, reducePhoto } from "@/lib/upload";
 
 export const Route = createFileRoute("/pedido/$numero_/problema")({
   loader: ({ params }) => ({ numero: params.numero }),
@@ -150,7 +150,7 @@ function ProblemPage() {
             Adicionar foto
             <input
               type="file"
-              accept="image/*"
+              accept={ACCEPTED_PHOTOS}
               className="sr-only"
               onChange={async (event) => {
                 const input = event.currentTarget;

@@ -218,7 +218,7 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
           src={store.cover}
           alt={store.alt}
           fetchPriority="high"
-          className="h-60 w-full object-cover"
+          className="aspect-video w-full object-cover"
         />
         <div className="absolute inset-x-5 top-5 flex justify-between">
           {from === PREVIEW_FROM_ADMIN ? (

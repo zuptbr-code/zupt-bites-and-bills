@@ -87,7 +87,7 @@ function StoreAbout({ store, from }: { store: Store; from: PreviewFrom | null })
           src={store.cover}
           alt={store.alt}
           fetchPriority="high"
-          className="h-44 w-full object-cover"
+          className="aspect-video w-full object-cover"
         />
         <div className="absolute inset-x-5 top-5 flex justify-between">
           <Link

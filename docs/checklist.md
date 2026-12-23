@@ -1044,6 +1044,7 @@ Antes de cada etapa, ler a [contraprova da finalização](contraprova-finalizaca
 - [ ] Etapa F6 — a hamburgueria piloto: loja, cardápio, entregadores e impressora
   - [x] a conta e a aprovação: feito em 22/12/2026 (Curto Burguer)
   - [ ] com o dono: a loja preenche (dados, horário, pagamentos, bairros e itens), a impressora, os outros entregadores (o Roberto já está ligado, 23/12/2026) e o aparelho da loja
+  - [x] pedido do dono ao começar a preencher (23/12/2026, fonte da verdade 7.29, branch `f6-logo-e-capa`): o Perfil da loja diz o formato e os tipos de foto da logo e da capa, e a loja enquadra a foto (arrastar e aproximar) antes de usar; a capa sempre 16 por 9
 - [ ] Etapa F7 — o teste final (por último, como o dono decidiu)
   - [x] na prévia (banco de teste), as quatro áreas em aparelhos separados: feito pelo Claude em 23/12/2026, no fechamento
   - [x] no endereço publicado: o pedido 1043 do começo ao fim, a caixinha "Não sou um robô", o "Esqueci a senha" e o código do celular (23/12/2026)
@@ -1676,3 +1677,4 @@ Toda a lista acima, desde o começo, foi conferida de novo na Etapa 44, em 21/12
     - código do celular e e-mails sem envio no banco de verdade;
   - correção: a chave secreta do robô vai só no banco de verdade;
   - espera as decisões D1 a D8 e o "pode seguir".
+- 23/12/2026 — Pedido do dono (fonte da verdade 7.29, branch `f6-logo-e-capa`): logo e capa com o formato e os tipos de foto aceitos escritos no Perfil da loja, e a janela "Enquadre a logo" / "Enquadre a capa" (arrastar e aproximar) antes de usar a foto; a capa sempre 16 por 9 (960 × 540), também na página da loja e no "Sobre". 575 testes (4 novos) e build passando; no navegador (360 px e computador, banco de teste): 15 conferências (formatos, arquivo errado, quadro quadrado e 16 por 9, arrastar, aproximar, Cancelar, Usar, a foto guardada com o pedaço enquadrado, a capa 16 por 9 na página da loja).

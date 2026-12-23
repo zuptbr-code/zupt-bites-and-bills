@@ -1,8 +1,22 @@
 import { ImagePlus, ImageOff } from "lucide-react";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
+import { PhotoFrame } from "@/components/PhotoFrame";
 import { uploadStorePhoto } from "@/lib/catalog-db";
-import { PHOTO_NOT_SENT, reducePhoto, type PhotoKind } from "@/lib/upload";
+import {
+  ACCEPTED_PHOTOS,
+  PHOTO_NOT_SENT,
+  cutPhoto,
+  isFramed,
+  openPhotoFile,
+  type FramedKind,
+  type Framing,
+  type OpenPhoto,
+  type PhotoKind,
+} from "@/lib/upload";
+
+/** A logo or capa waiting for the store to frame it. */
+type ToFrame = { kind: FramedKind; photo: OpenPhoto; src: string };
 
 const pillClass =
   "inline-flex h-11 w-fit items-center gap-2 rounded-full border-2 border-border bg-card px-4 text-base font-semibold text-foreground";
@@ -10,7 +24,8 @@ const pillClass =
 /**
  * "Enviar do celular": opens the gallery or the camera, makes the photo smaller and hands
  * it over to be shown at once (seção 8, Fotos). A file that is not a photo, or a photo
- * that could not be sent (Etapa 50) or kept, gives the message instead.
+ * that could not be sent (Etapa 50) or kept, gives the message instead. The logo and the
+ * capa are framed by the store first ("Enquadre a logo", pedido do dono, 23/12/2026).
  */
 export function SendPhotoButton({
   kind,
@@ -26,12 +41,30 @@ export function SendPhotoButton({
 }) {
   const id = useId();
   const [busy, setBusy] = useState(false);
+  const [toFrame, setToFrame] = useState<ToFrame | null>(null);
+
+  // The photo shown in the frame is let go when the frame closes (or the screen goes away).
+  useEffect(() => {
+    if (!toFrame) return;
+    return () => {
+      toFrame.photo.done();
+      URL.revokeObjectURL(toFrame.src);
+    };
+  }, [toFrame]);
+
+  const send = async (result: ReturnType<typeof cutPhoto>) => {
+    if (!result.ok) return onError(result.error);
+    // Etapa 50: the store photos go to the Supabase, without the limit of the phone.
+    const address = await uploadStorePhoto(result.url);
+    return address ? onPhoto(address) : onError(PHOTO_NOT_SENT);
+  };
+
   return (
     <>
       <input
         id={id}
         type="file"
-        accept="image/*"
+        accept={ACCEPTED_PHOTOS}
         aria-label={label}
         disabled={busy}
         className="peer sr-only"
@@ -41,17 +74,38 @@ export function SendPhotoButton({
           input.value = "";
           if (!file) return;
           setBusy(true);
-          const result = await reducePhoto(file, kind);
-          if (!result.ok) {
+          const opened = await openPhotoFile(file);
+          if (!opened.ok) {
             setBusy(false);
-            return onError(result.error);
+            return onError(opened.error);
           }
-          // Etapa 50: the store photos go to the Supabase, without the limit of the phone.
-          const address = await uploadStorePhoto(result.url);
+          if (isFramed(kind)) {
+            setBusy(false);
+            return setToFrame({ kind, photo: opened.photo, src: URL.createObjectURL(file) });
+          }
+          const result = cutPhoto(opened.photo, kind);
+          opened.photo.done();
+          await send(result);
           setBusy(false);
-          return address ? onPhoto(address) : onError(PHOTO_NOT_SENT);
         }}
       />
+      {toFrame && (
+        <PhotoFrame
+          kind={toFrame.kind}
+          src={toFrame.src}
+          width={toFrame.photo.width}
+          height={toFrame.photo.height}
+          onCancel={() => setToFrame(null)}
+          onUse={async (framing: Framing) => {
+            // Cut first: closing the frame lets the open photo go.
+            const result = cutPhoto(toFrame.photo, toFrame.kind, framing);
+            setToFrame(null);
+            setBusy(true);
+            await send(result);
+            setBusy(false);
+          }}
+        />
+      )}
       <label
         htmlFor={id}
         aria-hidden

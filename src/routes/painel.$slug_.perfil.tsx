@@ -19,6 +19,7 @@ import {
 } from "@/lib/catalog";
 import { pageHead } from "@/lib/head";
 import type { CategoryId, Store } from "@/lib/sample-data";
+import { COVER_HINT, LOGO_HINT } from "@/lib/upload";
 
 export const Route = createFileRoute("/painel/$slug_/perfil")({
   head: () => pageHead("Perfil da loja | Zupt", "Logo, capa, nome e o texto sobre a loja.", true),
@@ -81,6 +82,7 @@ function ProfileFormScreen({ store }: { store: Store }) {
       >
         <section aria-label="Logo">
           <p className="text-[15px] font-bold">Logo</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">{LOGO_HINT}</p>
           <div className="mt-2 flex items-center gap-3.5">
             <Picture
               src={form.photo}
@@ -111,10 +113,11 @@ function ProfileFormScreen({ store }: { store: Store }) {
 
         <section aria-label="Capa">
           <p className="text-[15px] font-bold">Capa</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">{COVER_HINT}</p>
           <Picture
             src={form.cover}
             alt={form.cover ? `Capa da ${form.name.trim() || store.name}` : "Sem foto"}
-            className="mt-2 h-36 w-full rounded-[22px] object-cover"
+            className="mt-2 aspect-video w-full max-w-[480px] rounded-[22px] object-cover"
           />
           <div className="mt-2 flex flex-wrap gap-2">
             <SendPhotoButton
