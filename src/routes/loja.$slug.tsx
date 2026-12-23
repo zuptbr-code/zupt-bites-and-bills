@@ -36,6 +36,7 @@ import { todayText } from "@/lib/hours";
 import { PREVIEW_FROM_ADMIN, previewFrom, type PreviewFrom } from "@/lib/preview";
 import { readLinkOnServer } from "@/lib/link-da-loja";
 import { coverShift, tabsScrollTo, tabsStuck, topBarShows } from "@/lib/store-top";
+import { ITEM_PHOTO } from "@/lib/vitrine";
 
 export const Route = createFileRoute("/loja/$slug")({
   // "?previa=painel" (store panel, tela 3) or "?previa=zupt" (Painel da Zupt, tela 42): the store
@@ -120,6 +121,15 @@ function BackLink({
       {arrow}
     </Link>
   );
+}
+
+/**
+ * Polimento 4: names the photo of the item that is opening (only that one: a name is used once on
+ * a page), so the browser grows it into the big photo of the item page.
+ */
+function nameOpeningPhoto(row: Element | null) {
+  const photo = row?.querySelector("img[data-foto-do-item]")?.parentElement;
+  photo?.style.setProperty("view-transition-name", ITEM_PHOTO);
 }
 
 /**
@@ -369,7 +379,8 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
     const body = (
       <>
         <span className="block min-w-0">
-          <span className="block text-lg font-bold">{item.name}</span>
+          {/* Polimento 4: up to two lines, closer together. */}
+          <span className="line-clamp-2 text-lg leading-snug font-bold">{item.name}</span>
           {/* The whole description is on the item's page; the list shows up to 3 lines. */}
           <span className="mt-1 line-clamp-3 text-[15px] leading-snug text-muted-foreground">
             {item.description}
@@ -391,6 +402,7 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
           loading="lazy"
           frame={`size-28 shrink-0 rounded-3xl ${item.available ? "" : "opacity-50"}`}
           className="object-cover"
+          data-foto-do-item=""
         />
       </>
     );
@@ -400,10 +412,13 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
           // Prévia: the items do not open and nothing goes into the bag (seção 8).
           <div className="flex items-center justify-between gap-4">{body}</div>
         ) : (
+          // Polimento 4: the item answers the touch, and its photo grows into the item page.
           <Link
             to="/loja/$slug/$itemId"
             params={{ slug: store.slug, itemId: item.id }}
-            className="flex items-center justify-between gap-4"
+            viewTransition
+            onClick={(event) => nameOpeningPhoto(event.currentTarget)}
+            className="-m-2 flex items-center justify-between gap-4 rounded-2xl p-2 transition-[background-color,scale] duration-150 ease-out [-webkit-tap-highlight-color:transparent] active:scale-[0.98] active:bg-muted/70 motion-reduce:transition-none motion-reduce:active:scale-100"
           >
             {body}
           </Link>
@@ -413,15 +428,19 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
             type="button"
             disabled={!orderable}
             aria-label={plus.label}
-            onClick={() =>
+            onClick={(event) => {
               // Etapa 40 and 46: an item with a choice or sold by weight opens, to pick it.
-              plus.opens
-                ? void navigate({
-                    to: "/loja/$slug/$itemId",
-                    params: { slug: item.storeSlug, itemId: item.id },
-                  })
-                : add([{ itemId: item.id, qty: 1 }])
-            }
+              if (plus.opens) {
+                nameOpeningPhoto(event.currentTarget.closest("li"));
+                void navigate({
+                  to: "/loja/$slug/$itemId",
+                  params: { slug: item.storeSlug, itemId: item.id },
+                  viewTransition: true,
+                });
+              } else {
+                add([{ itemId: item.id, qty: 1 }]);
+              }
+            }}
             className={`absolute -right-1 -bottom-1 flex size-11 items-center justify-center rounded-full text-base font-bold ring-[3px] ring-card disabled:opacity-40 ${qty > 0 ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}
           >
             {plus.check ? (

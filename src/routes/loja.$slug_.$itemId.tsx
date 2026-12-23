@@ -19,6 +19,7 @@ import {
 } from "@/lib/options";
 import type { MenuItem, Store } from "@/lib/sample-data";
 import { Picture } from "@/components/Picture";
+import { ITEM_PHOTO } from "@/lib/vitrine";
 import { MAX_STEPS, gramsOf, stepText, weightText } from "@/lib/weight";
 
 export const Route = createFileRoute("/loja/$slug_/$itemId")({
@@ -113,11 +114,13 @@ function ItemScreen({ store, item }: { store: Store; item: MenuItem }) {
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col bg-card pb-24">
       <div className="relative">
+        {/* Polimento 4: the photo of the tapped item, in the store, grows into this one. */}
         <Picture
           src={item.photo}
           alt={item.alt}
           fetchPriority="high"
           className="h-[344px] w-full object-cover"
+          style={{ viewTransitionName: ITEM_PHOTO }}
         />
         <Link
           to="/loja/$slug"

@@ -210,3 +210,25 @@
     animation: none;
   }
 }
+
+/* Polimento 4 (pedido do dono, 23/12/2026): the photo of the tapped item grows into the big photo
+   of the item page ("foto-do-item", src/lib/vitrine.ts). Both photos fill their frame while they
+   change size. No animation for people who turned off the animations in the phone. */
+::view-transition-group(foto-do-item) {
+  animation-duration: 0.36s;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+::view-transition-old(foto-do-item),
+::view-transition-new(foto-do-item) {
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
