@@ -25,3 +25,22 @@ export function installSteps(phone: Phone) {
 export function shouldInvite(installed: boolean, seen: boolean) {
   return !installed && !seen;
 }
+
+/** A bar fixed at the bottom of the screen, as measured on the page. */
+export type BottomBar = { top: number; height: number };
+
+/**
+ * Polimento 7 (7.41): the invitation sits at the bottom, right above the bars fixed there
+ * (the menu, "Ver sacola", the buttons of a form), so it covers no button of the cover and no
+ * tab at the top. Returns how far up it goes: the tallest bar from the bottom of the screen.
+ * A box taller than half the screen is not a bar (a side menu, a window) and does not count.
+ */
+export function bannerLift(bars: BottomBar[], screenHeight: number) {
+  let lift = 0;
+  for (const bar of bars) {
+    if (!(bar.height > 0) || bar.height > screenHeight / 2) continue;
+    if (bar.top >= screenHeight) continue;
+    lift = Math.max(lift, Math.round(screenHeight - bar.top));
+  }
+  return lift;
+}
