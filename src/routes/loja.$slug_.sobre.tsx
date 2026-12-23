@@ -7,6 +7,7 @@ import { z } from "zod";
 import { useApp } from "@/components/AppProvider";
 import { CallDialog } from "@/components/Chat";
 import { Picture } from "@/components/Picture";
+import { NoReviews, ReviewCards, ReviewsSummary, ReviewsWaiting } from "@/components/StoreReviews";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { useShareStore } from "@/components/useShareStore";
 import { getStore, storeAddressLine, storeShows } from "@/lib/catalog";
@@ -65,20 +66,6 @@ function StoreAboutPage() {
     );
   }
   return <StoreAbout store={store} from={from} />;
-}
-
-function Stars({ count }: { count: number }) {
-  return (
-    <span className="flex items-center gap-0.5" aria-label={`${count} de 5 estrelas`}>
-      {[1, 2, 3, 4, 5].map((n) => (
-        <Star
-          key={n}
-          aria-hidden
-          className={`size-4 ${n <= count ? "fill-rating text-rating" : "text-muted-foreground/40"}`}
-        />
-      ))}
-    </span>
-  );
 }
 
 // Polimento 9: the comments read in the banco stay while the app is open, so coming back to the
@@ -243,32 +230,13 @@ function StoreAbout({ store, from }: { store: Store; from: PreviewFrom | null })
           <h2 id="avaliacoes" className="text-xl font-bold">
             Avaliações
           </h2>
-          <p className="mt-1 text-[15px] text-muted-foreground">
-            {store.reviews >= MIN_RATINGS
-              ? `Nota ${store.rating} · ${reviewsText(store.reviews)}`
-              : newStoreText(store.reviews)}
-          </p>
+          <ReviewsSummary store={store} />
           {waiting ? (
-            <div role="status" aria-busy="true" className="mt-2 space-y-2 py-3">
-              <span className="sr-only">Carregando os comentários…</span>
-              <span aria-hidden className="brilho block h-4 w-24 rounded-full" />
-              <span aria-hidden className="brilho block h-4 w-3/4 rounded-full" />
-            </div>
+            <ReviewsWaiting />
           ) : comments.length > 0 ? (
-            <ul className="mt-2 divide-y divide-border">
-              {comments.map((one, index) => (
-                <li key={one.number ?? index} className="py-3">
-                  <div className="flex items-center justify-between gap-3">
-                    <Stars count={one.stars} />
-                    <span className="text-sm text-muted-foreground">{one.date}</span>
-                  </div>
-                  <p className="mt-1 text-[15px] font-bold">{one.name}</p>
-                  <p className="text-base">{one.comment}</p>
-                </li>
-              ))}
-            </ul>
+            <ReviewCards comments={comments} />
           ) : (
-            <p className="mt-2 text-base text-muted-foreground">Ainda sem comentários no app.</p>
+            <NoReviews />
           )}
         </section>
       </main>
