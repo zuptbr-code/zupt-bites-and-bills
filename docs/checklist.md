@@ -1044,7 +1044,7 @@ Antes de cada etapa, ler a [contraprova da finalização](contraprova-finalizaca
 - [ ] Etapa F6 — a hamburgueria piloto: loja, cardápio, entregadores e impressora
   - [x] a conta e a aprovação: feito em 22/12/2026 (Curto Burguer)
   - [ ] com o dono: a loja preenche (dados, horário, pagamentos, bairros e itens), a impressora, os outros entregadores (o Roberto já está ligado, 23/12/2026) e o aparelho da loja
-  - [x] pedido do dono ao começar a preencher (23/12/2026, fonte da verdade 7.29, branch `f6-logo-e-capa`): o Perfil da loja diz o formato e os tipos de foto da logo e da capa, e a loja enquadra a foto (arrastar e aproximar) antes de usar; a capa sempre 16 por 9
+  - [x] pedido do dono ao começar a preencher (23/12/2026, fonte da verdade 7.29, branch `f6-logo-e-capa`): o Perfil da loja diz o formato e os tipos de foto da logo e da capa, e a loja enquadra a foto (arrastar e aproximar) antes de usar; a capa sempre 16 por 9; publicado pelo dono e conferido no endereço publicado em 23/12/2026
 - [ ] Etapa F7 — o teste final (por último, como o dono decidiu)
   - [x] na prévia (banco de teste), as quatro áreas em aparelhos separados: feito pelo Claude em 23/12/2026, no fechamento
   - [x] no endereço publicado: o pedido 1043 do começo ao fim, a caixinha "Não sou um robô", o "Esqueci a senha" e o código do celular (23/12/2026)
