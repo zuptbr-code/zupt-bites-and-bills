@@ -20,3 +20,26 @@ export function coverShift(scrolled: number, coverHeight: number): number {
 export function topBarShows(scrolled: number): boolean {
   return scrolled >= TOP_BAR_FROM;
 }
+
+// --- Polimento 3 (pedido do dono, 23/12/2026): live tabs ------------------------------------
+
+/**
+ * Where the tabs bar scrolls to, so the tab at `left` (with `width`) sits in its middle, or as
+ * close as the bar allows. When all the tabs fit, the bar stays where it is (0).
+ */
+export function tabsScrollTo(
+  left: number,
+  width: number,
+  barWidth: number,
+  contentWidth: number,
+): number {
+  if (![left, width, barWidth, contentWidth].every(Number.isFinite)) return 0;
+  const most = Math.max(0, contentWidth - barWidth);
+  const middle = left + width / 2 - barWidth / 2;
+  return Math.round(Math.min(most, Math.max(0, middle)));
+}
+
+/** Whether the tabs are stuck at the top: they reached the line where they stick (`stickyTop`). */
+export function tabsStuck(top: number, stickyTop: number): boolean {
+  return top <= stickyTop + 0.5;
+}

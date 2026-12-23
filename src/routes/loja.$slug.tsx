@@ -13,7 +13,7 @@ import {
   Star,
   X,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { z } from "zod";
 
 import { useApp } from "@/components/AppProvider";
@@ -35,7 +35,7 @@ import { useShareStore } from "@/components/useShareStore";
 import { todayText } from "@/lib/hours";
 import { PREVIEW_FROM_ADMIN, previewFrom, type PreviewFrom } from "@/lib/preview";
 import { readLinkOnServer } from "@/lib/link-da-loja";
-import { coverShift, topBarShows } from "@/lib/store-top";
+import { coverShift, tabsScrollTo, tabsStuck, topBarShows } from "@/lib/store-top";
 
 export const Route = createFileRoute("/loja/$slug")({
   // "?previa=painel" (store panel, tela 3) or "?previa=zupt" (Painel da Zupt, tela 42): the store
@@ -122,6 +122,125 @@ function BackLink({
   );
 }
 
+/**
+ * Polimento 3 (pedido do dono, 23/12/2026): live tabs. The pink line slides from tab to tab, the
+ * tabs bar scrolls by itself so the marked tab is in view, and a light shadow shows under the
+ * tabs while they are stuck at the top.
+ */
+function StoreTabs({
+  tabs,
+  active,
+  onOpen,
+  navRef,
+}: {
+  tabs: string[];
+  active: number;
+  onOpen: (index: number) => void;
+  navRef: RefObject<HTMLElement | null>;
+}) {
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  const activeNow = useRef(active);
+  // Where the pink line is. Until it is measured, the marked tab shows its own line.
+  const [line, setLine] = useState<{ left: number; width: number } | null>(null);
+  const [stuck, setStuck] = useState(false);
+  const tabsKey = tabs.join("\n");
+
+  const place = useCallback(() => {
+    const button = buttons.current[activeNow.current];
+    if (!button) return;
+    const left = button.offsetLeft;
+    const width = button.offsetWidth;
+    setLine((old) => (old && old.left === left && old.width === width ? old : { left, width }));
+  }, []);
+
+  // Before the screen is painted, so the line never shows in two places.
+  useLayoutEffect(() => {
+    activeNow.current = active;
+    place();
+  }, [place, active, tabsKey]);
+
+  // The line follows the tabs when their size changes (a font that arrives, the phone turned).
+  useEffect(() => {
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(place);
+    for (const button of buttons.current) if (button) observer.observe(button);
+    return () => observer.disconnect();
+  }, [place, tabsKey]);
+
+  // The tabs bar scrolls by itself, so the marked tab is in its middle (when the tabs do not fit).
+  const first = useRef(true);
+  useEffect(() => {
+    const nav = navRef.current;
+    const button = buttons.current[active];
+    if (!nav || !button) return;
+    const left = tabsScrollTo(
+      button.offsetLeft,
+      button.offsetWidth,
+      nav.clientWidth,
+      nav.scrollWidth,
+    );
+    const still =
+      first.current || (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false);
+    first.current = false;
+    if (Math.abs(nav.scrollLeft - left) >= 1) {
+      nav.scrollTo({ left, behavior: still ? "auto" : "smooth" });
+    }
+  }, [active, navRef, tabsKey]);
+
+  // The shadow while the tabs are stuck at the top. Once a frame, only while the page moves.
+  useEffect(() => {
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const nav = navRef.current;
+      if (!nav) return;
+      const stickyTop = Number.parseFloat(getComputedStyle(nav).top) || 0;
+      setStuck(tabsStuck(nav.getBoundingClientRect().top, stickyTop));
+    };
+    const onScroll = () => {
+      if (frame === 0) frame = requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame !== 0) cancelAnimationFrame(frame);
+    };
+  }, [navRef]);
+
+  return (
+    <nav
+      ref={navRef}
+      aria-label="Categorias do cardápio"
+      className={`sticky top-[calc(env(safe-area-inset-top)+56px)] z-10 -mx-5 flex gap-6 overflow-x-auto border-b border-border bg-card px-5 transition-shadow duration-200 motion-reduce:transition-none ${stuck ? "shadow-[0_6px_12px_-8px_rgb(0_0_0/0.25)]" : ""}`}
+    >
+      {tabs.map((tab, index) => (
+        <button
+          key={tab}
+          ref={(button) => {
+            buttons.current[index] = button;
+          }}
+          type="button"
+          aria-current={active === index ? "true" : undefined}
+          onClick={() => onOpen(index)}
+          className={`h-[52px] shrink-0 border-b-[3px] px-0.5 text-[17px] whitespace-nowrap ${active === index ? `font-bold text-foreground ${line ? "border-transparent" : "border-primary"}` : "border-transparent font-medium text-muted-foreground"}`}
+        >
+          {tab}
+        </button>
+      ))}
+      {line && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-0 left-0 h-[3px] bg-primary transition-[transform,width] duration-300 ease-out motion-reduce:transition-none"
+          style={{ width: line.width, transform: `translateX(${line.left}px)` }}
+        />
+      )}
+    </nav>
+  );
+}
+
 function StorePage() {
   const { slug } = Route.useParams();
   const { previa } = Route.useSearch();
@@ -159,7 +278,8 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
   const searchInput = useRef<HTMLInputElement>(null);
   const found = term.trim() ? searchStore(store.slug, term) : null;
   const [active, setActive] = useState(0);
-  const chosen = useRef<number | null>(null);
+  // The tab the person tapped, while the page goes to its section (up or down the page).
+  const chosen = useRef<{ index: number; up: boolean } | null>(null);
   const tabsBar = useRef<HTMLElement>(null);
   const cover = useRef<HTMLDivElement>(null);
   const coverPhoto = useRef<HTMLDivElement>(null);
@@ -198,8 +318,11 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
   useEffect(() => {
     let lastY = window.scrollY;
     const onScroll = () => {
-      if (window.scrollY < lastY - 2) chosen.current = null;
-      lastY = window.scrollY;
+      const y = window.scrollY;
+      const tapped = chosen.current;
+      // The person scrolled the other way: the sections lead again.
+      if (tapped && (tapped.up ? y > lastY + 2 : y < lastY - 2)) chosen.current = null;
+      lastY = y;
       let current = 0;
       // The line just under the tabs (they stay under the thin bar at the top, Polimento 2).
       const line = (tabsBar.current?.getBoundingClientRect().bottom ?? 88) + 8;
@@ -207,8 +330,14 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
         const section = document.getElementById(`secao-${index}`);
         if (section && section.getBoundingClientRect().top <= line) current = index;
       }
-      // The last sections cannot reach the top; keep the tab the person tapped.
-      if (chosen.current !== null && chosen.current > current) current = chosen.current;
+      // On the way to the tapped section, its tab stays marked (Polimento 3: the line goes
+      // straight to it). The last sections cannot reach the top: their tab stays marked too.
+      const going = chosen.current;
+      if (going && (going.up ? current > going.index : current < going.index)) {
+        current = going.index;
+      } else if (going?.up) {
+        chosen.current = null;
+      }
       setActive(current);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -225,11 +354,12 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
   };
 
   const openTab = (index: number) => {
-    chosen.current = index;
+    const section = document.getElementById(`secao-${index}`);
+    // The section goes to just under the tabs: up the page when it is above them.
+    const under = tabsBar.current?.getBoundingClientRect().bottom ?? 0;
+    chosen.current = { index, up: !!section && section.getBoundingClientRect().top < under - 1 };
     setActive(index);
-    document
-      .getElementById(`secao-${index}`)
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    section?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const renderItem = (item: MenuItem) => {
@@ -513,23 +643,7 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
           </section>
         ) : (
           <>
-            <nav
-              ref={tabsBar}
-              aria-label="Categorias do cardápio"
-              className="sticky top-[calc(env(safe-area-inset-top)+56px)] z-10 -mx-5 flex gap-6 overflow-x-auto border-b border-border bg-card px-5"
-            >
-              {tabs.map((tab, index) => (
-                <button
-                  key={tab}
-                  type="button"
-                  aria-current={active === index ? "true" : undefined}
-                  onClick={() => openTab(index)}
-                  className={`h-[52px] shrink-0 border-b-[3px] px-0.5 text-[17px] whitespace-nowrap ${active === index ? "border-primary font-bold text-foreground" : "border-transparent font-medium text-muted-foreground"}`}
-                >
-                  {tab}
-                </button>
-              ))}
-            </nav>
+            <StoreTabs tabs={tabs} active={active} onOpen={openTab} navRef={tabsBar} />
 
             {groups.map((group, index) => (
               <section

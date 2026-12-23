@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { COVER_SLOWER, TOP_BAR_FROM, coverShift, topBarShows } from "@/lib/store-top";
+import {
+  COVER_SLOWER,
+  TOP_BAR_FROM,
+  coverShift,
+  topBarShows,
+  tabsScrollTo,
+  tabsStuck,
+} from "@/lib/store-top";
 
 // Polimento 2: o topo da página da loja acompanha a rolagem.
 describe("a capa sobe mais devagar que a lista", () => {
@@ -40,5 +47,42 @@ describe("a barra fina do topo", () => {
     expect(TOP_BAR_FROM).toBe(48);
     expect(topBarShows(TOP_BAR_FROM)).toBe(true);
     expect(topBarShows(600)).toBe(true);
+  });
+});
+
+describe("a barra de abas anda sozinha (Polimento 3)", () => {
+  it("quando todas as abas cabem, a barra fica parada", () => {
+    expect(tabsScrollTo(20, 80, 412, 400)).toBe(0);
+    expect(tabsScrollTo(300, 90, 412, 412)).toBe(0);
+  });
+
+  it("a aba marcada fica no meio da barra", () => {
+    expect(tabsScrollTo(400, 100, 320, 1000)).toBe(290);
+    expect(tabsScrollTo(400, 101, 320, 1000)).toBe(291);
+  });
+
+  it("nas primeiras abas, a barra fica no começo", () => {
+    expect(tabsScrollTo(20, 80, 320, 1000)).toBe(0);
+    expect(tabsScrollTo(110, 60, 320, 1000)).toBe(0);
+  });
+
+  it("nas últimas abas, a barra para no fim (sem espaço vazio depois da última)", () => {
+    expect(tabsScrollTo(900, 80, 320, 1000)).toBe(680);
+  });
+
+  it("sem as medidas (aba ainda não desenhada), a barra fica no começo", () => {
+    expect(tabsScrollTo(Number.NaN, 80, 320, 1000)).toBe(0);
+  });
+});
+
+describe("as abas grudadas no topo (Polimento 3)", () => {
+  it("grudadas quando chegam na linha onde grudam", () => {
+    expect(tabsStuck(56, 56)).toBe(true);
+    expect(tabsStuck(56.4, 56)).toBe(true);
+  });
+
+  it("soltas enquanto estão mais embaixo, no lugar delas", () => {
+    expect(tabsStuck(57, 56)).toBe(false);
+    expect(tabsStuck(420, 56)).toBe(false);
   });
 });
