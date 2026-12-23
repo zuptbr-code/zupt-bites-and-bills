@@ -269,9 +269,9 @@ Itens da opção (a); se o dono escolher outra, esta etapa é refeita aqui.
   - código de entrega;
   - financeiro.
 - [ ] **Também no endereço publicado:**
-  - a caixinha "Não sou um robô";
-  - "Esqueci a senha" chegando no e-mail;
-  - o código do celular;
+  - a caixinha "Não sou um robô": feito em 23/12/2026 (marca sozinha);
+  - "Esqueci a senha" chegando no e-mail: feito em 23/12/2026;
+  - o código do celular: feito em 23/12/2026 (cliente e entregador);
   - os avisos com o app fechado, no Android e no iPhone com o app instalado.
 - [ ] **Os avisos de segurança do Supabase:** só "senha vazada".
 - [ ] **Tudo certo:** o piloto começa.
@@ -361,3 +361,4 @@ Itens da opção (a); se o dono escolher outra, esta etapa é refeita aqui.
 - 22/12/2026 — Defeito achado na F6 e corrigido: no banco de verdade, que começa sem nenhuma loja, a primeira loja criada ficava só no aparelho e não ia para o banco (a leitura vazia não contava, e sem ela o app não mandava as mudanças). A conta de loja foi criada certinho; a loja não. Agora a leitura vazia conta no banco de verdade; no banco de teste, os exemplos continuam (`readingCounts` em `src/lib/catalog-db.ts`, com testes). Os pedidos, os entregadores e o dinheiro não tinham esse problema. A loja que ficou só no aparelho some depois de publicar e é cadastrada de novo.
 - 22/12/2026 — Segundo defeito achado na F6 e corrigido: com o Painel da Zupt e a conta da própria loja entrados no mesmo celular, o "Aprovar" ia para o banco em nome da loja, e o banco recusava (a loja não se aprova). A Situação, o motivo e a cobrança da loja agora vão sempre em nome do dono quando o dono está entrado; o resto da loja continua em nome da loja (`storeSaveArea` em `src/lib/catalog-db.ts`, com testes).
 - 23/12/2026 — Pedido de teste no endereço publicado (banco de verdade), feito pelo dono: pedido 1043 na Curto Burguer, 1 X-Salada completo, R$ 30,90 em dinheiro. Cliente entrou com Google, confirmou o celular e fez o pedido; a loja aceitou, preparou e chamou o entregador; o entregador tocou em Peguei o pedido, Cheguei e confirmou com o código de entrega; o cliente avaliou a loja e o entregador, e o entregador avaliou a loja (guardada só para a Zupt). No Painel da Zupt: o pedido entregue com todos os horários, a divisão (loja R$ 24,90, Zupt R$ 0,00 pelos meses grátis, entregador R$ 6,00) e as três avaliações. Tudo conferido no banco a cada passo. Visto no caminho: o celular do cliente não pode ser o mesmo de um entregador (cada número confirma uma conta só).
+- 23/12/2026 — "Esqueci a senha" testado pelo dono no endereço publicado, com a conta da loja: o e-mail "Trocar a senha do Zupt" chegou, o link abriu o Zupt para a senha nova, e a entrada com a senha nova funcionou (conferido no banco). A caixinha "Não sou um robô" apareceu e marcou sozinha, sem toque, como deve ser.
