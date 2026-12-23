@@ -246,9 +246,12 @@ describe("lojas e itens (seção 8 e F6)", () => {
       price: "Digite um preço maior que zero.",
       section: "Escolha ou escreva uma seção.",
     });
-    expect(checkItemForm({ ...calabresa, description: "x".repeat(121) }).description).toBe(
-      "A descrição pode ter até 120 letras.",
+    expect(checkItemForm({ ...calabresa, description: "x".repeat(301) }).description).toBe(
+      "A descrição pode ter até 300 letras.",
     );
+    expect(
+      checkItemForm({ ...calabresa, description: "x".repeat(300) }).description,
+    ).toBeUndefined();
     expect(checkCourier({ name: "", phone: "1" })).toEqual({
       name: "Digite o nome do entregador.",
       phone: "Digite o celular com DDD: 11 números.",

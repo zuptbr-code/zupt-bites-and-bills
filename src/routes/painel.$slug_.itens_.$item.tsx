@@ -160,12 +160,12 @@ function ItemFormScreen({
           </label>
           <textarea
             id="descricao"
-            rows={2}
+            rows={5}
             maxLength={DESCRIPTION_LENGTH}
             placeholder="O que vem no item"
             value={form.description}
             onChange={(event) => set("description", event.target.value)}
-            className={`mt-2 block h-[84px] w-full resize-none px-5 py-4 ${boxClass}`}
+            className={`mt-2 block h-[156px] w-full resize-none px-5 py-4 ${boxClass}`}
           />
           <p className="mt-1.5 text-sm text-muted-foreground">
             {form.description.length} de {DESCRIPTION_LENGTH} letras

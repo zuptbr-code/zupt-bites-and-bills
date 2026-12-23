@@ -147,7 +147,8 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
       <>
         <span className="block min-w-0">
           <span className="block text-lg font-bold">{item.name}</span>
-          <span className="mt-1 block text-[15px] leading-snug text-muted-foreground">
+          {/* The whole description is on the item's page; the list shows up to 3 lines. */}
+          <span className="mt-1 line-clamp-3 text-[15px] leading-snug text-muted-foreground">
             {item.description}
           </span>
           <span className="mt-2 block text-[17px] font-bold">

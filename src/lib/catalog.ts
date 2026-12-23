@@ -110,7 +110,8 @@ export function menuGroups(slug: string, catalog: Catalog = current) {
 
 // --- Checks for the store forms --------------------------------------------------------
 
-export const DESCRIPTION_LENGTH = 120;
+/** Pedido do dono (23/12/2026): room for a full description of a burger. It was 120. */
+export const DESCRIPTION_LENGTH = 300;
 export const MIN_MINUTES = 10;
 export const MAX_MINUTES = 120;
 
