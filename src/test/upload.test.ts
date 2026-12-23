@@ -2,9 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import {
   ACCEPTED_PHOTOS,
+  COVER_HEIGHT,
   COVER_HINT,
+  COVER_WIDTH,
+  dataUrlBytes,
   LOGO_HINT,
   NOT_A_PHOTO,
+  PHOTO_MAX_BYTES,
+  PHOTO_QUALITIES,
   frameBox,
   frameShape,
   framedCut,
@@ -28,18 +33,21 @@ describe("fotos enviadas do celular (seção 8)", () => {
     expect(photoCut("logo", 1000, 1600)).toMatchObject({ sx: 0, sy: 300, sw: 1000, sh: 1000 });
   });
 
-  it("capa: sempre 16 × 9, em 960 × 540, do meio da foto", () => {
+  it("capa: sempre 16 × 9, em 1440 × 810 (Polimento 8), do meio da foto", () => {
     expect(photoCut("capa", 4000, 3000)).toEqual({
       sx: 0,
       sy: 375,
       sw: 4000,
       sh: 2250,
-      width: 960,
-      height: 540,
+      width: 1440,
+      height: 810,
     });
     // A photo wider than 16 × 9 loses the sides.
     expect(photoCut("capa", 3000, 1000)).toMatchObject({ sx: 611, sy: 0, sw: 1778, sh: 1000 });
-    expect(photoCut("capa", 800, 600)).toMatchObject({ width: 960, height: 540 });
+    expect(photoCut("capa", 800, 600)).toMatchObject({ width: 1440, height: 810 });
+    // Three times the widest the page gets (480), for the phones with the best screens.
+    expect(COVER_WIDTH).toBe(480 * 3);
+    expect(COVER_WIDTH / COVER_HEIGHT).toBeCloseTo(16 / 9);
   });
 
   it("enquadrar: a logo quadrada e a capa 16 × 9", () => {
@@ -132,5 +140,14 @@ describe("fotos enviadas do celular (seção 8)", () => {
     expect(Object.keys(kept)).toEqual([]);
     // Device storage blocked: everything lasts until the page is reloaded.
     expect(roomFor(null, "x")).toBe(true);
+  });
+
+  it("Polimento 8: a foto cabe no banco (até 2 MB)", () => {
+    expect(dataUrlBytes("data:image/jpeg;base64,QUJD")).toBe(3);
+    expect(dataUrlBytes("data:image/jpeg;base64,QUI=")).toBe(2);
+    expect(dataUrlBytes("data:image/jpeg;base64,QQ==")).toBe(1);
+    expect(PHOTO_MAX_BYTES).toBeLessThan(2 * 1024 * 1024);
+    expect(PHOTO_QUALITIES[0]).toBe(0.82);
+    expect([...PHOTO_QUALITIES].sort((a, b) => b - a)).toEqual([...PHOTO_QUALITIES]);
   });
 });

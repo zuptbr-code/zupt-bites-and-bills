@@ -19,9 +19,13 @@ export const NO_ROOM = "Não deu para guardar a foto. Tente outra foto.";
 export const PHOTO_NOT_SENT = "Não deu para enviar a foto. Confira a internet e tente de novo.";
 
 export const LOGO_SIZE = 256;
-export const COVER_WIDTH = 960;
-/** The capa is always 16 × 9 (960 × 540), the same shape everywhere it shows. */
-export const COVER_HEIGHT = 540;
+/**
+ * The capa is always 16 × 9, the same shape everywhere it shows. Polimento 8 (7.42): kept at
+ * 1440 × 810 (it was 960 × 540), three times the 480 the page is wide at most, so it stays sharp
+ * on the phones with the best screens. Only a capa sent from now on is kept at the new size.
+ */
+export const COVER_WIDTH = 1440;
+export const COVER_HEIGHT = 810;
 export const ITEM_SIDE = 600;
 
 /** The part of the photo to keep (sx, sy, sw, sh) and the size it is kept at. */
@@ -89,7 +93,7 @@ export function keepInside(
   };
 }
 
-/** Logo at 256 × 256 and capa at 960 × 540, from what is inside the frame. */
+/** Logo at 256 × 256 and capa at 1440 × 810, from what is inside the frame. */
 export function framedCut(
   kind: FramedKind,
   width: number,
@@ -111,7 +115,7 @@ export function framedCut(
 
 /**
  * Logo and capa: what is inside the frame (in the middle when nobody moved it), at 256 × 256
- * and 960 × 540. Item and relato: up to 600 on the longer side; a smaller photo keeps its size.
+ * and 1440 × 810. Item and relato: up to 600 on the longer side; a smaller photo keeps its size.
  */
 export function photoCut(
   kind: PhotoKind,
@@ -129,6 +133,19 @@ export function photoCut(
     width: Math.max(1, Math.round(width * scale)),
     height: Math.max(1, Math.round(height * scale)),
   };
+}
+
+/** The most the photo storage takes is 2 MB; a photo is kept a little under it. */
+export const PHOTO_MAX_BYTES = 1_900_000;
+/** The JPG quality tried in order: a photo too big for the storage goes again a bit lighter. */
+export const PHOTO_QUALITIES = [0.82, 0.72, 0.6, 0.5] as const;
+
+/** How many bytes a photo kept as text ("data:image/jpeg;base64,…") has. */
+export function dataUrlBytes(dataUrl: string) {
+  const comma = dataUrl.indexOf(",");
+  const text = comma < 0 ? dataUrl : dataUrl.slice(comma + 1);
+  const padding = text.endsWith("==") ? 2 : text.endsWith("=") ? 1 : 0;
+  return Math.floor((text.length * 3) / 4) - padding;
 }
 
 export function isPhotoFile(file: { type: string }) {
@@ -225,8 +242,18 @@ export function cutPhoto(
     // A photo with see-through parts gets a white background.
     pen.fillStyle = "#ffffff";
     pen.fillRect(0, 0, cut.width, cut.height);
+    // Polimento 8: the best way the phone has to make a big photo smaller, so it stays sharp.
+    pen.imageSmoothingEnabled = true;
+    pen.imageSmoothingQuality = "high";
     pen.drawImage(photo.source, cut.sx, cut.sy, cut.sw, cut.sh, 0, 0, cut.width, cut.height);
-    return { ok: true, url: canvas.toDataURL("image/jpeg", 0.82) };
+    // Polimento 8: the bigger capa of a photo full of detail could pass 2 MB; then it goes
+    // again a bit lighter, so it is always kept.
+    let url = "";
+    for (const quality of PHOTO_QUALITIES) {
+      url = canvas.toDataURL("image/jpeg", quality);
+      if (dataUrlBytes(url) <= PHOTO_MAX_BYTES) break;
+    }
+    return { ok: true, url };
   } catch {
     return { ok: false, error: NO_ROOM };
   }
