@@ -289,21 +289,21 @@ Itens da opção (a); se o dono escolher outra, esta etapa é refeita aqui.
 
 ## 6. Não pode quebrar (conferido em toda etapa da finalização)
 
-- [ ] **O que já funciona continua igual:**
+- [x] **O que já funciona continua igual** (conferido no fechamento, 23/12/2026, no banco de teste, com 13 roteiros no navegador, 145 aberturas de tela e 571 testes; cores, fonte e logo sem nenhuma mudança):
   - entrar e as contas;
   - lojas e cardápio;
   - pedidos e entregadores;
   - dinheiro e avaliações;
   - cores, fonte e logo (o `ZuptLogo` não muda).
-- [ ] **O banco de teste continua como está:**
+- [x] **O banco de teste continua como está** (conferido no fechamento, 23/12/2026: as 4 contas de exemplo entram com 123456, os quadros "Para testar" aparecem e o "Recarregar dados de teste" volta tudo ao começo):
   - os exemplos e as contas de exemplo, com a senha 123456;
   - "Para testar" e "Recarregar dados de teste".
-- [ ] **Toda a lista "Não pode quebrar" do checklist.**
-- [ ] **Sem segredos fora do lugar:** nenhuma chave secreta no app, no GitHub ou no chat; nada pago e nenhuma conta criada pelo Claude.
-- [ ] **O Vanzeiro não é tocado.**
+- [x] **Toda a lista "Não pode quebrar" do checklist** (conferida no fechamento, 23/12/2026, pelos 571 testes, a varredura das telas e os roteiros no navegador; o app instalado e os avisos com o app fechado só o dono confere, no celular).
+- [x] **Sem segredos fora do lugar:** nenhuma chave secreta no app, no GitHub ou no chat; nada pago e nenhuma conta criada pelo Claude. (Procurado no repositório no fechamento, 23/12/2026: nenhuma chave secreta.)
+- [x] **O Vanzeiro não é tocado.** (Fechamento, 23/12/2026: só os dois bancos do Zupt, conferidos pelo nome antes de cada mudança.)
 - [ ] **Em toda etapa:**
-  - testes e build passando antes da `main`;
-  - o dono publica no Lovable depois de cada etapa com código.
+  - testes e build passando antes da `main` (no fechamento, em todas as etapas);
+  - o dono publica no Lovable depois de cada etapa com código (**falta publicar a Etapa 3 do fechamento**, o nome da loja no link).
 
 ## 7. Registro desta contraprova
 
@@ -363,3 +363,4 @@ Itens da opção (a); se o dono escolher outra, esta etapa é refeita aqui.
 - 23/12/2026 — Pedido de teste no endereço publicado (banco de verdade), feito pelo dono: pedido 1043 na Curto Burguer, 1 X-Salada completo, R$ 30,90 em dinheiro. Cliente entrou com Google, confirmou o celular e fez o pedido; a loja aceitou, preparou e chamou o entregador; o entregador tocou em Peguei o pedido, Cheguei e confirmou com o código de entrega; o cliente avaliou a loja e o entregador, e o entregador avaliou a loja (guardada só para a Zupt). No Painel da Zupt: o pedido entregue com todos os horários, a divisão (loja R$ 24,90, Zupt R$ 0,00 pelos meses grátis, entregador R$ 6,00) e as três avaliações. Tudo conferido no banco a cada passo. Visto no caminho: o celular do cliente não pode ser o mesmo de um entregador (cada número confirma uma conta só).
 - 23/12/2026 — "Esqueci a senha" testado pelo dono no endereço publicado, com a conta da loja: o e-mail "Trocar a senha do Zupt" chegou, o link abriu o Zupt para a senha nova, e a entrada com a senha nova funcionou (conferido no banco). A caixinha "Não sou um robô" apareceu e marcou sozinha, sem toque, como deve ser.
 - 23/12/2026 — Fechamento: depois de uma análise completa, o dono pediu o modo automático e nenhuma ideia nova. O plano está na [fonte da verdade do fechamento](fechamento.md) (6 etapas; versão 7.28). O que fica para o dono continua nesta contraprova (F6 e F7).
+- 23/12/2026 — Fechamento feito no modo automático ([`fechamento.md`](fechamento.md)): o nome da loja no link (falta o dono publicar), as permissões do banco de verdade iguais às do banco de teste, os avisos de desempenho do Supabase e a conferência final de tudo. A seção 6 foi marcada com o que foi conferido.

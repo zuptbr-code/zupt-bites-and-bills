@@ -70,7 +70,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | F0–F5 | Finalização: preparar o piloto      | feitas em 22/12/2026                           |
 | F6    | A hamburgueria piloto               | em andamento, com o dono                       |
 | F7    | O teste final                       | em andamento, com o dono                       |
-| —     | Fechamento (modo automático)        | em andamento desde 23/12/2026                  |
+| —     | Fechamento (modo automático)        | feito em 23/12/2026 (falta o dono publicar)    |
 
 ---
 
@@ -1060,7 +1060,7 @@ Plano em [`fechamento.md`](fechamento.md). A pedido do dono, as etapas seguem um
 - [x] Etapa 3 — O nome da loja no link (23/12/2026, branch `fechamento-3`; vale no endereço publicado depois do Publicar)
 - [x] Etapa 4 — As permissões do banco de verdade iguais às do banco de teste (23/12/2026, branch `fechamento-4`)
 - [x] Etapa 5 — Os avisos de desempenho do Supabase (23/12/2026, branch `fechamento-5`)
-- [ ] Etapa 6 — Conferência final e o relatório para o dono
+- [x] Etapa 6 — Conferência final e o relatório para o dono (23/12/2026, branch `fechamento-6`)
 
 ## Não pode quebrar (conferido em toda etapa)
 

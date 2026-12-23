@@ -71,7 +71,7 @@
 | 3     | O nome da loja no link                                        | feita em 23/12/2026 (falta publicar) |
 | 4     | As permissões do banco de verdade iguais às do banco de teste | feita em 23/12/2026                  |
 | 5     | Os avisos de desempenho do Supabase                           | feita em 23/12/2026                  |
-| 6     | Conferência final e o relatório para o dono                   | a fazer                              |
+| 6     | Conferência final e o relatório para o dono                   | feita em 23/12/2026                  |
 
 ## 4. As etapas
 
@@ -118,11 +118,11 @@
 
 ### Etapa 6 — Conferência final e o relatório para o dono
 
-- [ ] Tudo de novo: testes, build, as telas das quatro áreas, os roteiros no navegador e os testes do banco.
-- [ ] Os dois bancos lado a lado de novo, e os avisos do Supabase.
-- [ ] As contas criadas pelos testes apagadas e os dados de teste recarregados.
-- [ ] A lista "Não pode quebrar" da contraprova (seção 6) marcada com o que foi conferido.
-- [ ] O relatório para o dono, em português simples, com a lista "Espera o dono".
+- [x] Tudo de novo: testes, build, as telas das quatro áreas, os roteiros no navegador e os testes do banco. Em 23/12/2026, no banco de teste: 571 testes, build, tipos e verificação do código (só os 7 avisos de sempre, que não mudam nada para quem usa); 145 aberturas de tela nas quatro áreas, no celular e no computador (nada quebrado, nada parado em "Carregando", nada passando da tela); 13 roteiros no navegador com 169 conferências (cardápio e lojas, pedido ao vivo, entregadores, dinheiro, acabamento, travas, servidor, celular por código, lei de dados, as três notas, o link da loja) e a corrida de dois entregadores no mesmo pedido; e os 154 testes do banco. Três roteiros antigos de teste do Claude precisaram rodar na ordem certa ou com os dados recarregados; o app não precisou de mudança.
+- [x] Os dois bancos lado a lado de novo, e os avisos do Supabase. Em 23/12/2026: iguais em 29 tabelas, 189 colunas, 59 regras, 53 funções, 26 gatilhos, 16 tabelas ao vivo, 2 pastas de fotos, 6 extensões, 1295 permissões e nas duas funções do servidor. Diferem só no que deve: qual é o banco de teste, para onde vão os avisos, a configuração do Entrar (Google, e-mail da Zupt, caixinha do robô, senha mais forte) e a mudança que montou o banco de verdade. Avisos de segurança: só o da senha vazada (plano pago), nos dois. Avisos de desempenho: só os que o plano deixa (3 regras duplas e índices novos ainda sem uso). A visita diária que mantém os bancos acordados responde nos dois.
+- [x] As contas criadas pelos testes apagadas e os dados de teste recarregados. Em 23/12/2026: o banco de teste ficou com as 4 contas de exemplo, as 3 lojas de exemplo no horário normal e os 140 pedidos de exemplo. O banco de verdade não foi tocado pelos testes: a Curto Burguer, o item, o pedido 1043, as 4 contas e os 2 celulares dos avisos continuam lá.
+- [x] A lista "Não pode quebrar" da contraprova (seção 6) marcada com o que foi conferido.
+- [x] O relatório para o dono, em português simples, com a lista "Espera o dono" (na conversa, 23/12/2026).
 
 ## 5. Espera o dono (só o dono faz)
 
@@ -143,3 +143,4 @@
 - 23/12/2026 — Etapa 3 feita (branch `fechamento-3`): o servidor do app lê o nome da loja (e do item) no banco do endereço aberto, só com a chave pública e só das lojas que o cliente vê; se o banco falhar ou demorar mais de 2 segundos, a página sai como antes. Conferido no navegador (banco de teste) e com o app montado como no endereço publicado (banco de verdade, só leitura). Vale no endereço publicado depois do Publicar do dono.
 - 23/12/2026 — Etapa 4 feita (branch `fechamento-4`): as permissões do banco de verdade ficaram iguais às do banco de teste (286 a menos no de verdade, nenhum dado mudou); conferido nos dois bancos, com o visitante, a conta da loja e as funções do servidor.
 - 23/12/2026 — Etapa 5 feita (branch `fechamento-5`): 4 índices novos e 13 regras escritas do jeito que o Supabase recomenda (mesmo sentido), primeiro no banco de teste (154 de 154 e os roteiros no navegador certos) e depois no de verdade (nenhum dado mudou). Um roteiro antigo de teste do Claude no navegador (fora do repositório) foi ajustado: ele não fechava a janela "Parabéns" da loja que ele mesmo aprova, e de madrugada precisa das lojas de exemplo abertas o dia todo.
+- 23/12/2026 — Etapa 6 feita (branch `fechamento-6`): tudo conferido de novo (571 testes, build, 145 aberturas de tela, 13 roteiros no navegador, 154 testes do banco), os dois bancos iguais onde devem, as contas de teste apagadas e os exemplos recarregados. **Fechamento feito.** Falta só o que é do dono (seção 5), a começar pelo Publicar.
