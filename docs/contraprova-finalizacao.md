@@ -241,7 +241,7 @@ Itens da opção (a); se o dono escolher outra, esta etapa é refeita aqui.
 
 ### Etapa F6 — A hamburgueria piloto (dono e hamburgueria, no app publicado)
 
-- [ ] **A conta e a aprovação:**
+- [x] **A conta e a aprovação:** feito em 22/12/2026 (Curto Burguer, aprovada).
   - a hamburgueria cria a conta de loja no Painel da loja e cadastra a loja;
   - o dono aprova a loja no Painel da Zupt.
 - [ ] **A loja preenche:**
@@ -253,7 +253,7 @@ Itens da opção (a); se o dono escolher outra, esta etapa é refeita aqui.
   - o modelo: 58 ou 80 mm, Bluetooth ou USB;
   - um teste na loja.
   - Ou fica só a janela de impressão.
-- [ ] **Os entregadores:**
+- [ ] **Os entregadores:** o primeiro (Roberto) já está ligado à loja, em 23/12/2026; faltam os outros.
   - instalam o "Zupt Entregador" e criam a conta;
   - confirmam o celular (F4);
   - a loja chama cada um pelo celular.
@@ -264,7 +264,7 @@ Itens da opção (a); se o dono escolher outra, esta etapa é refeita aqui.
 ### Etapa F7 — O teste final (por último, como o dono decidiu)
 
 - [ ] **Na prévia (banco de teste):** as quatro áreas, em aparelhos separados.
-- [ ] **No endereço publicado (banco de verdade):** um pedido do começo ao fim:
+- [x] **No endereço publicado (banco de verdade):** um pedido do começo ao fim: feito em 23/12/2026 (pedido 1043).
   - cliente, loja, entregador;
   - código de entrega;
   - financeiro.
@@ -360,3 +360,4 @@ Itens da opção (a); se o dono escolher outra, esta etapa é refeita aqui.
 - 22/12/2026 — "Manter o banco acordado" feito, com a aprovação do dono: o GitHub visita os dois bancos uma vez por dia (lê uma linha pública de `app_settings` com a chave pública), para o plano grátis do Supabase não desligar o banco depois de 7 dias sem uso. Se a visita falhar 3 vezes, o GitHub avisa o dono por e-mail. Conferido antes: os dois bancos responderam.
 - 22/12/2026 — Defeito achado na F6 e corrigido: no banco de verdade, que começa sem nenhuma loja, a primeira loja criada ficava só no aparelho e não ia para o banco (a leitura vazia não contava, e sem ela o app não mandava as mudanças). A conta de loja foi criada certinho; a loja não. Agora a leitura vazia conta no banco de verdade; no banco de teste, os exemplos continuam (`readingCounts` em `src/lib/catalog-db.ts`, com testes). Os pedidos, os entregadores e o dinheiro não tinham esse problema. A loja que ficou só no aparelho some depois de publicar e é cadastrada de novo.
 - 22/12/2026 — Segundo defeito achado na F6 e corrigido: com o Painel da Zupt e a conta da própria loja entrados no mesmo celular, o "Aprovar" ia para o banco em nome da loja, e o banco recusava (a loja não se aprova). A Situação, o motivo e a cobrança da loja agora vão sempre em nome do dono quando o dono está entrado; o resto da loja continua em nome da loja (`storeSaveArea` em `src/lib/catalog-db.ts`, com testes).
+- 23/12/2026 — Pedido de teste no endereço publicado (banco de verdade), feito pelo dono: pedido 1043 na Curto Burguer, 1 X-Salada completo, R$ 30,90 em dinheiro. Cliente entrou com Google, confirmou o celular e fez o pedido; a loja aceitou, preparou e chamou o entregador; o entregador tocou em Peguei o pedido, Cheguei e confirmou com o código de entrega; o cliente avaliou a loja e o entregador, e o entregador avaliou a loja (guardada só para a Zupt). No Painel da Zupt: o pedido entregue com todos os horários, a divisão (loja R$ 24,90, Zupt R$ 0,00 pelos meses grátis, entregador R$ 6,00) e as três avaliações. Tudo conferido no banco a cada passo. Visto no caminho: o celular do cliente não pode ser o mesmo de um entregador (cada número confirma uma conta só).
