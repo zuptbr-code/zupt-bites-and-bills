@@ -39,3 +39,9 @@ O roteiro foi montado do zero num **Postgres 17 vazio e separado, na máquina do
 **O limite da conferência local:** ela roda como administrador do banco. As permissões do Supabase de verdade já foram provadas no "zupt-teste", onde estas mesmas mudanças foram aplicadas uma a uma. Por isso o passo 4 roda de novo a conferência no projeto novo.
 
 **Se entrar uma mudança nova no banco** antes da montagem, rodar a conferência local de novo.
+
+## As permissões (fechamento, Etapa 4, 23/12/2026)
+
+O projeto do banco de verdade foi criado com o acesso automático do Supabase às tabelas novas: cada tabela criada pelas mudanças ganhava tudo para `anon`, `authenticated` e `service_role`, o que o banco de teste não tem. As travas (RLS) seguravam, mas o banco de verdade não ficava igual ao testado. A mudança [`20261223050000_permissoes_iguais_nos_dois_bancos.sql`](../migrations/20261223050000_permissoes_iguais_nos_dois_bancos.sql) tira só o que o banco de teste não tem; numa montagem nova, ela entra junto com as outras, na ordem do nome.
+
+Para conferir: rodar [`comparar-permissoes.sql`](comparar-permissoes.sql) (só lê) nos dois bancos. As duas listas têm que ser iguais (em 23/12/2026: 1295 permissões, iguais).

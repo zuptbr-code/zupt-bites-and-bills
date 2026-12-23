@@ -69,7 +69,7 @@
 | 1     | Documentos em dia                                             | feita em 23/12/2026                  |
 | 2     | A mesma função do pedido nos dois bancos                      | feita em 23/12/2026 (já eram iguais) |
 | 3     | O nome da loja no link                                        | feita em 23/12/2026 (falta publicar) |
-| 4     | As permissões do banco de verdade iguais às do banco de teste | a fazer                              |
+| 4     | As permissões do banco de verdade iguais às do banco de teste | feita em 23/12/2026                  |
 | 5     | Os avisos de desempenho do Supabase                           | a fazer                              |
 | 6     | Conferência final e o relatório para o dono                   | a fazer                              |
 
@@ -104,10 +104,10 @@
 
 ### Etapa 4 — As permissões do banco de verdade iguais às do banco de teste (achado 3)
 
-- [ ] Tirar do banco de verdade só as permissões que o banco de teste não tem (nas tabelas e nas que valem para tabelas novas). Nenhum dado muda.
-- [ ] Conferir que as permissões dos dois bancos ficam iguais.
-- [ ] Conferir no banco de verdade que quem abre o app ainda vê as lojas aprovadas.
-- [ ] Guardar a mudança no GitHub, junto do roteiro do banco de verdade.
+- [x] Tirar do banco de verdade só as permissões que o banco de teste não tem (nas tabelas e nas que valem para tabelas novas). Nenhum dado muda. Feito em 23/12/2026 (`supabase/migrations/20261223050000_permissoes_iguais_nos_dois_bancos.sql`): saíram 286 permissões que só o banco de verdade tinha (o projeto dele foi criado com o acesso automático do Supabase às tabelas novas); aplicado primeiro no banco de teste, onde nada mudou. No banco de verdade, as lojas, os itens, o pedido, as contas e os celulares dos avisos continuam todos lá.
+- [x] Conferir que as permissões dos dois bancos ficam iguais. Conferido em 23/12/2026 com `supabase/banco-de-verdade/comparar-permissoes.sql`: 1295 permissões, iguais nos dois. Antes, conferido um por um que tudo o que o app e as funções do servidor usam está no banco de teste.
+- [x] Conferir no banco de verdade que quem abre o app ainda vê as lojas aprovadas. Conferido em 23/12/2026: o visitante vê a Curto Burguer e o item dela, a hora do servidor e o título do link; não vê mais os perfis (antes a trava escondia; agora nem chega a ler). A conta da loja vê a loja, o item, o pedido 1043 e o entregador, e pode gravar itens e pedidos; as funções do servidor leem o que precisam. Avisos de segurança do Supabase: só o da senha vazada, nos dois.
+- [x] Guardar a mudança no GitHub, junto do roteiro do banco de verdade (a mudança fica em `supabase/migrations`, que o roteiro aplica toda; a comparação, em `supabase/banco-de-verdade`).
 
 ### Etapa 5 — Os avisos de desempenho do Supabase (achado 5)
 
@@ -141,3 +141,4 @@
 - 23/12/2026 — Etapa 1 feita (branch `fechamento-1`): checklist em dia (finalização, Etapas 57 a 59, Situação e Pendências do dono), contraprova F7 marcada ("Na prévia" e "avisos de segurança") e o aviso no começo do `travas.sql`. O teste das travas deu 50 de 50; testes e build passando.
 - 23/12/2026 — Etapa 2 feita (branch `fechamento-2`): a função `pedido` já era a mesma nos dois bancos (conferido byte por byte); nada mudou no Supabase. `servidor.sql` 51 de 51 e o pedido completo no navegador certos.
 - 23/12/2026 — Etapa 3 feita (branch `fechamento-3`): o servidor do app lê o nome da loja (e do item) no banco do endereço aberto, só com a chave pública e só das lojas que o cliente vê; se o banco falhar ou demorar mais de 2 segundos, a página sai como antes. Conferido no navegador (banco de teste) e com o app montado como no endereço publicado (banco de verdade, só leitura). Vale no endereço publicado depois do Publicar do dono.
+- 23/12/2026 — Etapa 4 feita (branch `fechamento-4`): as permissões do banco de verdade ficaram iguais às do banco de teste (286 a menos no de verdade, nenhum dado mudou); conferido nos dois bancos, com o visitante, a conta da loja e as funções do servidor.
