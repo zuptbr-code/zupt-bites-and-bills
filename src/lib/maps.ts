@@ -47,3 +47,16 @@ export function courierHello(courierName: string, storeName: string) {
 export function whatsappLink(phone: string, text: string) {
   return `https://wa.me/55${phoneDigits(phone)}?text=${encodeURIComponent(text)}`;
 }
+
+/**
+ * Polimento 13 (7.47): "Abrir no mapa" on Sobre a loja: the store's place on Google Maps, a plain
+ * link with no key; the phone opens it in its map app.
+ */
+export function placeLink(address: string) {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+}
+
+/** Polimento 13: the message a customer starts with on the store's WhatsApp. */
+export function storeHello(storeName: string) {
+  return `Olá! Vi a ${storeName} no Zupt.`;
+}

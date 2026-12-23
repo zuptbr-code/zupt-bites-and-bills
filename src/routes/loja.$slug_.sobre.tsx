@@ -1,12 +1,13 @@
 import { clockNow } from "@/lib/clock";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowLeft, Clock, MapPin, Phone, Share2, Star } from "lucide-react";
+import { ArrowLeft, Clock, MapPin, Share2, Star } from "lucide-react";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
 import { useApp } from "@/components/AppProvider";
 import { CallDialog } from "@/components/Chat";
 import { Picture } from "@/components/Picture";
+import { OpenMapLink, StoreContactButtons } from "@/components/StoreContact";
 import { StoreNow } from "@/components/StoreNow";
 import { StoreSummary } from "@/components/StoreSummary";
 import { NoReviews, ReviewCards, ReviewsSummary, ReviewsWaiting } from "@/components/StoreReviews";
@@ -189,19 +190,11 @@ function StoreAbout({ store, from }: { store: Store; from: PreviewFrom | null })
               <MapPin className="mt-0.5 size-5 shrink-0 text-brand" strokeWidth={2} />
               {address}
             </p>
+            <OpenMapLink address={store.address} />
           </section>
         )}
 
-        {store.phone && (
-          <button
-            type="button"
-            onClick={() => setCalling(true)}
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-secondary text-base font-bold text-secondary-foreground"
-          >
-            <Phone className="size-5" strokeWidth={2.25} />
-            Ligar para a loja
-          </button>
-        )}
+        <StoreContactButtons store={store} onCall={() => setCalling(true)} />
 
         <section aria-labelledby="horario">
           <h2 id="horario" className="flex items-center gap-2 text-xl font-bold">
