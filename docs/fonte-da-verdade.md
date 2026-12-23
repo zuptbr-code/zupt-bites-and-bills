@@ -1064,6 +1064,15 @@ Qualquer ideia que surgir durante as etapas é anotada aqui e só vira trabalho 
 - Esconder o número do cliente na ligação do entregador (com banco de dados).
 - App do entregador (e do cliente) nas lojas de aplicativos, Play Store e depois App Store, com o mesmo código (depois do banco de dados).
 - "Entrar com Google" no Painel da loja e no app do entregador (a chave do Google já está ligada; o dono deixou para depois, 22/12/2026).
+- **Polimento da página da loja (tela 3), proposto a pedido do dono em 23/12/2026** ("quero saber o que daria para fazer nessa tela aí sem estar atrapalhando o funcionamento"). Só a aparência; preços, sacola, pedido e regras não mudam; cores, fonte e logo também não. Aguarda a escolha do dono:
+  1. Abrir sem espera feia: no lugar de "Carregando…", o desenho da loja em cinza claro com um brilho passando; as fotos entram suaves, sem buracos brancos.
+  2. Topo que acompanha a rolagem: a capa sobe mais devagar que a lista; ao rolar, aparece em cima uma barra fina com voltar, o nome da loja e a lupa; os botões redondos da capa ficam translúcidos.
+  3. Abas vivas: a linha rosa desliza entre as abas; a barra de abas anda sozinha para a aba atual ficar à vista; sombra leve quando grudam no topo.
+  4. Itens com cara de vitrine: nome em duas linhas mais juntas; resposta ao toque; a foto do item cresce e vira a foto grande da página do item.
+  5. Pôr na sacola com emoção: o "+" dá um pulinho, o celular vibra de leve (Android) e a foto voa até a barra da sacola; a barra sobe deslizando e mostra "Faltam R$ X para o pedido mínimo" com uma linha enchendo.
+  6. Aberta e fechada mais claras: bolinha verde pulsando em "Aberta"; loja fechada mostra quando abre ("Abre amanhã às 08:00").
+  7. O aviso "Baixe o app do Zupt", no navegador, sem cobrir os botões da capa nem as abas.
+  8. Capa guardada maior, mais nítida nos celulares bons (vale para as capas enviadas depois).
 
 ## 13. Registro de mudanças deste arquivo
 
