@@ -8,8 +8,19 @@ import { getRequestHeader, getRequestUrl } from "@tanstack/react-start/server";
 
 import { BANCO_DE_TESTE, BANCO_DE_VERDADE, bancoFor, bancoUrl, type Banco } from "./bancos";
 
-/** What the title and the preview of a store link need. */
-export type LinkStore = { slug: string; name: string; kind: string; minutes: number };
+/**
+ * What the title and the preview of a store link need, and (Polimento 1) the cover, the logo and
+ * the cover's text, for the drawing of the store while it loads.
+ */
+export type LinkStore = {
+  slug: string;
+  name: string;
+  kind: string;
+  minutes: number;
+  photo?: string;
+  cover?: string;
+  alt?: string;
+};
 /** What the title and the preview of an item link need. */
 export type LinkItem = { id: string; storeSlug: string; name: string; description: string };
 /**
@@ -63,7 +74,12 @@ export function linkStoreOf(row: unknown): LinkStore | null {
   const kind = text(value["kind"]);
   const minutes = value["minutes"];
   if (!slug || !name || kind === null || typeof minutes !== "number") return null;
-  return { slug, name, kind, minutes };
+  const found: LinkStore = { slug, name, kind, minutes };
+  for (const key of ["photo", "cover", "alt"] as const) {
+    const extra = text(value[key]);
+    if (extra !== null) found[key] = extra;
+  }
+  return found;
 }
 
 /** An item row from the banco, or null when anything is missing. */
@@ -115,7 +131,7 @@ export async function readLinkStore(
   const [stores, items, picked] = await Promise.all([
     readRows(
       banco,
-      `stores?select=slug,name,kind,minutes&slug=eq.${store}&status=eq.aprovada&limit=1`,
+      `stores?select=slug,name,kind,minutes,photo,cover,alt&slug=eq.${store}&status=eq.aprovada&limit=1`,
       fetcher,
       waitMs,
     ),

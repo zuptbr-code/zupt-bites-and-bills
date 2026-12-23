@@ -166,7 +166,8 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
           width={112}
           height={112}
           loading="lazy"
-          className={`size-28 shrink-0 rounded-3xl object-cover ${item.available ? "" : "opacity-50"}`}
+          frame={`size-28 shrink-0 rounded-3xl ${item.available ? "" : "opacity-50"}`}
+          className="object-cover"
         />
       </>
     );
@@ -220,7 +221,8 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
           src={store.cover}
           alt={store.alt}
           fetchPriority="high"
-          className="aspect-video w-full object-cover"
+          frame="aspect-video w-full"
+          className="object-cover"
         />
         <div className="absolute inset-x-5 top-5 flex justify-between">
           {from === PREVIEW_FROM_ADMIN ? (
@@ -295,7 +297,8 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
           alt={`Logo da ${store.name}`}
           width={76}
           height={76}
-          className="relative -mt-16 mb-2 size-[76px] rounded-[22px] object-cover ring-4 ring-card"
+          frame="relative -mt-16 mb-2 size-[76px] rounded-[22px] ring-4 ring-card"
+          className="object-cover"
         />
         <div className="flex items-start justify-between gap-3">
           <h1 className="min-w-0 text-[28px] leading-tight font-bold">{store.name}</h1>

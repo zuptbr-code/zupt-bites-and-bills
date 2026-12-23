@@ -10,6 +10,9 @@ import {
 } from "react";
 import type { ReactNode } from "react";
 import { WifiOff } from "lucide-react";
+import { useMatch } from "@tanstack/react-router";
+
+import { StoreSkeleton } from "@/components/StoreSkeleton";
 
 import {
   AlertDialog,
@@ -2823,6 +2826,10 @@ export function useApp() {
 
 /** Etapa 54: the first reading of the banco, on any screen. */
 function Loading() {
+  // Polimento 1 (pedido do dono, 23/12/2026): the store page waits with its drawing, already with
+  // the cover, the logo and the name when the server read them (a link opened directly).
+  const storePage = useMatch({ from: "/loja/$slug", shouldThrow: false });
+  if (storePage) return <StoreSkeleton store={storePage.loaderData?.store} />;
   return (
     <div
       role="status"

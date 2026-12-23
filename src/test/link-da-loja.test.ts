@@ -79,6 +79,21 @@ describe("as linhas lidas do banco", () => {
     });
   });
 
+  it("Polimento 1: a capa, a logo e o texto da capa vêm junto, para o desenho da loja", () => {
+    const comFotos = {
+      ...lojaRow,
+      photo: "https://x/logo.webp",
+      cover: "https://x/capa.webp",
+      alt: "Capa",
+    };
+    expect(linkStoreOf(comFotos)).toEqual(comFotos);
+    // Sem foto ("") continua sem foto; o que não é texto fica de fora.
+    expect(linkStoreOf({ ...lojaRow, photo: "", cover: null, alt: 3 })).toEqual({
+      ...lojaRow,
+      photo: "",
+    });
+  });
+
   it("uma linha incompleta não vale", () => {
     expect(linkStoreOf({ ...lojaRow, name: "" })).toBeNull();
     expect(linkStoreOf({ ...lojaRow, minutes: "40" })).toBeNull();
@@ -104,6 +119,7 @@ describe("ler a loja do link no banco", () => {
       });
     }
     expect(calls[0]?.url).toContain("slug=eq.curto-burguer&status=eq.aprovada");
+    expect(calls[0]?.url).toContain("select=slug,name,kind,minutes,photo,cover,alt&");
     expect(calls[1]?.url).toContain("store_slug=eq.curto-burguer&removed=eq.false");
   });
 

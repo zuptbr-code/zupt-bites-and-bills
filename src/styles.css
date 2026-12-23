@@ -182,3 +182,31 @@
     }
   }
 }
+
+/* Polimento 1 (pedido do dono, 23/12/2026): while the store or a photo loads, a light shape with
+   a soft shine passing over it. Still for people who turned off the animations in the phone. */
+@keyframes brilho {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+@utility brilho {
+  background-color: var(--color-muted);
+  background-image: linear-gradient(
+    100deg,
+    transparent 30%,
+    color-mix(in oklab, var(--color-card) 65%, transparent) 50%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: brilho 1.4s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
