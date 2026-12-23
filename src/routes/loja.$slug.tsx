@@ -37,6 +37,7 @@ import { PREVIEW_FROM_ADMIN, previewFrom, type PreviewFrom } from "@/lib/preview
 import { readLinkOnServer } from "@/lib/link-da-loja";
 import { coverShift, tabsScrollTo, tabsStuck, topBarShows } from "@/lib/store-top";
 import { ITEM_PHOTO } from "@/lib/vitrine";
+import { BUZZ_MS, flightTo, minimumFill } from "@/lib/por-na-sacola";
 
 export const Route = createFileRoute("/loja/$slug")({
   // "?previa=painel" (store panel, tela 3) or "?previa=zupt" (Painel da Zupt, tela 42): the store
@@ -130,6 +131,127 @@ function BackLink({
 function nameOpeningPhoto(row: Element | null) {
   const photo = row?.querySelector("img[data-foto-do-item]")?.parentElement;
   photo?.style.setProperty("view-transition-name", ITEM_PHOTO);
+}
+
+/** Whether the person turned off the animations in the phone. */
+const stillScreen = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+
+/**
+ * Polimento 5 (pedido do dono, 23/12/2026): the item went into the bag. The "+" gives a little
+ * jump, the phone vibrates lightly (where the phone lets a site do it: not on the iPhone) and a
+ * copy of the item's photo flies to the round count of the bag bar. No movement for people who
+ * turned off the animations in the phone.
+ */
+function celebrateAdd(button: HTMLElement) {
+  if ("vibrate" in navigator) navigator.vibrate(BUZZ_MS);
+  if (stillScreen()) return;
+  button.animate(
+    [
+      { transform: "scale(1)" },
+      { transform: "scale(1.25)", offset: 0.35 },
+      { transform: "scale(0.94)", offset: 0.7 },
+      { transform: "scale(1)" },
+    ],
+    { duration: 380, easing: "ease-out" },
+  );
+  const row = button.closest("li");
+  const photo =
+    row?.querySelector("img[data-foto-do-item]")?.parentElement ??
+    row?.querySelector('[role="img"]');
+  if (!photo) return;
+  const from = photo.getBoundingClientRect();
+  // After the screen shows the item in the bag: the bar may have just appeared.
+  requestAnimationFrame(() => flyToBag(photo, from));
+}
+
+/**
+ * Polimento 5: the copy of the photo is thrown: it goes up a little and falls into the count of the
+ * bag bar, like a ball (sideways at the same speed, falling faster and faster).
+ */
+function flyToBag(photo: Element, from: DOMRect) {
+  const count = document.querySelector("[data-sacola-contador]");
+  const bar = count?.closest("[data-barra-sacola]");
+  if (!count || !bar) return;
+  const to = count.getBoundingClientRect();
+  // A bar still sliding up: the photo goes to where the bar stops.
+  const moving = getComputedStyle(bar).transform;
+  const rising = moving && moving !== "none" ? new DOMMatrixReadOnly(moving).m42 : 0;
+  const path = flightTo(from, {
+    left: to.left,
+    top: to.top - rising,
+    width: to.width,
+    height: to.height,
+  });
+  if (!path) return;
+  const ghost = document.createElement("div");
+  ghost.setAttribute("aria-hidden", "true");
+  ghost.setAttribute("data-foto-voando", "");
+  Object.assign(ghost.style, {
+    position: "fixed",
+    left: `${from.left}px`,
+    top: `${from.top}px`,
+    width: `${from.width}px`,
+    height: `${from.height}px`,
+    zIndex: "60",
+    pointerEvents: "none",
+  });
+  const copy = photo.cloneNode(true) as HTMLElement;
+  copy.removeAttribute("role");
+  copy.removeAttribute("aria-label");
+  copy.querySelector("img")?.removeAttribute("data-foto-do-item");
+  copy.style.removeProperty("view-transition-name");
+  Object.assign(copy.style, { width: "100%", height: "100%", transformOrigin: "0 0" });
+  ghost.append(copy);
+  document.body.append(ghost);
+  const timing = { duration: 620, fill: "forwards" as const };
+  ghost.animate([{ transform: "translateX(0)" }, { transform: `translateX(${path.x}px)` }], {
+    ...timing,
+    easing: "linear",
+  });
+  ghost.animate([{ opacity: 1 }, { opacity: 1, offset: 0.8 }, { opacity: 0.3 }], timing);
+  const halfway = (1 + path.scale) / 2;
+  const flight = copy.animate(
+    [
+      {
+        transform: "translateY(0) scale(1)",
+        borderRadius: "1.5rem",
+        easing: "cubic-bezier(0.5, 1, 0.89, 1)",
+      },
+      {
+        transform: `translateY(-36px) scale(${halfway})`,
+        offset: 0.3,
+        easing: "cubic-bezier(0.11, 0, 0.5, 0)",
+      },
+      { transform: `translateY(${path.y}px) scale(${path.scale})`, borderRadius: "50%" },
+    ],
+    timing,
+  );
+  void flight.finished.then(
+    () => ghost.remove(),
+    () => ghost.remove(),
+  );
+}
+
+/**
+ * Polimento 5 (pedido do dono, 23/12/2026): while the order is under the store's minimum, the bag
+ * bar says how much is still missing, with a line that fills up as the customer adds things.
+ */
+function MinimumLine({ missingCents, fill }: { missingCents: number; fill: number }) {
+  return (
+    <div className="mb-2.5">
+      <p role="status" className="text-center text-sm text-muted-foreground">
+        Faltam <span className="font-bold text-foreground">{formatBRL(missingCents)}</span> para o
+        pedido mínimo
+      </p>
+      <span aria-hidden className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-muted">
+        <span
+          data-linha-do-minimo=""
+          className="enche block h-full rounded-full bg-primary transition-[width] duration-500 ease-out motion-reduce:transition-none"
+          style={{ width: `${Math.round(fill * 1000) / 10}%` }}
+        />
+      </span>
+    </div>
+  );
 }
 
 /**
@@ -281,6 +403,11 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
   const groups = menuGroups(store.slug, catalog);
   const tabs = groups.map((group) => group.title);
   const tabCount = tabs.length;
+  // Polimento 5: the bag bar slides up when the first item goes in, and shows what is still
+  // missing for this store's minimum order.
+  const [barRises, setBarRises] = useState(false);
+  const minimumShows =
+    !preview && cart.storeSlug === store.slug && totals.missingForMinimumCents > 0;
 
   const favorite = favorites.includes(store.slug);
   const [searching, setSearching] = useState(false);
@@ -438,7 +565,13 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
                   viewTransition: true,
                 });
               } else {
-                add([{ itemId: item.id, qty: 1 }]);
+                // Polimento 5: the "+" jumps, the phone vibrates and the photo flies to the bag.
+                const button = event.currentTarget;
+                const first = totals.count === 0;
+                add([{ itemId: item.id, qty: 1 }], () => {
+                  if (first) setBarRises(true);
+                  celebrateAdd(button);
+                });
               }
             }}
             className={`absolute -right-1 -bottom-1 flex size-11 items-center justify-center rounded-full text-base font-bold ring-[3px] ring-card disabled:opacity-40 ${qty > 0 ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}
@@ -456,8 +589,11 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
     );
   };
 
+  // Polimento 5: more room at the end of the page while the bag bar also shows the minimum order.
   return (
-    <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-28">
+    <div
+      className={`mx-auto min-h-screen w-full max-w-[480px] bg-card ${minimumShows ? "pb-40" : "pb-28"}`}
+    >
       <div ref={cover} className="relative overflow-hidden">
         <div ref={coverPhoto} className="will-change-transform">
           <Picture
@@ -679,12 +815,25 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
       </main>
 
       {totals.count > 0 && !preview && (
-        <div className="fixed bottom-0 left-1/2 z-20 w-full max-w-[480px] -translate-x-1/2 border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        // Polimento 5: slides up when the first item goes in; shows what is missing for the minimum.
+        <div
+          data-barra-sacola=""
+          className={`fixed bottom-0 left-1/2 z-20 w-full max-w-[480px] -translate-x-1/2 border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] ${barRises ? "sobe" : ""}`}
+        >
+          {minimumShows && (
+            <MinimumLine
+              missingCents={totals.missingForMinimumCents}
+              fill={minimumFill(totals.itemsCents, totals.minOrderCents)}
+            />
+          )}
           <Link
             to="/sacola"
             className="flex h-[58px] items-center gap-3 rounded-full bg-primary pr-6 pl-2.5 text-[17px] font-bold text-primary-foreground"
           >
-            <span className="flex size-10 items-center justify-center rounded-full bg-secondary-foreground">
+            <span
+              data-sacola-contador=""
+              className="flex size-10 items-center justify-center rounded-full bg-secondary-foreground"
+            >
               {totals.count}
             </span>
             <span className="flex-1">Ver sacola</span>

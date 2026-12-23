@@ -232,3 +232,34 @@
     animation: none !important;
   }
 }
+
+/* Polimento 5 (pedido do dono, 23/12/2026): putting an item in the bag. The bag bar slides up when
+   the first item goes in ("sobe") and the line of the minimum order fills up ("enche"). No
+   movement for people who turned off the animations in the phone. */
+@keyframes sobe {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes enche {
+  from {
+    width: 0;
+  }
+}
+
+@utility sobe {
+  animation: sobe 0.32s cubic-bezier(0.2, 0, 0, 1);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility enche {
+  animation: enche 0.6s cubic-bezier(0.2, 0, 0, 1);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
