@@ -8,6 +8,7 @@ import { useApp } from "@/components/AppProvider";
 import { CallDialog } from "@/components/Chat";
 import { Picture } from "@/components/Picture";
 import { StoreNow } from "@/components/StoreNow";
+import { StoreSummary } from "@/components/StoreSummary";
 import { NoReviews, ReviewCards, ReviewsSummary, ReviewsWaiting } from "@/components/StoreReviews";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { useShareStore } from "@/components/useShareStore";
@@ -103,7 +104,7 @@ function useStoreComments(slug: string) {
 }
 
 function StoreAbout({ store, from }: { store: Store; from: PreviewFrom | null }) {
-  const { orders, ready } = useApp();
+  const { orders, ready, address: customerAddress } = useApp();
   const share = useShareStore();
   const [calling, setCalling] = useState(false);
   const address = storeAddressLine(store.address);
@@ -167,6 +168,8 @@ function StoreAbout({ store, from }: { store: Store; from: PreviewFrom | null })
           </p>
           <StoreNow store={store} now={now} ready={ready} />
         </div>
+
+        <StoreSummary store={store} district={customerAddress?.district} />
 
         {store.about && (
           <section aria-labelledby="sobre">
