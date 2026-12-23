@@ -2,24 +2,29 @@
 
 Leia estes arquivos **antes de qualquer mudança**, nesta ordem:
 
-1. [`docs/fonte-da-verdade.md`](docs/fonte-da-verdade.md) — o plano. **Nada fora dele é feito.**
-2. [`docs/checklist.md`](docs/checklist.md) — em que etapa estamos e o que falta.
-3. [`AGENTS.md`](AGENTS.md) — regras técnicas do projeto e do Lovable (a do banco mudou: ver abaixo).
+1. [`docs/fechamento.md`](docs/fechamento.md) — o plano do fechamento (desde 23/12/2026). **Nada fora dele é feito.**
+2. [`docs/fonte-da-verdade.md`](docs/fonte-da-verdade.md) — o manual de como o app funciona (telas, botões e regras). Foi o plano até 22/12/2026; desde o fechamento, o plano é o `docs/fechamento.md`.
+3. [`docs/checklist.md`](docs/checklist.md) — o que já foi feito e o que falta.
+4. [`docs/contraprova-finalizacao.md`](docs/contraprova-finalizacao.md) — a finalização (piloto numa hamburgueria).
+5. [`AGENTS.md`](AGENTS.md) — regras técnicas do projeto e do Lovable (a do banco mudou: ver abaixo).
 
 ## Regras que nunca mudam
 
-- **Banco de dados (desde a Etapa 48):** só o Supabase do Zupt, projeto **"zupt-teste"** da organização **"zupt"** (`src/lib/supabase.ts`). É banco de **teste**: só o dono usa, com dados de teste, até a segurança (Etapas 55 a 59). Plano em [`docs/plano-banco.md`](docs/plano-banco.md).
+- **Banco de dados (desde a Etapa 48):** só o Supabase do Zupt, organização **"zupt"**, com dois projetos (`src/lib/bancos.ts`):
+  - **"zupt-teste"**: o banco de teste, com os exemplos, para a prévia do Lovable, o computador e os testes;
+  - **"zupt"**: o banco de verdade, para o endereço publicado (desde a Etapa F3 da finalização).
   - **O Lovable não liga nem muda o banco** e o Lovable Cloud não é usado (decisão do dono, 21/12/2026). Isto vale por cima da linha "Database" do `AGENTS.md`: quem muda o banco é o Claude, numa etapa aprovada, registrando cada mudança em `supabase/migrations`.
-  - Antes de cada mudança no banco, conferir que o projeto é o "zupt-teste" da organização "zupt". **Nunca** usar os projetos do Vanzeiro.
+  - Antes de cada mudança no banco, conferir o nome do projeto e a organização "zupt". A mudança vai primeiro para o banco de teste e só depois para o de verdade. **Nunca** usar os projetos do Vanzeiro.
+  - O banco de verdade nunca perde dados: nada é apagado nem renomeado nele.
   - Nenhuma chave secreta nem senha no app ou no GitHub; a chave pública pode ficar no app.
   - Até a Etapa 54, o banco só ganha tabelas; nada é apagado ou renomeado.
-- Sem login real, pagamento real ou outra API externa até a etapa de cada um no plano; o que ainda não foi para o banco continua no aparelho, com os dados de exemplo.
-- Só o que está na fonte da verdade. Ideia nova vai para a seção 12 dela e **não é feita** sem aprovação do dono, registrada na seção 13.
+- Sem pagamento real ou outra API externa até a etapa de cada um no plano.
+- Só o que está no plano. Ideia nova vai para a seção 12 da fonte da verdade e **não é feita** sem aprovação do dono, registrada na seção 13.
 - Cores, fonte e logo não mudam: tokens de `src/styles.css`; `ZuptLogo` intocável.
-- Uma etapa por vez, na ordem da seção 9. Cada etapa:
-  - é feita numa branch `etapa-N`;
+- Uma etapa por vez, na ordem do plano. Cada etapa:
+  - é feita numa branch própria (`etapa-N`; no fechamento, `fechamento-N`);
   - só vai para a `main` com testes (`bun run test`) e build (`bun run build`) passando;
   - termina com o checklist marcado e o aviso ao dono;
-  - a próxima só começa depois do "pode seguir" do dono.
+  - a próxima só começa depois do "pode seguir" do dono. **Exceção, pedida pelo dono em 23/12/2026:** no fechamento, as etapas do `docs/fechamento.md` seguem no modo automático, uma atrás da outra, com teste e correção em cada uma e 1 minuto entre elas (seção 1 do `docs/fechamento.md`).
 - Nunca reescrever o histórico publicado: o repositório sincroniza com o Lovable.
-- O dono não é programador: explicar tudo em português simples, sem termos técnicos.
+- O dono não é programador: explicar tudo em português simples, sem termos técnicos, sempre com o link exato da tela onde ele tem que entrar.

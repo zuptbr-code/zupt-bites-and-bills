@@ -1,0 +1,140 @@
+# Zupt — Fonte da verdade do fechamento
+
+> **Este arquivo manda no fechamento.** Criado em 23/12/2026, a pedido do dono: "a gente vai fazer uma mega análise (…) uma outra fonte da verdade (…) você vai entrar no modo automático (…) Cada etapa você faz um teste, vê certinho se deu tudo certo, se não teve erro, e você corrige. Então você não vai depender de mim para nada". E também: "eu não quero ideia nova (…) Eu quero só deixar esse sistema 100% redondo para já começar a usar."
+>
+> **A fonte da verdade antiga** ([`fonte-da-verdade.md`](fonte-da-verdade.md)) não é mais o plano. Ela continua sendo o **manual** de como o app funciona: telas, botões e regras. Nada do que o app faz muda por este arquivo.
+>
+> **Regra deste arquivo:** ele só ganha marcações `[x]` e anotações com data. Nunca é apagado nem reescrito do zero.
+
+## 1. O modo automático (decisão do dono, 23/12/2026)
+
+- **As etapas seguem uma atrás da outra**, na ordem da seção 4, sem esperar o "pode seguir" do dono. Esta decisão vale só para as etapas deste arquivo.
+- **Uma pausa de 1 minuto** entre o fim de uma etapa e o começo da próxima.
+- **Nenhuma ideia nova.** Só entra o que a análise achou de errado ou de desencontrado e o que faltava do plano. Uma ideia que aparecer vai para a seção 12 da fonte da verdade antiga e **não é feita**.
+- **Cada etapa:**
+  1. puxar a `main` e ler este arquivo;
+  2. criar a branch `fechamento-N`;
+  3. fazer a mudança;
+  4. testar:
+     - `bun run test` e `bun run build` passando;
+     - o app aberto no navegador, no banco de teste;
+     - no banco, a mudança vai **primeiro para o banco de teste**, com os testes do banco, e só depois para o banco de verdade;
+  5. conferir que não teve erro e corrigir o que aparecer;
+  6. marcar aqui, no checklist e na contraprova, com a data;
+  7. juntar na `main`.
+- **Se algo não der certo:** corrigir. Se não der para corrigir sem risco, a etapa é desfeita (sem reescrever o histórico) e vai para "Espera o dono" (seção 5), explicada em português simples.
+- **O banco de verdade nunca perde dados:** nada é apagado nem renomeado nele. A loja Curto Burguer, as contas e o pedido 1043 continuam como estão.
+- **O app publicado só muda quando o dono clicar em Publicar no Lovable.** O que é do banco vale na hora; o que é do app espera a publicação.
+- **O que nunca muda:**
+  - o Vanzeiro não é tocado;
+  - o Claude não usa o Lovable;
+  - nenhuma chave secreta no app, no GitHub ou no chat;
+  - nada é pago e o Claude não cria conta em serviço nenhum;
+  - cores, fonte e logo (`ZuptLogo`) iguais;
+  - o banco de teste continua com os exemplos, as contas de exemplo (senha 123456), o "Para testar" e o "Recarregar dados de teste".
+
+## 2. A análise (23/12/2026)
+
+| O que foi conferido                 | Como                                                                                                                   | Resultado                                                                                                                                                                                                                                                                            |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| O código                            | verificação dos tipos, verificação do código, 557 testes e build                                                       | sem erro (só os 7 avisos de sempre, que não aparecem no app)                                                                                                                                                                                                                         |
+| Os dois bancos, lado a lado         | tabelas, colunas, regras de quem vê o quê, funções, gatilhos, avisos ao vivo, pastas de fotos e extensões              | iguais: 29 tabelas, 189 colunas, 59 regras, 53 funções, 26 gatilhos; as mesmas 22 mudanças nos dois                                                                                                                                                                                  |
+| Os avisos de segurança do Supabase  | os dois bancos                                                                                                         | só "senha vazada" nos dois (some só no plano pago)                                                                                                                                                                                                                                   |
+| Os avisos de desempenho do Supabase | os dois bancos                                                                                                         | 20 no banco de teste e 23 no de verdade (nenhum é erro; ver a Etapa 5)                                                                                                                                                                                                               |
+| Todas as telas das quatro áreas     | 145 aberturas no navegador, no banco de teste: celular (390 px), computador (loja e Zupt), sem conta e endereço errado | nenhuma tela quebrada, nada saindo para o lado, nada parado em "Carregando…"                                                                                                                                                                                                         |
+| Os caminhos completos               | 11 roteiros com aparelhos separados (cliente, loja, entregador e Zupt), no banco de teste                              | tudo certo: pedido do começo ao fim, conversa, cancelar, problema com foto, dois pedidos juntos, dois entregadores no mesmo chamado, código errado e certo, as três notas, dinheiro e cobrança, avisos, sem internet, travas, servidor conferindo, celular por código e lei de dados |
+| Os testes do banco                  | `supabase/tests`: travas, servidor, lei de dados, celular e código pelo WhatsApp                                       | 154 de 154                                                                                                                                                                                                                                                                           |
+
+**O que a análise achou (vira as etapas da seção 4):**
+
+1. **O link de uma loja no endereço publicado** mostra "Loja \| Zupt" na aba e na prévia do WhatsApp, sem a descrição, e pede ao Google para não guardar a página. É o "achado para depois" da Etapa F1 (contraprova, 22/12/2026). O mesmo vale para o link de um item e para "Sobre a loja".
+2. **A função que confere o pedido** está numa versão mais velha no banco de teste do que no banco de verdade. O banco de verdade já tem a versão de hoje.
+3. **O banco de verdade dá mais permissões** às contas do app do que o banco de teste. Hoje isso não muda nada, porque as travas de quem vê o quê seguram tudo, mas os dois bancos devem ser iguais.
+4. **Documentos desencontrados:** o checklist ainda mostra a finalização como "aguardando", e as Etapas 57 a 59 ainda mostram como "espera o dono" o que a finalização já resolveu.
+5. **Os avisos de desempenho do Supabase:** 4 ligações entre tabelas sem índice e 13 regras que releem a conta a cada linha.
+6. **Um comentário fora do lugar** no código das contas (`src/lib/auth.ts`). Não muda nada no app.
+
+**O que foi conferido e está certo (não muda):**
+
+- "Peguei o pedido" é o nome do botão do entregador, como no plano;
+- a nota do entregador para a loja só a Zupt vê (seção 15.8);
+- a janela "Parabéns" da loja aprovada aparece uma vez em cada aparelho (versão 7.27);
+- dois entregadores tocando "Peguei o pedido" juntos: só um leva, e o outro vê "Outro entregador já pegou este pedido.";
+- o celular de uma conta não confirma outra conta (aparece o aviso).
+
+## 3. Situação
+
+| Etapa | Nome                                                          | Situação |
+| ----- | ------------------------------------------------------------- | -------- |
+| 1     | Documentos em dia                                             | a fazer  |
+| 2     | A mesma função do pedido nos dois bancos                      | a fazer  |
+| 3     | O nome da loja no link                                        | a fazer  |
+| 4     | As permissões do banco de verdade iguais às do banco de teste | a fazer  |
+| 5     | Os avisos de desempenho do Supabase                           | a fazer  |
+| 6     | Conferência final e o relatório para o dono                   | a fazer  |
+
+## 4. As etapas
+
+### Etapa 1 — Documentos em dia (achado 4)
+
+- [ ] **Checklist:**
+  - a finalização como a contraprova mostra: D1 a D8, F0 a F5 feitas, F6 e F7 em parte;
+  - nas Etapas 57 a 59, o que a finalização resolveu: código do celular pelo WhatsApp (F4), e-mail pelo Gmail da Zupt (F3), caixinha "Não sou um robô" (F3), contato dos dados (F5) e banco de verdade (F3);
+  - a tabela "Situação" com as etapas de hoje;
+  - "Pendências do dono" com o que já foi feito.
+- [ ] **Contraprova (F7):**
+  - "Os avisos de segurança do Supabase: só 'senha vazada'": conferido em 23/12/2026 nos dois bancos;
+  - "Na prévia (banco de teste): as quatro áreas, em aparelhos separados": feito pelo Claude em 23/12/2026, no navegador, com aparelhos separados.
+- [ ] **Teste das travas** (`supabase/tests/travas.sql`): dizer no começo do arquivo que ele roda depois do "Recarregar dados de teste", porque usa o último pedido de exemplo.
+
+### Etapa 2 — A mesma função do pedido nos dois bancos (achado 2)
+
+- [ ] Mandar para o banco de teste a mesma função `pedido` que está no banco de verdade (montada do código de hoje).
+- [ ] Conferir que as duas são iguais.
+- [ ] Testar no banco de teste: o teste do servidor (`servidor.sql`) e os roteiros do pedido no navegador.
+
+### Etapa 3 — O nome da loja no link (achados 1 e 6)
+
+- [ ] No endereço publicado, o link de uma loja, de um item e de "Sobre a loja" mostra o nome certo na aba e na prévia do WhatsApp, com a descrição, e o Google pode guardar a página.
+  - Para o Claude: o servidor do app lê o nome da loja (e do item) no banco do endereço, só com a chave pública, e só das lojas que o cliente já vê. Se o banco demorar mais de 2 segundos ou falhar, a página abre como hoje.
+- [ ] Na prévia e no computador (banco de teste), tudo continua igual.
+- [ ] O comentário do `src/lib/auth.ts` volta para o lugar certo.
+- [ ] Testes novos, build e o app aberto no navegador nos dois jeitos (banco de teste e como no endereço publicado).
+- [ ] **Espera o dono:** publicar no Lovable para valer no endereço publicado.
+
+### Etapa 4 — As permissões do banco de verdade iguais às do banco de teste (achado 3)
+
+- [ ] Tirar do banco de verdade só as permissões que o banco de teste não tem (nas tabelas e nas que valem para tabelas novas). Nenhum dado muda.
+- [ ] Conferir que as permissões dos dois bancos ficam iguais.
+- [ ] Conferir no banco de verdade que quem abre o app ainda vê as lojas aprovadas.
+- [ ] Guardar a mudança no GitHub, junto do roteiro do banco de verdade.
+
+### Etapa 5 — Os avisos de desempenho do Supabase (achado 5)
+
+- [ ] As 4 ligações entre tabelas ganham índice, nos dois bancos.
+- [ ] As 13 regras passam a ler a conta uma vez só (mesmo sentido, escrito do jeito que o Supabase recomenda), nos dois bancos.
+- [ ] Primeiro no banco de teste, com os 154 testes do banco e os roteiros no navegador; só depois no banco de verdade, e só se tudo passar.
+- [ ] Os 3 avisos de "duas regras para a mesma coisa" e os índices ainda sem uso no banco de verdade ficam como estão: não pesam no tamanho do piloto, e mudar exigiria reescrever regras que estão certas.
+
+### Etapa 6 — Conferência final e o relatório para o dono
+
+- [ ] Tudo de novo: testes, build, as telas das quatro áreas, os roteiros no navegador e os testes do banco.
+- [ ] Os dois bancos lado a lado de novo, e os avisos do Supabase.
+- [ ] As contas criadas pelos testes apagadas e os dados de teste recarregados.
+- [ ] A lista "Não pode quebrar" da contraprova (seção 6) marcada com o que foi conferido.
+- [ ] O relatório para o dono, em português simples, com a lista "Espera o dono".
+
+## 5. Espera o dono (só o dono faz)
+
+- **Publicar no Lovable**, uma vez, depois do fechamento: https://lovable.dev/projects/3e2a9957-8bb6-4791-bab4-4de98fc86736 ("Publish" → "Update").
+- **Os avisos com o app fechado**, no Android e no iPhone, com o app instalado (F7).
+- **A Curto Burguer preenche** dados, horário, formas de pagamento, bairros, itens com fotos e o WhatsApp (F6).
+- **A impressora** da loja (F6).
+- **Os outros entregadores** (F6).
+- **O aparelho da loja** com o Painel aberto, o som ligado e os avisos aceitos (F6).
+- **"Tudo certo: o piloto começa"** (F7).
+- Quando o dono quiser: o plano pago do Supabase ("senha vazada" e cópia diária) e a revisão do advogado antes de abrir para outras lojas.
+
+## 6. Registro
+
+- 23/12/2026 — Criado com a análise completa (seção 2) e as 6 etapas. O dono pediu o modo automático e nenhuma ideia nova.
