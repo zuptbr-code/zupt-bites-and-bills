@@ -25,7 +25,7 @@ import {
   deliveryFor,
   getStore,
   itemsOfStore,
-  sectionsWithItems,
+  menuGroups,
   storeShows,
 } from "@/lib/catalog";
 import { searchStore } from "@/lib/search";
@@ -99,8 +99,9 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
   const share = useShareStore();
   const today = todayText(store.hours, clockNow());
   const items = itemsOfStore(store.slug, catalog);
-  const sections = sectionsWithItems(store.slug, catalog);
-  const tabs = ["Mais pedidos", ...sections];
+  // Each item shows once, in its section (pedido do dono, 23/12/2026).
+  const groups = menuGroups(store.slug, catalog);
+  const tabs = groups.map((group) => group.title);
   const tabCount = tabs.length;
 
   const favorite = favorites.includes(store.slug);
@@ -433,20 +434,14 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
               ))}
             </nav>
 
-            <section id="secao-0" aria-label="Mais pedidos" className="scroll-mt-[52px]">
-              <ul className="divide-y divide-border">{items.map(renderItem)}</ul>
-            </section>
-
-            {sections.map((section, index) => (
+            {groups.map((group, index) => (
               <section
-                key={section}
-                id={`secao-${index + 1}`}
-                className="scroll-mt-[52px] border-t border-border pt-6"
+                key={group.title}
+                id={`secao-${index}`}
+                className={`scroll-mt-[52px] pt-6 ${index > 0 ? "border-t border-border" : ""}`}
               >
-                <h2 className="text-xl font-bold">{section}</h2>
-                <ul className="divide-y divide-border">
-                  {items.filter((item) => item.section === section).map(renderItem)}
-                </ul>
+                <h2 className="text-xl font-bold">{group.title}</h2>
+                <ul className="divide-y divide-border">{group.items.map(renderItem)}</ul>
               </section>
             ))}
           </>

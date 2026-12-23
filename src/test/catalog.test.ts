@@ -24,6 +24,8 @@ import {
   saveStorePlace,
   saveStoreProfile,
   sectionsWithItems,
+  menuGroups,
+  OTHER_ITEMS,
   storeAddressLine,
   storeLink,
   storePlaceOf,
@@ -140,6 +142,30 @@ describe("lojas e itens (seção 8 e F6)", () => {
     expect(itemsOfStore("brasa-do-bairro", gone).map((i) => i.id)).not.toContain("guarana-lata");
     expect(getItem("guarana-lata", gone)?.name).toBe("Guaraná lata");
     expect(sectionsWithItems("brasa-do-bairro", gone)).toEqual(["Burgers", "Porções"]);
+  });
+
+  it("a página da loja mostra cada item uma vez só, na seção dele (pedido do dono, 23/12/2026)", () => {
+    const groups = menuGroups("brasa-do-bairro", sampleCatalog);
+    const ids = groups.flatMap((group) => group.items.map((item) => item.id));
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids.sort()).toEqual(
+      itemsOfStore("brasa-do-bairro", sampleCatalog)
+        .map((i) => i.id)
+        .sort(),
+    );
+    expect(groups.map((group) => group.title)).toEqual(
+      sectionsWithItems("brasa-do-bairro", sampleCatalog),
+    );
+    // An item saved outside the store's sections still shows, in "Outros itens".
+    const lost = {
+      ...sampleCatalog,
+      items: sampleCatalog.items.map((item) =>
+        item.id === "guarana-lata" ? { ...item, section: "Sumiu" } : item,
+      ),
+    };
+    const last = menuGroups("brasa-do-bairro", lost).at(-1);
+    expect(last?.title).toBe(OTHER_ITEMS);
+    expect(last?.items.map((item) => item.id)).toEqual(["guarana-lata"]);
   });
 
   it("editar item muda o preço da loja sem mudar os outros", () => {

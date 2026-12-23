@@ -90,6 +90,24 @@ export function sectionsWithItems(slug: string, catalog: Catalog = current) {
   );
 }
 
+/** The last group of the store page: items saved without one of the store's sections. */
+export const OTHER_ITEMS = "Outros itens";
+
+/**
+ * The menu on the store page, one group per section, in the store's order (pedido do dono,
+ * 23/12/2026: each item shows once). An item whose section is not one of the store's goes to
+ * "Outros itens", at the end, so no item is left out.
+ */
+export function menuGroups(slug: string, catalog: Catalog = current) {
+  const items = itemsOfStore(slug, catalog);
+  const sections = getStore(slug, catalog)?.sections ?? [];
+  const groups = sections
+    .map((title) => ({ title, items: items.filter((item) => item.section === title) }))
+    .filter((group) => group.items.length > 0);
+  const others = items.filter((item) => !sections.includes(item.section));
+  return others.length > 0 ? [...groups, { title: OTHER_ITEMS, items: others }] : groups;
+}
+
 // --- Checks for the store forms --------------------------------------------------------
 
 export const DESCRIPTION_LENGTH = 120;
