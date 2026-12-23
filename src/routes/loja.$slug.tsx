@@ -35,6 +35,7 @@ import { useShareStore } from "@/components/useShareStore";
 import { todayText } from "@/lib/hours";
 import { PREVIEW_FROM_ADMIN, previewFrom, type PreviewFrom } from "@/lib/preview";
 import { readLinkOnServer } from "@/lib/link-da-loja";
+import { coverShift, topBarShows } from "@/lib/store-top";
 
 export const Route = createFileRoute("/loja/$slug")({
   // "?previa=painel" (store panel, tela 3) or "?previa=zupt" (Painel da Zupt, tela 42): the store
@@ -71,7 +72,55 @@ export const Route = createFileRoute("/loja/$slug")({
   errorComponent: ScreenError,
 });
 
-const roundButton = "flex size-11 items-center justify-center rounded-full bg-card text-brand";
+// Polimento 2 (pedido do dono, 23/12/2026): the round buttons of the cover are of glass, the
+// photo shows through them.
+const roundButton =
+  "flex size-11 items-center justify-center rounded-full bg-card/75 text-brand shadow-sm backdrop-blur-md";
+// Polimento 2: the buttons of the thin bar at the top.
+const topBarButton =
+  "flex size-11 shrink-0 items-center justify-center rounded-full text-brand active:bg-muted";
+
+/** "Voltar": to the Início, or to the panel the preview was opened from. */
+function BackLink({
+  store,
+  from,
+  className,
+}: {
+  store: Store;
+  from: PreviewFrom | null;
+  className: string;
+}) {
+  const arrow = <ArrowLeft className="size-5" strokeWidth={2.25} />;
+  if (from === PREVIEW_FROM_ADMIN) {
+    return (
+      <Link
+        to="/admin/lojas/$loja"
+        params={{ loja: store.slug }}
+        aria-label="Voltar"
+        className={className}
+      >
+        {arrow}
+      </Link>
+    );
+  }
+  if (from !== null) {
+    return (
+      <Link
+        to="/painel/$slug/dados"
+        params={{ slug: store.slug }}
+        aria-label="Voltar"
+        className={className}
+      >
+        {arrow}
+      </Link>
+    );
+  }
+  return (
+    <Link to="/" aria-label="Voltar" className={className}>
+      {arrow}
+    </Link>
+  );
+}
 
 function StorePage() {
   const { slug } = Route.useParams();
@@ -111,6 +160,39 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
   const found = term.trim() ? searchStore(store.slug, term) : null;
   const [active, setActive] = useState(0);
   const chosen = useRef<number | null>(null);
+  const tabsBar = useRef<HTMLElement>(null);
+  const cover = useRef<HTMLDivElement>(null);
+  const coverPhoto = useRef<HTMLDivElement>(null);
+  const [barShown, setBarShown] = useState(false);
+
+  // Polimento 2: the cover goes up slower than the list, and the thin bar shows at the top when
+  // the round buttons of the cover leave the screen. Once a frame, only while the page moves.
+  useEffect(() => {
+    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    let frame = 0;
+    const follow = () => {
+      frame = 0;
+      const scrolled = window.scrollY;
+      setBarShown(topBarShows(scrolled));
+      const photo = coverPhoto.current;
+      const height = cover.current?.offsetHeight ?? 0;
+      if (photo) {
+        const shift = still ? 0 : coverShift(scrolled, height);
+        photo.style.transform = shift > 0 ? `translate3d(0, ${shift}px, 0)` : "";
+      }
+    };
+    const onScroll = () => {
+      if (frame === 0) frame = requestAnimationFrame(follow);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame !== 0) cancelAnimationFrame(frame);
+    };
+  }, []);
 
   // Marks the tab of the section that is at the top of the screen.
   useEffect(() => {
@@ -119,9 +201,11 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
       if (window.scrollY < lastY - 2) chosen.current = null;
       lastY = window.scrollY;
       let current = 0;
+      // The line just under the tabs (they stay under the thin bar at the top, Polimento 2).
+      const line = (tabsBar.current?.getBoundingClientRect().bottom ?? 88) + 8;
       for (let index = 0; index < tabCount; index++) {
         const section = document.getElementById(`secao-${index}`);
-        if (section && section.getBoundingClientRect().top <= 96) current = index;
+        if (section && section.getBoundingClientRect().top <= line) current = index;
       }
       // The last sections cannot reach the top; keep the tab the person tapped.
       if (chosen.current !== null && chosen.current > current) current = chosen.current;
@@ -130,6 +214,15 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, [tabCount]);
+
+  const openSearch = () => {
+    setSearching(true);
+    // Waits for the field to show before putting the cursor in it.
+    requestAnimationFrame(() => {
+      searchInput.current?.focus();
+      searchInput.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  };
 
   const openTab = (index: number) => {
     chosen.current = index;
@@ -216,51 +309,29 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
 
   return (
     <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-28">
-      <div className="relative">
-        <Picture
-          src={store.cover}
-          alt={store.alt}
-          fetchPriority="high"
-          frame="aspect-video w-full"
-          className="object-cover"
-        />
-        <div className="absolute inset-x-5 top-5 flex justify-between">
-          {from === PREVIEW_FROM_ADMIN ? (
-            <Link
-              to="/admin/lojas/$loja"
-              params={{ loja: store.slug }}
-              aria-label="Voltar"
-              className={roundButton}
-            >
-              <ArrowLeft className="size-5" strokeWidth={2.25} />
-            </Link>
-          ) : preview ? (
-            <Link
-              to="/painel/$slug/dados"
-              params={{ slug: store.slug }}
-              aria-label="Voltar"
-              className={roundButton}
-            >
-              <ArrowLeft className="size-5" strokeWidth={2.25} />
-            </Link>
-          ) : (
-            <Link to="/" aria-label="Voltar" className={roundButton}>
-              <ArrowLeft className="size-5" strokeWidth={2.25} />
-            </Link>
-          )}
+      <div ref={cover} className="relative overflow-hidden">
+        <div ref={coverPhoto} className="will-change-transform">
+          <Picture
+            src={store.cover}
+            alt={store.alt}
+            fetchPriority="high"
+            frame="aspect-video w-full"
+            className="object-cover"
+          />
+        </div>
+        {/* While the thin bar shows, its buttons are the ones that work. */}
+        <div
+          aria-hidden={barShown || undefined}
+          inert={barShown}
+          className="absolute inset-x-5 top-5 flex justify-between"
+        >
+          <BackLink store={store} from={from} className={roundButton} />
           <div className="flex gap-3">
             <button
               type="button"
               aria-label="Buscar na loja"
               aria-expanded={searching}
-              onClick={() => {
-                setSearching(true);
-                // Waits for the field to show before putting the cursor in it.
-                requestAnimationFrame(() => {
-                  searchInput.current?.focus();
-                  searchInput.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-                });
-              }}
+              onClick={openSearch}
               className={roundButton}
             >
               <Search className="size-5" strokeWidth={2.25} />
@@ -288,6 +359,27 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
               </button>
             )}
           </div>
+        </div>
+      </div>
+
+      {/* Polimento 2: the thin bar at the top, once the round buttons of the cover left the screen. */}
+      <div
+        aria-hidden={!barShown || undefined}
+        inert={!barShown}
+        className={`fixed top-0 left-1/2 z-30 w-full max-w-[480px] -translate-x-1/2 border-b border-border bg-card/90 pt-[env(safe-area-inset-top)] backdrop-blur-md transition-[translate,opacity] duration-200 ease-out motion-reduce:transition-none ${barShown ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-full opacity-0"}`}
+      >
+        <div className="flex h-14 items-center gap-1 px-2.5">
+          <BackLink store={store} from={from} className={topBarButton} />
+          <p className="min-w-0 flex-1 truncate px-1 text-[17px] font-bold">{store.name}</p>
+          <button
+            type="button"
+            aria-label="Buscar na loja"
+            aria-expanded={searching}
+            onClick={openSearch}
+            className={topBarButton}
+          >
+            <Search className="size-5" strokeWidth={2.25} />
+          </button>
         </div>
       </div>
 
@@ -422,8 +514,9 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
         ) : (
           <>
             <nav
+              ref={tabsBar}
               aria-label="Categorias do cardápio"
-              className="sticky top-[env(safe-area-inset-top)] z-10 -mx-5 flex gap-6 overflow-x-auto border-b border-border bg-card px-5"
+              className="sticky top-[calc(env(safe-area-inset-top)+56px)] z-10 -mx-5 flex gap-6 overflow-x-auto border-b border-border bg-card px-5"
             >
               {tabs.map((tab, index) => (
                 <button
@@ -442,7 +535,7 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
               <section
                 key={group.title}
                 id={`secao-${index}`}
-                className={`scroll-mt-[52px] pt-6 ${index > 0 ? "border-t border-border" : ""}`}
+                className={`scroll-mt-[calc(env(safe-area-inset-top)+108px)] pt-6 ${index > 0 ? "border-t border-border" : ""}`}
               >
                 <h2 className="text-xl font-bold">{group.title}</h2>
                 <ul className="divide-y divide-border">{group.items.map(renderItem)}</ul>

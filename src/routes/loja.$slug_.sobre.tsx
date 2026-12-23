@@ -38,7 +38,9 @@ export const Route = createFileRoute("/loja/$slug_/sobre")({
   errorComponent: ScreenError,
 });
 
-const roundButton = "flex size-11 items-center justify-center rounded-full bg-card text-brand";
+// Of glass, like the store page (Polimento 2): the cover shows through them.
+const roundButton =
+  "flex size-11 items-center justify-center rounded-full bg-card/75 text-brand shadow-sm backdrop-blur-md";
 
 function StoreAboutPage() {
   const { slug } = Route.useParams();

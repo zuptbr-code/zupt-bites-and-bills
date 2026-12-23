@@ -6,7 +6,9 @@ import { Picture } from "@/components/Picture";
 export type SkeletonStore = { name?: string; cover?: string; photo?: string; alt?: string };
 
 const bar = "brilho rounded-full";
-const roundButton = "flex size-11 items-center justify-center rounded-full bg-card text-brand/45";
+// Of glass, like the page (Polimento 2).
+const roundButton =
+  "flex size-11 items-center justify-center rounded-full bg-card/75 text-brand/45 shadow-sm backdrop-blur-md";
 
 /**
  * Polimento 1 (pedido do dono, 23/12/2026): the store page while the banco answers the first
