@@ -1201,7 +1201,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [ratingTotals, setRatingTotals] = useState<Record<string, RatingTotal> | null>(null);
   const refreshRatings = useCallback(async () => {
     const totals = await loadRatingTotalsDb().catch(() => null);
-    if (totals) setRatingTotals(totals);
+    if (!totals) return;
+    // The same avaliações keep the same object, so the screens are not drawn again for nothing.
+    setRatingTotals((now) =>
+      now && JSON.stringify(now) === JSON.stringify(totals) ? now : totals,
+    );
   }, []);
   // The ratings the customers send update the store's rating (seção 8). Before the saved
   // state is read, the hours are left out so the server and the browser draw the same page.
@@ -1280,10 +1284,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // charge of each store are read only with the conta de loja or the owner's.
   const catalogAreas = useRef<SupabaseArea[]>([]);
   const refreshCatalog = useCallback(async () => {
-    const [rows] = await Promise.all([
-      loadCatalogDb(catalogAreas.current).catch(() => null),
-      refreshRatings(),
-    ]);
+    // Polimento 9: the avaliações are read at the same time, and the catalog never waits for them.
+    void refreshRatings();
+    const rows = await loadCatalogDb(catalogAreas.current).catch(() => null);
     if (!rows) {
       setOffline(true);
       return;
