@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { useApp } from "@/components/AppProvider";
 import { CallDialog } from "@/components/Chat";
+import { MenuPhotos } from "@/components/MenuPhotos";
 import { Picture } from "@/components/Picture";
 import { OpenMapLink, StoreContactButtons } from "@/components/StoreContact";
 import { StoreNow } from "@/components/StoreNow";
@@ -17,6 +18,7 @@ import { getStore, storeAddressLine, storeShows } from "@/lib/catalog";
 import { readLinkOnServer } from "@/lib/link-da-loja";
 import { dayIndex, dayNames, dayText } from "@/lib/hours";
 import { previewFrom, type PreviewFrom } from "@/lib/preview";
+import { menuPhotos } from "@/lib/menu-photos";
 import { loadStoreCommentsDb } from "@/lib/ratings-db";
 import {
   MIN_RATINGS,
@@ -105,7 +107,7 @@ function useStoreComments(slug: string) {
 }
 
 function StoreAbout({ store, from }: { store: Store; from: PreviewFrom | null }) {
-  const { orders, ready, address: customerAddress } = useApp();
+  const { orders, ready, catalog, address: customerAddress } = useApp();
   const share = useShareStore();
   const [calling, setCalling] = useState(false);
   const address = storeAddressLine(store.address);
@@ -180,6 +182,8 @@ function StoreAbout({ store, from }: { store: Store; from: PreviewFrom | null })
             <p className="mt-2 text-base leading-relaxed whitespace-pre-line">{store.about}</p>
           </section>
         )}
+
+        <MenuPhotos items={menuPhotos(store.slug, catalog)} preview={from !== null} />
 
         {address && (
           <section aria-labelledby="endereco">
