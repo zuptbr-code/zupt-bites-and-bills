@@ -1,6 +1,8 @@
 -- Etapa 55 (S1): teste das travas no banco de TESTE. Cada conta de exemplo tenta ler e mudar o
 -- que é dos outros. Tudo roda dentro de uma transação desfeita no fim: nada fica gravado.
 -- Rodar com a API de gestão do Supabase (consulta SQL); a resposta é a lista dos testes.
+-- Antes de rodar: "Recarregar dados de teste" no Painel da Zupt. O teste usa o último pedido
+-- de exemplo, que ainda não pode ter a nota do entregador para a loja.
 begin;
 select set_config('zupt.dados_de_teste', 'sim', true);
 create temp table r (n serial, teste text, ok boolean, detalhe text) on commit drop;

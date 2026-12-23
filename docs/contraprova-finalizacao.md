@@ -263,7 +263,7 @@ Itens da opção (a); se o dono escolher outra, esta etapa é refeita aqui.
 
 ### Etapa F7 — O teste final (por último, como o dono decidiu)
 
-- [ ] **Na prévia (banco de teste):** as quatro áreas, em aparelhos separados.
+- [x] **Na prévia (banco de teste):** as quatro áreas, em aparelhos separados: feito pelo Claude em 23/12/2026, no banco de teste, com um navegador para cada área (cliente, loja, entregador e Zupt); ver o [fechamento](fechamento.md), seção 2.
 - [x] **No endereço publicado (banco de verdade):** um pedido do começo ao fim: feito em 23/12/2026 (pedido 1043).
   - cliente, loja, entregador;
   - código de entrega;
@@ -273,7 +273,7 @@ Itens da opção (a); se o dono escolher outra, esta etapa é refeita aqui.
   - "Esqueci a senha" chegando no e-mail: feito em 23/12/2026;
   - o código do celular: feito em 23/12/2026 (cliente e entregador);
   - os avisos com o app fechado, no Android e no iPhone com o app instalado.
-- [ ] **Os avisos de segurança do Supabase:** só "senha vazada".
+- [x] **Os avisos de segurança do Supabase:** só "senha vazada": conferido em 23/12/2026, nos dois bancos.
 - [ ] **Tudo certo:** o piloto começa.
 
 ## 5. Depois do piloto (custa ou precisa de conta de fora; só quando o dono mandar)

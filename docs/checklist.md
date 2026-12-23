@@ -5,52 +5,72 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 
 ## Situação
 
-| Etapa | Nome                                | Situação                        |
-| ----- | ----------------------------------- | ------------------------------- |
-| 0     | Fonte da verdade                    | feita e publicada em 18/12/2026 |
-| 1     | Pedido de verdade                   | feita e publicada em 18/12/2026 |
-| 2     | Painel da loja: pedidos             | feita e publicada em 19/12/2026 |
-| 3     | Conta e perfil                      | feita e publicada em 19/12/2026 |
-| 4     | Rache a conta                       | feita e publicada em 19/12/2026 |
-| 5     | Itens e dados da loja               | feita e publicada em 19/12/2026 |
-| 6     | Conversa, notas e vendas            | feita e publicada em 19/12/2026 |
-| 7     | Revisão final                       | feita e publicada em 19/12/2026 |
-| 8     | App instalável (PWA)                | feita e publicada em 19/12/2026 |
-| 9     | Ajustes do que já existe            | feita e publicada em 19/12/2026 |
-| 10    | Perfil da loja                      | feita e publicada em 19/12/2026 |
-| 11    | A loja como site próprio            | feita e publicada em 19/12/2026 |
-| 12    | Painel da Zupt: lojas               | feita e publicada em 19/12/2026 |
-| 13    | Painel da Zupt: pedidos e problemas | feita e publicada em 19/12/2026 |
-| 14    | Conta e privacidade                 | feita e publicada em 19/12/2026 |
-| 15    | Revisão final 2                     | feita e publicada em 19/12/2026 |
-| 16    | Três áreas separadas                | feita e publicada em 19/12/2026 |
-| 17    | Datas e pedidos de exemplo          | feita e publicada em 19/12/2026 |
-| 18    | Painel da Zupt no computador        | feita e publicada em 19/12/2026 |
-| 19    | Financeiro do dono                  | feita e publicada em 19/12/2026 |
-| 20    | Comissões                           | feita e publicada em 19/12/2026 |
-| 21    | Lançamentos                         | feita e publicada em 19/12/2026 |
-| 22    | Painel da loja no computador        | feita e publicada em 19/12/2026 |
-| 23    | Financeiro da loja                  | feita e publicada em 20/12/2026 |
-| 24    | Impressora térmica                  | feita e publicada em 20/12/2026 |
-| 25    | Revisão final 3                     | feita e publicada em 20/12/2026 |
-| 26    | Conta do entregador e lojas         | feita e publicada em 20/12/2026 |
-| 27    | Pronto para retirar                 | feita e publicada em 20/12/2026 |
-| 28    | Entrega na rua                      | feita e publicada em 20/12/2026 |
-| 29    | Ganhos e pagamentos                 | feita e publicada em 20/12/2026 |
-| 30    | Avaliações                          | feita e publicada em 20/12/2026 |
-| 31    | Revisão final 4                     | feita e publicada em 20/12/2026 |
-| 32    | Rache a conta: calculadora          | feita e publicada em 20/12/2026 |
-| 33    | Cancelar depois de aceito           | feita e publicada em 20/12/2026 |
-| 34    | Confirmar sem código                | feita e publicada em 20/12/2026 |
-| 35    | Pedido parado                       | feita e publicada em 20/12/2026 |
-| 36    | Abrir e fechar pelo horário         | feita e publicada em 20/12/2026 |
-| 37    | Loja que já convidou                | feita e publicada em 20/12/2026 |
-| 38    | Três textos do plano                | feita e publicada em 20/12/2026 |
-| 39    | Faixa da busca no Início            | feita e publicada em 20/12/2026 |
-| 40    | Opções do item                      | feita e publicada em 21/12/2026 |
-| 41    | Taxa por bairro                     | feita e publicada em 21/12/2026 |
-| 42    | Cobrança das lojas                  | feita e publicada em 21/12/2026 |
-| 43    | Base do WhatsApp automático         | feita e publicada em 21/12/2026 |
+| Etapa | Nome                                | Situação                                       |
+| ----- | ----------------------------------- | ---------------------------------------------- |
+| 0     | Fonte da verdade                    | feita e publicada em 18/12/2026                |
+| 1     | Pedido de verdade                   | feita e publicada em 18/12/2026                |
+| 2     | Painel da loja: pedidos             | feita e publicada em 19/12/2026                |
+| 3     | Conta e perfil                      | feita e publicada em 19/12/2026                |
+| 4     | Rache a conta                       | feita e publicada em 19/12/2026                |
+| 5     | Itens e dados da loja               | feita e publicada em 19/12/2026                |
+| 6     | Conversa, notas e vendas            | feita e publicada em 19/12/2026                |
+| 7     | Revisão final                       | feita e publicada em 19/12/2026                |
+| 8     | App instalável (PWA)                | feita e publicada em 19/12/2026                |
+| 9     | Ajustes do que já existe            | feita e publicada em 19/12/2026                |
+| 10    | Perfil da loja                      | feita e publicada em 19/12/2026                |
+| 11    | A loja como site próprio            | feita e publicada em 19/12/2026                |
+| 12    | Painel da Zupt: lojas               | feita e publicada em 19/12/2026                |
+| 13    | Painel da Zupt: pedidos e problemas | feita e publicada em 19/12/2026                |
+| 14    | Conta e privacidade                 | feita e publicada em 19/12/2026                |
+| 15    | Revisão final 2                     | feita e publicada em 19/12/2026                |
+| 16    | Três áreas separadas                | feita e publicada em 19/12/2026                |
+| 17    | Datas e pedidos de exemplo          | feita e publicada em 19/12/2026                |
+| 18    | Painel da Zupt no computador        | feita e publicada em 19/12/2026                |
+| 19    | Financeiro do dono                  | feita e publicada em 19/12/2026                |
+| 20    | Comissões                           | feita e publicada em 19/12/2026                |
+| 21    | Lançamentos                         | feita e publicada em 19/12/2026                |
+| 22    | Painel da loja no computador        | feita e publicada em 19/12/2026                |
+| 23    | Financeiro da loja                  | feita e publicada em 20/12/2026                |
+| 24    | Impressora térmica                  | feita e publicada em 20/12/2026                |
+| 25    | Revisão final 3                     | feita e publicada em 20/12/2026                |
+| 26    | Conta do entregador e lojas         | feita e publicada em 20/12/2026                |
+| 27    | Pronto para retirar                 | feita e publicada em 20/12/2026                |
+| 28    | Entrega na rua                      | feita e publicada em 20/12/2026                |
+| 29    | Ganhos e pagamentos                 | feita e publicada em 20/12/2026                |
+| 30    | Avaliações                          | feita e publicada em 20/12/2026                |
+| 31    | Revisão final 4                     | feita e publicada em 20/12/2026                |
+| 32    | Rache a conta: calculadora          | feita e publicada em 20/12/2026                |
+| 33    | Cancelar depois de aceito           | feita e publicada em 20/12/2026                |
+| 34    | Confirmar sem código                | feita e publicada em 20/12/2026                |
+| 35    | Pedido parado                       | feita e publicada em 20/12/2026                |
+| 36    | Abrir e fechar pelo horário         | feita e publicada em 20/12/2026                |
+| 37    | Loja que já convidou                | feita e publicada em 20/12/2026                |
+| 38    | Três textos do plano                | feita e publicada em 20/12/2026                |
+| 39    | Faixa da busca no Início            | feita e publicada em 20/12/2026                |
+| 40    | Opções do item                      | feita e publicada em 21/12/2026                |
+| 41    | Taxa por bairro                     | feita e publicada em 21/12/2026                |
+| 42    | Cobrança das lojas                  | feita e publicada em 21/12/2026                |
+| 43    | Base do WhatsApp automático         | feita e publicada em 21/12/2026                |
+| 44    | Acertos pequenos antes do banco     | feita em 21/12/2026                            |
+| 45    | Limpeza do código                   | feita em 21/12/2026                            |
+| 46    | Vender por peso                     | feita em 21/12/2026                            |
+| 47    | Plano do banco                      | feita em 21/12/2026                            |
+| 48    | Ligar o Supabase do Zupt            | feita em 21/12/2026                            |
+| 49    | Contas e entrar de verdade          | feita em 21/12/2026                            |
+| 50    | Lojas e cardápio                    | feita em 21/12/2026                            |
+| 51    | Pedidos ao vivo                     | feita em 21/12/2026                            |
+| 52    | Entregadores                        | feita em 21/12/2026                            |
+| 53    | Dinheiro da Zupt e avaliações       | feita em 21/12/2026                            |
+| 54    | Acabamento funcional                | feita em 22/12/2026                            |
+| 55    | Cada um vê só o seu                 | feita em 22/12/2026                            |
+| 56    | O servidor confere                  | feita em 22/12/2026                            |
+| 57    | Contas e trote                      | feita em 22/12/2026, completada na finalização |
+| 58    | Lei de dados (LGPD)                 | feita em 22/12/2026; falta o advogado (D6)     |
+| 59    | Banco de verdade                    | feita em 22/12/2026 (F3); plano pago depois    |
+| F0–F5 | Finalização: preparar o piloto      | feitas em 22/12/2026                           |
+| F6    | A hamburgueria piloto               | em andamento, com o dono                       |
+| F7    | O teste final                       | em andamento, com o dono                       |
+| —     | Fechamento (modo automático)        | em andamento desde 23/12/2026                  |
 
 ---
 
@@ -922,7 +942,7 @@ Antes, ler a seção 17 da fonte da verdade (versão 7.8) e o [plano do banco](p
 
 **Como testar:** primeiro publique o app no Lovable. Faça um pedido e veja que o total é o do cardápio. No celular, adiante a data em 10 dias e abra a avaliação de um pedido entregue hoje: ainda dá para avaliar. Na tela da loja, o código de entrega não aparece; digite um código errado: o pedido não é entregue.
 
-- [ ] Etapa 57 — S3: contas e trote
+- [x] Etapa 57 — S3: contas e trote (completada na finalização; anotado em 23/12/2026)
   - feita em parte em 22/12/2026, na branch `etapa-57` (fonte da verdade 17.16):
     - [x] celular confirmado por código: o entregador antes das entregas; o cliente no primeiro pedido;
     - [x] o servidor e o banco conferem o celular confirmado (o pedido e o entregador);
@@ -931,23 +951,23 @@ Antes, ler a seção 17 da fonte da verdade (versão 7.8) e o [plano do banco](p
     - [x] limite de tentativas: 5 códigos de entrega errados param o pedido por 15 minutos; um código do celular por minuto;
     - [x] teste do celular (`supabase/tests/celular.sql`, 16 testes) e testes no navegador;
     - [x] testes e build passando;
-    - [ ] **espera o dono:** conta num serviço de SMS (por exemplo, Twilio), com a chave digitada no Supabase;
-    - [ ] **espera o dono:** domínio da Zupt e serviço de envio de e-mail; depois, o Claude liga a confirmação do e-mail e os textos em português;
-    - [ ] **espera o dono:** chave da proteção contra robôs (Cloudflare Turnstile ou hCaptcha), digitada no Supabase; depois, o Claude liga a caixinha nas telas de criar conta e entrar.
+    - [x] **espera o dono:** conta num serviço de SMS (por exemplo, Twilio), com a chave digitada no Supabase; resolvido sem SMS pago: o código chega pelo WhatsApp, com um toque do dono (Etapa F4, 22/12/2026);
+    - [x] **espera o dono:** domínio da Zupt e serviço de envio de e-mail; depois, o Claude liga a confirmação do e-mail e os textos em português; o envio pelo Gmail da Zupt e os textos em português foram feitos na F3 (22/12/2026); o domínio e a confirmação do e-mail no cadastro ficaram para depois do piloto (contraprova, seção 5);
+    - [x] **espera o dono:** chave da proteção contra robôs (Cloudflare Turnstile ou hCaptcha), digitada no Supabase; depois, o Claude liga a caixinha nas telas de criar conta e entrar. Feito na F0 e na F3 (22/12/2026), no banco de verdade.
   - adiantado em 22/12/2026, na branch `etapa-57-robos` (autorização do dono de 22/12; fonte da verdade 17.16 e versão 7.15):
     - [x] caixinha "Não sou um robô" pronta no Entrar e no Criar conta das quatro áreas e no Esqueci a senha, **desligada e invisível** até a chave;
     - [x] sem a chave, as 8 telas iguais às de antes (comparadas no navegador, imagem por imagem, em 360 px) e o mesmo pedido ao Supabase (testes);
     - [x] com uma chave de teste, conferido no navegador (360 e 320 px): sem marcar, o aviso; marcada, a confirmação vai ao Supabase; depois de errar a senha, a caixinha confere de novo;
     - [x] testes (`robots.test.ts` e `robot-check.test.tsx`) e build passando;
-    - [ ] **espera o dono:** criar a chave e passar a chave pública ao Claude; depois de publicar o app, digitar a chave secreta no Supabase (nessa ordem).
+    - [x] **espera o dono:** criar a chave e passar a chave pública ao Claude; depois de publicar o app, digitar a chave secreta no Supabase (nessa ordem). Feito em 22/12/2026.
   - 22/12/2026, na branch `etapa-57-chave-robo`:
     - [x] o dono criou a chave grátis no Cloudflare Turnstile (widget "Zupt", endereço `zupt-bites-and-bills.lovable.app`, modo Managed) e passou a chave pública;
     - [x] a caixinha ligada com essa chave **só no endereço publicado do app**; na prévia do Lovable e no computador de quem programa, ela continua desligada (a chave não funciona fora do endereço cadastrado);
     - [x] conferido no navegador: fora do endereço publicado, nada muda nas telas; no endereço publicado, a caixinha aparece com a chave do dono no Entrar, no Criar conta e no Esqueci a senha;
     - [x] testes e build passando;
-    - [ ] **espera o dono:** publicar o app no Lovable e conferir a caixinha no celular, em `zupt-bites-and-bills.lovable.app`;
+    - [x] **espera o dono:** publicar o app no Lovable e conferir a caixinha no celular, em `zupt-bites-and-bills.lovable.app`; conferido pelo dono em 23/12/2026 (a caixinha marca sozinha);
     - decisão do dono em 22/12/2026: "Os testes eu quero fazer só por último, a hora depois que terminar o aplicativo, tudo." A conferência no celular e a chave secreta no Supabase ficam para o teste final. Atenção: na próxima vez que o app for publicado, a caixinha passa a aparecer no endereço publicado.
-    - [ ] **espera o dono:** a chave secreta apareceu numa foto no chat: antes de usá-la, trocar por uma nova no Cloudflare (Rotate secret key) e só então digitá-la no Supabase do "zupt-teste" (Authentication → Attack Protection → CAPTCHA, Turnstile). O Claude manda o passo a passo.
+    - [x] **espera o dono:** a chave secreta apareceu numa foto no chat: antes de usá-la, trocar por uma nova no Cloudflare (Rotate secret key) e só então digitá-la no Supabase do "zupt-teste" (Authentication → Attack Protection → CAPTCHA, Turnstile). O Claude manda o passo a passo. Feito em 22/12/2026: a chave foi trocada e a nova foi digitada só no banco de verdade (correção abaixo).
     - correção em 22/12/2026 (auditoria da finalização, fonte da verdade 17.19): a chave secreta vai **só no banco de verdade**, não no "zupt-teste". No banco de teste, ela trancaria o Entrar da prévia do Lovable e dos testes, onde a caixinha não aparece. Ver a [contraprova da finalização](contraprova-finalizacao.md), B7.
 
 **Como testar:** primeiro publique o app no Lovable. No app do entregador, crie uma conta nova: aparece "Confirme o seu celular". Toque em "Mandar código"; o código aparece no quadro "Para testar". Digite um código errado (aparece o aviso) e depois o certo: as entregas aparecem. No app do cliente, com uma conta nova, faça o primeiro pedido: o código é pedido antes de o pedido ir.
@@ -961,13 +981,13 @@ Antes, ler a seção 17 da fonte da verdade (versão 7.8) e o [plano do banco](p
     - [x] a Política conta onde os dados ficam e o que fica depois de excluir;
     - [x] teste da lei de dados (`supabase/tests/lgpd.sql`, 25 testes) e testes no navegador;
     - [x] testes e build passando;
-    - [ ] **espera o dono:** o contato do responsável pelos dados (nome e e-mail);
-    - [ ] **espera o dono:** a revisão do advogado nos Termos de uso e na Política de privacidade.
+    - [x] **espera o dono:** o contato do responsável pelos dados (nome e e-mail); feito na F5 (22/12/2026): "Equipe Zupt — zupt.br@gmail.com";
+    - [ ] **espera o dono:** a revisão do advogado nos Termos de uso e na Política de privacidade. Decidido em 22/12/2026 (D6): antes de abrir para outras lojas.
   - adiantado em 22/12/2026, na branch `etapa-58-contato` (autorização do dono de 22/12; fonte da verdade 17.17 e versão 7.15):
     - [x] o contato do responsável pelos dados num lugar só (`DATA_CONTACT`), valendo para os Termos e a Política; continua "(a definir)" e as telas não mudam;
     - [x] a folha para o advogado: [`revisao-do-advogado.md`](revisao-do-advogado.md);
     - [x] testes e build passando;
-    - [ ] **espera o dono:** o nome e o e-mail do responsável pelos dados; e levar a folha ao advogado.
+    - [ ] **espera o dono:** o nome e o e-mail do responsável pelos dados; e levar a folha ao advogado. O contato foi feito na F5 (22/12/2026); falta levar a folha ao advogado (D6).
 
 **Como testar:** primeiro publique o app no Lovable. No app do entregador (`entregador@exemplo.com`), veja um pedido chamado em Para pegar: aparece só o bairro. Toque em "Peguei o pedido": o nome, o celular e o endereço aparecem. Depois de entregue, só a loja, o dia, o bairro e o valor. No app do cliente, crie uma conta de teste e exclua-a em Editar perfil → Excluir minha conta: a janela diz que os pedidos ficam com a loja sem o seu nome, celular e endereço.
 
@@ -977,24 +997,24 @@ Antes, ler a seção 17 da fonte da verdade (versão 7.8) e o [plano do banco](p
     - [x] "Para testar" e "Recarregar dados de teste" só no banco de teste (o banco de verdade começa sem eles);
     - [x] teste final completo no banco de teste (quatro áreas, 143 telas, testes do banco);
     - [x] testes e build passando;
-    - [ ] **espera o dono:** a decisão do banco de verdade (recomendação: um projeto novo);
-    - [ ] **espera o dono:** o plano pago do Supabase (cópias de segurança diárias e senha vazada);
-    - [ ] **espera o dono:** o projeto novo e o token dele; depois, o Claude monta o banco de verdade limpo, com chaves novas;
-    - [ ] antes da primeira loja de verdade: os itens que esperam o dono nas Etapas 57 e 58.
+    - [x] **espera o dono:** a decisão do banco de verdade (recomendação: um projeto novo); decidido em 22/12/2026 (D1: projeto novo e grátis);
+    - [ ] **espera o dono:** o plano pago do Supabase (cópias de segurança diárias e senha vazada); o dono deixou para o fim (D1);
+    - [x] **espera o dono:** o projeto novo e o token dele; depois, o Claude monta o banco de verdade limpo, com chaves novas; feito em 22/12/2026 (F0 e F3);
+    - [x] antes da primeira loja de verdade: os itens que esperam o dono nas Etapas 57 e 58. Feito na finalização (22/12/2026), menos o advogado, que o dono deixou para antes de abrir para outras lojas (D6).
   - adiantado em 22/12/2026, na branch `etapa-59-roteiro` (autorização do dono de 22/12; fonte da verdade 17.18 e versão 7.15):
     - [x] o roteiro para montar o banco de verdade do zero, sem dados de teste: [`supabase/banco-de-verdade`](../supabase/banco-de-verdade/README.md) (as mudanças do banco na ordem, o acerto final e a conferência);
     - [x] conferido num banco vazio e separado (Postgres 17 na máquina do Claude, sem Supabase, sem o "zupt-teste" e sem conta nova): as 19 mudanças montaram sem erro e a conferência deu 40 de 40 ok;
     - [x] o passo a passo do dono: [`banco-de-verdade-passo-a-passo.md`](banco-de-verdade-passo-a-passo.md);
     - [x] testes (`banco-de-verdade.test.ts`) e build passando;
-    - [ ] **espera o dono:** as três decisões acima (projeto novo, plano pago, o projeto e o acesso do Claude a ele) e o "pode montar o banco de verdade";
-    - [ ] **espera o dono, depois de montado:** publicar o app, criar a conta de dono no app de verdade e dizer o e-mail, preencher as Configurações do Painel da Zupt e ligar a proteção contra senha vazada.
+    - [x] **espera o dono:** as três decisões acima (projeto novo, plano pago, o projeto e o acesso do Claude a ele) e o "pode montar o banco de verdade"; feito em 22/12/2026 (o plano pago ficou para o fim);
+    - [ ] **espera o dono, depois de montado:** publicar o app, criar a conta de dono no app de verdade e dizer o e-mail, preencher as Configurações do Painel da Zupt e ligar a proteção contra senha vazada. Feito em 22/12/2026 (F3 e F5), menos a proteção contra senha vazada, que só existe no plano pago.
     - decisão do dono em 22/12/2026: "o plano pago aí, esse daí é por último, tá? Eu não quero pagar nada agora não." O plano pago, o projeto novo e a montagem do banco de verdade ficam para o fim; até lá, nada é pago e o banco de teste continua como está.
 
 **Como testar:** primeiro publique o app no Lovable. Tudo continua igual no banco de teste: os quadros "Para testar" e o "Recarregar dados de teste" continuam aparecendo. (No teste daqui, o banco foi marcado por um instante como "de verdade", e os quadros sumiram.)
 
 **O que o dono pode adiantar em paralelo** (seção 7 do plano): a chave do Google, um domínio da Zupt, o WhatsApp oficial na Meta (se quiser no lançamento), a conta Mercado Pago da Zupt, o contato do responsável pelos dados, o advogado e uma loja piloto.
 
-## Finalização — piloto numa hamburgueria, sem gastar nada no começo (plano de 22/12/2026; aguardando o "pode seguir")
+## Finalização — piloto numa hamburgueria, sem gastar nada no começo (plano de 22/12/2026; F6 e F7 com o dono)
 
 Antes de cada etapa, ler a [contraprova da finalização](contraprova-finalizacao.md) e a seção 17.19 da fonte da verdade. A contraprova tem os detalhes:
 
@@ -1004,23 +1024,43 @@ Antes de cada etapa, ler a [contraprova da finalização](contraprova-finalizaca
 - os itens de cada etapa;
 - a lista "Não pode quebrar" da finalização.
 
-- [ ] Decisões do dono D1 a D8 (D1, D2, D3 e D8 aprovadas em 22/12/2026: "pode seguir com as recomendações"; D4 em 22/12/2026: o Gmail da Zupt; D4 e D5 com o Gmail da Zupt, zupt.br@gmail.com, e o contato "Equipe Zupt" nos textos; D6 e D7 decididas pelo recomendado em 22/12/2026, com a escolha deixada pelo dono: advogado antes de abrir para outras lojas, e 1 mês grátis para a hamburgueria do piloto) (banco, código do celular, e-mail, e-mail do dono, contato dos dados, advogado, cobrança no piloto e os dois bancos pelo endereço)
-- [ ] Etapa F0 — hoje, o dono no computador: publicar no Lovable, trocar a chave secreta do robô, Gmail da Zupt com senha de app, projeto novo grátis no Supabase e o acesso do Claude a ele
+- [x] Decisões do dono D1 a D8 (D1, D2, D3 e D8 aprovadas em 22/12/2026: "pode seguir com as recomendações"; D4 em 22/12/2026: o Gmail da Zupt; D4 e D5 com o Gmail da Zupt, zupt.br@gmail.com, e o contato "Equipe Zupt" nos textos; D6 e D7 decididas pelo recomendado em 22/12/2026, com a escolha deixada pelo dono: advogado antes de abrir para outras lojas, e 1 mês grátis para a hamburgueria do piloto) (banco, código do celular, e-mail, e-mail do dono, contato dos dados, advogado, cobrança no piloto e os dois bancos pelo endereço) Todas decididas em 22/12/2026.
+- [x] Etapa F0 — hoje, o dono no computador: publicar no Lovable, trocar a chave secreta do robô, Gmail da Zupt com senha de app, projeto novo grátis no Supabase e o acesso do Claude a ele
+  - feita em 22/12/2026, menos o item 7 (juntar os dados da hamburgueria), que anda junto com a F6
 - [x] Etapa F1 — os dois bancos pelo endereço (o publicado no de verdade; a prévia e os testes no de teste)
   - feita em 22/12/2026, na branch `etapa-f1-dois-bancos` (fonte da verdade 17.19, versão 7.17): `src/lib/bancos.ts`; até a Etapa F3 tudo continua no banco de teste; nada muda nas telas; 506 testes e build passando; conferido no navegador
 - [x] Etapa F2 — sem exemplos no banco de verdade e sem telas em branco com conta nova
   - feita em parte em 22/12/2026, na branch `etapa-f2-sem-exemplos` (fonte da verdade 17.19, versão 7.18): no banco de verdade o app começa sem nenhum exemplo; no de teste, tudo igual; 509 testes e build passando; conferido no navegador
   - [x] a frase de "Avisos" sem nenhum aviso, aprovada pelo dono em 22/12/2026 (branch `etapa-f2-avisos`)
-- [ ] Etapa F3 — montar o banco de verdade (grátis), com o e-mail próprio e a chave secreta do robô digitados pelo dono
+- [x] Etapa F3 — montar o banco de verdade (grátis), com o e-mail próprio e a chave secreta do robô digitados pelo dono
   - [x] o dono criou o projeto em 22/12/2026: "zupt", São Paulo, grátis, código `yihzxcrwzivmagmhvxpx`
-  - [ ] a outra conversa do Zupt montar o roteiro, com a palavra do dono
-- [ ] Etapa F4 — o código do celular sem SMS pago (decisão D2)
+  - [x] a outra conversa do Zupt montar o roteiro, com a palavra do dono: feito em 22/12/2026 (21 mudanças, conferência 40 de 40, funções ativas; ver a contraprova, F3)
+- [x] Etapa F4 — o código do celular sem SMS pago (decisão D2)
   - pronta em 22/12/2026 na branch `etapa-f4-codigo-whatsapp` (fonte da verdade 17.19, versão 7.19): banco conferido num banco separado (40 de 40; teste novo 11 de 11); 517 testes e build passando
   - [x] textos aprovados pelo dono em 22/12/2026 ("ok para os textos, pode seguir"); juntada na main
-  - [ ] a outra conversa do Zupt aplicar a mudança no zupt-teste e rodar o teste novo lá
-- [ ] Etapa F5 — a conta do dono, as Configurações e o contato do responsável pelos dados
+  - [x] a outra conversa do Zupt aplicar a mudança no zupt-teste e rodar o teste novo lá: conferido em 23/12/2026 (a mudança está no zupt-teste, e o teste deu 11 de 11)
+- [x] Etapa F5 — a conta do dono, as Configurações e o contato do responsável pelos dados
+  - feita em 22/12/2026 (ver a contraprova, F5)
 - [ ] Etapa F6 — a hamburgueria piloto: loja, cardápio, entregadores e impressora
+  - [x] a conta e a aprovação: feito em 22/12/2026 (Curto Burguer)
+  - [ ] com o dono: a loja preenche (dados, horário, pagamentos, bairros e itens), a impressora, os outros entregadores (o Roberto já está ligado, 23/12/2026) e o aparelho da loja
 - [ ] Etapa F7 — o teste final (por último, como o dono decidiu)
+  - [x] na prévia (banco de teste), as quatro áreas em aparelhos separados: feito pelo Claude em 23/12/2026, no fechamento
+  - [x] no endereço publicado: o pedido 1043 do começo ao fim, a caixinha "Não sou um robô", o "Esqueci a senha" e o código do celular (23/12/2026)
+  - [x] os avisos de segurança do Supabase: só "senha vazada", nos dois bancos (conferido em 23/12/2026)
+  - [ ] com o dono: os avisos com o app fechado no Android e no iPhone, e o "Tudo certo"
+
+## Fechamento — modo automático (23/12/2026)
+
+Plano em [`fechamento.md`](fechamento.md). A pedido do dono, as etapas seguem uma atrás da outra, sem esperar o "pode seguir", com teste e correção em cada uma e 1 minuto entre elas. Nenhuma ideia nova.
+
+- [x] Análise completa e o plano (23/12/2026, branch `fechamento-0`)
+- [x] Etapa 1 — Documentos em dia (23/12/2026, branch `fechamento-1`)
+- [ ] Etapa 2 — A mesma função do pedido nos dois bancos
+- [ ] Etapa 3 — O nome da loja no link
+- [ ] Etapa 4 — As permissões do banco de verdade iguais às do banco de teste
+- [ ] Etapa 5 — Os avisos de desempenho do Supabase
+- [ ] Etapa 6 — Conferência final e o relatório para o dono
 
 ## Não pode quebrar (conferido em toda etapa)
 
@@ -1079,7 +1119,7 @@ Toda a lista acima, desde o começo, foi conferida de novo na Etapa 44, em 21/12
 ## Pendências do dono
 
 - [x] Liberar acesso de escrita ao repositório para a conta conectada ao Claude (liberado em 18/12/2026)
-- [ ] Contato do responsável pelos dados (nome, e-mail e telefone) para a Política de privacidade; até lá, aparece "(a definir)" (Etapa 14)
+- [x] Contato do responsável pelos dados (nome, e-mail e telefone) para a Política de privacidade; até lá, aparece "(a definir)" (Etapa 14). Feito em 22/12/2026 (F5): "Equipe Zupt — zupt.br@gmail.com".
 - [ ] Revisão dos Termos de uso e da Política de privacidade por um advogado antes de lançar ao público
 - [ ] Marca e modelo da impressora térmica da loja (58 ou 80 mm; Bluetooth, USB ou instalada no computador), para a Etapa 24; o teste de verdade é feito pelo dono, com essa impressora
 - [ ] Na revisão do advogado, conferir a parte do entregador nos Termos: deixar claro que a Zupt não contrata nem paga o entregador (versão 5)

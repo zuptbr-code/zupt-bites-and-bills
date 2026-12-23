@@ -64,28 +64,28 @@
 
 ## 3. Situação
 
-| Etapa | Nome                                                          | Situação |
-| ----- | ------------------------------------------------------------- | -------- |
-| 1     | Documentos em dia                                             | a fazer  |
-| 2     | A mesma função do pedido nos dois bancos                      | a fazer  |
-| 3     | O nome da loja no link                                        | a fazer  |
-| 4     | As permissões do banco de verdade iguais às do banco de teste | a fazer  |
-| 5     | Os avisos de desempenho do Supabase                           | a fazer  |
-| 6     | Conferência final e o relatório para o dono                   | a fazer  |
+| Etapa | Nome                                                          | Situação            |
+| ----- | ------------------------------------------------------------- | ------------------- |
+| 1     | Documentos em dia                                             | feita em 23/12/2026 |
+| 2     | A mesma função do pedido nos dois bancos                      | a fazer             |
+| 3     | O nome da loja no link                                        | a fazer             |
+| 4     | As permissões do banco de verdade iguais às do banco de teste | a fazer             |
+| 5     | Os avisos de desempenho do Supabase                           | a fazer             |
+| 6     | Conferência final e o relatório para o dono                   | a fazer             |
 
 ## 4. As etapas
 
 ### Etapa 1 — Documentos em dia (achado 4)
 
-- [ ] **Checklist:**
+- [x] **Checklist:**
   - a finalização como a contraprova mostra: D1 a D8, F0 a F5 feitas, F6 e F7 em parte;
   - nas Etapas 57 a 59, o que a finalização resolveu: código do celular pelo WhatsApp (F4), e-mail pelo Gmail da Zupt (F3), caixinha "Não sou um robô" (F3), contato dos dados (F5) e banco de verdade (F3);
   - a tabela "Situação" com as etapas de hoje;
   - "Pendências do dono" com o que já foi feito.
-- [ ] **Contraprova (F7):**
+- [x] **Contraprova (F7):**
   - "Os avisos de segurança do Supabase: só 'senha vazada'": conferido em 23/12/2026 nos dois bancos;
   - "Na prévia (banco de teste): as quatro áreas, em aparelhos separados": feito pelo Claude em 23/12/2026, no navegador, com aparelhos separados.
-- [ ] **Teste das travas** (`supabase/tests/travas.sql`): dizer no começo do arquivo que ele roda depois do "Recarregar dados de teste", porque usa o último pedido de exemplo.
+- [x] **Teste das travas** (`supabase/tests/travas.sql`): dizer no começo do arquivo que ele roda depois do "Recarregar dados de teste", porque usa o último pedido de exemplo.
 
 ### Etapa 2 — A mesma função do pedido nos dois bancos (achado 2)
 
@@ -138,3 +138,4 @@
 ## 6. Registro
 
 - 23/12/2026 — Criado com a análise completa (seção 2) e as 6 etapas. O dono pediu o modo automático e nenhuma ideia nova.
+- 23/12/2026 — Etapa 1 feita (branch `fechamento-1`): checklist em dia (finalização, Etapas 57 a 59, Situação e Pendências do dono), contraprova F7 marcada ("Na prévia" e "avisos de segurança") e o aviso no começo do `travas.sql`. O teste das travas deu 50 de 50; testes e build passando.
