@@ -249,7 +249,8 @@ import {
   saveFavoriteDb,
   type CatalogRows,
 } from "@/lib/catalog-db";
-import { withRatings } from "@/lib/sales";
+import { loadRatingTotalsDb } from "@/lib/ratings-db";
+import { withRatings, withRatingTotals, type RatingTotal } from "@/lib/sales";
 import {
   rateOrder,
   removeRating as removeRatingRule,
@@ -1195,12 +1196,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
       stopped = true;
     };
   }, []);
+  // Polimento 9: the avaliações of every store, as the banco counts them for anyone. Until it
+  // answers (or when it does not), the orders of this device count, as before.
+  const [ratingTotals, setRatingTotals] = useState<Record<string, RatingTotal> | null>(null);
+  const refreshRatings = useCallback(async () => {
+    const totals = await loadRatingTotalsDb().catch(() => null);
+    if (totals) setRatingTotals(totals);
+  }, []);
   // The ratings the customers send update the store's rating (seção 8). Before the saved
   // state is read, the hours are left out so the server and the browser draw the same page.
   const catalog = useMemo(() => {
-    const rated = withRatings(savedCatalog, orders);
+    const rated = ratingTotals
+      ? withRatingTotals(savedCatalog, ratingTotals)
+      : withRatings(savedCatalog, orders);
     return ready ? withHours(rated, new Date(clock)) : rated;
-  }, [savedCatalog, orders, ready, clock]);
+  }, [savedCatalog, orders, ratingTotals, ready, clock]);
   // Every rule in src/lib reads the catalog the screens show.
   setCurrentCatalog(catalog);
 
@@ -1270,7 +1280,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // charge of each store are read only with the conta de loja or the owner's.
   const catalogAreas = useRef<SupabaseArea[]>([]);
   const refreshCatalog = useCallback(async () => {
-    const rows = await loadCatalogDb(catalogAreas.current).catch(() => null);
+    const [rows] = await Promise.all([
+      loadCatalogDb(catalogAreas.current).catch(() => null),
+      refreshRatings(),
+    ]);
     if (!rows) {
       setOffline(true);
       return;
@@ -1283,7 +1296,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const next = catalogOfRows(rows, base);
     synced.current = next;
     setState((current) => (current.catalog === base ? { ...current, catalog: next } : current));
-  }, []);
+  }, [refreshRatings]);
   useEffect(() => {
     if (!ready) return;
     void refreshCatalog();
@@ -1489,6 +1502,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     };
   }, [ready, liveKey, refreshLive]);
   /** Sends a change of the orders to the banco; the screen already shows it. */
+  // Polimento 9: after an avaliação sent, taken out or given back is saved, the store's rating
+  // is read again, so it shows at once.
+  const ratingsChanged = useRef(false);
   const saveLive = useCallback(
     (work: () => Promise<boolean | SaveResult>, changed = ORDER_CHANGED) => {
       liveSaving.current += 1;
@@ -1497,6 +1513,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         .catch(() => "failed" as const)
         .then((result) => {
           liveSaving.current -= 1;
+          if (ratingsChanged.current) {
+            ratingsChanged.current = false;
+            void refreshRatings();
+          }
           if (result === "changed") notify("O pedido mudou", changed);
           else if (result === "code") notify("Código errado", WRONG_DELIVERY_CODE);
           else if (result === "tries") notify("Código errado", TOO_MANY_CODES);
@@ -1506,7 +1526,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           refreshNow.current();
         });
     },
-    [notify],
+    [notify, refreshRatings],
   );
   /**
    * Etapa 52: what changed in the couriers (the lists of the stores, the links, the requests
@@ -1660,24 +1680,38 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const rate = useCallback(
-    (orderNumber: string, given: Partial<Record<RatingKind, RatingDraft>>) =>
-      updateOrder(
-        orderNumber,
-        (order) => rateOrder(order, given, clockNow(), getStore(order.storeSlug)),
-        "loja-entregador" in given ? "loja" : "entregador-loja" in given ? "entregador" : "cliente",
-      ) !== null,
+    (orderNumber: string, given: Partial<Record<RatingKind, RatingDraft>>) => {
+      if ("cliente-loja" in given) ratingsChanged.current = true;
+      return (
+        updateOrder(
+          orderNumber,
+          (order) => rateOrder(order, given, clockNow(), getStore(order.storeSlug)),
+          "loja-entregador" in given
+            ? "loja"
+            : "entregador-loja" in given
+              ? "entregador"
+              : "cliente",
+        ) !== null
+      );
+    },
     [updateOrder],
   );
 
   const removeRating = useCallback(
-    (orderNumber: string, kind: RatingKind, reason: string) =>
-      updateOrder(orderNumber, (order) => removeRatingRule(order, kind, reason), "dono") !== null,
+    (orderNumber: string, kind: RatingKind, reason: string) => {
+      if (kind === "cliente-loja") ratingsChanged.current = true;
+      return (
+        updateOrder(orderNumber, (order) => removeRatingRule(order, kind, reason), "dono") !== null
+      );
+    },
     [updateOrder],
   );
 
   const restoreRating = useCallback(
-    (orderNumber: string, kind: RatingKind) =>
-      updateOrder(orderNumber, (order) => restoreRatingRule(order, kind), "dono") !== null,
+    (orderNumber: string, kind: RatingKind) => {
+      if (kind === "cliente-loja") ratingsChanged.current = true;
+      return updateOrder(orderNumber, (order) => restoreRatingRule(order, kind), "dono") !== null;
+    },
     [updateOrder],
   );
 

@@ -1,7 +1,7 @@
 import { clockNow } from "@/lib/clock";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowLeft, Clock, MapPin, Phone, Share2, Star } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 
 import { useApp } from "@/components/AppProvider";
@@ -13,7 +13,14 @@ import { getStore, storeAddressLine, storeShows } from "@/lib/catalog";
 import { readLinkOnServer } from "@/lib/link-da-loja";
 import { dayIndex, dayNames, dayText } from "@/lib/hours";
 import { previewFrom, type PreviewFrom } from "@/lib/preview";
-import { MIN_RATINGS, storeComments } from "@/lib/sales";
+import { loadStoreCommentsDb } from "@/lib/ratings-db";
+import {
+  MIN_RATINGS,
+  newStoreText,
+  reviewsText,
+  storeComments,
+  type StoreComment,
+} from "@/lib/sales";
 import type { Store } from "@/lib/sample-data";
 
 export const Route = createFileRoute("/loja/$slug_/sobre")({
@@ -74,12 +81,47 @@ function Stars({ count }: { count: number }) {
   );
 }
 
+// Polimento 9: the comments read in the banco stay while the app is open, so coming back to the
+// page shows them at once (and they are read again).
+const readComments = new Map<string, StoreComment[]>();
+
+/**
+ * Polimento 9 (pedido do dono, 23/12/2026): the avaliações with a comment come from the banco,
+ * for anyone, not only from the orders of this device. Null while the banco has not answered;
+ * "falhou" when it does not answer (then the ones of this device show, as before).
+ */
+function useStoreComments(slug: string) {
+  const [comments, setComments] = useState<StoreComment[] | null | "falhou">(
+    () => readComments.get(slug) ?? null,
+  );
+  useEffect(() => {
+    let alive = true;
+    void loadStoreCommentsDb(slug)
+      .catch(() => null)
+      .then((found) => {
+        if (!alive) return;
+        if (found) {
+          readComments.set(slug, found);
+          setComments(found);
+        } else {
+          setComments((now) => (Array.isArray(now) ? now : "falhou"));
+        }
+      });
+    return () => {
+      alive = false;
+    };
+  }, [slug]);
+  return comments;
+}
+
 function StoreAbout({ store, from }: { store: Store; from: PreviewFrom | null }) {
   const { orders } = useApp();
   const share = useShareStore();
   const [calling, setCalling] = useState(false);
   const address = storeAddressLine(store.address);
-  const comments = storeComments(orders, store.slug);
+  const fromBanco = useStoreComments(store.slug);
+  const comments = Array.isArray(fromBanco) ? fromBanco : storeComments(orders, store.slug);
+  const waiting = fromBanco === null && comments.length === 0;
   const today = dayIndex(clockNow());
 
   return (
@@ -128,10 +170,10 @@ function StoreAbout({ store, from }: { store: Store; from: PreviewFrom | null })
               <>
                 <Star className="size-4 fill-rating text-rating" />
                 <span className="font-bold text-foreground">{store.rating}</span>
-                {store.reviews} avaliações
+                {reviewsText(store.reviews)}
               </>
             ) : (
-              "Nova no Zupt, ainda sem avaliações"
+              newStoreText(store.reviews)
             )}
           </p>
         </div>
@@ -203,13 +245,19 @@ function StoreAbout({ store, from }: { store: Store; from: PreviewFrom | null })
           </h2>
           <p className="mt-1 text-[15px] text-muted-foreground">
             {store.reviews >= MIN_RATINGS
-              ? `Nota ${store.rating} · ${store.reviews} avaliações`
-              : "Nova no Zupt, ainda sem avaliações"}
+              ? `Nota ${store.rating} · ${reviewsText(store.reviews)}`
+              : newStoreText(store.reviews)}
           </p>
-          {comments.length > 0 ? (
+          {waiting ? (
+            <div role="status" aria-busy="true" className="mt-2 space-y-2 py-3">
+              <span className="sr-only">Carregando os comentários…</span>
+              <span aria-hidden className="brilho block h-4 w-24 rounded-full" />
+              <span aria-hidden className="brilho block h-4 w-3/4 rounded-full" />
+            </div>
+          ) : comments.length > 0 ? (
             <ul className="mt-2 divide-y divide-border">
-              {comments.map((one) => (
-                <li key={one.number} className="py-3">
+              {comments.map((one, index) => (
+                <li key={one.number ?? index} className="py-3">
                   <div className="flex items-center justify-between gap-3">
                     <Stars count={one.stars} />
                     <span className="text-sm text-muted-foreground">{one.date}</span>

@@ -30,7 +30,7 @@ import {
   storeShows,
 } from "@/lib/catalog";
 import { searchStore } from "@/lib/search";
-import { MIN_RATINGS } from "@/lib/sales";
+import { MIN_RATINGS, newStoreText, reviewsText } from "@/lib/sales";
 import { Picture } from "@/components/Picture";
 import { useShareStore } from "@/components/useShareStore";
 import { opensText, todayText } from "@/lib/hours";
@@ -705,10 +705,10 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
             <>
               <Star className="size-4 fill-rating text-rating" />
               <span className="font-bold text-foreground">{store.rating}</span>
-              {store.reviews} avaliações
+              {reviewsText(store.reviews)}
             </>
           ) : (
-            "Nova no Zupt, ainda sem avaliações"
+            newStoreText(store.reviews)
           )}
         </p>
         <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[15px] text-muted-foreground">

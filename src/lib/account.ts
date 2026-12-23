@@ -20,7 +20,7 @@ export const ACCEPT_ERROR = "Marque que você aceita os termos para criar a cont
  * person accepts when creating the account; the banco keeps it with the date. A new text gets a
  * new version.
  */
-export const TERMS_VERSION = "2026-12-22.3";
+export const TERMS_VERSION = "2026-12-23";
 
 /**
  * Etapa 58 (LGPD): the contact of who answers for the data in the Zupt (the "encarregado"), in

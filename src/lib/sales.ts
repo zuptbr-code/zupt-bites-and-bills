@@ -34,17 +34,48 @@ export function storeRating(
   const stars = orders
     .filter((order) => order.storeSlug === store.slug && counted(order))
     .map((order) => counted(order)?.stars ?? 0);
-  if (stars.length === 0) return { rating: store.rating, reviews: store.reviews };
-  const reviews = store.reviews + stars.length;
-  if (reviews < MIN_RATINGS) return { rating: "Nova", reviews };
-  const total =
-    ratingNumber(store.rating) * store.reviews + stars.reduce((sum, value) => sum + value, 0);
-  return { rating: formatRating(total / reviews), reviews };
+  return ratingWith(store, {
+    ratings: stars.length,
+    stars: stars.reduce((sum, value) => sum + value, 0),
+  });
 }
 
-/** A rating with a comment, as Sobre a loja shows it (tela 33). */
+/**
+ * Polimento 9: the avaliações of a store sent in the app, as the banco counts them for anyone
+ * (store_ratings): how many count and the sum of their stars.
+ */
+export type RatingTotal = { ratings: number; stars: number };
+
+/** The store's rating with the avaliações sent in the app (the same sum as storeRating). */
+export function ratingWith(store: Pick<Store, "rating" | "reviews">, total: RatingTotal) {
+  if (total.ratings === 0) return { rating: store.rating, reviews: store.reviews };
+  const reviews = store.reviews + total.ratings;
+  if (reviews < MIN_RATINGS) return { rating: "Nova", reviews };
+  const sum = ratingNumber(store.rating) * store.reviews + total.stars;
+  return { rating: formatRating(sum / reviews), reviews };
+}
+
+/** "1 avaliação", "214 avaliações". */
+export function reviewsText(reviews: number) {
+  return `${reviews} ${reviews === 1 ? "avaliação" : "avaliações"}`;
+}
+
+/**
+ * Polimento 9: below 5 avaliações the store is "Nova no Zupt"; from the first one, the count
+ * shows ("Nova no Zupt · 1 avaliação"), so it never says "sem avaliações" over one.
+ */
+export function newStoreText(reviews: number) {
+  return reviews > 0
+    ? `Nova no Zupt · ${reviewsText(reviews)}`
+    : "Nova no Zupt, ainda sem avaliações";
+}
+
+/**
+ * A rating with a comment, as Sobre a loja shows it (tela 33). Polimento 9: the ones the banco
+ * gives for anyone (store_comments) come without the order number.
+ */
 export type StoreComment = {
-  number: string;
+  number?: string;
   stars: number;
   /** The first name of who ordered; "Cliente" when it is not known. */
   name: string;
@@ -71,6 +102,22 @@ export function withRatings(catalog: Catalog, orders: Order[]): Catalog {
   return {
     ...catalog,
     stores: catalog.stores.map((store) => ({ ...store, ...storeRating(store, orders) })),
+  };
+}
+
+/**
+ * Polimento 9: the catalog with the avaliações the banco counts for anyone (store_ratings), so
+ * every customer sees the same rating, not only the ones of their own orders. A store the
+ * banco does not name has no avaliação in the app yet.
+ */
+export function withRatingTotals(catalog: Catalog, totals: Record<string, RatingTotal>): Catalog {
+  if (!catalog.stores.some((store) => totals[store.slug]?.ratings)) return catalog;
+  return {
+    ...catalog,
+    stores: catalog.stores.map((store) => {
+      const total = totals[store.slug];
+      return total?.ratings ? { ...store, ...ratingWith(store, total) } : store;
+    }),
   };
 }
 
