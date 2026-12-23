@@ -7,7 +7,7 @@ import { clockNow } from "./clock";
 import { centsFromDigits, type PaymentMethod } from "./cart";
 import type { WeekHours } from "./hours";
 import type { OptionGroup } from "./options";
-import { nextHoursChange, openByHours, weekIsRight } from "./hours";
+import { closesText, nextHoursChange, openByHours, opensText, weekIsRight } from "./hours";
 import type { Courier } from "./orders";
 import type { PrinterSettings } from "./print";
 import {
@@ -452,6 +452,19 @@ export function storeNextChange(
     at = new Date(next);
   }
   return null;
+}
+
+/**
+ * Polimento 11 (7.45): open or closed right now, with when that changes, for Sobre a loja:
+ * "Fecha às 18:00" or "Abre amanhã às 08:00"; no text when the hours do not tell.
+ */
+export function storeNow(
+  store: Pick<Store, "open" | "openUntil" | "hours" | "status">,
+  now: Date,
+): { open: boolean; text: string | null } {
+  const open = storeOpenNow(store, now);
+  const next = storeNextChange(store, now);
+  return { open, text: next ? (open ? closesText(next, now) : opensText(next, now)) : null };
 }
 
 /** Etapa 36: the catalog the screens show, with each store open or closed right now. */

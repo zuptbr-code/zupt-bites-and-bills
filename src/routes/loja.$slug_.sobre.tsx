@@ -7,6 +7,7 @@ import { z } from "zod";
 import { useApp } from "@/components/AppProvider";
 import { CallDialog } from "@/components/Chat";
 import { Picture } from "@/components/Picture";
+import { StoreNow } from "@/components/StoreNow";
 import { NoReviews, ReviewCards, ReviewsSummary, ReviewsWaiting } from "@/components/StoreReviews";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { useShareStore } from "@/components/useShareStore";
@@ -102,14 +103,15 @@ function useStoreComments(slug: string) {
 }
 
 function StoreAbout({ store, from }: { store: Store; from: PreviewFrom | null }) {
-  const { orders } = useApp();
+  const { orders, ready } = useApp();
   const share = useShareStore();
   const [calling, setCalling] = useState(false);
   const address = storeAddressLine(store.address);
   const fromBanco = useStoreComments(store.slug);
   const comments = Array.isArray(fromBanco) ? fromBanco : storeComments(orders, store.slug);
   const waiting = fromBanco === null && comments.length === 0;
-  const today = dayIndex(clockNow());
+  const now = clockNow();
+  const today = dayIndex(now);
 
   return (
     <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-10">
@@ -163,6 +165,7 @@ function StoreAbout({ store, from }: { store: Store; from: PreviewFrom | null })
               newStoreText(store.reviews)
             )}
           </p>
+          <StoreNow store={store} now={now} ready={ready} />
         </div>
 
         {store.about && (

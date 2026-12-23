@@ -157,3 +157,13 @@ export function opensText(moment: Date, now: Date) {
   const when = whenText(moment, now);
   return `Abre ${when.startsWith("às") ? `hoje ${when}` : when}`;
 }
+
+/**
+ * Polimento 11 (7.45): what an open store says about closing: "Fecha às 18:00". Closing after
+ * midnight is the same night: "Fecha às 02:00"; later than that: "Fecha amanhã às 14:00".
+ */
+export function closesText(moment: Date, now: Date) {
+  const when = whenText(moment, now);
+  const sameNight = when.startsWith("amanhã ") && moment.getHours() < 6;
+  return `Fecha ${sameNight ? when.slice("amanhã ".length) : when}`;
+}
