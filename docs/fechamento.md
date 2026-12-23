@@ -70,7 +70,7 @@
 | 2     | A mesma função do pedido nos dois bancos                      | feita em 23/12/2026 (já eram iguais) |
 | 3     | O nome da loja no link                                        | feita em 23/12/2026 (falta publicar) |
 | 4     | As permissões do banco de verdade iguais às do banco de teste | feita em 23/12/2026                  |
-| 5     | Os avisos de desempenho do Supabase                           | a fazer                              |
+| 5     | Os avisos de desempenho do Supabase                           | feita em 23/12/2026                  |
 | 6     | Conferência final e o relatório para o dono                   | a fazer                              |
 
 ## 4. As etapas
@@ -111,10 +111,10 @@
 
 ### Etapa 5 — Os avisos de desempenho do Supabase (achado 5)
 
-- [ ] As 4 ligações entre tabelas ganham índice, nos dois bancos.
-- [ ] As 13 regras passam a ler a conta uma vez só (mesmo sentido, escrito do jeito que o Supabase recomenda), nos dois bancos.
-- [ ] Primeiro no banco de teste, com os 154 testes do banco e os roteiros no navegador; só depois no banco de verdade, e só se tudo passar.
-- [ ] Os 3 avisos de "duas regras para a mesma coisa" e os índices ainda sem uso no banco de verdade ficam como estão: não pesam no tamanho do piloto, e mudar exigiria reescrever regras que estão certas.
+- [x] As 4 ligações entre tabelas ganham índice, nos dois bancos. Feito em 23/12/2026 (`supabase/migrations/20261223060000_avisos_de_desempenho.sql`).
+- [x] As 13 regras passam a ler a conta uma vez só (mesmo sentido, escrito do jeito que o Supabase recomenda), nos dois bancos. Conferido em 23/12/2026 nos dois: das 59 regras, só essas 13 mudaram, e cada uma só no `auth.uid()` que virou `(select auth.uid())`; as regras ficaram iguais nos dois bancos.
+- [x] Primeiro no banco de teste, com os 154 testes do banco e os roteiros no navegador; só depois no banco de verdade, e só se tudo passar. Em 23/12/2026, no banco de teste: 154 de 154 (travas 50, servidor 51, lei de dados 25, celular 17, código pelo WhatsApp 11) e os roteiros no navegador certos (cardápio, loja nova aprovada, abrir e fechar, favoritas em dois aparelhos, pedido completo com avisos e conversa, travas por conta, as três notas). Depois no banco de verdade, sem mudar nenhum dado: o visitante vê a loja, a conta da loja vê o que precisa, as funções do servidor leem o que usam, as permissões continuam iguais nos dois. Avisos de desempenho: os 13 das regras e os 4 dos índices sumiram nos dois bancos.
+- [x] Os 3 avisos de "duas regras para a mesma coisa" e os índices ainda sem uso no banco de verdade ficam como estão: não pesam no tamanho do piloto, e mudar exigiria reescrever regras que estão certas. (Os 4 índices novos também aparecem como "sem uso" até o banco ter movimento; no banco de teste, só um ainda não foi usado.)
 
 ### Etapa 6 — Conferência final e o relatório para o dono
 
@@ -142,3 +142,4 @@
 - 23/12/2026 — Etapa 2 feita (branch `fechamento-2`): a função `pedido` já era a mesma nos dois bancos (conferido byte por byte); nada mudou no Supabase. `servidor.sql` 51 de 51 e o pedido completo no navegador certos.
 - 23/12/2026 — Etapa 3 feita (branch `fechamento-3`): o servidor do app lê o nome da loja (e do item) no banco do endereço aberto, só com a chave pública e só das lojas que o cliente vê; se o banco falhar ou demorar mais de 2 segundos, a página sai como antes. Conferido no navegador (banco de teste) e com o app montado como no endereço publicado (banco de verdade, só leitura). Vale no endereço publicado depois do Publicar do dono.
 - 23/12/2026 — Etapa 4 feita (branch `fechamento-4`): as permissões do banco de verdade ficaram iguais às do banco de teste (286 a menos no de verdade, nenhum dado mudou); conferido nos dois bancos, com o visitante, a conta da loja e as funções do servidor.
+- 23/12/2026 — Etapa 5 feita (branch `fechamento-5`): 4 índices novos e 13 regras escritas do jeito que o Supabase recomenda (mesmo sentido), primeiro no banco de teste (154 de 154 e os roteiros no navegador certos) e depois no de verdade (nenhum dado mudou). Um roteiro antigo de teste do Claude no navegador (fora do repositório) foi ajustado: ele não fechava a janela "Parabéns" da loja que ele mesmo aprova, e de madrugada precisa das lojas de exemplo abertas o dia todo.

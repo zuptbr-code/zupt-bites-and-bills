@@ -1059,7 +1059,7 @@ Plano em [`fechamento.md`](fechamento.md). A pedido do dono, as etapas seguem um
 - [x] Etapa 2 — A mesma função do pedido nos dois bancos (23/12/2026, branch `fechamento-2`: já eram iguais)
 - [x] Etapa 3 — O nome da loja no link (23/12/2026, branch `fechamento-3`; vale no endereço publicado depois do Publicar)
 - [x] Etapa 4 — As permissões do banco de verdade iguais às do banco de teste (23/12/2026, branch `fechamento-4`)
-- [ ] Etapa 5 — Os avisos de desempenho do Supabase
+- [x] Etapa 5 — Os avisos de desempenho do Supabase (23/12/2026, branch `fechamento-5`)
 - [ ] Etapa 6 — Conferência final e o relatório para o dono
 
 ## Não pode quebrar (conferido em toda etapa)
