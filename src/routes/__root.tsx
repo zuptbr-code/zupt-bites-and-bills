@@ -15,7 +15,6 @@ import appCss from "../styles.css?url";
 import { AppProvider } from "../components/AppProvider";
 import { InstallProvider } from "../components/InstallApp";
 import { StoreApproved } from "../components/StoreApproved";
-import { TelaInteira } from "../components/TelaInteira";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { areaHome } from "../lib/areas";
 
@@ -163,7 +162,6 @@ function RootComponent() {
         <AppProvider>
           <Outlet />
           <StoreApproved />
-          <TelaInteira />
         </AppProvider>
       </InstallProvider>
     </QueryClientProvider>

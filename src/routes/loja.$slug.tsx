@@ -35,7 +35,6 @@ import { useShareStore } from "@/components/useShareStore";
 import { todayText } from "@/lib/hours";
 import { PREVIEW_FROM_ADMIN, previewFrom, type PreviewFrom } from "@/lib/preview";
 import { readLinkOnServer } from "@/lib/link-da-loja";
-import { capaBehindCamera } from "@/lib/tela-inteira";
 
 export const Route = createFileRoute("/loja/$slug")({
   // "?previa=painel" (store panel, tela 3) or "?previa=zupt" (Painel da Zupt, tela 42): the store
@@ -108,24 +107,6 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
   const [searching, setSearching] = useState(false);
   const [term, setTerm] = useState("");
   const searchInput = useRef<HTMLInputElement>(null);
-  const capa = useRef<HTMLDivElement>(null);
-  // While the capa is at the top, the strip behind the camera shows the capa.
-  useEffect(() => {
-    const body = document.body;
-    const update = () => {
-      const strip = parseFloat(getComputedStyle(body).paddingTop) || 0;
-      const bottom = capa.current?.getBoundingClientRect().bottom ?? 0;
-      body.toggleAttribute("data-capa-no-topo", capaBehindCamera(bottom, strip));
-    };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-      body.removeAttribute("data-capa-no-topo");
-    };
-  }, []);
   const found = term.trim() ? searchStore(store.slug, term) : null;
   const [active, setActive] = useState(0);
   const chosen = useRef<number | null>(null);
@@ -232,16 +213,14 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
 
   return (
     <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-28">
-      {/* The capa goes up behind the camera (tela inteira, src/lib/tela-inteira.ts). */}
-      <div ref={capa} className="relative -mt-(--faixa-da-camera) pt-(--faixa-da-camera)">
-        <div className="aspect-video w-full" />
+      <div className="relative">
         <Picture
           src={store.cover}
           alt={store.alt}
           fetchPriority="high"
-          className="absolute inset-0 h-full w-full object-cover"
+          className="aspect-video w-full object-cover"
         />
-        <div className="absolute inset-x-5 top-[calc(var(--faixa-da-camera)+1.25rem)] flex justify-between">
+        <div className="absolute inset-x-5 top-5 flex justify-between">
           {from === PREVIEW_FROM_ADMIN ? (
             <Link
               to="/admin/lojas/$loja"

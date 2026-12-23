@@ -148,11 +148,6 @@
     border-color: var(--color-border);
   }
 
-  :root {
-    /* The strip behind the camera and the clock (0 when the phone has none). */
-    --faixa-da-camera: env(safe-area-inset-top, 0px);
-  }
-
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
@@ -160,23 +155,17 @@
     -webkit-font-smoothing: antialiased;
     /* The strip behind the camera and the clock of the phone (installed app): the screens start
        below it, and it is painted with the Zupt green (pedido do dono, 22/12/2026). */
-    padding-top: var(--faixa-da-camera);
+    padding-top: env(safe-area-inset-top, 0px);
   }
 
   body::before {
     content: "";
     position: fixed;
     inset: 0 0 auto 0;
-    height: var(--faixa-da-camera);
+    height: env(safe-area-inset-top, 0px);
     background-color: var(--color-brand);
     z-index: 100;
     pointer-events: none;
-  }
-
-  /* The page of the store: while the capa is at the top, it goes up behind the camera
-     (pedido do dono, 23/12/2026: tela inteira); src/lib/tela-inteira.ts. */
-  body[data-capa-no-topo]::before {
-    background-color: transparent;
   }
 }
 
