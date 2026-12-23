@@ -64,14 +64,14 @@
 
 ## 3. Situação
 
-| Etapa | Nome                                                          | Situação            |
-| ----- | ------------------------------------------------------------- | ------------------- |
-| 1     | Documentos em dia                                             | feita em 23/12/2026 |
-| 2     | A mesma função do pedido nos dois bancos                      | a fazer             |
-| 3     | O nome da loja no link                                        | a fazer             |
-| 4     | As permissões do banco de verdade iguais às do banco de teste | a fazer             |
-| 5     | Os avisos de desempenho do Supabase                           | a fazer             |
-| 6     | Conferência final e o relatório para o dono                   | a fazer             |
+| Etapa | Nome                                                          | Situação                             |
+| ----- | ------------------------------------------------------------- | ------------------------------------ |
+| 1     | Documentos em dia                                             | feita em 23/12/2026                  |
+| 2     | A mesma função do pedido nos dois bancos                      | feita em 23/12/2026 (já eram iguais) |
+| 3     | O nome da loja no link                                        | a fazer                              |
+| 4     | As permissões do banco de verdade iguais às do banco de teste | a fazer                              |
+| 5     | Os avisos de desempenho do Supabase                           | a fazer                              |
+| 6     | Conferência final e o relatório para o dono                   | a fazer                              |
 
 ## 4. As etapas
 
@@ -89,9 +89,9 @@
 
 ### Etapa 2 — A mesma função do pedido nos dois bancos (achado 2)
 
-- [ ] Mandar para o banco de teste a mesma função `pedido` que está no banco de verdade (montada do código de hoje).
-- [ ] Conferir que as duas são iguais.
-- [ ] Testar no banco de teste: o teste do servidor (`servidor.sql`) e os roteiros do pedido no navegador.
+- [x] Mandar para o banco de teste a mesma função `pedido` que está no banco de verdade (montada do código de hoje). Conferido em 23/12/2026: não precisou. O Supabase não criou versão nova, porque o banco de teste já tinha exatamente a mesma função.
+- [x] Conferir que as duas são iguais. Conferido em 23/12/2026, byte por byte: as duas só diferem no nome interno que o Supabase dá a cada publicação (o código do projeto e o número da versão: 2 no teste, 1 no de verdade). A análise tinha comparado só esse número e se enganou: o achado 2 não era um defeito. A função `avisos` também é a mesma nos dois.
+- [x] Testar no banco de teste: o teste do servidor (`servidor.sql`) e os roteiros do pedido no navegador. Em 23/12/2026: `servidor.sql` 51 de 51; o pedido do começo ao fim com as três notas, no navegador, tudo certo.
 
 ### Etapa 3 — O nome da loja no link (achados 1 e 6)
 
@@ -139,3 +139,4 @@
 
 - 23/12/2026 — Criado com a análise completa (seção 2) e as 6 etapas. O dono pediu o modo automático e nenhuma ideia nova.
 - 23/12/2026 — Etapa 1 feita (branch `fechamento-1`): checklist em dia (finalização, Etapas 57 a 59, Situação e Pendências do dono), contraprova F7 marcada ("Na prévia" e "avisos de segurança") e o aviso no começo do `travas.sql`. O teste das travas deu 50 de 50; testes e build passando.
+- 23/12/2026 — Etapa 2 feita (branch `fechamento-2`): a função `pedido` já era a mesma nos dois bancos (conferido byte por byte); nada mudou no Supabase. `servidor.sql` 51 de 51 e o pedido completo no navegador certos.
