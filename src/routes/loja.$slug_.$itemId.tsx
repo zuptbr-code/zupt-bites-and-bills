@@ -8,6 +8,7 @@ import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { formatBRL, menuPrice, stepPrice } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
 import { canOrderItem, getItem, getStore, storeShows } from "@/lib/catalog";
+import { readLinkOnServer } from "@/lib/link-da-loja";
 import {
   groupHint,
   lineKey,
@@ -21,8 +22,11 @@ import { Picture } from "@/components/Picture";
 import { MAX_STEPS, gramsOf, stepText, weightText } from "@/lib/weight";
 
 export const Route = createFileRoute("/loja/$slug_/$itemId")({
-  // Looked up on the screen too: items made in this tab only exist there.
-  loader: ({ params }) => {
+  // Looked up on the screen too: items made in this tab only exist there. The page made on the
+  // server reads the names in the banco of the address (fechamento, Etapa 3).
+  loader: async ({ params }) => {
+    const read = await readLinkOnServer(params.slug, params.itemId);
+    if (read.done) return read.store && read.item ? { store: read.store, item: read.item } : null;
     const store = getStore(params.slug);
     const item = getItem(params.itemId);
     return store && item && item.storeSlug === store.slug ? { store, item } : null;

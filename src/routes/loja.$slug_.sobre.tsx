@@ -10,6 +10,7 @@ import { Picture } from "@/components/Picture";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { useShareStore } from "@/components/useShareStore";
 import { getStore, storeAddressLine, storeShows } from "@/lib/catalog";
+import { readLinkOnServer } from "@/lib/link-da-loja";
 import { dayIndex, dayNames, dayText } from "@/lib/hours";
 import { previewFrom, type PreviewFrom } from "@/lib/preview";
 import { MIN_RATINGS, storeComments } from "@/lib/sales";
@@ -17,7 +18,11 @@ import type { Store } from "@/lib/sample-data";
 
 export const Route = createFileRoute("/loja/$slug_/sobre")({
   validateSearch: z.object({ previa: z.string().optional().catch(undefined) }),
-  loader: ({ params }) => ({ store: getStore(params.slug) }),
+  // The page made on the server reads the name in the banco of the address (fechamento, Etapa 3).
+  loader: async ({ params }) => {
+    const read = await readLinkOnServer(params.slug);
+    return { store: read.done ? (read.store ?? undefined) : getStore(params.slug) };
+  },
   head: ({ loaderData }) => {
     const store = loaderData?.store;
     if (!store)

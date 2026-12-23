@@ -68,7 +68,7 @@
 | ----- | ------------------------------------------------------------- | ------------------------------------ |
 | 1     | Documentos em dia                                             | feita em 23/12/2026                  |
 | 2     | A mesma função do pedido nos dois bancos                      | feita em 23/12/2026 (já eram iguais) |
-| 3     | O nome da loja no link                                        | a fazer                              |
+| 3     | O nome da loja no link                                        | feita em 23/12/2026 (falta publicar) |
 | 4     | As permissões do banco de verdade iguais às do banco de teste | a fazer                              |
 | 5     | Os avisos de desempenho do Supabase                           | a fazer                              |
 | 6     | Conferência final e o relatório para o dono                   | a fazer                              |
@@ -95,11 +95,11 @@
 
 ### Etapa 3 — O nome da loja no link (achados 1 e 6)
 
-- [ ] No endereço publicado, o link de uma loja, de um item e de "Sobre a loja" mostra o nome certo na aba e na prévia do WhatsApp, com a descrição, e o Google pode guardar a página.
+- [x] No endereço publicado, o link de uma loja, de um item e de "Sobre a loja" mostra o nome certo na aba e na prévia do WhatsApp, com a descrição, e o Google pode guardar a página. Feito em 23/12/2026 (`src/lib/link-da-loja.ts`); conferido com o app montado como no endereço publicado: "Curto Burguer | Zupt", "X-Salada completo | Curto Burguer | Zupt" e "Sobre a Curto Burguer | Zupt".
   - Para o Claude: o servidor do app lê o nome da loja (e do item) no banco do endereço, só com a chave pública, e só das lojas que o cliente já vê. Se o banco demorar mais de 2 segundos ou falhar, a página abre como hoje.
-- [ ] Na prévia e no computador (banco de teste), tudo continua igual.
-- [ ] O comentário do `src/lib/auth.ts` volta para o lugar certo.
-- [ ] Testes novos, build e o app aberto no navegador nos dois jeitos (banco de teste e como no endereço publicado).
+- [x] Na prévia e no computador (banco de teste), tudo continua igual. Conferido em 23/12/2026: as lojas de exemplo com o nome certo; loja que não existe, não aprovada ou sem itens continua "Loja | Zupt", sem o Google guardar; dentro do app, o título muda como antes.
+- [x] O comentário do `src/lib/auth.ts` volta para o lugar certo.
+- [x] Testes novos, build e o app aberto no navegador nos dois jeitos (banco de teste e como no endereço publicado). Em 23/12/2026: 14 testes novos (`src/test/link-da-loja.test.ts`); no navegador, o link aberto direto e dentro do app, sem erro; o app montado respondendo como o endereço publicado (banco de verdade, só leitura) e como a prévia (banco de teste).
 - [ ] **Espera o dono:** publicar no Lovable para valer no endereço publicado.
 
 ### Etapa 4 — As permissões do banco de verdade iguais às do banco de teste (achado 3)
@@ -140,3 +140,4 @@
 - 23/12/2026 — Criado com a análise completa (seção 2) e as 6 etapas. O dono pediu o modo automático e nenhuma ideia nova.
 - 23/12/2026 — Etapa 1 feita (branch `fechamento-1`): checklist em dia (finalização, Etapas 57 a 59, Situação e Pendências do dono), contraprova F7 marcada ("Na prévia" e "avisos de segurança") e o aviso no começo do `travas.sql`. O teste das travas deu 50 de 50; testes e build passando.
 - 23/12/2026 — Etapa 2 feita (branch `fechamento-2`): a função `pedido` já era a mesma nos dois bancos (conferido byte por byte); nada mudou no Supabase. `servidor.sql` 51 de 51 e o pedido completo no navegador certos.
+- 23/12/2026 — Etapa 3 feita (branch `fechamento-3`): o servidor do app lê o nome da loja (e do item) no banco do endereço aberto, só com a chave pública e só das lojas que o cliente vê; se o banco falhar ou demorar mais de 2 segundos, a página sai como antes. Conferido no navegador (banco de teste) e com o app montado como no endereço publicado (banco de verdade, só leitura). Vale no endereço publicado depois do Publicar do dono.

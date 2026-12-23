@@ -34,13 +34,19 @@ import { Picture } from "@/components/Picture";
 import { useShareStore } from "@/components/useShareStore";
 import { todayText } from "@/lib/hours";
 import { PREVIEW_FROM_ADMIN, previewFrom, type PreviewFrom } from "@/lib/preview";
+import { readLinkOnServer } from "@/lib/link-da-loja";
 
 export const Route = createFileRoute("/loja/$slug")({
   // "?previa=painel" (store panel, tela 3) or "?previa=zupt" (Painel da Zupt, tela 42): the store
   // as the customers see it.
   validateSearch: z.object({ previa: z.string().optional().catch(undefined) }),
-  // The store is looked up on the screen too: stores made in this tab only exist there.
-  loader: ({ params }) => ({ store: getStore(params.slug) }),
+  // The store is looked up on the screen too: stores made in this tab only exist there. The page
+  // made on the server (a link opened directly, WhatsApp, Google) reads the name in the banco of
+  // the address (fechamento, Etapa 3).
+  loader: async ({ params }) => {
+    const read = await readLinkOnServer(params.slug);
+    return { store: read.done ? (read.store ?? undefined) : getStore(params.slug) };
+  },
   head: ({ loaderData }) => {
     if (!loaderData?.store)
       return { meta: [{ title: "Loja | Zupt" }, { name: "robots", content: "noindex" }] };

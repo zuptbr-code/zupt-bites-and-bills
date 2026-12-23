@@ -875,6 +875,7 @@ A partir da Etapa 10, vira o **menu da loja**: os campos e o Salvar passam para 
 - O link nasce no cadastro e **não muda**, nem se a loja trocar de nome: quem já tem o link continua achando a loja.
 - Compartilhar usa o compartilhar do celular (WhatsApp, Instagram etc.); sem essa opção, copia o link e mostra "Link copiado" com o texto "Cole o link onde quiser divulgar a sua loja."
 - Quem abre o link vê a página da loja e pede normalmente (para fazer o pedido, entra na conta, como hoje).
+- O link aberto direto (e a prévia do WhatsApp e o Google, que leem a página) já vem com o nome da loja na aba e na prévia, lido no banco do endereço: "Curto Burguer | Zupt"; o link de um item, "X-Salada | Curto Burguer | Zupt"; o de "Sobre a loja", "Sobre a Curto Burguer | Zupt". Loja que o cliente não vê (não aprovada, sem itens ou que não existe) fica "Loja | Zupt", sem o Google guardar (fechamento, Etapa 3).
 
 **Prévia** (Etapa 11):
 

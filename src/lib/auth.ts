@@ -582,13 +582,13 @@ export async function confirmedPhoneDb(area: SupabaseArea) {
   return data.user ? confirmedOf(data.user) : null;
 }
 
-/** "Para testar" (banco de teste only): the last code sent to this account. */
 /** Etapa F4: the codes of the last 10 minutes, for the dono only (null: no connection). */
 export async function phoneCodesForOwner(): Promise<OwnerCode[] | null> {
   const { data, error } = await client("dono").rpc("phone_codes_for_owner");
   return error ? null : readOwnerCodes(data);
 }
 
+/** "Para testar" (banco de teste only): the last code sent to this account. */
 export async function testPhoneCode(area: SupabaseArea) {
   const { data, error } = await client(area).rpc("test_sms_code");
   return error || typeof data !== "string" ? null : data;
