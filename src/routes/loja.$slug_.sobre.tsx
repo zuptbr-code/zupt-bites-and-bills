@@ -4,6 +4,7 @@ import { Clock, MapPin, Star } from "lucide-react";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
+import { AboutOrderBar } from "@/components/AboutOrderBar";
 import { AboutTop } from "@/components/AboutTop";
 import { useApp } from "@/components/AppProvider";
 import { CallDialog } from "@/components/Chat";
@@ -19,6 +20,7 @@ import { getStore, storeAddressLine, storeShows } from "@/lib/catalog";
 import { readLinkOnServer } from "@/lib/link-da-loja";
 import { dayIndex, dayNames, dayText } from "@/lib/hours";
 import { previewFrom, type PreviewFrom } from "@/lib/preview";
+import { aboutBar } from "@/lib/about-bar";
 import { menuPhotos } from "@/lib/menu-photos";
 import { loadStoreCommentsDb } from "@/lib/ratings-db";
 import {
@@ -104,7 +106,16 @@ function useStoreComments(slug: string) {
 }
 
 function StoreAbout({ store, from }: { store: Store; from: PreviewFrom | null }) {
-  const { orders, ready, catalog, favorites, toggleFavorite, address: customerAddress } = useApp();
+  const {
+    orders,
+    ready,
+    catalog,
+    favorites,
+    toggleFavorite,
+    cart,
+    totals,
+    address: customerAddress,
+  } = useApp();
   const share = useShareStore();
   const [calling, setCalling] = useState(false);
   const address = storeAddressLine(store.address);
@@ -113,9 +124,13 @@ function StoreAbout({ store, from }: { store: Store; from: PreviewFrom | null })
   const waiting = fromBanco === null && comments.length === 0;
   const now = clockNow();
   const today = dayIndex(now);
+  // Polimento 16: "Ver sacola" while the bag has items of this store, else "Ver cardápio".
+  const bar = aboutBar(store.slug, cart, totals, from !== null);
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-10">
+    <div
+      className={`mx-auto min-h-screen w-full max-w-[480px] bg-card ${bar.kind === "sacola" && bar.missingCents > 0 ? "pb-40" : "pb-28"}`}
+    >
       <AboutTop
         store={store}
         from={from}
@@ -220,6 +235,9 @@ function StoreAbout({ store, from }: { store: Store; from: PreviewFrom | null })
           )}
         </section>
       </main>
+
+      {/* Polimento 16: drawn once the saved bag was read, so it does not change under the finger. */}
+      {ready && <AboutOrderBar slug={store.slug} from={from} bar={bar} />}
 
       {store.phone && (
         <CallDialog
