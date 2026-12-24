@@ -174,12 +174,16 @@ function BagPage() {
               key={key}
               className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-3"
             >
+              {/* Polimento 28: as in the store, a shine while the photo arrives, a smooth entrance,
+                  and the Z when it does not open (before, the broken photo showed its text). */}
               <Picture
                 src={item.photo}
                 alt={item.alt}
                 width={62}
                 height={62}
-                className="size-[62px] rounded-[14px] object-cover"
+                frame="size-[62px] shrink-0 rounded-[14px]"
+                className="object-cover"
+                data-foto-da-sacola=""
               />
               <div className="min-w-0">
                 <h2 className="truncate text-[17px] font-bold">{item.name}</h2>
