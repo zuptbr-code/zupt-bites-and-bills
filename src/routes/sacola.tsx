@@ -28,6 +28,7 @@ import { acceptedMethods, canOrderItem, districtFeeFor, getStore } from "@/lib/c
 import { Picture } from "@/components/Picture";
 import { ChangingValue } from "@/components/ChangingValue";
 import { MinimumLine } from "@/components/MinimumLine";
+import { BagSkeleton } from "@/components/BagSkeleton";
 import { minimumFill } from "@/lib/por-na-sacola";
 import { MAX_STEPS, weightText } from "@/lib/weight";
 
@@ -144,9 +145,8 @@ function BagPage() {
   };
   const undoBar = removed && <UndoBar name={removed.name} onUndo={undo} />;
 
-  if (!ready) {
-    return <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card" />;
-  }
+  // Polimento 32: while the banco answers, the drawing of the bag, not a blank screen.
+  if (!ready) return <BagSkeleton />;
 
   if (confirming) {
     return (
