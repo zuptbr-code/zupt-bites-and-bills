@@ -21,8 +21,18 @@ export type LinkStore = {
   cover?: string;
   alt?: string;
 };
-/** What the title and the preview of an item link need. */
-export type LinkItem = { id: string; storeSlug: string; name: string; description: string };
+/**
+ * What the title and the preview of an item link need; Polimento 24: and the photo, for the
+ * drawing of the item page while the banco answers on the phone.
+ */
+export type LinkItem = {
+  id: string;
+  storeSlug: string;
+  name: string;
+  description: string;
+  photo?: string;
+  alt?: string;
+};
 /**
  * `done`: the server read the banco, and what it found is the answer (the app's examples are
  * not used). False on the device, or when the banco failed or took too long: then the screen
@@ -91,7 +101,12 @@ export function linkItemOf(row: unknown): LinkItem | null {
   const name = text(value["name"]);
   const description = text(value["description"]);
   if (!id || !storeSlug || !name || description === null) return null;
-  return { id, storeSlug, name, description };
+  const found: LinkItem = { id, storeSlug, name, description };
+  for (const key of ["photo", "alt"] as const) {
+    const extra = text(value[key]);
+    if (extra) found[key] = extra;
+  }
+  return found;
 }
 
 type Fetcher = (url: string, init: RequestInit) => Promise<Response>;
@@ -144,7 +159,7 @@ export async function readLinkStore(
     itemId
       ? readRows(
           banco,
-          `menu_items?select=id,store_slug,name,description&id=eq.${encodeURIComponent(itemId)}&store_slug=eq.${store}&removed=eq.false&limit=1`,
+          `menu_items?select=id,store_slug,name,description,photo,alt&id=eq.${encodeURIComponent(itemId)}&store_slug=eq.${store}&removed=eq.false&limit=1`,
           fetcher,
           waitMs,
         )

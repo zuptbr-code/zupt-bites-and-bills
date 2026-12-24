@@ -94,6 +94,19 @@ describe("as linhas lidas do banco", () => {
     });
   });
 
+  it("Polimento 24: a foto do item e o texto dela vêm junto, para o desenho da tela do item", () => {
+    expect(linkItemOf({ ...itemRow, photo: "https://x/item.jpg", alt: "Lanche" })).toEqual({
+      id: itemRow.id,
+      storeSlug: "curto-burguer",
+      name: "X-Salada",
+      description: "Pão, carne e salada",
+      photo: "https://x/item.jpg",
+      alt: "Lanche",
+    });
+    // Sem foto ("" ou nada) fica sem foto.
+    expect(linkItemOf({ ...itemRow, photo: "", alt: null })).not.toHaveProperty("photo");
+  });
+
   it("uma linha incompleta não vale", () => {
     expect(linkStoreOf({ ...lojaRow, name: "" })).toBeNull();
     expect(linkStoreOf({ ...lojaRow, minutes: "40" })).toBeNull();

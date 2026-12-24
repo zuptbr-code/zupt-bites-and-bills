@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 
 import { NOTE_LENGTH, useApp } from "@/components/AppProvider";
 import { boxClass } from "@/components/Field";
+import { ItemSkeleton } from "@/components/ItemSkeleton";
 import { ItemTop } from "@/components/ItemTop";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { formatBRL, menuPrice, stepPrice } from "@/lib/cart";
@@ -52,6 +53,7 @@ const stepButton =
 function ItemPage() {
   const { slug, itemId } = Route.useParams();
   const { ready, catalog } = useApp();
+  const link = Route.useLoaderData();
   const store = getStore(slug, catalog);
   const item = getItem(itemId, catalog);
   // An item of a store the customers cannot see is not found either (seção 8).
@@ -65,7 +67,8 @@ function ItemPage() {
     return ready ? (
       <ScreenNotFound title="Item não encontrado" text="Este item não está no cardápio da loja." />
     ) : (
-      <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card" />
+      // Polimento 24: the drawing of the page, already with the photo and the name of the item.
+      <ItemSkeleton item={link?.item} />
     );
   }
   return <ItemScreen key={item.id} store={store} item={item} />;

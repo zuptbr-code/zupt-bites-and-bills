@@ -13,6 +13,7 @@ import { WifiOff } from "lucide-react";
 import { useMatch } from "@tanstack/react-router";
 
 import { AboutSkeleton } from "@/components/AboutSkeleton";
+import { ItemSkeleton } from "@/components/ItemSkeleton";
 import { StoreSkeleton } from "@/components/StoreSkeleton";
 
 import {
@@ -2875,7 +2876,10 @@ function Loading() {
   const storePage = useMatch({ from: "/loja/$slug", shouldThrow: false });
   // Polimento 17: Sobre a loja waits with its drawing too.
   const aboutPage = useMatch({ from: "/loja/$slug_/sobre", shouldThrow: false });
+  // Polimento 24: the item page too, with the photo and the name of the item.
+  const itemPage = useMatch({ from: "/loja/$slug_/$itemId", shouldThrow: false });
   if (storePage) return <StoreSkeleton store={storePage.loaderData?.store} />;
+  if (itemPage) return <ItemSkeleton item={itemPage.loaderData?.item} />;
   if (aboutPage) {
     return (
       <AboutSkeleton
