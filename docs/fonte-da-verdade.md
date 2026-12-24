@@ -875,7 +875,7 @@ A partir da Etapa 10, vira o **menu da loja**: os campos e o Salvar passam para 
 **Fotos enviadas do celular** (Etapa 10, regras em `src/lib/upload.ts`, com testes):
 
 - Logo, capa e foto de item podem vir da galeria ou da câmera ("Enviar do celular"). Na Etapa 13, a foto do relato de problema passa a seguir a mesma regra.
-- Antes de guardar, o app reduz a foto: logo quadrada de 256 px; capa com até 960 px de largura; item e relato com até 600 px no lado maior. Assim cabem muitas fotos no aparelho.
+- Antes de guardar, o app reduz a foto: logo quadrada de 256 px; capa com até 960 px de largura; item e relato com até 600 px no lado maior (desde o Polimento 21, o item guarda também uma grande, até 1440 px, só para a tela do item). Assim cabem muitas fotos no aparelho.
   - **Desde a versão 7.29 (pedido do dono, 23/12/2026):** a capa é sempre 16 por 9, em 960 × 540. A logo e a capa passam antes pela janela "Enquadre a logo" ou "Enquadre a capa": a loja arrasta a foto e usa o "Aproximar" (até 3 vezes); começa no meio da foto. "Usar esta foto" guarda o que está no quadro; "Cancelar" deixa a foto de antes. O quadro nunca passa da borda da foto.
   - No Perfil da loja, embaixo de "Logo": "Foto quadrada, de pelo menos 256 × 256. JPG, PNG ou WEBP. Depois de escolher, você enquadra."; embaixo de "Capa": "Foto deitada, no formato 16 por 9 (como 1920 × 1080). JPG, PNG ou WEBP. Depois de escolher, você enquadra."
   - A capa aparece no formato 16 por 9 na página da loja, no "Sobre" e no Perfil da loja (no computador, até 480 px de largura, como na página da loja).
