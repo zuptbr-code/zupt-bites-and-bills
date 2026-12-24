@@ -1,9 +1,10 @@
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Check, Minus, Plus } from "lucide-react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Check, Minus, Plus } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { NOTE_LENGTH, useApp } from "@/components/AppProvider";
 import { boxClass } from "@/components/Field";
+import { ItemTop } from "@/components/ItemTop";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { formatBRL, menuPrice, stepPrice } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
@@ -18,8 +19,6 @@ import {
   type Picks,
 } from "@/lib/options";
 import type { MenuItem, Store } from "@/lib/sample-data";
-import { Picture } from "@/components/Picture";
-import { ITEM_PHOTO } from "@/lib/vitrine";
 import { MAX_STEPS, gramsOf, stepText, weightText } from "@/lib/weight";
 
 export const Route = createFileRoute("/loja/$slug_/$itemId")({
@@ -113,24 +112,9 @@ function ItemScreen({ store, item }: { store: Store; item: MenuItem }) {
 
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col bg-card pb-24">
-      <div className="relative">
-        {/* Polimento 4: the photo of the tapped item, in the store, grows into this one. */}
-        <Picture
-          src={item.photo}
-          alt={item.alt}
-          fetchPriority="high"
-          className="h-[344px] w-full object-cover"
-          style={{ viewTransitionName: ITEM_PHOTO }}
-        />
-        <Link
-          to="/loja/$slug"
-          params={{ slug: store.slug }}
-          aria-label="Voltar para a loja"
-          className="absolute top-5 left-5 flex size-[46px] items-center justify-center rounded-full bg-card text-brand"
-        >
-          <ArrowLeft className="size-5" strokeWidth={2.25} />
-        </Link>
-      </div>
+      {/* Polimento 19: the photo whole, in a square, with the round Voltar of glass. The photo of
+          the tapped item, in the store, grows into this one (Polimento 4). */}
+      <ItemTop slug={store.slug} item={item} />
 
       <main className="relative -mt-7 flex-1 rounded-t-[28px] bg-card px-5 pt-6">
         <h1 className="text-[28px] leading-tight font-bold">{item.name}</h1>
