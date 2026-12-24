@@ -135,6 +135,17 @@ export function groupHint(group: OptionGroup) {
   return `Escolha até ${group.max}`;
 }
 
+/**
+ * Polimento 25 (pedido do dono, 24/12/2026): how many of a group the customer chose, as
+ * "1 de 3", for the groups where more than one can be chosen (the adicionais and the sabores).
+ * Null for "Escolha 1" and while nothing of an optional group is chosen.
+ */
+export function pickedCount(group: OptionGroup, chosen: number) {
+  if (group.kind === "um" || group.max <= 1) return null;
+  if (group.kind === "varios" && chosen === 0) return null;
+  return `${Math.min(chosen, group.max)} de ${group.max}`;
+}
+
 // --- Bag lines -----------------------------------------------------------------------------
 
 /**

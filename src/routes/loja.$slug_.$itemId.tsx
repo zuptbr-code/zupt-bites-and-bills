@@ -16,6 +16,7 @@ import {
   lineKey,
   missingPick,
   optionsOf,
+  pickedCount,
   type OptionGroup,
   type Picks,
 } from "@/lib/options";
@@ -173,6 +174,10 @@ function ItemScreen({ store, item }: { store: Store; item: MenuItem }) {
           const required = group.kind !== "varios";
           const full = group.kind !== "um" && chosen.length >= group.max;
           const showMissing = tried && missing?.groupId === group.id;
+          // Polimento 25: a required group already chosen shows a green ✓ in place of
+          // "Obrigatório"; where more than one can be chosen, how many ("1 de 3").
+          const done = required && chosen.length > 0;
+          const count = pickedCount(group, chosen.length);
           return (
             <fieldset
               key={group.id}
@@ -186,10 +191,27 @@ function ItemScreen({ store, item }: { store: Store; item: MenuItem }) {
                   <span className="block text-[17px] font-bold">{group.name}</span>
                   <span className="block text-sm text-muted-foreground">{groupHint(group)}</span>
                 </span>
-                {required && (
+                {done ? (
+                  <span
+                    data-escolhido=""
+                    className="flex shrink-0 animate-in items-center gap-1 rounded-full bg-success px-3 py-1 text-sm font-semibold text-brand-foreground duration-200 zoom-in-75 fade-in-0 motion-reduce:animate-none"
+                  >
+                    <Check aria-hidden className="size-4" strokeWidth={3} />
+                    {count ?? <span className="sr-only">Escolhido</span>}
+                  </span>
+                ) : required ? (
                   <span className="shrink-0 rounded-full bg-tint-cream px-3 py-1 text-sm font-semibold">
                     Obrigatório
                   </span>
+                ) : (
+                  count && (
+                    <span
+                      data-contagem=""
+                      className="shrink-0 rounded-full bg-tint-mint px-3 py-1 text-sm font-semibold text-brand"
+                    >
+                      {count}
+                    </span>
+                  )
                 )}
               </legend>
               {showMissing && (
@@ -212,9 +234,12 @@ function ItemScreen({ store, item }: { store: Store; item: MenuItem }) {
                       aria-checked={on}
                       disabled={!on && full}
                       onClick={() => toggle(group, choice.id)}
-                      className="flex min-h-14 w-full items-center gap-3 py-3 text-left disabled:opacity-50"
+                      className={`relative isolate flex min-h-14 w-full items-center gap-3 py-3 text-left before:absolute before:inset-x-[-12px] before:inset-y-1 before:-z-10 before:rounded-2xl before:bg-tint-mint before:transition-opacity before:duration-200 motion-reduce:before:transition-none disabled:opacity-50 ${on ? "before:opacity-100" : "before:opacity-0"}`}
                     >
-                      <span className="min-w-0 flex-1 text-base">{choice.name}</span>
+                      {/* Polimento 25: the chosen option stands out, with a light green and bold. */}
+                      <span className={`min-w-0 flex-1 text-base ${on ? "font-semibold" : ""}`}>
+                        {choice.name}
+                      </span>
                       {choice.priceCents > 0 && (
                         <span className="shrink-0 text-[15px] text-muted-foreground">
                           + {formatBRL(choice.priceCents)}
