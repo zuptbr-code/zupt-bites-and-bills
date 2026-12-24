@@ -26,6 +26,7 @@ import {
 } from "@/lib/cart";
 import { acceptedMethods, canOrderItem, districtFeeFor, getStore } from "@/lib/catalog";
 import { Picture } from "@/components/Picture";
+import { ChangingValue } from "@/components/ChangingValue";
 import { MAX_STEPS, weightText } from "@/lib/weight";
 
 export const Route = createFileRoute("/sacola")({
@@ -248,7 +249,7 @@ function BagPage() {
 
       <main className="px-5">
         <ul className="mt-2 divide-y divide-border border-b border-border">
-          {lines.map(({ key, item, qty, totalCents, optionsText, grams, kgCents }) => (
+          {lines.map(({ key, item, qty, unitCents, totalCents, optionsText, grams, kgCents }) => (
             <li
               key={key}
               data-saindo={leaving === key ? "" : undefined}
@@ -274,6 +275,13 @@ function BagPage() {
                 )}
                 <p className="text-[15px] text-muted-foreground">
                   {formatBRL(totalCents)}
+                  {/* Polimento 30: with 2 or more, the count of the line. */}
+                  {!grams && qty >= 2 && (
+                    <span data-conta-da-linha="">
+                      {" "}
+                      · {qty} × {formatBRL(unitCents)}
+                    </span>
+                  )}
                   {!closed && !canOrderItem(item) && (
                     <span className="font-semibold text-secondary-foreground"> · Indisponível</span>
                   )}
@@ -436,7 +444,9 @@ function BagPage() {
           </div>
           <div className="flex justify-between pt-1 text-[21px] font-bold">
             <dt>Total</dt>
-            <dd>{formatBRL(totals.totalCents)}</dd>
+            <dd>
+              <ChangingValue text={formatBRL(totals.totalCents)} />
+            </dd>
           </div>
           {splitting && (
             <>
@@ -446,7 +456,9 @@ function BagPage() {
               </div>
               <div className="flex justify-between text-[19px] font-bold">
                 <dt>Você paga na entrega</dt>
-                <dd>{formatBRL(atDelivery)}</dd>
+                <dd>
+                  <ChangingValue text={formatBRL(atDelivery)} />
+                </dd>
               </div>
             </>
           )}
@@ -558,7 +570,7 @@ function BagPage() {
           className="flex h-[58px] w-full items-center justify-between rounded-full bg-primary px-6 text-[17px] font-bold text-primary-foreground disabled:bg-muted disabled:text-muted-foreground"
         >
           <span>{placing ? "Enviando…" : "Fazer pedido"}</span>
-          <span>{formatBRL(atDelivery)}</span>
+          <ChangingValue text={formatBRL(atDelivery)} />
         </button>
       </div>
     </div>
