@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { z } from "zod";
 
 import { AboutOrderBar } from "@/components/AboutOrderBar";
+import { AboutSkeleton } from "@/components/AboutSkeleton";
 import { AboutTop } from "@/components/AboutTop";
 import { useApp } from "@/components/AppProvider";
 import { CallDialog } from "@/components/Chat";
@@ -60,13 +61,14 @@ function StoreAboutPage() {
   const from = previewFrom(previa);
   const preview = from !== null;
   const { ready, catalog } = useApp();
+  const { store: linkStore } = Route.useLoaderData();
   const store = getStore(slug, catalog);
   // The same rule as the store page: customers only see a store with at least one item.
   if (!store || (!preview && !storeShows(store, catalog))) {
     return ready ? (
       <ScreenNotFound title="Loja não encontrada" text="Esta loja não está no Zupt." />
     ) : (
-      <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card" />
+      <AboutSkeleton store={linkStore} preview={preview} />
     );
   }
   return <StoreAbout store={store} from={from} />;
@@ -141,12 +143,14 @@ function StoreAbout({ store, from }: { store: Store; from: PreviewFrom | null })
 
       <main className="relative -mt-5 space-y-6 rounded-t-[28px] bg-card px-5 pt-6">
         <div>
+          {/* Polimento 17: the logo waits on a light shape with a shine and comes in smoothly. */}
           <Picture
             src={store.photo}
             alt={`Logo da ${store.name}`}
             width={76}
             height={76}
-            className="relative -mt-16 mb-2 size-[76px] rounded-[22px] object-cover ring-4 ring-card"
+            frame="relative -mt-16 mb-2 size-[76px] rounded-[22px] ring-4 ring-card"
+            className="object-cover"
           />
           <h1 className="text-[28px] leading-tight font-bold">{store.name}</h1>
           <p className="mt-1 text-[15px] text-muted-foreground">{store.kind}</p>

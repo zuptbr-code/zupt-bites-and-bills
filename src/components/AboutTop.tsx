@@ -112,11 +112,13 @@ export function AboutTop({
     <>
       <div ref={cover} className="relative overflow-hidden">
         <div ref={coverPhoto} data-capa-movel="" className="will-change-transform">
+          {/* Polimento 17: the cover waits on a light shape with a shine and comes in smoothly. */}
           <Picture
             src={store.cover}
             alt={store.alt}
             fetchPriority="high"
-            className="aspect-video w-full object-cover"
+            frame="aspect-video w-full"
+            className="object-cover"
           />
         </div>
         {/* While the thin bar shows, its buttons are the ones that work. */}

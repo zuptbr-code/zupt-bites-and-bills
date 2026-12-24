@@ -12,6 +12,7 @@ import type { ReactNode } from "react";
 import { WifiOff } from "lucide-react";
 import { useMatch } from "@tanstack/react-router";
 
+import { AboutSkeleton } from "@/components/AboutSkeleton";
 import { StoreSkeleton } from "@/components/StoreSkeleton";
 
 import {
@@ -50,6 +51,7 @@ import {
   type PaymentMethod,
   type Split,
 } from "@/lib/cart";
+import { isPreview } from "@/lib/preview";
 import { lineItemId, readGroups } from "@/lib/options";
 import { isWeightStep } from "@/lib/weight";
 import {
@@ -2866,7 +2868,17 @@ function Loading() {
   // Polimento 1 (pedido do dono, 23/12/2026): the store page waits with its drawing, already with
   // the cover, the logo and the name when the server read them (a link opened directly).
   const storePage = useMatch({ from: "/loja/$slug", shouldThrow: false });
+  // Polimento 17: Sobre a loja waits with its drawing too.
+  const aboutPage = useMatch({ from: "/loja/$slug_/sobre", shouldThrow: false });
   if (storePage) return <StoreSkeleton store={storePage.loaderData?.store} />;
+  if (aboutPage) {
+    return (
+      <AboutSkeleton
+        store={aboutPage.loaderData?.store}
+        preview={isPreview(aboutPage.search.previa)}
+      />
+    );
+  }
   return (
     <div
       role="status"
