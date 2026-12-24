@@ -20,6 +20,7 @@ import type { StoreBilling } from "./billing";
 import { readGallery } from "./gallery";
 import { supabaseFor, type SupabaseArea } from "./supabase";
 import { isWeightStep } from "./weight";
+import { BIG_ITEM_PHOTO, SMALL_ITEM_PHOTO } from "./upload";
 import type { StoreWhatsapp } from "./whatsapp";
 
 export type StoreRow = {
@@ -371,11 +372,13 @@ export async function uploadPhoto(
   dataUrl: string,
   folder: "lojas",
   area: SupabaseArea,
+  // Polimento 21: the name of the file, for the two photos of an item.
+  file = `${crypto.randomUUID()}.jpg`,
 ): Promise<string | null> {
   const photo = photoBytes(dataUrl);
   if (!photo) return null;
   const db = supabaseFor(area);
-  const name = `${folder}/${crypto.randomUUID()}.jpg`;
+  const name = `${folder}/${file}`;
   const { error } = await db.storage
     .from("fotos")
     .upload(name, photo.bytes, { contentType: photo.type, upsert: false });
@@ -415,4 +418,19 @@ export async function problemPhotoUrl(photo: string, area: SupabaseArea) {
 /** A store photo (logo, capa or item); it needs the conta de loja inside the Painel. */
 export function uploadStorePhoto(dataUrl: string) {
   return uploadPhoto(dataUrl, "lojas", "loja");
+}
+
+/**
+ * Polimento 21 (7.55): the photo of an item with its big one. The big one goes first; the small
+ * one, named "-pequena.jpg", says that the big one is there (bigPhotoOf). When the big one could
+ * not be sent, the small one goes alone, as before, and the item page shows it.
+ */
+export async function uploadItemPhotos(small: string, big: string | null) {
+  if (big) {
+    const name = crypto.randomUUID();
+    if (await uploadPhoto(big, "lojas", "loja", name + BIG_ITEM_PHOTO)) {
+      return uploadPhoto(small, "lojas", "loja", name + SMALL_ITEM_PHOTO);
+    }
+  }
+  return uploadStorePhoto(small);
 }

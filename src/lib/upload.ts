@@ -30,6 +30,12 @@ export const COVER_WIDTH = 1440;
 export const COVER_HEIGHT = 810;
 export const ITEM_SIDE = 600;
 /**
+ * Polimento 21 (7.55): a photo of an item sent from now on is kept twice. The small one (600 on
+ * the longer side) stays in the list of the store, light; the big one, up to 1440 on the longer
+ * side (three times the 480 the page is wide at most), only for the top of the item page.
+ */
+export const ITEM_BIG_SIDE = 1440;
+/**
  * Polimento 18: the photos of the gallery are 4 × 3, kept at 1200 × 900, sharp on the best
  * screens across the whole width of the page.
  */
@@ -151,6 +157,37 @@ export function photoCut(
   };
 }
 
+/**
+ * Polimento 21: the big photo of an item, up to 1440 on the longer side, or null when the photo
+ * sent is not bigger than the small one (then the small one is already all there is).
+ */
+export function bigItemCut(width: number, height: number): PhotoCut | null {
+  const longer = Math.max(width, height);
+  if (!(longer > ITEM_SIDE)) return null;
+  const scale = Math.min(1, ITEM_BIG_SIDE / longer);
+  return {
+    sx: 0,
+    sy: 0,
+    sw: width,
+    sh: height,
+    width: Math.max(1, Math.round(width * scale)),
+    height: Math.max(1, Math.round(height * scale)),
+  };
+}
+
+/**
+ * Polimento 21: the names of the two photos of an item in the Supabase. The small one says that
+ * a big one was kept with it; a photo kept before (or without the big one) has neither.
+ */
+export const SMALL_ITEM_PHOTO = "-pequena.jpg";
+export const BIG_ITEM_PHOTO = "-grande.jpg";
+
+/** The address of the big photo of an item, or null when only the small one was kept. */
+export function bigPhotoOf(photo: string | undefined): string | null {
+  if (!photo || !/^https:\/\/[^?#]+\/fotos\/lojas\/[^/?#]+-pequena\.jpg$/.test(photo)) return null;
+  return photo.slice(0, -SMALL_ITEM_PHOTO.length) + BIG_ITEM_PHOTO;
+}
+
 /** The most the photo storage takes is 2 MB; a photo is kept a little under it. */
 export const PHOTO_MAX_BYTES = 1_900_000;
 /** The JPG quality tried in order: a photo too big for the storage goes again a bit lighter. */
@@ -249,28 +286,43 @@ export function cutPhoto(
   framing: Framing = FRAMED_IN_THE_MIDDLE,
 ): PhotoResult {
   try {
-    const cut = photoCut(kind, photo.width, photo.height, framing);
-    const canvas = document.createElement("canvas");
-    canvas.width = cut.width;
-    canvas.height = cut.height;
-    const pen = canvas.getContext("2d");
-    if (!pen) return { ok: false, error: NO_ROOM };
-    // A photo with see-through parts gets a white background.
-    pen.fillStyle = "#ffffff";
-    pen.fillRect(0, 0, cut.width, cut.height);
-    // Polimento 8: the best way the phone has to make a big photo smaller, so it stays sharp.
-    pen.imageSmoothingEnabled = true;
-    pen.imageSmoothingQuality = "high";
-    pen.drawImage(photo.source, cut.sx, cut.sy, cut.sw, cut.sh, 0, 0, cut.width, cut.height);
-    // Polimento 8: the bigger capa of a photo full of detail could pass 2 MB; then it goes
-    // again a bit lighter, so it is always kept.
-    let url = "";
-    for (const quality of PHOTO_QUALITIES) {
-      url = canvas.toDataURL("image/jpeg", quality);
-      if (dataUrlBytes(url) <= PHOTO_MAX_BYTES) break;
-    }
-    return { ok: true, url };
+    return drawCut(photo, photoCut(kind, photo.width, photo.height, framing));
   } catch {
     return { ok: false, error: NO_ROOM };
   }
+}
+
+/** Polimento 21: the big photo of an item (bigItemCut), or null when there is no bigger one. */
+export function cutBigItemPhoto(photo: OpenPhoto): PhotoResult | null {
+  const cut = bigItemCut(photo.width, photo.height);
+  if (!cut) return null;
+  try {
+    return drawCut(photo, cut);
+  } catch {
+    return { ok: false, error: NO_ROOM };
+  }
+}
+
+/** Draws the part of the photo at its size and keeps it as a JPG under 2 MB. */
+function drawCut(photo: OpenPhoto, cut: PhotoCut): PhotoResult {
+  const canvas = document.createElement("canvas");
+  canvas.width = cut.width;
+  canvas.height = cut.height;
+  const pen = canvas.getContext("2d");
+  if (!pen) return { ok: false, error: NO_ROOM };
+  // A photo with see-through parts gets a white background.
+  pen.fillStyle = "#ffffff";
+  pen.fillRect(0, 0, cut.width, cut.height);
+  // Polimento 8: the best way the phone has to make a big photo smaller, so it stays sharp.
+  pen.imageSmoothingEnabled = true;
+  pen.imageSmoothingQuality = "high";
+  pen.drawImage(photo.source, cut.sx, cut.sy, cut.sw, cut.sh, 0, 0, cut.width, cut.height);
+  // Polimento 8: the bigger capa of a photo full of detail could pass 2 MB; then it goes
+  // again a bit lighter, so it is always kept.
+  let url = "";
+  for (const quality of PHOTO_QUALITIES) {
+    url = canvas.toDataURL("image/jpeg", quality);
+    if (dataUrlBytes(url) <= PHOTO_MAX_BYTES) break;
+  }
+  return { ok: true, url };
 }

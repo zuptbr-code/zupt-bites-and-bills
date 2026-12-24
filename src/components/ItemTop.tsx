@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { Picture } from "@/components/Picture";
 import type { MenuItem } from "@/lib/sample-data";
 import { coverShift, topBarShows } from "@/lib/store-top";
+import { bigPhotoOf } from "@/lib/upload";
 import { ITEM_PHOTO } from "@/lib/vitrine";
 
 // Of glass, like the round buttons of the store page (Polimento 2): the photo shows through it.
@@ -64,6 +65,7 @@ function useTopFollow(frame: RefObject<HTMLElement | null>, moving: RefObject<HT
  * - A light shade at the top lets the round Voltar button, of glass as on the store page, show on
  *   any photo.
  * The photo of the item tapped in the store still grows into this one (Polimento 4).
+ * Polimento 21: when the store sent the photo after it, the big photo comes in over it, sharp.
  * Polimento 20: the photo goes up slower than the page and, once the round Voltar leaves the
  * screen, the thin bar shows at the top with Voltar and the item name.
  */
@@ -86,6 +88,18 @@ export function ItemTop({
   // As in Picture: a page opened straight from its address may keep the photo of the first page
   // load; this puts the saved photo in place.
   const blurred = useRef<HTMLImageElement>(null);
+  // Polimento 21: the big photo, when the store sent one, comes in over the small one once it
+  // arrives; until then (or if it does not open) the small one stays.
+  const big = bigPhotoOf(photo);
+  const sharp = useRef<HTMLImageElement>(null);
+  const [sharpShown, setSharpShown] = useState(false);
+  useEffect(() => {
+    setSharpShown(false);
+    const image = sharp.current;
+    if (!big || !image) return;
+    if (image.getAttribute("src") !== big) image.setAttribute("src", big);
+    else if (image.complete && image.naturalWidth > 0) setSharpShown(true);
+  }, [big]);
   useEffect(() => {
     if (photo && blurred.current && blurred.current.getAttribute("src") !== photo) {
       blurred.current.setAttribute("src", photo);
@@ -110,6 +124,20 @@ export function ItemTop({
             className="object-contain"
             style={{ viewTransitionName: ITEM_PHOTO }}
           />
+          {/* Polimento 21: the big photo, sharp on the best screens, in the same place. */}
+          {big && (
+            <img
+              ref={sharp}
+              src={big}
+              alt=""
+              aria-hidden
+              data-foto-grande=""
+              decoding="async"
+              onLoad={() => setSharpShown(true)}
+              className={`absolute inset-x-0 top-0 aspect-square max-h-[70svh] w-full object-contain transition-opacity duration-300 motion-reduce:transition-none ${sharpShown ? "opacity-100" : "opacity-0"}`}
+              suppressHydrationWarning
+            />
+          )}
           {/* The same photo (downloaded once), blurred, behind it: it fills the square around a
             photo that is not square, and the 28 px under the text. Only for the eyes. */}
           {photo && (

@@ -2,10 +2,11 @@ import { ImagePlus, ImageOff } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 
 import { PhotoFrame } from "@/components/PhotoFrame";
-import { uploadStorePhoto } from "@/lib/catalog-db";
+import { uploadItemPhotos, uploadStorePhoto } from "@/lib/catalog-db";
 import {
   ACCEPTED_PHOTOS,
   PHOTO_NOT_SENT,
+  cutBigItemPhoto,
   cutPhoto,
   isFramed,
   openPhotoFile,
@@ -53,10 +54,17 @@ export function SendPhotoButton({
     };
   }, [toFrame]);
 
-  const send = async (result: ReturnType<typeof cutPhoto>) => {
+  const send = async (
+    result: ReturnType<typeof cutPhoto>,
+    big: ReturnType<typeof cutBigItemPhoto> = null,
+  ) => {
     if (!result.ok) return onError(result.error);
     // Etapa 50: the store photos go to the Supabase, without the limit of the phone.
-    const address = await uploadStorePhoto(result.url);
+    // Polimento 21: an item goes with its big photo, when there is one.
+    const address =
+      kind === "item"
+        ? await uploadItemPhotos(result.url, big?.ok ? big.url : null)
+        : await uploadStorePhoto(result.url);
     return address ? onPhoto(address) : onError(PHOTO_NOT_SENT);
   };
 
@@ -85,8 +93,10 @@ export function SendPhotoButton({
             return setToFrame({ kind, photo: opened.photo, src: URL.createObjectURL(file) });
           }
           const result = cutPhoto(opened.photo, kind);
+          // Polimento 21: the big photo of an item, only for the top of the item page.
+          const big = kind === "item" && result.ok ? cutBigItemPhoto(opened.photo) : null;
           opened.photo.done();
-          await send(result);
+          await send(result, big);
           setBusy(false);
         }}
       />
