@@ -346,7 +346,7 @@ A coluna **Etapa** só aparece quando o botão é novo ou muda; sem etapa, o bot
 | Ao rolar a tela                   | Polimento 20 (7.54): a foto sobe mais devagar, como a capa da loja                          |       |
 | Barra fina                        | Some o Voltar redondo, aparece em cima a barra com Voltar e o nome do item                  |       |
 | Foto mais nítida                  | Polimento 21 (7.55): a foto enviada daqui em diante vem grande aqui; a lista segue leve     |       |
-| Voltar para a loja                | Polimento 22 (7.56): a foto encolhe até o lugar dela; a loja mostra o item, como no Adicionar |       |
+| Voltar para a loja                | Polimento 22 (7.56): também no Adicionar, a foto encolhe até ela na loja, que mostra o item |       |
 
 ### Tela 5 — Sacola
 
