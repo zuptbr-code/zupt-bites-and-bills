@@ -24,7 +24,7 @@ describe("Adicionar com emoção (Polimento 26)", () => {
   it('o mesmo pulinho e a mesma vibração do "+" da loja, depois da foto voltar', () => {
     expect(BUZZ_MS).toBe(12);
     expect(JUMP_MS).toBe(380);
-    expect(JUMP_FRAMES.map((frame) => frame.transform)).toEqual([
+    expect(JUMP_FRAMES.map((frame) => frame["transform"])).toEqual([
       "scale(1)",
       "scale(1.25)",
       "scale(0.94)",

@@ -21,6 +21,7 @@ import {
   type Picks,
 } from "@/lib/options";
 import type { MenuItem, Store } from "@/lib/sample-data";
+import { noteExample } from "@/lib/observacao";
 import { BUZZ_MS, jumpBagOnReturn } from "@/lib/por-na-sacola";
 import { returnFrom } from "@/lib/vitrine";
 import { MAX_STEPS, gramsOf, stepText, weightText } from "@/lib/weight";
@@ -277,7 +278,8 @@ function ItemScreen({ store, item }: { store: Store; item: MenuItem }) {
           id="observacao"
           rows={2}
           maxLength={NOTE_LENGTH}
-          placeholder="Ex.: carne bem passada, sem cebola"
+          // Polimento 27: the example fits what the store sells.
+          placeholder={noteExample(store.category)}
           aria-describedby="observacao-limite"
           value={note}
           onChange={(event) => setNoteText(event.target.value)}
