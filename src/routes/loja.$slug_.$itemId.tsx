@@ -19,6 +19,7 @@ import {
   type Picks,
 } from "@/lib/options";
 import type { MenuItem, Store } from "@/lib/sample-data";
+import { returnFrom } from "@/lib/vitrine";
 import { MAX_STEPS, gramsOf, stepText, weightText } from "@/lib/weight";
 
 export const Route = createFileRoute("/loja/$slug_/$itemId")({
@@ -106,7 +107,14 @@ function ItemScreen({ store, item }: { store: Store; item: MenuItem }) {
     const key = lineKey(item.id, picks);
     add([{ itemId: key, qty }], () => {
       setNote(key, note);
-      void navigate({ to: "/loja/$slug", params: { slug: store.slug } });
+      // Polimento 22: the photo makes the way back into its place in the store.
+      returnFrom(item.id);
+      void navigate({
+        to: "/loja/$slug",
+        params: { slug: store.slug },
+        viewTransition: true,
+        resetScroll: false,
+      });
     });
   };
 

@@ -5,3 +5,23 @@
  * Where the phone's browser cannot do it, the item page just opens, as before.
  */
 export const ITEM_PHOTO = "foto-do-item";
+
+/**
+ * Polimento 22 (7.56): going back to the store (Voltar, or after "Adicionar"), the big photo makes
+ * the way back and shrinks into the photo of the item in the list. The item page says which item
+ * it was; the store page takes it once, when it shows.
+ */
+let returning: string | null = null;
+
+export function returnFrom(itemId: string) {
+  returning = itemId;
+}
+
+export function takeReturning(): string | null {
+  const itemId = returning;
+  returning = null;
+  return itemId;
+}
+
+/** How long the name stays on the photo in the list: the way back takes 0.36 s. */
+export const RETURN_NAME_MS = 1000;

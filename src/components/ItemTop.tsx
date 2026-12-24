@@ -6,7 +6,7 @@ import { Picture } from "@/components/Picture";
 import type { MenuItem } from "@/lib/sample-data";
 import { coverShift, topBarShows } from "@/lib/store-top";
 import { bigPhotoOf } from "@/lib/upload";
-import { ITEM_PHOTO } from "@/lib/vitrine";
+import { ITEM_PHOTO, returnFrom } from "@/lib/vitrine";
 
 // Of glass, like the round buttons of the store page (Polimento 2): the photo shows through it.
 const roundButton =
@@ -66,6 +66,7 @@ function useTopFollow(frame: RefObject<HTMLElement | null>, moving: RefObject<HT
  *   any photo.
  * The photo of the item tapped in the store still grows into this one (Polimento 4).
  * Polimento 21: when the store sent the photo after it, the big photo comes in over it, sharp.
+ * Polimento 22: Voltar goes back with the photo shrinking into its place in the store.
  * Polimento 20: the photo goes up slower than the page and, once the round Voltar leaves the
  * screen, the thin bar shows at the top with Voltar and the item name.
  */
@@ -74,14 +75,22 @@ export function ItemTop({
   item,
 }: {
   slug: string;
-  item: Pick<MenuItem, "photo" | "alt" | "name">;
+  item: Pick<MenuItem, "id" | "photo" | "alt" | "name">;
 }) {
   const photo = item.photo || undefined;
   const frame = useRef<HTMLDivElement>(null);
   const moving = useRef<HTMLDivElement>(null);
   const barShown = useTopFollow(frame, moving);
   const back = (className: string) => (
-    <Link to="/loja/$slug" params={{ slug }} aria-label="Voltar para a loja" className={className}>
+    <Link
+      to="/loja/$slug"
+      params={{ slug }}
+      aria-label="Voltar para a loja"
+      viewTransition
+      resetScroll={false}
+      onClick={() => returnFrom(item.id)}
+      className={className}
+    >
       <ArrowLeft className="size-5" strokeWidth={2.25} />
     </Link>
   );
@@ -93,6 +102,13 @@ export function ItemTop({
   const big = bigPhotoOf(photo);
   const sharp = useRef<HTMLImageElement>(null);
   const [sharpShown, setSharpShown] = useState(false);
+  // Polimento 22: once the big photo is fully in, it is the one that shrinks on the way back.
+  const [sharpLeads, setSharpLeads] = useState(false);
+  useEffect(() => {
+    if (!sharpShown) return setSharpLeads(false);
+    const done = window.setTimeout(() => setSharpLeads(true), 400);
+    return () => window.clearTimeout(done);
+  }, [sharpShown]);
   useEffect(() => {
     setSharpShown(false);
     const image = sharp.current;
@@ -122,7 +138,7 @@ export function ItemTop({
             fetchPriority="high"
             frame={photo ? "aspect-square max-h-[70svh] w-full" : "aspect-video w-full"}
             className="object-contain"
-            style={{ viewTransitionName: ITEM_PHOTO }}
+            style={{ viewTransitionName: sharpLeads ? "none" : ITEM_PHOTO }}
           />
           {/* Polimento 21: the big photo, sharp on the best screens, in the same place. */}
           {big && (
@@ -134,6 +150,7 @@ export function ItemTop({
               data-foto-grande=""
               decoding="async"
               onLoad={() => setSharpShown(true)}
+              style={{ viewTransitionName: sharpLeads ? ITEM_PHOTO : "none" }}
               className={`absolute inset-x-0 top-0 aspect-square max-h-[70svh] w-full object-contain transition-opacity duration-300 motion-reduce:transition-none ${sharpShown ? "opacity-100" : "opacity-0"}`}
               suppressHydrationWarning
             />

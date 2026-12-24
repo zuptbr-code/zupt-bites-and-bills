@@ -38,7 +38,7 @@ import { opensText, todayText } from "@/lib/hours";
 import { PREVIEW_FROM_ADMIN, previewFrom, type PreviewFrom } from "@/lib/preview";
 import { readLinkOnServer } from "@/lib/link-da-loja";
 import { coverShift, tabsScrollTo, tabsStuck, topBarShows } from "@/lib/store-top";
-import { ITEM_PHOTO } from "@/lib/vitrine";
+import { ITEM_PHOTO, RETURN_NAME_MS, takeReturning } from "@/lib/vitrine";
 import { BUZZ_MS, flightTo, minimumFill } from "@/lib/por-na-sacola";
 
 export const Route = createFileRoute("/loja/$slug")({
@@ -131,8 +131,44 @@ function BackLink({
  * a page), so the browser grows it into the big photo of the item page.
  */
 function nameOpeningPhoto(row: Element | null) {
+  // Polimento 22: the photo that came back a moment ago lets go of the name first.
+  for (const named of document.querySelectorAll<HTMLElement>("[data-foto-que-voltou]")) {
+    named.style.removeProperty("view-transition-name");
+    named.removeAttribute("data-foto-que-voltou");
+  }
   const photo = row?.querySelector("img[data-foto-do-item]")?.parentElement;
   photo?.style.setProperty("view-transition-name", ITEM_PHOTO);
+}
+
+/**
+ * Polimento 22 (7.56): back from the page of an item (Voltar, or after "Adicionar"), its photo in
+ * the list is the place where the big photo shrinks into. The page shows the item, in the middle
+ * of the screen when it can. The name is let go once the way back is over.
+ */
+function useReturningPhoto() {
+  useLayoutEffect(() => {
+    const itemId = takeReturning();
+    if (!itemId) return;
+    const link = [...document.querySelectorAll("li a[href]")].find((anchor) =>
+      anchor.getAttribute("href")?.endsWith(`/${itemId}`),
+    );
+    // The way back does not take the page to the top (resetScroll): the page goes to the item,
+    // or to the top when the item is not in the list anymore.
+    if (!link) return window.scrollTo(0, 0);
+    const row = link.getBoundingClientRect();
+    window.scrollTo(
+      0,
+      Math.max(0, window.scrollY + row.top - window.innerHeight / 2 + row.height / 2),
+    );
+    const photo = link.querySelector("img[data-foto-do-item]")?.parentElement;
+    if (!photo) return;
+    photo.style.setProperty("view-transition-name", ITEM_PHOTO);
+    photo.setAttribute("data-foto-que-voltou", "");
+    window.setTimeout(() => {
+      photo.style.removeProperty("view-transition-name");
+      photo.removeAttribute("data-foto-que-voltou");
+    }, RETURN_NAME_MS);
+  }, []);
 }
 
 /** Whether the person turned off the animations in the phone. */
@@ -404,6 +440,8 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
   const cover = useRef<HTMLDivElement>(null);
   const coverPhoto = useRef<HTMLDivElement>(null);
   const [barShown, setBarShown] = useState(false);
+  // Polimento 22: back from an item, its photo shrinks into its place in the list.
+  useReturningPhoto();
 
   // Polimento 2: the cover goes up slower than the list, and the thin bar shows at the top when
   // the round buttons of the cover leave the screen. Once a frame, only while the page moves.

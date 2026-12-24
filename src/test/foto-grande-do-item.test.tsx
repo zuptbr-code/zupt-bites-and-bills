@@ -141,7 +141,7 @@ describe("Foto mais nítida na tela do item (Polimento 21)", () => {
       root.render(
         <ItemTop
           slug="curto-burguer"
-          item={{ photo, alt: "Curto Classic", name: "Curto Classic" }}
+          item={{ photo, alt: "Curto Classic", name: "Curto Classic", id: "curto-classic" }}
         />,
       ),
     );
@@ -173,7 +173,7 @@ describe("Foto mais nítida na tela do item (Polimento 21)", () => {
     expect((first.style as unknown as Record<string, string>)["viewTransitionName"]).toBe(
       "foto-do-item",
     );
-    expect((sharp.style as unknown as Record<string, string>)["viewTransitionName"] ?? "").toBe("");
+    expect((sharp.style as unknown as Record<string, string>)["viewTransitionName"]).toBe("none");
     act(() => root.unmount());
   });
 

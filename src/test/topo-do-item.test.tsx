@@ -29,6 +29,7 @@ const lanche = {
   photo: "https://fotos.exemplo/curto-classic.jpg",
   alt: "Curto Classic",
   name: "Curto Classic",
+  id: "curto-classic",
 };
 
 let frames: FrameRequestCallback[] = [];

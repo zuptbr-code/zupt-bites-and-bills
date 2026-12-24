@@ -32,6 +32,7 @@ const lanche = {
   photo: "https://fotos.exemplo/curto-classic.jpg",
   alt: "Curto Classic",
   name: "Curto Classic",
+  id: "curto-classic",
 };
 
 function show(node: ReactNode) {
@@ -167,7 +168,7 @@ describe("Foto do topo da tela do item (Polimento 19)", () => {
     const { place, root } = show(
       <ItemTop
         slug="curto-burguer"
-        item={{ photo: "", alt: "Curto Classic", name: "Curto Classic" }}
+        item={{ photo: "", alt: "Curto Classic", name: "Curto Classic", id: "curto-classic" }}
       />,
     );
     const top = topOf(place);
@@ -189,7 +190,12 @@ describe("Foto do topo da tela do item (Polimento 19)", () => {
     place.innerHTML = renderToString(
       <ItemTop
         slug="curto-burguer"
-        item={{ photo: "antiga.jpg", alt: "Curto Classic", name: "Curto Classic" }}
+        item={{
+          photo: "antiga.jpg",
+          alt: "Curto Classic",
+          name: "Curto Classic",
+          id: "curto-classic",
+        }}
       />,
     );
     document.body.appendChild(place);
