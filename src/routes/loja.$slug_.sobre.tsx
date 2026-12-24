@@ -1,9 +1,10 @@
 import { clockNow } from "@/lib/clock";
-import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowLeft, Clock, MapPin, Share2, Star } from "lucide-react";
+import { createFileRoute } from "@tanstack/react-router";
+import { Clock, MapPin, Star } from "lucide-react";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
+import { AboutTop } from "@/components/AboutTop";
 import { useApp } from "@/components/AppProvider";
 import { CallDialog } from "@/components/Chat";
 import { MenuPhotos } from "@/components/MenuPhotos";
@@ -50,10 +51,6 @@ export const Route = createFileRoute("/loja/$slug_/sobre")({
   component: StoreAboutPage,
   errorComponent: ScreenError,
 });
-
-// Of glass, like the store page (Polimento 2): the cover shows through them.
-const roundButton =
-  "flex size-11 items-center justify-center rounded-full bg-card/75 text-brand shadow-sm backdrop-blur-md";
 
 function StoreAboutPage() {
   const { slug } = Route.useParams();
@@ -107,7 +104,7 @@ function useStoreComments(slug: string) {
 }
 
 function StoreAbout({ store, from }: { store: Store; from: PreviewFrom | null }) {
-  const { orders, ready, catalog, address: customerAddress } = useApp();
+  const { orders, ready, catalog, favorites, toggleFavorite, address: customerAddress } = useApp();
   const share = useShareStore();
   const [calling, setCalling] = useState(false);
   const address = storeAddressLine(store.address);
@@ -119,33 +116,13 @@ function StoreAbout({ store, from }: { store: Store; from: PreviewFrom | null })
 
   return (
     <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-10">
-      <div className="relative">
-        <Picture
-          src={store.cover}
-          alt={store.alt}
-          fetchPriority="high"
-          className="aspect-video w-full object-cover"
-        />
-        <div className="absolute inset-x-5 top-5 flex justify-between">
-          <Link
-            to="/loja/$slug"
-            params={{ slug: store.slug }}
-            search={from ? { previa: from } : {}}
-            aria-label="Voltar"
-            className={roundButton}
-          >
-            <ArrowLeft className="size-5" strokeWidth={2.25} />
-          </Link>
-          <button
-            type="button"
-            aria-label="Compartilhar a loja"
-            onClick={() => void share(store)}
-            className={roundButton}
-          >
-            <Share2 className="size-5" strokeWidth={2.25} />
-          </button>
-        </div>
-      </div>
+      <AboutTop
+        store={store}
+        from={from}
+        favorite={from ? null : favorites.includes(store.slug)}
+        onFavorite={() => toggleFavorite(store.slug)}
+        onShare={() => void share(store)}
+      />
 
       <main className="relative -mt-5 space-y-6 rounded-t-[28px] bg-card px-5 pt-6">
         <div>
