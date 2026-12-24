@@ -21,6 +21,7 @@ import {
   type Picks,
 } from "@/lib/options";
 import type { MenuItem, Store } from "@/lib/sample-data";
+import { BUZZ_MS, jumpBagOnReturn } from "@/lib/por-na-sacola";
 import { returnFrom } from "@/lib/vitrine";
 import { MAX_STEPS, gramsOf, stepText, weightText } from "@/lib/weight";
 
@@ -76,7 +77,7 @@ function ItemPage() {
 }
 
 function ItemScreen({ store, item }: { store: Store; item: MenuItem }) {
-  const { notes, add, setNote, catalog } = useApp();
+  const { notes, add, setNote, catalog, totals } = useApp();
   const orderable = canOrderItem(item, catalog);
   const navigate = useNavigate();
   const [qty, setQty] = useState(1);
@@ -109,8 +110,13 @@ function ItemScreen({ store, item }: { store: Store; item: MenuItem }) {
       return;
     }
     const key = lineKey(item.id, picks);
+    const first = totals.count === 0;
     add([{ itemId: key, qty }], () => {
       setNote(key, note);
+      // Polimento 26: the phone vibrates lightly (not on the iPhone, which does not let a site
+      // vibrate) and the bag of the store gives a little jump, as with the "+" of the store.
+      if ("vibrate" in navigator) navigator.vibrate(BUZZ_MS);
+      jumpBagOnReturn(first);
       // Polimento 22: the photo makes the way back into its place in the store.
       returnFrom(item.id);
       void navigate({
@@ -331,9 +337,30 @@ function ItemScreen({ store, item }: { store: Store; item: MenuItem }) {
                 ? "Loja fechada"
                 : "Indisponível"}
           </span>
-          <span>{formatBRL(stepPrice(item, picks) * qty)}</span>
+          <ChangingPrice text={formatBRL(stepPrice(item, picks) * qty)} />
         </button>
       </div>
     </div>
+  );
+}
+
+/**
+ * Polimento 26 (pedido do dono, 24/12/2026): the price of "Adicionar" changes smoothly: the new
+ * value comes up from a little below, when the quantity or an option changes it. Not when the
+ * page opens, and still for people who turned off the animations in the phone.
+ */
+function ChangingPrice({ text }: { text: string }) {
+  const [opening] = useState(text);
+  const [moved, setMoved] = useState(false);
+  // Once the price changed, every change after it comes up too (also back to the first price).
+  if (!moved && text !== opening) setMoved(true);
+  return (
+    <span
+      key={text}
+      data-preco-do-botao=""
+      className={`tabular-nums ${moved || text !== opening ? "animate-in duration-200 fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none" : ""}`}
+    >
+      {text}
+    </span>
   );
 }

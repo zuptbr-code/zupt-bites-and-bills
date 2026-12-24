@@ -8,6 +8,40 @@
 /** How long the phone vibrates, in milliseconds: a light touch. */
 export const BUZZ_MS = 12;
 
+/**
+ * The little jump of the "+" and of the bag count, as the browser animates it: up a quarter,
+ * a little under, and back.
+ */
+export const JUMP_FRAMES: Keyframe[] = [
+  { transform: "scale(1)" },
+  { transform: "scale(1.25)", offset: 0.35 },
+  { transform: "scale(0.94)", offset: 0.7 },
+  { transform: "scale(1)" },
+];
+export const JUMP_MS = 380;
+
+/**
+ * Polimento 26 (pedido do dono, 24/12/2026): "Adicionar" on the item page put the item in the
+ * bag. Back in the store, the bag count gives the same little jump as the "+" (and the bag bar
+ * slides up when it was the first item), after the photo made its way back (Polimento 22).
+ */
+let bagJump: { first: boolean } | null = null;
+
+/** The item page says the store must make the bag jump when it opens. */
+export function jumpBagOnReturn(first: boolean) {
+  bagJump = { first };
+}
+
+/** The store reads it once: whether the bag jumps, and whether the bar slides up. */
+export function takeBagJump() {
+  const jump = bagJump;
+  bagJump = null;
+  return jump;
+}
+
+/** How long the store waits before the jump: the photo coming back takes 0.36 s. */
+export const BAG_JUMP_DELAY_MS = 380;
+
 /** How full the line of the minimum order is: from 0 (empty) to 1 (the minimum was reached). */
 export function minimumFill(itemsCents: number, minOrderCents: number): number {
   if (!Number.isFinite(itemsCents) || !Number.isFinite(minOrderCents) || minOrderCents <= 0) {

@@ -39,7 +39,15 @@ import { PREVIEW_FROM_ADMIN, previewFrom, type PreviewFrom } from "@/lib/preview
 import { readLinkOnServer } from "@/lib/link-da-loja";
 import { coverShift, tabsScrollTo, tabsStuck, topBarShows } from "@/lib/store-top";
 import { ITEM_PHOTO, RETURN_NAME_MS, takeReturning } from "@/lib/vitrine";
-import { BUZZ_MS, flightTo, minimumFill } from "@/lib/por-na-sacola";
+import {
+  BAG_JUMP_DELAY_MS,
+  BUZZ_MS,
+  JUMP_FRAMES,
+  JUMP_MS,
+  flightTo,
+  minimumFill,
+  takeBagJump,
+} from "@/lib/por-na-sacola";
 
 export const Route = createFileRoute("/loja/$slug")({
   // "?previa=painel" (store panel, tela 3) or "?previa=zupt" (Painel da Zupt, tela 42): the store
@@ -171,6 +179,26 @@ function useReturningPhoto() {
   }, []);
 }
 
+/**
+ * Polimento 26 (pedido do dono, 24/12/2026): back from "Adicionar" on the item page, the bag bar
+ * slides up when it was the first item, and the bag count gives the little jump of the "+", once
+ * the photo made its way back. No jump for people who turned off the animations in the phone.
+ */
+function useBagJump(riseBar: () => void) {
+  useEffect(() => {
+    const jump = takeBagJump();
+    if (!jump) return;
+    if (jump.first) riseBar();
+    if (stillScreen()) return;
+    // No clearing on cleanup: StrictMode runs this twice and the second run finds nothing.
+    window.setTimeout(() => {
+      document
+        .querySelector("[data-barra-sacola] [data-sacola-contador]")
+        ?.animate(JUMP_FRAMES, { duration: JUMP_MS, easing: "ease-out" });
+    }, BAG_JUMP_DELAY_MS);
+  }, [riseBar]);
+}
+
 /** Whether the person turned off the animations in the phone. */
 const stillScreen = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
@@ -183,15 +211,7 @@ const stillScreen = () => window.matchMedia?.("(prefers-reduced-motion: reduce)"
 function celebrateAdd(button: HTMLElement) {
   if ("vibrate" in navigator) navigator.vibrate(BUZZ_MS);
   if (stillScreen()) return;
-  button.animate(
-    [
-      { transform: "scale(1)" },
-      { transform: "scale(1.25)", offset: 0.35 },
-      { transform: "scale(0.94)", offset: 0.7 },
-      { transform: "scale(1)" },
-    ],
-    { duration: 380, easing: "ease-out" },
-  );
+  button.animate(JUMP_FRAMES, { duration: JUMP_MS, easing: "ease-out" });
   const row = button.closest("li");
   const photo =
     row?.querySelector("img[data-foto-do-item]")?.parentElement ??
@@ -442,6 +462,9 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
   const [barShown, setBarShown] = useState(false);
   // Polimento 22: back from an item, its photo shrinks into its place in the list.
   useReturningPhoto();
+  // Polimento 26: back from "Adicionar", the bag gives a little jump.
+  const riseBar = useCallback(() => setBarRises(true), []);
+  useBagJump(riseBar);
 
   // Polimento 2: the cover goes up slower than the list, and the thin bar shows at the top when
   // the round buttons of the cover leave the screen. Once a frame, only while the page moves.
