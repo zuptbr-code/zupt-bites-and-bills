@@ -51,6 +51,7 @@ import {
   type PaymentMethod,
   type Split,
 } from "@/lib/cart";
+import { readGallery } from "@/lib/gallery";
 import { isPreview } from "@/lib/preview";
 import { lineItemId, readGroups } from "@/lib/options";
 import { isWeightStep } from "@/lib/weight";
@@ -752,11 +753,15 @@ function readStoreProfile(saved: Store): Store {
   // Etapa 43: the store's WhatsApp automático; without it, the standard choices.
   const { whatsapp: savedWhatsapp, ...others } = rest;
   const whatsapp = readWhatsapp(savedWhatsapp);
+  // Polimento 18: the gallery; damaged photos are left out.
+  const { gallery: savedGallery, ...more } = others;
+  const gallery = readGallery(savedGallery);
   return {
-    ...others,
+    ...more,
     ...(districtFees.length > 0 ? { districtFees } : {}),
     ...(billing ? { billing } : {}),
     ...(whatsapp ? { whatsapp } : {}),
+    ...(gallery.length > 0 ? { gallery } : {}),
     photo: typeof raw.photo === "string" ? raw.photo : "",
     cover: typeof raw.cover === "string" ? raw.cover : "",
     about: typeof raw.about === "string" ? raw.about : "",

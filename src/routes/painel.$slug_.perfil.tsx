@@ -1,5 +1,5 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Store as StoreIcon } from "lucide-react";
+import { Store as StoreIcon, X } from "lucide-react";
 import { useState } from "react";
 
 import { useApp } from "@/components/AppProvider";
@@ -19,7 +19,8 @@ import {
 } from "@/lib/catalog";
 import { pageHead } from "@/lib/head";
 import type { CategoryId, Store } from "@/lib/sample-data";
-import { COVER_HINT, LOGO_HINT } from "@/lib/upload";
+import { addToGallery, GALLERY_MAX, removeFromGallery } from "@/lib/gallery";
+import { COVER_HINT, GALLERY_HINT, LOGO_HINT } from "@/lib/upload";
 
 export const Route = createFileRoute("/painel/$slug_/perfil")({
   head: () => pageHead("Perfil da loja | Zupt", "Logo, capa, nome e o texto sobre a loja.", true),
@@ -45,6 +46,7 @@ function ProfileFormScreen({ store }: { store: Store }) {
   const [tried, setTried] = useState(false);
   const [logoError, setLogoError] = useState("");
   const [coverError, setCoverError] = useState("");
+  const [galleryError, setGalleryError] = useState("");
   const errors = tried ? checkStoreProfile(form) : {};
   const set = <K extends keyof ProfileForm>(field: K, value: ProfileForm[K]) =>
     setForm((current) => ({ ...current, [field]: value }));
@@ -75,7 +77,9 @@ function ProfileFormScreen({ store }: { store: Store }) {
           } else if (saved.error) {
             // No room on the device: the message goes under the photo that changed.
             if (form.cover !== store.cover) setCoverError(saved.error);
-            else setLogoError(saved.error);
+            else if (form.gallery.join() !== (store.gallery ?? []).join()) {
+              setGalleryError(saved.error);
+            } else setLogoError(saved.error);
           }
         }}
         className="space-y-5 px-5 pt-2"
@@ -138,6 +142,64 @@ function ProfileFormScreen({ store }: { store: Store }) {
             />
           </div>
           <PhotoError message={coverError} />
+        </section>
+
+        {/* Polimento 18 (pedido do dono, 23/12/2026): up to 6 photos, shown in Sobre a loja. */}
+        <section aria-label="Fotos da loja">
+          <p className="text-[15px] font-bold">Fotos da loja</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">{GALLERY_HINT}</p>
+          {form.gallery.length > 0 && (
+            <ul className="mt-2 grid grid-cols-3 gap-2">
+              {form.gallery.map((photo, index) => (
+                <li key={photo} data-foto-galeria="" className="relative">
+                  <Picture
+                    src={photo}
+                    alt={`Foto ${index + 1} da loja`}
+                    frame="aspect-[4/3] w-full rounded-2xl"
+                    className="object-cover"
+                  />
+                  <button
+                    type="button"
+                    aria-label={`Tirar a foto ${index + 1}`}
+                    onClick={() => {
+                      setGalleryError("");
+                      setForm((current) => ({
+                        ...current,
+                        gallery: removeFromGallery(current.gallery, index),
+                      }));
+                    }}
+                    className="absolute top-1 right-1 flex size-9 items-center justify-center rounded-full bg-card/90 text-foreground shadow-sm"
+                  >
+                    <X className="size-[18px]" strokeWidth={2.5} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {form.gallery.length < GALLERY_MAX ? (
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <SendPhotoButton
+                kind="galeria"
+                label="Enviar foto da loja do celular"
+                onPhoto={(url) => {
+                  setGalleryError("");
+                  setForm((current) => ({
+                    ...current,
+                    gallery: addToGallery(current.gallery, url),
+                  }));
+                }}
+                onError={setGalleryError}
+              />
+              <span data-fotos-contador="" className="text-sm text-muted-foreground">
+                {form.gallery.length} de {GALLERY_MAX} fotos
+              </span>
+            </div>
+          ) : (
+            <p data-fotos-contador="" className="mt-2 text-sm font-semibold text-foreground">
+              Já são {GALLERY_MAX} fotos, o máximo. Para pôr outra, tire uma.
+            </p>
+          )}
+          <PhotoError message={galleryError} />
         </section>
 
         <TextField

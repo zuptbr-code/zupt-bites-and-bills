@@ -17,6 +17,7 @@ import type {
   StoreStatus,
 } from "./sample-data";
 import type { StoreBilling } from "./billing";
+import { readGallery } from "./gallery";
 import { supabaseFor, type SupabaseArea } from "./supabase";
 import { isWeightStep } from "./weight";
 import type { StoreWhatsapp } from "./whatsapp";
@@ -51,6 +52,8 @@ export type StoreRow = {
   district_fees: DistrictFee[] | null;
   billing: StoreBilling | null;
   whatsapp: StoreWhatsapp | null;
+  /** Polimento 18: the gallery, up to 6 photos ({} when the store has none). */
+  gallery: string[];
 };
 
 export type ItemRow = {
@@ -70,7 +73,7 @@ export type ItemRow = {
 };
 
 export const STORE_COLUMNS =
-  "slug, owner_email, position, name, kind, category, rating, reviews, minutes, delivery_cents, min_order_cents, courier_cents, photo, cover, alt, sections, open, open_until, about, address, phone, hours, status, status_reason, payments, new_order_sound, district_fees, whatsapp";
+  "slug, owner_email, position, name, kind, category, rating, reviews, minutes, delivery_cents, min_order_cents, courier_cents, photo, cover, alt, sections, open, open_until, about, address, phone, hours, status, status_reason, payments, new_order_sound, district_fees, whatsapp, gallery";
 export const ITEM_COLUMNS =
   "id, store_slug, position, section, name, description, price_cents, photo, alt, available, removed, options, weight_step";
 
@@ -105,6 +108,7 @@ export function storeRow(store: Store, position: number): StoreRow {
     district_fees: store.districtFees ?? null,
     billing: store.billing ?? null,
     whatsapp: store.whatsapp ?? null,
+    gallery: store.gallery ?? [],
   };
 }
 
@@ -112,6 +116,7 @@ const statuses: StoreStatus[] = ["aguardando", "aprovada", "nao-aprovada", "susp
 
 /** The store of a row; the printer comes from this device. */
 export function storeOfRow(row: StoreRow, printer: PrinterSettings | null = null): Store {
+  const gallery = readGallery(row.gallery);
   return {
     slug: row.slug,
     name: row.name,
@@ -144,6 +149,7 @@ export function storeOfRow(row: StoreRow, printer: PrinterSettings | null = null
     ...(row.district_fees ? { districtFees: row.district_fees } : {}),
     ...(row.billing ? { billing: row.billing } : {}),
     ...(row.whatsapp ? { whatsapp: row.whatsapp } : {}),
+    ...(gallery.length > 0 ? { gallery } : {}),
   };
 }
 

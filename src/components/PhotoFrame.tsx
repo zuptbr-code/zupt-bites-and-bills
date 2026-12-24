@@ -23,7 +23,8 @@ import {
 /**
  * "Enquadre a logo" / "Enquadre a capa" (pedido do dono, 23/12/2026): after choosing the photo,
  * the store drags it and uses "Aproximar" until the frame shows what it wants. What is inside
- * the frame is exactly what the app shows (the logo square, the capa 16 × 9).
+ * the frame is exactly what the app shows (the logo square, the capa 16 × 9). Polimento 18:
+ * "Enquadre a foto" for the gallery, 4 × 3.
  */
 export function PhotoFrame({
   kind,
@@ -46,7 +47,8 @@ export function PhotoFrame({
   const drag = useRef<{ id: number; x: number; y: number; from: Framing } | null>(null);
 
   const box = frameBox(kind, width, height, framing);
-  const name = kind === "logo" ? "logo" : "capa";
+  // Polimento 18: a photo of the gallery is "a foto".
+  const name = kind === "galeria" ? "foto" : kind;
 
   const moveTo = (next: Framing) => setFraming(keepInside(kind, width, height, next));
 

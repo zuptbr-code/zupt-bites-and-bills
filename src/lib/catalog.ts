@@ -3,6 +3,7 @@
 // copy, which starts from the examples in sample-data.ts. The AppProvider keeps the current
 // catalog here, so every rule (bag, orders, search) reads the same stores and items the screens
 // show.
+import { GALLERY_MAX, readGallery } from "./gallery";
 import { clockNow } from "./clock";
 import { centsFromDigits, type PaymentMethod } from "./cart";
 import type { WeekHours } from "./hours";
@@ -256,17 +257,24 @@ export function checkCourier(courier: Courier) {
 
 export const ABOUT_LENGTH = 300;
 
-/** Perfil da loja: logo and capa ("" is the Z drawing), name, type, specialty and "Sobre". */
+/**
+ * Perfil da loja: logo and capa ("" is the Z drawing), name, type, specialty and "Sobre".
+ * Polimento 18: and the gallery, up to 6 photos.
+ */
 export type ProfileForm = Pick<StoreForm, "name" | "kind" | "category"> & {
   about: string;
   photo: string;
   cover: string;
+  gallery: string[];
 };
 
 export function checkStoreProfile(form: ProfileForm) {
   const errors: Partial<Record<keyof ProfileForm, string>> = checkStoreAbout(form);
   if (form.about.trim().length > ABOUT_LENGTH) {
     errors.about = `O texto pode ter até ${ABOUT_LENGTH} letras.`;
+  }
+  if (form.gallery.length > GALLERY_MAX) {
+    errors.gallery = `Escolha até ${GALLERY_MAX} fotos.`;
   }
   return errors;
 }
@@ -279,6 +287,7 @@ export function storeProfileOf(store: Store): ProfileForm {
     about: store.about,
     photo: store.photo,
     cover: store.cover,
+    gallery: store.gallery ?? [],
   };
 }
 
@@ -559,17 +568,23 @@ function changeStore(catalog: Catalog, slug: string, change: (store: Store) => S
 /** Saves "Perfil da loja"; returns null when a field is wrong. The link does not change. */
 export function saveStoreProfile(catalog: Catalog, slug: string, form: ProfileForm) {
   if (!getStore(slug, catalog) || Object.keys(checkStoreProfile(form)).length > 0) return null;
-  return changeStore(catalog, slug, (store) => ({
-    ...store,
-    name: form.name.trim(),
-    kind: form.kind.trim(),
-    category: (form.category || "comida") as CategoryId,
-    about: form.about.trim(),
-    photo: form.photo,
-    cover: form.cover,
-    // A photo the store sent is described by the store name.
-    alt: form.photo === store.photo ? store.alt : form.name.trim(),
-  }));
+  const gallery = readGallery(form.gallery);
+  return changeStore(catalog, slug, (store) => {
+    // Polimento 18: a store with no photo in the gallery keeps none.
+    const { gallery: _old, ...rest } = store;
+    return {
+      ...rest,
+      name: form.name.trim(),
+      kind: form.kind.trim(),
+      category: (form.category || "comida") as CategoryId,
+      about: form.about.trim(),
+      photo: form.photo,
+      cover: form.cover,
+      // A photo the store sent is described by the store name.
+      alt: form.photo === store.photo ? store.alt : form.name.trim(),
+      ...(gallery.length > 0 ? { gallery } : {}),
+    };
+  });
 }
 
 /** Saves "Endereço e contato"; returns null when a field is wrong. */

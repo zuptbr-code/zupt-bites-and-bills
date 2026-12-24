@@ -162,7 +162,8 @@ values ('catalogo', '{
         }
       ],
       "billing": null,
-      "whatsapp": null
+      "whatsapp": null,
+      "gallery": []
     },
     {
       "slug": "cantina-da-nona",
@@ -241,7 +242,8 @@ values ('catalogo', '{
       "new_order_sound": true,
       "district_fees": null,
       "billing": null,
-      "whatsapp": null
+      "whatsapp": null,
+      "gallery": []
     },
     {
       "slug": "mercado-sol",
@@ -321,7 +323,8 @@ values ('catalogo', '{
       "new_order_sound": true,
       "district_fees": null,
       "billing": null,
-      "whatsapp": null
+      "whatsapp": null,
+      "gallery": []
     }
   ],
   "items": [

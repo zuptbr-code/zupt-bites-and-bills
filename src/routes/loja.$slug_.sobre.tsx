@@ -12,6 +12,7 @@ import { CallDialog } from "@/components/Chat";
 import { MenuPhotos } from "@/components/MenuPhotos";
 import { Picture } from "@/components/Picture";
 import { OpenMapLink, StoreContactButtons } from "@/components/StoreContact";
+import { StoreGallery } from "@/components/StoreGallery";
 import { StoreNow } from "@/components/StoreNow";
 import { StoreSummary } from "@/components/StoreSummary";
 import { NoReviews, ReviewCards, ReviewsSummary, ReviewsWaiting } from "@/components/StoreReviews";
@@ -178,6 +179,9 @@ function StoreAbout({ store, from }: { store: Store; from: PreviewFrom | null })
             <p className="mt-2 text-base leading-relaxed whitespace-pre-line">{store.about}</p>
           </section>
         )}
+
+        {/* Polimento 18: the photos the store chose in the Perfil da loja. */}
+        <StoreGallery name={store.name} photos={store.gallery ?? []} />
 
         <MenuPhotos items={menuPhotos(store.slug, catalog)} preview={from !== null} />
 

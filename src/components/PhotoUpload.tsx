@@ -15,7 +15,7 @@ import {
   type PhotoKind,
 } from "@/lib/upload";
 
-/** A logo or capa waiting for the store to frame it. */
+/** A logo, capa or photo of the gallery waiting for the store to frame it. */
 type ToFrame = { kind: FramedKind; photo: OpenPhoto; src: string };
 
 const pillClass =
@@ -25,7 +25,8 @@ const pillClass =
  * "Enviar do celular": opens the gallery or the camera, makes the photo smaller and hands
  * it over to be shown at once (seção 8, Fotos). A file that is not a photo, or a photo
  * that could not be sent (Etapa 50) or kept, gives the message instead. The logo and the
- * capa are framed by the store first ("Enquadre a logo", pedido do dono, 23/12/2026).
+ * capa are framed by the store first ("Enquadre a logo", pedido do dono, 23/12/2026), and the
+ * photos of the gallery too ("Enquadre a foto", Polimento 18).
  */
 export function SendPhotoButton({
   kind,

@@ -85,6 +85,11 @@ export type Store = {
   billing?: StoreBilling;
   /** WhatsApp automático (Etapa 43, tela 68); without it, the standard choices. */
   whatsapp?: StoreWhatsapp;
+  /**
+   * Polimento 18: the gallery, up to 6 photos the store chose in the Perfil da loja, shown in
+   * Sobre a loja. Without it (or empty), Sobre a loja has no "Fotos da loja".
+   */
+  gallery?: string[];
 };
 
 export type DistrictFee = { district: string; cents: number };

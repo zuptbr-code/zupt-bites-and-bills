@@ -3,7 +3,7 @@
 // capa and items) go to the Supabase (src/lib/catalog-db.ts); Etapa 51: the photo of a problem
 // too.
 
-export type PhotoKind = "logo" | "capa" | "item" | "relato";
+export type PhotoKind = "logo" | "capa" | "item" | "relato" | "galeria";
 
 /** The kinds of photo the app opens on every phone (pedido do dono, 23/12/2026). */
 export const PHOTO_FORMATS = "JPG, PNG ou WEBP";
@@ -15,6 +15,8 @@ export const NOT_A_PHOTO = `Escolha uma foto ${PHOTO_FORMATS}.`;
 /** Under "Logo" and "Capa" in the Perfil da loja: the shape, the size and the formats. */
 export const LOGO_HINT = `Foto quadrada, de pelo menos 256 × 256. ${PHOTO_FORMATS}. Depois de escolher, você enquadra.`;
 export const COVER_HINT = `Foto deitada, no formato 16 por 9 (como 1920 × 1080). ${PHOTO_FORMATS}. Depois de escolher, você enquadra.`;
+/** Polimento 18: under "Fotos da loja" in the Perfil da loja. */
+export const GALLERY_HINT = `Até 6 fotos deitadas, no formato 4 por 3: a fachada, a cozinha, a equipe, o ambiente. ${PHOTO_FORMATS}. Depois de escolher, você enquadra.`;
 export const NO_ROOM = "Não deu para guardar a foto. Tente outra foto.";
 export const PHOTO_NOT_SENT = "Não deu para enviar a foto. Confira a internet e tente de novo.";
 
@@ -27,6 +29,12 @@ export const LOGO_SIZE = 256;
 export const COVER_WIDTH = 1440;
 export const COVER_HEIGHT = 810;
 export const ITEM_SIDE = 600;
+/**
+ * Polimento 18: the photos of the gallery are 4 × 3, kept at 1200 × 900, sharp on the best
+ * screens across the whole width of the page.
+ */
+export const GALLERY_WIDTH = 1200;
+export const GALLERY_HEIGHT = 900;
 
 /** The part of the photo to keep (sx, sy, sw, sh) and the size it is kept at. */
 export type PhotoCut = {
@@ -39,15 +47,23 @@ export type PhotoCut = {
 };
 
 /** The photos the store frames before they are kept (pedido do dono, 23/12/2026). */
-export type FramedKind = "logo" | "capa";
+export type FramedKind = "logo" | "capa" | "galeria";
 
 export function isFramed(kind: PhotoKind): kind is FramedKind {
-  return kind === "logo" || kind === "capa";
+  return kind === "logo" || kind === "capa" || kind === "galeria";
 }
 
-/** Width ÷ height of the frame: the logo is square, the capa 16 × 9. */
+/** The size a framed photo is kept at: logo 256 × 256, capa 1440 × 810, galeria 1200 × 900. */
+function framedSize(kind: FramedKind) {
+  if (kind === "logo") return { width: LOGO_SIZE, height: LOGO_SIZE };
+  if (kind === "capa") return { width: COVER_WIDTH, height: COVER_HEIGHT };
+  return { width: GALLERY_WIDTH, height: GALLERY_HEIGHT };
+}
+
+/** Width ÷ height of the frame: the logo is square, the capa 16 × 9, the galeria 4 × 3. */
 export function frameShape(kind: FramedKind) {
-  return kind === "logo" ? 1 : COVER_WIDTH / COVER_HEIGHT;
+  const { width, height } = framedSize(kind);
+  return width / height;
 }
 
 export const FRAME_MAX_ZOOM = 3;
@@ -93,7 +109,7 @@ export function keepInside(
   };
 }
 
-/** Logo at 256 × 256 and capa at 1440 × 810, from what is inside the frame. */
+/** Logo at 256 × 256, capa at 1440 × 810 and galeria at 1200 × 900, from inside the frame. */
 export function framedCut(
   kind: FramedKind,
   width: number,
@@ -108,14 +124,14 @@ export function framedCut(
     sy: within(Math.round(box.sy), 0, height - sh),
     sw,
     sh,
-    width: kind === "logo" ? LOGO_SIZE : COVER_WIDTH,
-    height: kind === "logo" ? LOGO_SIZE : COVER_HEIGHT,
+    ...framedSize(kind),
   };
 }
 
 /**
- * Logo and capa: what is inside the frame (in the middle when nobody moved it), at 256 × 256
- * and 1440 × 810. Item and relato: up to 600 on the longer side; a smaller photo keeps its size.
+ * Logo, capa and galeria: what is inside the frame (in the middle when nobody moved it), at
+ * 256 × 256, 1440 × 810 and 1200 × 900. Item and relato: up to 600 on the longer side; a
+ * smaller photo keeps its size.
  */
 export function photoCut(
   kind: PhotoKind,
