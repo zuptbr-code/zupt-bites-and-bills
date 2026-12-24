@@ -44,6 +44,8 @@ import {
   setFriendPaid as setFriendPaidRule,
   setFriendUnits as setFriendUnitsRule,
   setQuantity,
+  putBackLine,
+  type RemovedLine,
   splitShares,
   type Cart,
   type CartEntry,
@@ -310,6 +312,8 @@ type AppValue = {
   totals: ReturnType<typeof cartTotals>;
   add: (entries: CartEntry[], onDone?: () => void) => void;
   setQty: (itemId: string, qty: number) => void;
+  /** Polimento 29: "Desfazer" puts a line taken out of the bag back, with its note. */
+  putBack: (line: RemovedLine, note: string) => void;
   /** What the customer asked for each item, shown under it in the bag. */
   notes: Record<string, string>;
   setNote: (itemId: string, note: string) => void;
@@ -1359,6 +1363,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     (itemId: string, qty: number) => {
       setCart((current) => setQuantity(current, itemId, qty));
       if (qty <= 0) setNote(itemId, "");
+    },
+    [setCart, setNote],
+  );
+
+  const putBack = useCallback(
+    (line: RemovedLine, note: string) => {
+      setCart((current) => putBackLine(current, line));
+      if (note) setNote(line.key, note);
     },
     [setCart, setNote],
   );
@@ -2556,6 +2568,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       totals: cartTotals(cart, address?.district),
       add,
       setQty,
+      putBack,
       notes,
       setNote,
       orders,
@@ -2673,6 +2686,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       cart,
       add,
       setQty,
+      putBack,
       notes,
       setNote,
       orders,

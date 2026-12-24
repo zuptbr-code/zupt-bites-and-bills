@@ -100,6 +100,33 @@ export function setQuantity(cart: Cart, itemId: string, qty: number): Cart {
   return Object.keys(items).length > 0 ? { storeSlug: cart.storeSlug, items } : emptyCart;
 }
 
+/**
+ * Polimento 29 (pedido do dono, 24/12/2026): a line the customer took out of the bag, kept for a
+ * few seconds so "Desfazer" puts it back where it was.
+ */
+export type RemovedLine = { key: string; qty: number; index: number; storeSlug: string };
+
+/** How long "Desfazer" shows after a line leaves the bag, in milliseconds. */
+export const UNDO_MS = 5000;
+
+/**
+ * Puts a removed line back at its place in the bag. If the line is there again, its quantity
+ * goes up instead. Nothing changes when the bag now has another store's items.
+ */
+export function putBackLine(cart: Cart, line: RemovedLine): Cart {
+  if (line.qty <= 0) return cart;
+  if (cart.storeSlug && cart.storeSlug !== line.storeSlug && countItems(cart) > 0) return cart;
+  const entries = Object.entries(cart.items);
+  const at = entries.findIndex(([key]) => key === line.key);
+  if (at >= 0) {
+    entries[at] = [line.key, (entries[at]?.[1] ?? 0) + line.qty];
+  } else {
+    const index = Math.max(0, Math.min(line.index, entries.length));
+    entries.splice(index, 0, [line.key, line.qty]);
+  }
+  return { storeSlug: line.storeSlug, items: Object.fromEntries(entries) };
+}
+
 export type CartLine = {
   /** The line key in the bag (item id and options). */
   key: string;

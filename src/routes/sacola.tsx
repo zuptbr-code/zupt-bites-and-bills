@@ -1,5 +1,5 @@
 import { PhoneCode } from "@/components/PhoneCode";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -10,11 +10,20 @@ import {
   Plus,
   QrCode,
   ShoppingBag,
+  Trash2,
 } from "lucide-react";
 
 import { useApp } from "@/components/AppProvider";
 import { addressLine } from "@/lib/addresses";
-import { changeCents, formatBRL, formatFee, paymentLabel, paymentNotAccepted } from "@/lib/cart";
+import {
+  UNDO_MS,
+  changeCents,
+  formatBRL,
+  formatFee,
+  paymentLabel,
+  paymentNotAccepted,
+  type RemovedLine,
+} from "@/lib/cart";
 import { acceptedMethods, canOrderItem, districtFeeFor, getStore } from "@/lib/catalog";
 import { Picture } from "@/components/Picture";
 import { MAX_STEPS, weightText } from "@/lib/weight";
@@ -39,6 +48,40 @@ export const Route = createFileRoute("/sacola")({
   component: BagPage,
 });
 
+/** Polimento 29: how long a line takes to slide out of the bag. */
+const LEAVE_MS = 200;
+
+/** Whether the person turned off the animations in the phone. */
+const stillScreen = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+
+/**
+ * Polimento 29 (pedido do dono, 24/12/2026): the line just taken out of the bag, with "Desfazer"
+ * for a few seconds. The focus goes to "Desfazer", so it is not lost with the line.
+ */
+function UndoBar({ name, onUndo }: { name: string; onUndo: () => void }) {
+  const button = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    button.current?.focus({ preventScroll: true });
+  }, [name]);
+  return (
+    <div
+      role="status"
+      data-desfazer=""
+      className="flex animate-in items-center gap-3 rounded-2xl bg-brand py-2 pr-2 pl-4 text-brand-foreground shadow-lg duration-200 fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none"
+    >
+      <p className="min-w-0 flex-1 truncate text-[15px]">{name} saiu da sacola</p>
+      <button
+        type="button"
+        onClick={onUndo}
+        ref={button}
+        className="flex h-11 shrink-0 items-center rounded-xl px-3 text-[15px] font-bold text-sun"
+      >
+        Desfazer
+      </button>
+    </div>
+  );
+}
+
 const stepButton = "flex size-11 items-center justify-center rounded-full bg-tint-mint text-brand";
 const backButton =
   "flex size-11 shrink-0 items-center justify-center rounded-full bg-tint-mint text-brand";
@@ -53,6 +96,7 @@ function BagPage() {
     address,
     payment,
     setQty,
+    putBack,
     placeOrder,
     notify,
     signedIn,
@@ -66,6 +110,36 @@ function BagPage() {
   // Etapa 57: before the first order, the customer confirms the phone by code.
   const [confirming, setConfirming] = useState(false);
   const store = cart.storeSlug ? getStore(cart.storeSlug) : undefined;
+  // Polimento 29: the line sliding out, and the one just taken out, for "Desfazer".
+  const [leaving, setLeaving] = useState<string | null>(null);
+  const [removed, setRemoved] = useState<(RemovedLine & { name: string; note: string }) | null>(
+    null,
+  );
+  useEffect(() => {
+    if (!removed) return;
+    const timer = window.setTimeout(() => setRemoved(null), UNDO_MS);
+    return () => window.clearTimeout(timer);
+  }, [removed]);
+  const takeOut = (key: string, name: string, qty: number) => {
+    const index = lines.findIndex((line) => line.key === key);
+    const line = { key, qty, index, storeSlug: cart.storeSlug ?? "", name, note: notes[key] ?? "" };
+    const out = () => {
+      setQty(key, 0);
+      setLeaving(null);
+      setRemoved(line);
+    };
+    if (stillScreen()) out();
+    else {
+      setLeaving(key);
+      window.setTimeout(out, LEAVE_MS);
+    }
+  };
+  const undo = () => {
+    if (!removed) return;
+    putBack(removed, removed.note);
+    setRemoved(null);
+  };
+  const undoBar = removed && <UndoBar name={removed.name} onUndo={undo} />;
 
   if (!ready) {
     return <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card" />;
@@ -106,6 +180,11 @@ function BagPage() {
           </Link>
           <h1 className="text-2xl font-bold">Sua sacola</h1>
         </header>
+        {undoBar && (
+          <div className="fixed bottom-0 left-1/2 z-20 w-full max-w-[480px] -translate-x-1/2 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            {undoBar}
+          </div>
+        )}
         <div className="flex flex-1 flex-col items-center justify-center pb-24 text-center">
           <span className="flex size-20 items-center justify-center rounded-full bg-tint-mint text-brand">
             <ShoppingBag size={34} strokeWidth={1.5} />
@@ -172,7 +251,8 @@ function BagPage() {
           {lines.map(({ key, item, qty, totalCents, optionsText, grams, kgCents }) => (
             <li
               key={key}
-              className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-3"
+              data-saindo={leaving === key ? "" : undefined}
+              className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-3 ${leaving === key ? "pointer-events-none animate-out duration-200 fill-mode-forwards fade-out-0 slide-out-to-left-8" : ""}`}
             >
               {/* Polimento 28: as in the store, a shine while the photo arrives, a smooth entrance,
                   and the Z when it does not open (before, the broken photo showed its text). */}
@@ -208,18 +288,31 @@ function BagPage() {
                 )}
               </div>
               <div className="flex items-center">
-                <button
-                  type="button"
-                  aria-label={
-                    item.weightStep
-                      ? `Tirar ${item.weightStep} g de ${item.name}`
-                      : `Tirar um ${item.name}`
-                  }
-                  onClick={() => setQty(key, qty - 1)}
-                  className={stepButton}
-                >
-                  <Minus className="size-5" strokeWidth={2.25} />
-                </button>
+                {/* Polimento 29: with 1 left, the "−" is a trash can, and "Desfazer" shows. */}
+                {qty <= 1 ? (
+                  <button
+                    type="button"
+                    aria-label={`Tirar ${item.name} da sacola`}
+                    data-lixeira=""
+                    onClick={() => takeOut(key, item.name, qty)}
+                    className={stepButton}
+                  >
+                    <Trash2 className="size-[18px]" strokeWidth={2.25} />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    aria-label={
+                      item.weightStep
+                        ? `Tirar ${item.weightStep} g de ${item.name}`
+                        : `Tirar um ${item.name}`
+                    }
+                    onClick={() => setQty(key, qty - 1)}
+                    className={stepButton}
+                  >
+                    <Minus className="size-5" strokeWidth={2.25} />
+                  </button>
+                )}
                 <span
                   aria-label={
                     grams ? `${weightText(grams)} de ${item.name}` : `${qty} ${item.name}`
@@ -385,6 +478,7 @@ function BagPage() {
       </main>
 
       <div className="fixed bottom-0 left-1/2 z-20 w-full max-w-[480px] -translate-x-1/2 border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        {undoBar && <div className="absolute inset-x-5 bottom-full mb-3">{undoBar}</div>}
         {closed && (
           <p
             role="status"
