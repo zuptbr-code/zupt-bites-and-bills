@@ -283,3 +283,9 @@
     opacity: 0;
   }
 }
+
+/* Pedido do dono (24/12/2026, "Este edit with lovable tira ele pra mim"): the "Edit with Lovable"
+   badge that the publishing puts over the app does not show in the published site. */
+#lovable-badge {
+  display: none !important;
+}
