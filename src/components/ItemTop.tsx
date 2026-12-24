@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useRef, useState, type RefObject } from "react";
 
+import { PhotoViewer } from "@/components/PhotoViewer";
 import { Picture } from "@/components/Picture";
 import type { MenuItem } from "@/lib/sample-data";
 import { coverShift, topBarShows } from "@/lib/store-top";
@@ -66,6 +67,7 @@ function useTopFollow(frame: RefObject<HTMLElement | null>, moving: RefObject<HT
  *   any photo.
  * The photo of the item tapped in the store still grows into this one (Polimento 4).
  * Polimento 21: when the store sent the photo after it, the big photo comes in over it, sharp.
+ * Polimento 23: tapping the photo opens it in full screen (PhotoViewer).
  * Polimento 22: Voltar goes back with the photo shrinking into its place in the store.
  * Polimento 20: the photo goes up slower than the page and, once the round Voltar leaves the
  * screen, the thin bar shows at the top with Voltar and the item name.
@@ -102,6 +104,9 @@ export function ItemTop({
   const big = bigPhotoOf(photo);
   const sharp = useRef<HTMLImageElement>(null);
   const [sharpShown, setSharpShown] = useState(false);
+  // Polimento 23: the photo in full screen.
+  const [fullScreen, setFullScreen] = useState(false);
+  const opener = useRef<HTMLButtonElement>(null);
   // Polimento 22: once the big photo is fully in, it is the one that shrinks on the way back.
   const [sharpLeads, setSharpLeads] = useState(false);
   useEffect(() => {
@@ -155,6 +160,17 @@ export function ItemTop({
               suppressHydrationWarning
             />
           )}
+          {/* Polimento 23: tapping the photo opens it in full screen; not over the Z drawing. */}
+          {photo && (
+            <button
+              ref={opener}
+              type="button"
+              aria-label="Ver a foto em tela cheia"
+              data-abre-a-foto=""
+              onClick={() => setFullScreen(true)}
+              className="absolute inset-x-0 top-0 aspect-square max-h-[70svh] w-full cursor-zoom-in [-webkit-tap-highlight-color:transparent] group-has-[[role=img]]/topo:hidden"
+            />
+          )}
           {/* The same photo (downloaded once), blurred, behind it: it fills the square around a
             photo that is not square, and the 28 px under the text. Only for the eyes. */}
           {photo && (
@@ -195,6 +211,19 @@ export function ItemTop({
           <p className="min-w-0 flex-1 truncate px-1 pr-3 text-[17px] font-bold">{item.name}</p>
         </div>
       </div>
+      {fullScreen && photo && (
+        <PhotoViewer
+          src={big ?? photo}
+          fallback={photo}
+          alt={item.alt}
+          title={item.name}
+          onClose={() => {
+            setFullScreen(false);
+            // Back on the photo that opened it, for who uses the keyboard or a screen reader.
+            requestAnimationFrame(() => opener.current?.focus({ preventScroll: true }));
+          }}
+        />
+      )}
     </div>
   );
 }
