@@ -28,7 +28,11 @@ vi.mock("@tanstack/react-router", () => ({
   ),
 }));
 
-const lanche = { photo: "https://fotos.exemplo/curto-classic.jpg", alt: "Curto Classic" };
+const lanche = {
+  photo: "https://fotos.exemplo/curto-classic.jpg",
+  alt: "Curto Classic",
+  name: "Curto Classic",
+};
 
 function show(node: ReactNode) {
   const place = document.createElement("div");
@@ -100,7 +104,7 @@ describe("Foto do topo da tela do item (Polimento 19)", () => {
     for (const name of ["size-11", "rounded-full", "bg-card/75", "backdrop-blur-md", "shadow-sm"]) {
       expect(back.className).toContain(name);
     }
-    expect(back.className).toContain("absolute top-5 left-5");
+    expect(back.parentElement?.className).toContain("absolute top-5 left-5");
     act(() => root.unmount());
   });
 
@@ -161,7 +165,10 @@ describe("Foto do topo da tela do item (Polimento 19)", () => {
 
   it("item sem foto: o Z numa faixa mais baixa, como a loja sem capa, sem sombra", () => {
     const { place, root } = show(
-      <ItemTop slug="curto-burguer" item={{ photo: "", alt: "Curto Classic" }} />,
+      <ItemTop
+        slug="curto-burguer"
+        item={{ photo: "", alt: "Curto Classic", name: "Curto Classic" }}
+      />,
     );
     const top = topOf(place);
     expect(top.className).not.toContain("pb-7");
@@ -180,7 +187,10 @@ describe("Foto do topo da tela do item (Polimento 19)", () => {
     photos(false);
     const place = document.createElement("div");
     place.innerHTML = renderToString(
-      <ItemTop slug="curto-burguer" item={{ photo: "antiga.jpg", alt: "Curto Classic" }} />,
+      <ItemTop
+        slug="curto-burguer"
+        item={{ photo: "antiga.jpg", alt: "Curto Classic", name: "Curto Classic" }}
+      />,
     );
     document.body.appendChild(place);
     let root: ReturnType<typeof hydrateRoot> | undefined;

@@ -1,14 +1,55 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 
 import { Picture } from "@/components/Picture";
 import type { MenuItem } from "@/lib/sample-data";
+import { coverShift, topBarShows } from "@/lib/store-top";
 import { ITEM_PHOTO } from "@/lib/vitrine";
 
 // Of glass, like the round buttons of the store page (Polimento 2): the photo shows through it.
 const roundButton =
   "flex size-11 items-center justify-center rounded-full bg-card/75 text-brand shadow-sm backdrop-blur-md";
+// The buttons of the thin bar at the top, as on the store page (Polimento 2).
+const topBarButton =
+  "flex size-11 shrink-0 items-center justify-center rounded-full text-brand active:bg-muted";
+
+/**
+ * Polimento 20 (pedido do dono, 24/12/2026): the photo goes up slower than the page, and the thin
+ * bar shows at the top when the round Voltar leaves the screen, as on the store page and on Sobre
+ * a loja (src/lib/store-top.ts). Once a frame, only while the page moves; with less movement in
+ * the phone, the photo does not move.
+ */
+function useTopFollow(frame: RefObject<HTMLElement | null>, moving: RefObject<HTMLElement | null>) {
+  const [barShown, setBarShown] = useState(false);
+  useEffect(() => {
+    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    let next = 0;
+    const follow = () => {
+      next = 0;
+      const scrolled = window.scrollY;
+      setBarShown(topBarShows(scrolled));
+      const photo = moving.current;
+      const height = frame.current?.offsetHeight ?? 0;
+      if (photo) {
+        const shift = still ? 0 : coverShift(scrolled, height);
+        photo.style.transform = shift > 0 ? `translate3d(0, ${shift}px, 0)` : "";
+      }
+    };
+    const onScroll = () => {
+      if (next === 0) next = requestAnimationFrame(follow);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (next !== 0) cancelAnimationFrame(next);
+    };
+  }, [frame, moving]);
+  return barShown;
+}
 
 /**
  * Polimento 19 (pedido do dono, 24/12/2026): the top of the item page, more modern.
@@ -23,9 +64,25 @@ const roundButton =
  * - A light shade at the top lets the round Voltar button, of glass as on the store page, show on
  *   any photo.
  * The photo of the item tapped in the store still grows into this one (Polimento 4).
+ * Polimento 20: the photo goes up slower than the page and, once the round Voltar leaves the
+ * screen, the thin bar shows at the top with Voltar and the item name.
  */
-export function ItemTop({ slug, item }: { slug: string; item: Pick<MenuItem, "photo" | "alt"> }) {
+export function ItemTop({
+  slug,
+  item,
+}: {
+  slug: string;
+  item: Pick<MenuItem, "photo" | "alt" | "name">;
+}) {
   const photo = item.photo || undefined;
+  const frame = useRef<HTMLDivElement>(null);
+  const moving = useRef<HTMLDivElement>(null);
+  const barShown = useTopFollow(frame, moving);
+  const back = (className: string) => (
+    <Link to="/loja/$slug" params={{ slug }} aria-label="Voltar para a loja" className={className}>
+      <ArrowLeft className="size-5" strokeWidth={2.25} />
+    </Link>
+  );
   // As in Picture: a page opened straight from its address may keep the photo of the first page
   // load; this puts the saved photo in place.
   const blurred = useRef<HTMLImageElement>(null);
@@ -36,32 +93,37 @@ export function ItemTop({ slug, item }: { slug: string; item: Pick<MenuItem, "ph
   }, [photo]);
   return (
     <div className="group/topo relative">
-      {/* With a photo, 28 px more at the bottom: the text of the page goes over them (-mt-7). */}
-      <div
-        data-foto-do-topo=""
-        className={`relative isolate w-full overflow-hidden ${photo ? "pb-7" : ""}`}
-      >
-        <Picture
-          src={photo}
-          alt={item.alt}
-          fetchPriority="high"
-          frame={photo ? "aspect-square max-h-[70svh] w-full" : "aspect-video w-full"}
-          className="object-contain"
-          style={{ viewTransitionName: ITEM_PHOTO }}
-        />
-        {/* The same photo (downloaded once), blurred, behind it: it fills the square around a
-            photo that is not square, and the 28 px under the text. Only for the eyes. */}
-        {photo && (
-          <img
-            ref={blurred}
+      {/* Polimento 20: the frame stays; the photo inside goes up slower than the page. */}
+      <div ref={frame} className="relative overflow-hidden">
+        {/* With a photo, 28 px more at the bottom: the text of the page goes over them (-mt-7). */}
+        <div
+          ref={moving}
+          data-foto-do-topo=""
+          data-foto-movel=""
+          className={`relative isolate w-full overflow-hidden will-change-transform ${photo ? "pb-7" : ""}`}
+        >
+          <Picture
             src={photo}
-            alt=""
-            aria-hidden
-            data-foto-desfocada=""
-            className="absolute inset-0 -z-10 size-full scale-125 object-cover blur-2xl brightness-90"
-            suppressHydrationWarning
+            alt={item.alt}
+            fetchPriority="high"
+            frame={photo ? "aspect-square max-h-[70svh] w-full" : "aspect-video w-full"}
+            className="object-contain"
+            style={{ viewTransitionName: ITEM_PHOTO }}
           />
-        )}
+          {/* The same photo (downloaded once), blurred, behind it: it fills the square around a
+            photo that is not square, and the 28 px under the text. Only for the eyes. */}
+          {photo && (
+            <img
+              ref={blurred}
+              src={photo}
+              alt=""
+              aria-hidden
+              data-foto-desfocada=""
+              className="absolute inset-0 -z-10 size-full scale-125 object-cover blur-2xl brightness-90"
+              suppressHydrationWarning
+            />
+          )}
+        </div>
       </div>
       {/* The light shade at the top; not over the Z drawing. */}
       {photo && (
@@ -71,14 +133,23 @@ export function ItemTop({ slug, item }: { slug: string; item: Pick<MenuItem, "ph
           className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-linear-to-b from-black/25 to-transparent group-has-[[role=img]]/topo:hidden"
         />
       )}
-      <Link
-        to="/loja/$slug"
-        params={{ slug }}
-        aria-label="Voltar para a loja"
-        className={`absolute top-5 left-5 ${roundButton}`}
+      {/* While the thin bar shows, its Voltar is the one that works. */}
+      <div aria-hidden={barShown || undefined} inert={barShown} className="absolute top-5 left-5">
+        {back(roundButton)}
+      </div>
+
+      {/* Polimento 20: the thin bar at the top, once the round Voltar left the screen. */}
+      <div
+        data-barra-fina=""
+        aria-hidden={!barShown || undefined}
+        inert={!barShown}
+        className={`fixed top-0 left-1/2 z-30 w-full max-w-[480px] -translate-x-1/2 border-b border-border bg-card/90 pt-[env(safe-area-inset-top)] backdrop-blur-md transition-[translate,opacity] duration-200 ease-out motion-reduce:transition-none ${barShown ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-full opacity-0"}`}
       >
-        <ArrowLeft className="size-5" strokeWidth={2.25} />
-      </Link>
+        <div className="flex h-14 items-center gap-1 px-2.5">
+          {back(topBarButton)}
+          <p className="min-w-0 flex-1 truncate px-1 pr-3 text-[17px] font-bold">{item.name}</p>
+        </div>
+      </div>
     </div>
   );
 }
