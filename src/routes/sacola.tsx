@@ -27,6 +27,8 @@ import {
 import { acceptedMethods, canOrderItem, districtFeeFor, getStore } from "@/lib/catalog";
 import { Picture } from "@/components/Picture";
 import { ChangingValue } from "@/components/ChangingValue";
+import { MinimumLine } from "@/components/MinimumLine";
+import { minimumFill } from "@/lib/por-na-sacola";
 import { MAX_STEPS, weightText } from "@/lib/weight";
 
 export const Route = createFileRoute("/sacola")({
@@ -517,11 +519,13 @@ function BagPage() {
             {notAccepted}
           </p>
         )}
+        {/* Polimento 31: the line of the store page, that fills up as the customer adds things. */}
         {!closed && blocked.length === 0 && !notAccepted && belowMinimum && (
-          <p role="status" className="mb-2 text-center text-sm text-muted-foreground">
-            Faltam {formatBRL(totals.missingForMinimumCents)} para o pedido mínimo de{" "}
-            {formatBRL(totals.minOrderCents)}.
-          </p>
+          <MinimumLine
+            missingCents={totals.missingForMinimumCents}
+            fill={minimumFill(totals.itemsCents, totals.minOrderCents)}
+            minCents={totals.minOrderCents}
+          />
         )}
         {!closed && blocked.length === 0 && !notAccepted && !belowMinimum && !address && (
           <p role="status" className="mb-2 text-center text-sm text-muted-foreground">
