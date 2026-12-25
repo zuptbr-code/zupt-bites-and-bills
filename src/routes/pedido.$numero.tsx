@@ -1,7 +1,7 @@
 import { clockNow } from "@/lib/clock";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowLeft, ChevronRight, MessageCircle, Phone, Sandwich, Star, Store } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   appDialogClass,
@@ -28,6 +28,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { formatBRL } from "@/lib/cart";
+import { NEW_STEP_IN, buzzNewStep } from "@/lib/etapa-nova";
 import { newMessagesText } from "@/lib/chat";
 import { cancelledByStore, isStalled, type OrderStatus } from "@/lib/orders";
 import { getStore } from "@/lib/catalog";
@@ -79,6 +80,19 @@ function OrderPage() {
   const [askCall, setAskCall] = useState(false);
   const [askCallStore, setAskCallStore] = useState(false);
   const now = useNow();
+  // Polimento 40: the step the page opened with; a step that changes after it comes in with
+  // movement and a light buzz. Opening the page stays as before.
+  const status = order?.status;
+  const [openedWith, setOpenedWith] = useState(status);
+  if (openedWith === undefined && status !== undefined) setOpenedWith(status);
+  const stepChanged = openedWith !== undefined && status !== openedWith;
+  const lastStatus = useRef(status);
+  useEffect(() => {
+    if (lastStatus.current !== undefined && status !== undefined && status !== lastStatus.current) {
+      buzzNewStep();
+    }
+    lastStatus.current = status;
+  }, [status]);
 
   // Polimento 37: the drawing of the page while the banco answers.
   if (!ready) return <OrderSkeleton numero={numero} />;
@@ -126,6 +140,22 @@ function OrderPage() {
       ? `Chegou às ${order.times.entregue}. Bom apetite!`
       : `Chegou em ${order.date}. Bom apetite!`,
   };
+  // Polimento 40: the new step's title and line come in smoothly (the live line stays the same
+  // element, so the screen reader still reads it).
+  const title = stepChanged ? (
+    <span key={situation} data-etapa-nova="" className={NEW_STEP_IN}>
+      {headline}
+    </span>
+  ) : (
+    headline
+  );
+  const line = stepChanged ? (
+    <span key={situation} className={`${NEW_STEP_IN} delay-100 fill-mode-backwards`}>
+      {messages[situation]}
+    </span>
+  ) : (
+    messages[situation]
+  );
   const times = [
     order.times.aceito ?? "",
     order.times.preparando ?? "",
@@ -147,9 +177,9 @@ function OrderPage() {
             </Link>
             <p className="text-[17px] font-semibold">Pedido {numero}</p>
           </div>
-          <h1 className="mt-5 text-[38px] leading-tight font-bold">{headline}</h1>
+          <h1 className="mt-5 text-[38px] leading-tight font-bold">{title}</h1>
           <p role="status" className="mt-1 text-[17px] text-brand-foreground/80">
-            {messages[situation]}
+            {line}
           </p>
         </header>
         <main className="flex-1 rounded-t-[32px] bg-card px-5 pt-5 pb-8">
@@ -195,9 +225,9 @@ function OrderPage() {
           </Link>
           <p className="text-[17px] font-semibold">Pedido {numero}</p>
         </div>
-        <h1 className="mt-5 text-[38px] leading-tight font-bold">{headline}</h1>
+        <h1 className="mt-5 text-[38px] leading-tight font-bold">{title}</h1>
         <p role="status" className="mt-1 text-[17px] text-brand-foreground/80">
-          {messages[situation]}
+          {line}
         </p>
       </header>
 
