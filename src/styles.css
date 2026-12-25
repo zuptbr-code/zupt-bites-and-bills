@@ -349,3 +349,21 @@
     animation: none;
   }
 }
+
+/* Polimento 37 (pedido do dono, 25/12/2026): the same shine on the green top of the order page. */
+@utility brilho-no-verde {
+  background-color: var(--color-brand-mid);
+  background-image: linear-gradient(
+    100deg,
+    transparent 30%,
+    color-mix(in oklab, var(--color-brand-foreground) 18%, transparent) 50%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: brilho 1.4s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}

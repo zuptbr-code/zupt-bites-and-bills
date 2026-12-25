@@ -11,6 +11,7 @@ import {
 } from "@/components/AppProvider";
 import { CallDialog } from "@/components/Chat";
 import { CountBadge } from "@/components/CountBadge";
+import { OrderSkeleton } from "@/components/OrderSkeleton";
 import { OrderTrack, type OrderStep } from "@/components/OrderTrack";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { useNow } from "@/components/useNow";
@@ -79,7 +80,8 @@ function OrderPage() {
   const [askCallStore, setAskCallStore] = useState(false);
   const now = useNow();
 
-  if (!ready) return null;
+  // Polimento 37: the drawing of the page while the banco answers.
+  if (!ready) return <OrderSkeleton numero={numero} />;
   if (!order) {
     return (
       <ScreenNotFound title="Pedido não encontrado" text="Não achamos um pedido com esse número." />

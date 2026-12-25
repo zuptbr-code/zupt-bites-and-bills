@@ -15,6 +15,7 @@ import { useMatch } from "@tanstack/react-router";
 import { AboutSkeleton } from "@/components/AboutSkeleton";
 import { ItemSkeleton } from "@/components/ItemSkeleton";
 import { BagSkeleton } from "@/components/BagSkeleton";
+import { OrderSkeleton } from "@/components/OrderSkeleton";
 import { StoreSkeleton } from "@/components/StoreSkeleton";
 
 import {
@@ -2895,9 +2896,12 @@ function Loading() {
   const itemPage = useMatch({ from: "/loja/$slug_/$itemId", shouldThrow: false });
   // Polimento 32: and the bag, with its drawing.
   const bagPage = useMatch({ from: "/sacola", shouldThrow: false });
+  // Polimento 37: and the order page, with the number of the order and the Z.
+  const orderPage = useMatch({ from: "/pedido/$numero", shouldThrow: false });
   if (storePage) return <StoreSkeleton store={storePage.loaderData?.store} />;
   if (itemPage) return <ItemSkeleton item={itemPage.loaderData?.item} />;
   if (bagPage) return <BagSkeleton />;
+  if (orderPage) return <OrderSkeleton numero={orderPage.params.numero} />;
   if (aboutPage) {
     return (
       <AboutSkeleton
