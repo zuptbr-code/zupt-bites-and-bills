@@ -8,6 +8,7 @@ import { RatingPicker, StarsShown, TagList, type Draft } from "@/components/Rati
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { useMyOrder } from "@/components/useOrder";
+import { rateSearch } from "@/lib/avaliar-com-um-toque";
 import { pageHead } from "@/lib/head";
 import { getStore } from "@/lib/catalog";
 import {
@@ -21,6 +22,8 @@ import {
 } from "@/lib/ratings";
 
 export const Route = createFileRoute("/pedido/$numero_/avaliar")({
+  // Polimento 44: ?nota=1 to 5 comes from the stars of the order page.
+  validateSearch: rateSearch,
   loader: ({ params }) => ({ numero: params.numero }),
   head: () => pageHead("Avaliar pedido | Zupt", "Dê uma nota de 1 a 5 para o seu pedido.", true),
   component: RateOrderPage,
@@ -36,7 +39,11 @@ function RateOrderPage() {
   const { numero } = Route.useLoaderData();
   const { ready, rate } = useApp();
   const order = useMyOrder(numero);
-  const [storeDraft, setStoreDraft] = useState<Draft>(emptyDraft);
+  const { nota } = Route.useSearch();
+  // Polimento 44: the star tapped on the order page comes already marked.
+  const [storeDraft, setStoreDraft] = useState<Draft>(() =>
+    nota ? { stars: nota, tags: [] } : emptyDraft,
+  );
   const [courierDraft, setCourierDraft] = useState<Draft>(emptyDraft);
   const [comment, setComment] = useState("");
   const [errors, setErrors] = useState<{ store?: string | null; courier?: string | null }>({});

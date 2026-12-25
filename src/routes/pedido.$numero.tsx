@@ -27,6 +27,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { QUICK_STARS, quickStarLabel } from "@/lib/avaliar-com-um-toque";
 import { formatBRL } from "@/lib/cart";
 import { NEW_STEP_IN, buzzNewStep } from "@/lib/etapa-nova";
 import { newMessagesText } from "@/lib/chat";
@@ -299,13 +300,30 @@ function OrderPage() {
             {rating ? (
               <Star aria-hidden className="size-9 fill-rating text-rating" />
             ) : timeOver ? null : (
-              <Link
-                to="/pedido/$numero/avaliar"
-                params={{ numero }}
-                className="flex h-11 items-center rounded-full bg-card px-4 text-[15px] font-bold whitespace-nowrap text-secondary-foreground"
+              // Polimento 44: five stars; the tapped one opens Avaliar with that grade marked.
+              <div
+                role="group"
+                aria-label="Avaliar pedido"
+                data-estrelas-rapidas=""
+                className="col-span-2 -mx-1.5 -mt-1 flex justify-between"
               >
-                Avaliar pedido
-              </Link>
+                {QUICK_STARS.map((stars) => (
+                  <Link
+                    key={stars}
+                    to="/pedido/$numero/avaliar"
+                    params={{ numero }}
+                    search={{ nota: stars }}
+                    aria-label={quickStarLabel(stars, storeName)}
+                    className="group flex size-12 items-center justify-center rounded-full transition-transform active:scale-90 motion-reduce:transition-none"
+                  >
+                    <Star
+                      aria-hidden
+                      strokeWidth={1.75}
+                      className="size-9 text-rating transition-colors group-hover:fill-rating group-focus-visible:fill-rating"
+                    />
+                  </Link>
+                ))}
+              </div>
             )}
           </section>
         ) : (
