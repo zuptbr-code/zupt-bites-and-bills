@@ -187,6 +187,12 @@ function BagPage() {
   };
   const undoBar = removed && <UndoBar name={removed.name} onUndo={undo} />;
   const scrolled = useScrolled();
+  // Polimento 36: the store of the bag while it had items, for "Voltar para a loja" when the
+  // customer takes everything out here (not when the bag was already empty on opening).
+  const [leftStore, setLeftStore] = useState<string | null>(null);
+  useEffect(() => {
+    if (cart.storeSlug) setLeftStore(cart.storeSlug);
+  }, [cart.storeSlug]);
   const moneyBox = useRef<HTMLElement>(null);
   const moneySeen = useSeen(moneyBox, ready);
 
@@ -220,6 +226,7 @@ function BagPage() {
   }
 
   if (!store || totals.count === 0) {
+    const emptiedStore = leftStore ? getStore(leftStore) : undefined;
     return (
       <div className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col bg-card px-5 pt-5">
         <header className="flex items-center gap-3">
@@ -234,19 +241,43 @@ function BagPage() {
           </div>
         )}
         <div className="flex flex-1 flex-col items-center justify-center pb-24 text-center">
-          <span className="flex size-20 items-center justify-center rounded-full bg-tint-mint text-brand">
+          {/* Polimento 36: the bag comes in with a light swing. */}
+          <span
+            data-sacola-vazia=""
+            className="balanca flex size-20 items-center justify-center rounded-full bg-tint-mint text-brand"
+          >
             <ShoppingBag size={34} strokeWidth={1.5} />
           </span>
           <h2 className="mt-5 text-[22px] font-bold">Sua sacola está vazia</h2>
           <p className="mt-1.5 text-base text-muted-foreground">
             Escolha uma loja e monte o seu pedido.
           </p>
-          <Link
-            to="/"
-            className="mt-6 flex h-12 items-center rounded-full bg-primary px-6 text-base font-bold text-primary-foreground"
-          >
-            Voltar para o início
-          </Link>
+          {/* Polimento 36: just took everything out: back to the same store, or to the Início. */}
+          {emptiedStore ? (
+            <>
+              <Link
+                to="/loja/$slug"
+                params={{ slug: emptiedStore.slug }}
+                data-voltar-para-a-loja=""
+                className="mt-6 flex h-12 items-center rounded-full bg-primary px-6 text-base font-bold text-primary-foreground"
+              >
+                Voltar para a loja
+              </Link>
+              <Link
+                to="/"
+                className="mt-2 flex h-11 items-center px-4 text-base font-bold text-secondary-foreground"
+              >
+                Voltar para o início
+              </Link>
+            </>
+          ) : (
+            <Link
+              to="/"
+              className="mt-6 flex h-12 items-center rounded-full bg-primary px-6 text-base font-bold text-primary-foreground"
+            >
+              Voltar para o início
+            </Link>
+          )}
         </div>
       </div>
     );
