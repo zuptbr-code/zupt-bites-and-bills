@@ -52,6 +52,18 @@ export const Route = createFileRoute("/sacola")({
   component: BagPage,
 });
 
+/** Polimento 33: whether the page moved from the top, for the line under the top of the bag. */
+function useScrolled() {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const look = () => setScrolled(window.scrollY > 4);
+    look();
+    window.addEventListener("scroll", look, { passive: true });
+    return () => window.removeEventListener("scroll", look);
+  }, []);
+  return scrolled;
+}
+
 /** Polimento 29: how long a line takes to slide out of the bag. */
 const LEAVE_MS = 200;
 
@@ -144,6 +156,7 @@ function BagPage() {
     setRemoved(null);
   };
   const undoBar = removed && <UndoBar name={removed.name} onUndo={undo} />;
+  const scrolled = useScrolled();
 
   // Polimento 32: while the banco answers, the drawing of the bag, not a blank screen.
   if (!ready) return <BagSkeleton />;
@@ -234,7 +247,12 @@ function BagPage() {
 
   return (
     <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-32">
-      <header className="flex items-center gap-3 px-5 pt-5">
+      {/* Polimento 33: the top stays while the bag scrolls, on glass, with a line once it moved. */}
+      <header
+        data-topo-da-sacola=""
+        data-rolou={scrolled ? "" : undefined}
+        className={`sticky top-0 z-20 flex items-center gap-3 border-b bg-card/90 px-5 pt-[calc(env(safe-area-inset-top)+1.25rem)] pb-[7px] backdrop-blur-md transition-[border-color,box-shadow] duration-200 motion-reduce:transition-none ${scrolled ? "border-border shadow-sm" : "border-transparent"}`}
+      >
         <Link
           to="/loja/$slug"
           params={{ slug: store.slug }}
@@ -250,7 +268,7 @@ function BagPage() {
       </header>
 
       <main className="px-5">
-        <ul className="mt-2 divide-y divide-border border-b border-border">
+        <ul className="divide-y divide-border border-b border-border">
           {lines.map(({ key, item, qty, unitCents, totalCents, optionsText, grams, kgCents }) => (
             <li
               key={key}
