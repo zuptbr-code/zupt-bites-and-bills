@@ -1,7 +1,7 @@
 import { clockNow } from "@/lib/clock";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowLeft, ChevronRight, MessageCircle, Phone, Sandwich, Star, Store } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 
 import {
   appDialogClass,
@@ -12,6 +12,7 @@ import {
 import { CallDialog } from "@/components/Chat";
 import { CountBadge } from "@/components/CountBadge";
 import { OrderSkeleton } from "@/components/OrderSkeleton";
+import { OrderTopBar } from "@/components/OrderTopBar";
 import { OrderTrack, type OrderStep } from "@/components/OrderTrack";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { useNow } from "@/components/useNow";
@@ -70,6 +71,34 @@ const trackSteps: Record<OrderStatus, OrderStep> = {
   cancelado: "aguardando",
 };
 
+/**
+ * Polimento 45: true once the big title has left the screen (the thin bar then shows). Once a
+ * frame, only while the page moves.
+ */
+function useTitleGone(title: RefObject<HTMLElement | null>) {
+  const [gone, setGone] = useState(false);
+  useEffect(() => {
+    let next = 0;
+    const check = () => {
+      next = 0;
+      const el = title.current;
+      setGone(el ? el.getBoundingClientRect().bottom < 0 : false);
+    };
+    const onScroll = () => {
+      if (next === 0) next = requestAnimationFrame(check);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (next !== 0) cancelAnimationFrame(next);
+    };
+  }, [title]);
+  return gone;
+}
+
 const roundButton = "flex size-12 items-center justify-center rounded-full bg-tint-mint text-brand";
 
 function OrderPage() {
@@ -81,6 +110,9 @@ function OrderPage() {
   const [askCall, setAskCall] = useState(false);
   const [askCallStore, setAskCallStore] = useState(false);
   const now = useNow();
+  // Polimento 45: the thin bar at the top once the big title left the screen.
+  const bigTitle = useRef<HTMLHeadingElement>(null);
+  const titleGone = useTitleGone(bigTitle);
   // Polimento 40: the step the page opened with; a step that changes after it comes in with
   // movement and a light buzz. Opening the page stays as before.
   const status = order?.status;
@@ -178,7 +210,10 @@ function OrderPage() {
             </Link>
             <p className="text-[17px] font-semibold">Pedido {numero}</p>
           </div>
-          <h1 className="mt-5 text-[38px] leading-tight font-bold">{title}</h1>
+          <h1 ref={bigTitle} className="mt-5 text-[38px] leading-tight font-bold">
+            {title}
+          </h1>
+          <OrderTopBar shown={titleGone} numero={numero} step={headline} />
           <p role="status" className="mt-1 text-[17px] text-brand-foreground/80">
             {line}
           </p>
@@ -226,7 +261,10 @@ function OrderPage() {
           </Link>
           <p className="text-[17px] font-semibold">Pedido {numero}</p>
         </div>
-        <h1 className="mt-5 text-[38px] leading-tight font-bold">{title}</h1>
+        <h1 ref={bigTitle} className="mt-5 text-[38px] leading-tight font-bold">
+          {title}
+        </h1>
+        <OrderTopBar shown={titleGone} numero={numero} step={headline} />
         <p role="status" className="mt-1 text-[17px] text-brand-foreground/80">
           {line}
         </p>

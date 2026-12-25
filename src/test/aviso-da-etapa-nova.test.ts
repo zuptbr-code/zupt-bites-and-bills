@@ -39,6 +39,6 @@ describe("Aviso da etapa nova (Polimento 40)", () => {
         /<p role="status" className="mt-1 text-\[17px\] text-brand-foreground\/80">\s*\{line\}/g,
       ),
     ).toHaveLength(2);
-    expect(screen.match(/\{title\}<\/h1>/g)).toHaveLength(2);
+    expect(screen.match(/\{title\}\s*<\/h1>/g)).toHaveLength(2);
   });
 });
