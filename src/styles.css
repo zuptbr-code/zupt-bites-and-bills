@@ -496,3 +496,61 @@
     animation: none;
   }
 }
+
+/* Polimento 43 (pedido do dono, 25/12/2026): if the order is delivered with the order page open,
+   the circle of "Sua casa" comes in with a joyful bounce and a ring that opens around it, once.
+   Still for people who turned off the animations in the phone. */
+@keyframes z-festa {
+  0% {
+    scale: 0.4;
+    rotate: 0deg;
+  }
+  45% {
+    scale: 1.25;
+    rotate: -10deg;
+  }
+  65% {
+    scale: 0.92;
+    rotate: 8deg;
+  }
+  82% {
+    scale: 1.06;
+    rotate: -4deg;
+  }
+  100% {
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+
+@utility z-festa {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: z-festa 0.8s cubic-bezier(0.2, 0, 0, 1) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes z-estouro {
+  from {
+    scale: 1;
+    opacity: 0.55;
+  }
+  to {
+    scale: 2;
+    opacity: 0;
+  }
+}
+
+@utility z-estouro {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: z-estouro 0.9s ease-out 0.15s both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}

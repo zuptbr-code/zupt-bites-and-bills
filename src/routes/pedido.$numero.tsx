@@ -232,7 +232,7 @@ function OrderPage() {
       </header>
 
       <div className="mt-4 pb-3">
-        <OrderTrack step={step} times={times} />
+        <OrderTrack step={step} times={times} delivered={situation === "entregue"} />
       </div>
 
       <main className="flex-1 rounded-t-[32px] bg-card px-5 pt-5 pb-8">

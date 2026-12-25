@@ -46,9 +46,12 @@ export function OrderTrack({
   step,
   times,
   sketch = false,
+  delivered = false,
 }: {
   step: OrderStep;
   times: string[];
+  /** The order was delivered (Polimento 43: delivered with the page open, a little party). */
+  delivered?: boolean;
   /** The drawing of the page while it loads (Polimento 37): no shine of the waiting order. */
   sketch?: boolean;
 }) {
@@ -59,6 +62,9 @@ export function OrderTrack({
   // page opens with the Z already painted, as before.
   const [openedWith] = useState(step);
   const walked = step !== openedWith;
+  // Polimento 43: delivered after the page opened: "Sua casa" comes in with a joyful bounce, once.
+  const [openedDelivered] = useState(delivered);
+  const party = delivered && !openedDelivered;
 
   return (
     <svg
@@ -122,11 +128,22 @@ export function OrderTrack({
 
       {marker && MarkerIcon && (
         <g
-          key={step}
+          key={party ? "festa" : step}
           data-etapa-atual=""
           data-chegou={walked ? "" : undefined}
-          className={walked ? "z-chega" : undefined}
+          data-festa={party ? "" : undefined}
+          className={party ? "z-festa" : walked ? "z-chega" : undefined}
         >
+          {party && (
+            <circle
+              cx={marker.x}
+              cy={marker.y}
+              r="30"
+              data-estouro=""
+              className="z-estouro fill-none stroke-primary"
+              strokeWidth="4"
+            />
+          )}
           {step !== "entregue" && (
             <circle
               cx={marker.x}
