@@ -23,7 +23,7 @@ export function OrderTopBar({
       data-barra-fina=""
       aria-hidden={!shown || undefined}
       inert={!shown}
-      className={`fixed top-0 left-1/2 z-30 w-full max-w-[480px] -translate-x-1/2 border-b border-border bg-card/90 text-foreground pt-[env(safe-area-inset-top)] backdrop-blur-md transition-[translate,opacity] duration-200 ease-out motion-reduce:transition-none ${shown ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-full opacity-0"}`}
+      className={`fixed top-0 left-1/2 z-30 w-full max-w-[480px] -translate-x-1/2 border-b border-border bg-card/90 text-foreground pt-[env(safe-area-inset-top)] backdrop-blur-md transition-[translate,opacity,visibility] duration-200 ease-out motion-reduce:transition-none ${shown ? "translate-y-0 opacity-100" : "pointer-events-none invisible -translate-y-full opacity-0"}`}
     >
       <div className="flex h-14 items-center gap-1 px-2.5">
         <Link to="/pedidos" aria-label="Voltar" className={barButton}>

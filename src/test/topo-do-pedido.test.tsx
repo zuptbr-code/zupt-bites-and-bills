@@ -43,6 +43,8 @@ describe("Topo que fica (Polimento 45)", () => {
     expect(el.getAttribute("aria-hidden")).toBe("true");
     expect(el.hasAttribute("inert")).toBe(true);
     expect(el.className).toContain("-translate-y-full");
+    // Hidden for real: not read, not found by the search of the page.
+    expect(el.className).toContain("invisible");
     act(() => root.unmount());
   });
 
