@@ -40,7 +40,7 @@ export function OrderSkeleton({ numero }: { numero?: string }) {
       </div>
 
       <div aria-hidden className="mt-4 pb-3">
-        <OrderTrack step="aguardando" times={[]} />
+        <OrderTrack step="aguardando" times={[]} sketch />
       </div>
 
       <div aria-hidden className="flex-1 rounded-t-[32px] bg-card px-5 pt-5 pb-8">

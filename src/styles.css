@@ -418,3 +418,33 @@
     animation: none;
   }
 }
+
+/* Polimento 39 (pedido do dono, 25/12/2026): while the order waits for the store, a light shine
+   runs along the start of the Z, to show that the order is waiting, not stopped. Hidden for people
+   who turned off the animations in the phone. */
+@keyframes z-espera {
+  0% {
+    stroke-dashoffset: 70;
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -256;
+    opacity: 0;
+  }
+}
+
+@utility z-espera {
+  stroke-dasharray: 70 600;
+  animation: z-espera 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    visibility: hidden;
+  }
+}

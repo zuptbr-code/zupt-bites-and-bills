@@ -16,6 +16,8 @@ const tips: [Point, Point, Point, Point] = [
 ];
 const courierOnTheWay: Point = { x: 183, y: 246 };
 const path = `M${tips[0].x} ${tips[0].y}H${tips[1].x}L${tips[2].x} ${tips[2].y}H${tips[3].x}`;
+// Polimento 39: the start of the Z, where the shine runs while the order waits for the store.
+const start = `M${tips[0].x} ${tips[0].y}H${tips[1].x}`;
 
 const top = tips[1].x - tips[0].x;
 const diagonal = Math.hypot(tips[1].x - tips[2].x, tips[2].y - tips[1].y);
@@ -40,7 +42,16 @@ const labelPlaces = [
   { x: 324, y: 298, anchor: "end" },
 ] as const;
 
-export function OrderTrack({ step, times }: { step: OrderStep; times: string[] }) {
+export function OrderTrack({
+  step,
+  times,
+  sketch = false,
+}: {
+  step: OrderStep;
+  times: string[];
+  /** The drawing of the page while it loads (Polimento 37): no shine of the waiting order. */
+  sketch?: boolean;
+}) {
   const stepIndex = step === "aguardando" ? -1 : orderSteps.indexOf(step);
   const marker = step === "saiu" ? courierOnTheWay : tips[stepIndex];
   const MarkerIcon = icons[stepIndex];
@@ -58,6 +69,13 @@ export function OrderTrack({ step, times }: { step: OrderStep; times: string[] }
     >
       <g fill="none" strokeWidth="34" strokeLinecap="round" strokeLinejoin="round">
         <path d={path} className="stroke-brand-mid" />
+        {step === "aguardando" && !sketch && (
+          <path
+            d={start}
+            data-brilho-esperando=""
+            className="z-espera stroke-brand-foreground/25"
+          />
+        )}
         {painted[step] > 0 && (
           <path
             d={path}
