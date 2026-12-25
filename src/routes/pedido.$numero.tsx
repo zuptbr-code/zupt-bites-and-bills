@@ -309,14 +309,21 @@ function OrderPage() {
             )}
           </section>
         ) : (
-          <section className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-3xl bg-tint-pink px-[18px] py-5">
+          <section
+            data-codigo-em-destaque={situation === "chegou" ? "" : undefined}
+            className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-3xl bg-tint-pink px-[18px] py-5 ${situation === "chegou" ? "cartao-pulsa" : ""}`}
+          >
+            {/* Polimento 42: the courier has arrived: the card pulses and the numbers grow. */}
             <div>
               <h2 className="text-[17px] font-bold">Código de entrega</h2>
               <p className="mt-0.5 text-[15px] leading-snug">
                 Diga ao {courier ?? "entregador"} só quando ele chegar.
               </p>
             </div>
-            <p className="text-[34px] font-extrabold tracking-[0.08em] text-secondary-foreground">
+            <p
+              data-numeros-do-codigo=""
+              className={`${situation === "chegou" ? "text-[44px] leading-none" : "text-[34px]"} font-extrabold tracking-[0.08em] text-secondary-foreground transition-[font-size] duration-300 motion-reduce:transition-none`}
+            >
               {order.deliveryCode}
             </p>
           </section>

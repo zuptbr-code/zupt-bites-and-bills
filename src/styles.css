@@ -476,3 +476,23 @@
     animation: none;
   }
 }
+
+/* Polimento 42 (pedido do dono, 25/12/2026): when the courier has arrived, the card of the delivery
+   code pulses lightly, because it is time to say the code. Still for people who turned off the
+   animations in the phone. */
+@keyframes cartao-pulsa {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-primary) 45%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 14px color-mix(in oklab, var(--color-primary) 0%, transparent);
+  }
+}
+
+@utility cartao-pulsa {
+  animation: cartao-pulsa 1.6s ease-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
