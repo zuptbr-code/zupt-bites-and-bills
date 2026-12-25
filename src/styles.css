@@ -367,3 +367,54 @@
     animation: none;
   }
 }
+
+/* Polimento 38 (pedido do dono, 25/12/2026): the Z of the order page walks. When the store changes
+   the step with the page open, the pink runs along the Z to the new point, the new circle comes in
+   when the pink gets there, and the circle of the current step pulses lightly. Still for people
+   who turned off the animations in the phone. */
+@utility z-anda {
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+@keyframes z-chega {
+  from {
+    scale: 0.4;
+    opacity: 0;
+  }
+}
+
+@utility z-chega {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: z-chega 0.35s cubic-bezier(0.2, 0, 0, 1) 0.75s both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes z-pulsa {
+  from {
+    scale: 1;
+    opacity: 0.45;
+  }
+  to {
+    scale: 1.45;
+    opacity: 0;
+  }
+}
+
+@utility z-pulsa {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: z-pulsa 2s ease-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}

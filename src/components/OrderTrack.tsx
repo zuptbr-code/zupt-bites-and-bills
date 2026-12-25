@@ -1,4 +1,5 @@
 import { Bike, Check, ChefHat, House, type LucideIcon } from "lucide-react";
+import { useState } from "react";
 
 export const orderSteps = ["aceito", "preparando", "saiu", "entregue"] as const;
 /** "aguardando": the store has not accepted yet, so nothing is painted. */
@@ -19,6 +20,8 @@ const path = `M${tips[0].x} ${tips[0].y}H${tips[1].x}L${tips[2].x} ${tips[2].y}H
 const top = tips[1].x - tips[0].x;
 const diagonal = Math.hypot(tips[1].x - tips[2].x, tips[2].y - tips[1].y);
 const bottom = tips[3].x - tips[2].x;
+/** The whole length of the Z (Polimento 38: the pink is moved along it by its offset). */
+export const zLength = top + diagonal + bottom;
 // How much of the Z is already painted in each situation.
 const painted: Record<OrderStep, number> = {
   aguardando: 0,
@@ -41,6 +44,10 @@ export function OrderTrack({ step, times }: { step: OrderStep; times: string[] }
   const stepIndex = step === "aguardando" ? -1 : orderSteps.indexOf(step);
   const marker = step === "saiu" ? courierOnTheWay : tips[stepIndex];
   const MarkerIcon = icons[stepIndex];
+  // Polimento 38: the step the page opened with. Only a step that changes after it walks; the
+  // page opens with the Z already painted, as before.
+  const [openedWith] = useState(step);
+  const walked = step !== openedWith;
 
   return (
     <svg
@@ -52,7 +59,13 @@ export function OrderTrack({ step, times }: { step: OrderStep; times: string[] }
       <g fill="none" strokeWidth="34" strokeLinecap="round" strokeLinejoin="round">
         <path d={path} className="stroke-brand-mid" />
         {painted[step] > 0 && (
-          <path d={path} className="stroke-brand-pink" strokeDasharray={`${painted[step]} 2000`} />
+          <path
+            d={path}
+            data-rosa-do-z=""
+            className="z-anda stroke-brand-pink"
+            strokeDasharray={`${zLength} ${zLength + 100}`}
+            style={{ strokeDashoffset: zLength - painted[step] }}
+          />
         )}
       </g>
 
@@ -60,8 +73,10 @@ export function OrderTrack({ step, times }: { step: OrderStep; times: string[] }
         const done = index < stepIndex || (step === "saiu" && index === 2);
         if (!done && index === stepIndex) return null;
         const Icon = icons[index];
+        // Polimento 38: the ✓ of Saiu waits for the pink that walks down the Z.
+        const reachedNow = walked && step === "saiu" && index === 2;
         return done ? (
-          <g key={index}>
+          <g key={index} className={reachedNow ? "z-chega" : undefined}>
             <circle cx={tip.x} cy={tip.y} r="17" className="fill-card" />
             <Check x={tip.x - 10} y={tip.y - 10} size={20} strokeWidth={3} className="text-brand" />
           </g>
@@ -88,7 +103,21 @@ export function OrderTrack({ step, times }: { step: OrderStep; times: string[] }
       })}
 
       {marker && MarkerIcon && (
-        <g>
+        <g
+          key={step}
+          data-etapa-atual=""
+          data-chegou={walked ? "" : undefined}
+          className={walked ? "z-chega" : undefined}
+        >
+          {step !== "entregue" && (
+            <circle
+              cx={marker.x}
+              cy={marker.y}
+              r="30"
+              data-pulso=""
+              className="z-pulsa fill-primary"
+            />
+          )}
           <circle
             cx={marker.x}
             cy={marker.y}
