@@ -9,6 +9,7 @@ import {
   Minus,
   Plus,
   QrCode,
+  Loader2,
   ShoppingBag,
   Trash2,
 } from "lucide-react";
@@ -30,6 +31,7 @@ import { ChangingValue } from "@/components/ChangingValue";
 import { MinimumLine } from "@/components/MinimumLine";
 import { BagSkeleton } from "@/components/BagSkeleton";
 import { minimumFill } from "@/lib/por-na-sacola";
+import { buzzOrderSent } from "@/lib/pedido-enviado";
 import { MAX_STEPS, weightText } from "@/lib/weight";
 
 export const Route = createFileRoute("/sacola")({
@@ -580,6 +582,8 @@ function BagPage() {
             const numero = await placeOrder();
             setPlacing(false);
             if (!numero) return;
+            // Polimento 34: the store received it: the phone vibrates lightly.
+            buzzOrderSent();
             notify(
               "Pedido enviado",
               `${store.name} recebeu o seu pedido. Acompanhe cada etapa até a sua casa.`,
@@ -589,9 +593,22 @@ function BagPage() {
               params: { numero },
             });
           }}
-          className="flex h-[58px] w-full items-center justify-between rounded-full bg-primary px-6 text-[17px] font-bold text-primary-foreground disabled:bg-muted disabled:text-muted-foreground"
+          aria-busy={placing || undefined}
+          // Polimento 34: while it goes, the button stays pink (not grey, as if it could not).
+          className={`flex h-[58px] w-full items-center justify-between rounded-full bg-primary px-6 text-[17px] font-bold text-primary-foreground ${placing ? "cursor-progress" : "disabled:bg-muted disabled:text-muted-foreground"}`}
         >
-          <span>{placing ? "Enviando…" : "Fazer pedido"}</span>
+          {/* Polimento 34: while it goes, a little wheel turning in the button. */}
+          <span className="flex items-center gap-2">
+            {placing && (
+              <Loader2
+                aria-hidden
+                data-rodinha=""
+                className="size-5 animate-spin motion-reduce:animate-none"
+                strokeWidth={2.5}
+              />
+            )}
+            {placing ? "Enviando…" : "Fazer pedido"}
+          </span>
           <ChangingValue text={formatBRL(atDelivery)} />
         </button>
       </div>
