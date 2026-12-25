@@ -448,3 +448,31 @@
     visibility: hidden;
   }
 }
+
+/* Polimento 41 (pedido do dono, 25/12/2026): on the way, the bike of the order page sways lightly,
+   as if pedalling. Still for people who turned off the animations in the phone. */
+@keyframes pedala {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  25% {
+    translate: 0 -1.5px;
+    rotate: -4deg;
+  }
+  75% {
+    translate: 0 1px;
+    rotate: 3deg;
+  }
+}
+
+@utility pedala {
+  transform-box: fill-box;
+  transform-origin: 50% 80%;
+  animation: pedala 0.9s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}

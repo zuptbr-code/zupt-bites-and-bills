@@ -143,13 +143,19 @@ export function OrderTrack({
             strokeWidth="5"
             className="fill-primary stroke-card"
           />
-          <MarkerIcon
-            x={marker.x - 14}
-            y={marker.y - 14}
-            size={28}
-            strokeWidth={2}
-            className="text-primary-foreground"
-          />
+          {/* Polimento 41: on the way, the bike sways lightly, as if pedalling. */}
+          <g
+            data-bicicleta={step === "saiu" ? "" : undefined}
+            className={step === "saiu" ? "pedala" : undefined}
+          >
+            <MarkerIcon
+              x={marker.x - 14}
+              y={marker.y - 14}
+              size={28}
+              strokeWidth={2}
+              className="text-primary-foreground"
+            />
+          </g>
         </g>
       )}
 
