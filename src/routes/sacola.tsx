@@ -1,5 +1,5 @@
 import { PhoneCode } from "@/components/PhoneCode";
-import { useEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -53,6 +53,34 @@ export const Route = createFileRoute("/sacola")({
   }),
   component: BagPage,
 });
+
+/** Polimento 35: the wait between the parts of the money bar, in milliseconds. */
+const PART_DELAY_MS = 140;
+
+/**
+ * Polimento 35: whether the box came into view at least once (the bar fills up then, not while
+ * it is still under the bottom of the screen). Without the way to know it, at once.
+ */
+function useSeen(box: RefObject<HTMLElement | null>, ready: boolean) {
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    if (seen || !ready) return;
+    const element = box.current;
+    if (!element || typeof IntersectionObserver === "undefined") {
+      setSeen(true);
+      return;
+    }
+    const watch = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) setSeen(true);
+      },
+      { threshold: 0.4 },
+    );
+    watch.observe(element);
+    return () => watch.disconnect();
+  }, [box, ready, seen]);
+  return seen;
+}
 
 /** Polimento 33: whether the page moved from the top, for the line under the top of the bag. */
 function useScrolled() {
@@ -159,6 +187,8 @@ function BagPage() {
   };
   const undoBar = removed && <UndoBar name={removed.name} onUndo={undo} />;
   const scrolled = useScrolled();
+  const moneyBox = useRef<HTMLElement>(null);
+  const moneySeen = useSeen(moneyBox, ready);
 
   // Polimento 32: while the banco answers, the drawing of the bag, not a blank screen.
   if (!ready) return <BagSkeleton />;
@@ -486,16 +516,23 @@ function BagPage() {
           )}
         </dl>
 
-        <section className="mt-5 rounded-3xl bg-background p-[18px]">
+        <section ref={moneyBox} className="mt-5 rounded-3xl bg-background p-[18px]">
           <h2 className="text-[17px] font-bold">Para onde vai o seu dinheiro</h2>
-          <div aria-hidden className="mt-3.5 flex h-[18px] gap-0.5">
+          {/* Polimento 35: when it comes into view, the bar fills up part by part; then each part
+              grows or shrinks smoothly when the values change. */}
+          <div aria-hidden data-barra-do-dinheiro="" className="mt-3.5 flex h-[18px] gap-0.5">
             {shares
               .filter((share) => share.cents > 0)
-              .map((share) => (
+              .map((share, index) => (
                 <span
                   key={share.name}
-                  className={`min-w-[18px] rounded-full ${share.color}`}
-                  style={{ flexGrow: share.cents, flexBasis: 0 }}
+                  data-parte={share.name}
+                  className={`min-w-[18px] rounded-full transition-[flex-grow] duration-500 ease-out motion-reduce:transition-none ${share.color} ${moneySeen ? "parte-enche" : "parte-espera"}`}
+                  style={{
+                    flexGrow: share.cents,
+                    flexBasis: 0,
+                    animationDelay: `${index * PART_DELAY_MS}ms`,
+                  }}
                 />
               ))}
           </div>

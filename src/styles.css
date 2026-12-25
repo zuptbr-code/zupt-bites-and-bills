@@ -289,3 +289,30 @@
 #lovable-badge {
   display: none !important;
 }
+
+/* Polimento 35 (pedido do dono, 24/12/2026): "Para onde vai o seu dinheiro" in the bag fills up
+   part by part (loja, entregador, Zupt) when it comes into view; each part waits empty
+   ("parte-espera") until its turn. No movement for people who turned off the animations. */
+@keyframes parte-enche {
+  from {
+    scale: 0 1;
+  }
+}
+
+@utility parte-espera {
+  transform-origin: left;
+  scale: 0 1;
+
+  @media (prefers-reduced-motion: reduce) {
+    scale: 1 1;
+  }
+}
+
+@utility parte-enche {
+  transform-origin: left;
+  animation: parte-enche 0.55s cubic-bezier(0.2, 0, 0, 1) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
