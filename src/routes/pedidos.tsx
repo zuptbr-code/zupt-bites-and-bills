@@ -1,10 +1,11 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ReceiptText } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useApp } from "@/components/AppProvider";
 import { BottomNav } from "@/components/BottomNav";
 import { SignInPrompt } from "@/components/SignInPrompt";
+import { useTitleGone } from "@/components/useTitleGone";
 import { ZMark } from "@/components/ZMark";
 import { formatBRL } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
@@ -99,6 +100,9 @@ function ProgressTitle({
 function OrdersPage() {
   const { ready, orders, add, signedIn } = useApp();
   const navigate = useNavigate();
+  // Polimento 55: the thin bar at the top once the big title left the screen.
+  const bigTitle = useRef<HTMLHeadingElement>(null);
+  const titleGone = useTitleGone(bigTitle);
   // Polimento 54: the order being put in the bag again, until the Sacola opens.
   const [repeating, setRepeating] = useState<string | null>(null);
   useEffect(() => {
@@ -128,7 +132,18 @@ function OrdersPage() {
 
   return (
     <div className="mx-auto min-h-screen w-full max-w-[480px] bg-background px-5 pb-28">
-      <h1 className="pt-6 text-[28px] font-bold">Pedidos</h1>
+      <h1 ref={bigTitle} className="pt-6 text-[28px] font-bold">
+        Pedidos
+      </h1>
+      {/* Polimento 55: once the big title left the screen, "Pedidos" stays at the top in a thin
+          glass bar, as on the bag. Only for the eyes: the big title is the one that is read. */}
+      <div
+        aria-hidden
+        data-barra-fina=""
+        className={`fixed top-0 left-1/2 z-30 w-full max-w-[480px] -translate-x-1/2 border-b border-border bg-card/90 pt-[env(safe-area-inset-top)] text-foreground backdrop-blur-md transition-[translate,opacity,visibility] duration-200 ease-out motion-reduce:transition-none ${titleGone ? "translate-y-0 opacity-100" : "pointer-events-none invisible -translate-y-full opacity-0"}`}
+      >
+        <p className="flex h-14 items-center px-5 text-[17px] font-bold">Pedidos</p>
+      </div>
 
       {/* Polimento 52: with 2 or more orders in progress, each card is lower. */}
       {active.map((current) => {
