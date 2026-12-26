@@ -128,7 +128,10 @@ function OrdersPage() {
                     width={64}
                     height={64}
                     loading="lazy"
-                    className="size-16 rounded-[16px] object-cover"
+                    // Polimento 48: waits in a light square with a shine and comes in smoothly; a
+                    // photo that does not open shows the Z drawing, not its name, broken.
+                    frame="size-16 shrink-0 rounded-[16px]"
+                    className="object-cover"
                   />
                   <span className="min-w-0 leading-snug">
                     <span className="block truncate text-[17px] font-bold">{store?.name}</span>
