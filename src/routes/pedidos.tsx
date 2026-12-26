@@ -58,16 +58,19 @@ function ProgressTitle({
   status,
   title,
   text,
+  compact = false,
 }: {
   status: Order["status"];
   title: string;
   text: string;
+  /** Polimento 52: a smaller title in the lower card. */
+  compact?: boolean;
 }) {
   const [openedWith] = useState(status);
   const changed = status !== openedWith;
   return (
     <div className="min-w-0 leading-tight">
-      <h2 className="text-[22px] font-bold">
+      <h2 className={`font-bold ${compact ? "text-[19px]" : "text-[22px]"}`}>
         {changed ? (
           <span key={status} data-etapa-nova="" className={NEW_STEP_IN}>
             {title}
@@ -76,7 +79,9 @@ function ProgressTitle({
           title
         )}
       </h2>
-      <p className="mt-1 text-[15px] text-brand-foreground/85">
+      <p
+        className={`text-brand-foreground/85 ${compact ? "mt-0.5 text-[14px]" : "mt-1 text-[15px]"}`}
+      >
         {changed ? (
           <span key={status} className={`${NEW_STEP_IN} delay-100 fill-mode-backwards`}>
             {text}
@@ -96,6 +101,8 @@ function OrdersPage() {
   const sorted = byNewest(myOrders(orders));
   const active = sorted.filter(isActive);
   const previous = sorted.filter((order) => !isActive(order));
+  // Polimento 52: lower cards when there are 2 or more orders in progress.
+  const compact = active.length >= 2;
 
   // Polimento 47: while the banco answers, the drawing of the screen, not an empty list.
   if (!ready) return <OrdersSkeleton />;
@@ -114,6 +121,7 @@ function OrdersPage() {
     <div className="mx-auto min-h-screen w-full max-w-[480px] bg-background px-5 pb-28">
       <h1 className="pt-6 text-[28px] font-bold">Pedidos</h1>
 
+      {/* Polimento 52: with 2 or more orders in progress, each card is lower. */}
       {active.map((current) => {
         const currentStore = getStore(current.storeSlug);
         const [title, text] = progressText(current);
@@ -121,15 +129,16 @@ function OrdersPage() {
           <section
             key={current.number}
             aria-label={`Pedido ${current.number} em andamento`}
-            className="mt-4 rounded-[28px] bg-brand p-5 text-brand-foreground"
+            {...(compact ? { "data-cartao-enxuto": "" } : {})}
+            className={`rounded-[28px] bg-brand text-brand-foreground ${compact ? "mt-3 px-5 py-4" : "mt-4 p-5"}`}
           >
-            <div className="pt-1 pb-5">
-              <ProgressTitle status={current.status} title={title} text={text} />
+            <div className={compact ? "pb-3.5" : "pt-1 pb-5"}>
+              <ProgressTitle status={current.status} title={title} text={text} compact={compact} />
               {/* Polimento 50: the steps of the order, the one it is in painted pink. */}
               <ol
                 aria-label="Etapas do pedido"
                 data-etapas-do-cartao=""
-                className="mt-4 grid grid-cols-5 gap-1.5"
+                className={`grid grid-cols-5 gap-1.5 ${compact ? "mt-3" : "mt-4"}`}
               >
                 {CARD_STEPS.map((name, index) => {
                   const at = cardStep(current.status);
@@ -141,15 +150,18 @@ function OrdersPage() {
                     >
                       <span
                         aria-hidden
-                        className={`mb-1.5 block h-1.5 rounded-full ${index <= at ? "bg-brand-pink" : "bg-brand-mid"}`}
+                        className={`block h-1.5 rounded-full ${compact ? "" : "mb-1.5"} ${index <= at ? "bg-brand-pink" : "bg-brand-mid"}`}
                       />
-                      {name}
+                      {/* Lower card: the names are read, not shown; the title already says the step. */}
+                      <span className={compact ? "sr-only" : undefined}>{name}</span>
                     </li>
                   );
                 })}
               </ol>
             </div>
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-brand-mid pt-4">
+            <div
+              className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-brand-mid ${compact ? "pt-3" : "pt-4"}`}
+            >
               <div className="min-w-0 leading-snug">
                 <p className="truncate text-base font-bold">{currentStore?.name}</p>
                 <p className="truncate text-sm text-brand-foreground/85">
@@ -160,7 +172,7 @@ function OrdersPage() {
               <Link
                 to="/pedido/$numero"
                 params={{ numero: current.number }}
-                className="flex h-[46px] items-center rounded-full bg-card px-[18px] text-[15px] font-bold text-secondary-foreground"
+                className={`flex items-center rounded-full bg-card px-[18px] text-[15px] font-bold text-secondary-foreground ${compact ? "h-11" : "h-[46px]"}`}
               >
                 Acompanhar
               </Link>

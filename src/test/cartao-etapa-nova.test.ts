@@ -22,6 +22,8 @@ describe("Etapa nova com aviso suave no cartão (Polimento 51)", () => {
   });
 
   it("cada cartão em andamento usa o título novo", () => {
-    expect(screen).toContain("<ProgressTitle status={current.status} title={title} text={text} />");
+    expect(screen).toMatch(
+      /<ProgressTitle\s+status=\{current\.status\}\s+title=\{title\}\s+text=\{text\}/,
+    );
   });
 });
