@@ -1,6 +1,6 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ReceiptText } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { useApp } from "@/components/AppProvider";
 import { BottomNav } from "@/components/BottomNav";
@@ -21,6 +21,7 @@ import { getItem, getStore } from "@/lib/catalog";
 import { CARD_STEPS, cardStep } from "@/lib/etapas-do-cartao";
 import { NEW_STEP_IN } from "@/lib/etapa-nova";
 import { LIST_IN, listDelay } from "@/lib/lista-suave";
+import { REPEAT_BACK_MS, REPEATING_TEXT, repeatLabel } from "@/lib/repetir";
 import { Picture } from "@/components/Picture";
 import { OrdersSkeleton } from "@/components/OrdersSkeleton";
 
@@ -98,6 +99,13 @@ function ProgressTitle({
 function OrdersPage() {
   const { ready, orders, add, signedIn } = useApp();
   const navigate = useNavigate();
+  // Polimento 54: the order being put in the bag again, until the Sacola opens.
+  const [repeating, setRepeating] = useState<string | null>(null);
+  useEffect(() => {
+    if (!repeating) return;
+    const back = setTimeout(() => setRepeating(null), REPEAT_BACK_MS);
+    return () => clearTimeout(back);
+  }, [repeating]);
   // The orders of a deleted account are gone from here (seção 8, Excluir minha conta).
   const sorted = byNewest(myOrders(orders));
   const active = sorted.filter(isActive);
@@ -254,15 +262,23 @@ function OrdersPage() {
                   </Link>
                   <div className="mt-1 flex items-center justify-between pl-[78px]">
                     <p className="text-base font-bold">{formatBRL(order.totalCents)}</p>
+                    {/* Polimento 54: the button sinks and says "Pondo na sacola…" until the
+                        Sacola opens; meanwhile, another touch does nothing. */}
                     <button
                       type="button"
-                      aria-label={`Repetir o pedido de ${order.date}`}
-                      onClick={() =>
-                        add(repeatEntries(order), () => void navigate({ to: "/sacola" }))
-                      }
-                      className="h-11 rounded-full bg-secondary px-[18px] text-[15px] font-bold text-secondary-foreground"
+                      aria-label={repeatLabel(order.date, repeating === order.number)}
+                      aria-disabled={repeating === order.number || undefined}
+                      data-repetindo={repeating === order.number ? "" : undefined}
+                      onClick={() => {
+                        if (repeating) return;
+                        add(repeatEntries(order), () => {
+                          setRepeating(order.number);
+                          void navigate({ to: "/sacola" });
+                        });
+                      }}
+                      className={`h-11 rounded-full bg-secondary px-[18px] text-[15px] font-bold text-secondary-foreground transition-transform duration-100 ease-out active:scale-95 motion-reduce:transition-none ${repeating === order.number ? "scale-95 motion-reduce:scale-100" : "motion-reduce:active:scale-100"}`}
                     >
-                      Repetir
+                      {repeating === order.number ? REPEATING_TEXT : "Repetir"}
                     </button>
                   </div>
                 </li>
