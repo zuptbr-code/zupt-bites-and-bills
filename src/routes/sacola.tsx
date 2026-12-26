@@ -469,8 +469,15 @@ function BagPage() {
           )}
         </section>
 
-        <div className="mt-5 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
-          <span className="flex size-11 items-center justify-center rounded-[12px] bg-tint-mint text-brand">
+        {/* Polimento 56: with no address yet, the line stands out in pink and the button says
+            "Adicionar endereço", so the customer sees what is missing to place the order. */}
+        <div
+          data-sem-endereco={address ? undefined : ""}
+          className={`mt-5 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 ${address ? "" : "-mx-3 rounded-[18px] bg-tint-pink p-3"}`}
+        >
+          <span
+            className={`flex size-11 items-center justify-center rounded-[12px] ${address ? "bg-tint-mint text-brand" : "bg-card text-secondary-foreground"}`}
+          >
             <MapPin className="size-5" strokeWidth={2} />
           </span>
           <div className="min-w-0 leading-snug">
@@ -484,10 +491,14 @@ function BagPage() {
           <Link
             to="/enderecos"
             search={{ de: "sacola" }}
-            aria-label="Trocar o endereço"
-            className="flex h-11 items-center px-1 text-[15px] font-semibold text-secondary-foreground"
+            aria-label={address ? "Trocar o endereço" : undefined}
+            className={
+              address
+                ? "flex h-11 items-center px-1 text-[15px] font-semibold text-secondary-foreground"
+                : "col-span-full flex h-11 items-center justify-center rounded-full bg-primary text-[15px] font-bold text-primary-foreground"
+            }
           >
-            Trocar
+            {address ? "Trocar" : "Adicionar endereço"}
           </Link>
         </div>
         <div className="mt-4 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
