@@ -1,5 +1,6 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ReceiptText } from "lucide-react";
+import { useState } from "react";
 
 import { useApp } from "@/components/AppProvider";
 import { BottomNav } from "@/components/BottomNav";
@@ -18,6 +19,7 @@ import {
 } from "@/lib/orders";
 import { getItem, getStore } from "@/lib/catalog";
 import { CARD_STEPS, cardStep } from "@/lib/etapas-do-cartao";
+import { NEW_STEP_IN } from "@/lib/etapa-nova";
 import { Picture } from "@/components/Picture";
 import { OrdersSkeleton } from "@/components/OrdersSkeleton";
 
@@ -45,6 +47,46 @@ function progressText(order: Order): [string, string] {
     default:
       return [`Chega às ${order.arrival ?? ""}`, statusName[order.status]];
   }
+}
+
+/**
+ * Polimento 51 (pedido do dono, 26/12/2026): when the store changes the step with the screen open,
+ * the big line and the small line of the card come in smoothly, as on the order page (Polimento
+ * 40). Opening the screen shows them as before.
+ */
+function ProgressTitle({
+  status,
+  title,
+  text,
+}: {
+  status: Order["status"];
+  title: string;
+  text: string;
+}) {
+  const [openedWith] = useState(status);
+  const changed = status !== openedWith;
+  return (
+    <div className="min-w-0 leading-tight">
+      <h2 className="text-[22px] font-bold">
+        {changed ? (
+          <span key={status} data-etapa-nova="" className={NEW_STEP_IN}>
+            {title}
+          </span>
+        ) : (
+          title
+        )}
+      </h2>
+      <p className="mt-1 text-[15px] text-brand-foreground/85">
+        {changed ? (
+          <span key={status} className={`${NEW_STEP_IN} delay-100 fill-mode-backwards`}>
+            {text}
+          </span>
+        ) : (
+          text
+        )}
+      </p>
+    </div>
+  );
 }
 
 function OrdersPage() {
@@ -82,10 +124,7 @@ function OrdersPage() {
             className="mt-4 rounded-[28px] bg-brand p-5 text-brand-foreground"
           >
             <div className="pt-1 pb-5">
-              <div className="min-w-0 leading-tight">
-                <h2 className="text-[22px] font-bold">{title}</h2>
-                <p className="mt-1 text-[15px] text-brand-foreground/85">{text}</p>
-              </div>
+              <ProgressTitle status={current.status} title={title} text={text} />
               {/* Polimento 50: the steps of the order, the one it is in painted pink. */}
               <ol
                 aria-label="Etapas do pedido"
