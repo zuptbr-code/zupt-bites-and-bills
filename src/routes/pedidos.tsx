@@ -17,6 +17,7 @@ import {
   lineAmount,
 } from "@/lib/orders";
 import { getItem, getStore } from "@/lib/catalog";
+import { CARD_STEPS, cardStep } from "@/lib/etapas-do-cartao";
 import { Picture } from "@/components/Picture";
 import { OrdersSkeleton } from "@/components/OrdersSkeleton";
 
@@ -80,16 +81,34 @@ function OrdersPage() {
             aria-label={`Pedido ${current.number} em andamento`}
             className="mt-4 rounded-[28px] bg-brand p-5 text-brand-foreground"
           >
-            <div className="flex items-center gap-5 pt-1 pb-5">
-              <ZMark
-                className="h-11 w-[52px] shrink-0"
-                topClassName="stroke-brand-pink"
-                bottomClassName="stroke-brand-mid"
-              />
+            <div className="pt-1 pb-5">
               <div className="min-w-0 leading-tight">
                 <h2 className="text-[22px] font-bold">{title}</h2>
                 <p className="mt-1 text-[15px] text-brand-foreground/85">{text}</p>
               </div>
+              {/* Polimento 50: the steps of the order, the one it is in painted pink. */}
+              <ol
+                aria-label="Etapas do pedido"
+                data-etapas-do-cartao=""
+                className="mt-4 grid grid-cols-5 gap-1.5"
+              >
+                {CARD_STEPS.map((name, index) => {
+                  const at = cardStep(current.status);
+                  return (
+                    <li
+                      key={name}
+                      {...(index === at ? { "aria-current": "step" as const } : {})}
+                      className={`text-center text-[12px] leading-tight ${index === at ? "font-bold text-brand-foreground" : "text-brand-foreground/75"}`}
+                    >
+                      <span
+                        aria-hidden
+                        className={`mb-1.5 block h-1.5 rounded-full ${index <= at ? "bg-brand-pink" : "bg-brand-mid"}`}
+                      />
+                      {name}
+                    </li>
+                  );
+                })}
+              </ol>
             </div>
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-brand-mid pt-4">
               <div className="min-w-0 leading-snug">

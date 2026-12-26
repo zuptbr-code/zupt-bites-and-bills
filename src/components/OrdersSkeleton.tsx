@@ -28,12 +28,12 @@ export function OrdersSkeleton() {
         <p className="pt-6 text-[28px] font-bold">Pedidos</p>
 
         <div className="mt-4 rounded-[28px] bg-brand p-5">
-          <div className="flex items-center gap-5 pt-1 pb-5">
-            <div className="brilho-no-verde h-11 w-[52px] shrink-0 rounded-2xl" />
-            <div className="min-w-0 flex-1">
-              <div className={`${greenBar} h-6 w-3/5`} />
-              <div className={`${greenBar} mt-2 h-4 w-2/5`} />
-            </div>
+          <div className="pt-1 pb-5">
+            <div className={`${greenBar} h-6 w-3/5`} />
+            <div className={`${greenBar} mt-2 h-4 w-2/5`} />
+            {/* Polimento 50: the small bar of the steps. */}
+            <div className={`${greenBar} mt-4 h-1.5 w-full`} />
+            <div className={`${greenBar} mt-2 h-3 w-full`} />
           </div>
           <div className="flex items-center justify-between gap-3 border-t border-brand-mid pt-4">
             <div className="min-w-0 flex-1">
