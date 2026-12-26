@@ -651,10 +651,20 @@ function BagPage() {
         )}
         <button
           type="button"
-          disabled={
-            placing || closed || blocked.length > 0 || !!notAccepted || belowMinimum || !address
-          }
+          disabled={placing || closed || blocked.length > 0 || !!notAccepted || belowMinimum}
+          // Polimento 58: with no address, the button still looks off, but a tap says what is
+          // missing and opens "Onde entregar?" (before, it did nothing).
+          aria-disabled={needsAddress || undefined}
+          data-pede-endereco={needsAddress ? "" : undefined}
           onClick={async () => {
+            if (!address) {
+              notify(
+                "Falta o endereço de entrega",
+                "Escolha onde a loja vai entregar. Depois é só tocar em Fazer pedido.",
+              );
+              void navigate({ to: "/enderecos", search: { de: "sacola" } });
+              return;
+            }
             // Out of the account: sign in first, then come back to the bag (seção 7, Tela 5).
             if (!signedIn) {
               void navigate({ to: "/entrar", search: { volta: "/sacola" } });
@@ -692,7 +702,7 @@ function BagPage() {
           }}
           aria-busy={placing || undefined}
           // Polimento 34: while it goes, the button stays pink (not grey, as if it could not).
-          className={`flex h-[58px] w-full items-center justify-between rounded-full bg-primary px-6 text-[17px] font-bold text-primary-foreground ${placing ? "cursor-progress" : "disabled:bg-muted disabled:text-muted-foreground"}`}
+          className={`flex h-[58px] w-full items-center justify-between rounded-full px-6 text-[17px] font-bold ${needsAddress ? "bg-muted text-muted-foreground" : "bg-primary text-primary-foreground"} ${placing ? "cursor-progress" : "disabled:bg-muted disabled:text-muted-foreground"}`}
         >
           {/* Polimento 34: while it goes, a little wheel turning in the button. */}
           <span className="flex items-center gap-2">
