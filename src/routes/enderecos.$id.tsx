@@ -23,6 +23,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { straightToBag } from "@/lib/addresses";
 import { pageHead } from "@/lib/head";
 import type { Address } from "@/lib/sample-data";
 
@@ -76,7 +77,7 @@ const blank: Address = {
 function AddressFormPage() {
   const { id } = Route.useParams();
   const { de } = Route.useSearch();
-  const { addresses, saveAddress, removeAddress } = useApp();
+  const { addresses, saveAddress, removeAddress, chooseAddress } = useApp();
   const navigate = useNavigate();
   const isNew = id === "novo";
   const existing = addresses.find((item) => item.id === id);
@@ -102,7 +103,14 @@ function AddressFormPage() {
     }
     setErrors(found);
     if (Object.keys(found).length > 0) return;
-    saveAddress({ ...clean, id: isNew ? `endereco-${Date.now()}` : id });
+    const saved = { ...clean, id: isNew ? `endereco-${Date.now()}` : id };
+    saveAddress(saved);
+    // Polimento 59: the first address, added from the bag, is chosen and the bag opens again.
+    if (straightToBag(isNew, de, addresses.length)) {
+      chooseAddress(saved.id);
+      void navigate({ to: "/sacola" });
+      return;
+    }
     backToList();
   };
 

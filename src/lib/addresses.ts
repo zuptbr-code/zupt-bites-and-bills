@@ -16,3 +16,11 @@ export function returnPath(from: string | undefined) {
   if (from === "perfil") return "/perfil" as const;
   return "/" as const;
 }
+
+/**
+ * Polimento 59: the first address, added from the bag, goes straight back to the bag, already
+ * chosen. Any other save (an edit, a second address, or from the Perfil) goes back to the list.
+ */
+export function straightToBag(isNew: boolean, from: string | undefined, addressesBefore: number) {
+  return isNew && from === "sacola" && addressesBefore === 0;
+}
