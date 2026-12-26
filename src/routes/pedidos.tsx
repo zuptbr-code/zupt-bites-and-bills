@@ -1,4 +1,5 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { ReceiptText } from "lucide-react";
 
 import { useApp } from "@/components/AppProvider";
 import { BottomNav } from "@/components/BottomNav";
@@ -110,65 +111,90 @@ function OrdersPage() {
         );
       })}
 
-      <section className="mt-9">
-        <h2 className="text-xl font-bold">Anteriores</h2>
-        <ul className="mt-1 divide-y divide-border">
-          {previous.map((order) => {
-            const store = getStore(order.storeSlug);
-            return (
-              <li key={order.number} className="py-4">
-                <Link
-                  to="/pedido/$numero/resumo"
-                  params={{ numero: order.number }}
-                  className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-3.5"
-                >
-                  <Picture
-                    src={store?.photo}
-                    alt={store?.alt ?? ""}
-                    width={64}
-                    height={64}
-                    loading="lazy"
-                    // Polimento 48: waits in a light square with a shine and comes in smoothly; a
-                    // photo that does not open shows the Z drawing, not its name, broken.
-                    frame="size-16 shrink-0 rounded-[16px]"
-                    className="object-cover"
-                  />
-                  <span className="min-w-0 leading-snug">
-                    <span className="block truncate text-[17px] font-bold">{store?.name}</span>
-                    {order.status === "recusado" || order.status === "cancelado" ? (
-                      <span className="flex min-w-0 items-center gap-2 text-[15px] text-muted-foreground">
-                        <span className="truncate">{order.date}</span>
-                        <span className="flex h-6 shrink-0 items-center rounded-full bg-tint-pink px-2.5 text-[13px] font-semibold text-secondary-foreground">
-                          {statusName[order.status]}
-                        </span>
-                      </span>
-                    ) : (
-                      <span className="block truncate text-[15px] text-muted-foreground">
-                        {order.date}, {statusName[order.status].toLowerCase()}
-                      </span>
-                    )}
-                    <span className="mt-0.5 block truncate text-[15px]">{summaryOf(order)}</span>
-                  </span>
-                  <ZMark className="mt-1 h-4 w-[19px]" />
-                </Link>
-                <div className="mt-1 flex items-center justify-between pl-[78px]">
-                  <p className="text-base font-bold">{formatBRL(order.totalCents)}</p>
-                  <button
-                    type="button"
-                    aria-label={`Repetir o pedido de ${order.date}`}
-                    onClick={() =>
-                      add(repeatEntries(order), () => void navigate({ to: "/sacola" }))
-                    }
-                    className="h-11 rounded-full bg-secondary px-[18px] text-[15px] font-bold text-secondary-foreground"
+      {/* Polimento 49: an account with no order yet sees a friendly screen, not an empty list. */}
+      {sorted.length === 0 ? (
+        <div
+          data-sem-pedidos=""
+          className="flex flex-col items-center px-4 pt-20 text-center animate-in fade-in-0 slide-in-from-bottom-2 duration-500 motion-reduce:animate-none"
+        >
+          <span
+            aria-hidden
+            className="flex size-20 items-center justify-center rounded-full bg-tint-mint text-brand"
+          >
+            <ReceiptText size={34} strokeWidth={1.5} />
+          </span>
+          <h2 className="mt-5 text-[22px] font-bold">Você ainda não fez nenhum pedido</h2>
+          <p className="mt-1.5 text-base text-muted-foreground">
+            Quando você pedir, o pedido aparece aqui para acompanhar e repetir.
+          </p>
+          <Link
+            to="/"
+            className="mt-6 flex h-12 items-center rounded-full bg-primary px-6 text-base font-bold text-primary-foreground"
+          >
+            Ver lojas
+          </Link>
+        </div>
+      ) : (
+        <section className="mt-9">
+          <h2 className="text-xl font-bold">Anteriores</h2>
+          <ul className="mt-1 divide-y divide-border">
+            {previous.map((order) => {
+              const store = getStore(order.storeSlug);
+              return (
+                <li key={order.number} className="py-4">
+                  <Link
+                    to="/pedido/$numero/resumo"
+                    params={{ numero: order.number }}
+                    className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-3.5"
                   >
-                    Repetir
-                  </button>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
+                    <Picture
+                      src={store?.photo}
+                      alt={store?.alt ?? ""}
+                      width={64}
+                      height={64}
+                      loading="lazy"
+                      // Polimento 48: waits in a light square with a shine and comes in smoothly; a
+                      // photo that does not open shows the Z drawing, not its name, broken.
+                      frame="size-16 shrink-0 rounded-[16px]"
+                      className="object-cover"
+                    />
+                    <span className="min-w-0 leading-snug">
+                      <span className="block truncate text-[17px] font-bold">{store?.name}</span>
+                      {order.status === "recusado" || order.status === "cancelado" ? (
+                        <span className="flex min-w-0 items-center gap-2 text-[15px] text-muted-foreground">
+                          <span className="truncate">{order.date}</span>
+                          <span className="flex h-6 shrink-0 items-center rounded-full bg-tint-pink px-2.5 text-[13px] font-semibold text-secondary-foreground">
+                            {statusName[order.status]}
+                          </span>
+                        </span>
+                      ) : (
+                        <span className="block truncate text-[15px] text-muted-foreground">
+                          {order.date}, {statusName[order.status].toLowerCase()}
+                        </span>
+                      )}
+                      <span className="mt-0.5 block truncate text-[15px]">{summaryOf(order)}</span>
+                    </span>
+                    <ZMark className="mt-1 h-4 w-[19px]" />
+                  </Link>
+                  <div className="mt-1 flex items-center justify-between pl-[78px]">
+                    <p className="text-base font-bold">{formatBRL(order.totalCents)}</p>
+                    <button
+                      type="button"
+                      aria-label={`Repetir o pedido de ${order.date}`}
+                      onClick={() =>
+                        add(repeatEntries(order), () => void navigate({ to: "/sacola" }))
+                      }
+                      className="h-11 rounded-full bg-secondary px-[18px] text-[15px] font-bold text-secondary-foreground"
+                    >
+                      Repetir
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       <BottomNav active="pedidos" />
     </div>
