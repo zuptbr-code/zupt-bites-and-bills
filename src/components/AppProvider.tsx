@@ -16,6 +16,7 @@ import { AboutSkeleton } from "@/components/AboutSkeleton";
 import { ItemSkeleton } from "@/components/ItemSkeleton";
 import { BagSkeleton } from "@/components/BagSkeleton";
 import { OrderSkeleton } from "@/components/OrderSkeleton";
+import { OrdersSkeleton } from "@/components/OrdersSkeleton";
 import { StoreSkeleton } from "@/components/StoreSkeleton";
 
 import {
@@ -2898,10 +2899,13 @@ function Loading() {
   const bagPage = useMatch({ from: "/sacola", shouldThrow: false });
   // Polimento 37: and the order page, with the number of the order and the Z.
   const orderPage = useMatch({ from: "/pedido/$numero", shouldThrow: false });
+  // Polimento 47: and Pedidos, with the title, a green card and the earlier orders.
+  const ordersPage = useMatch({ from: "/pedidos", shouldThrow: false });
   if (storePage) return <StoreSkeleton store={storePage.loaderData?.store} />;
   if (itemPage) return <ItemSkeleton item={itemPage.loaderData?.item} />;
   if (bagPage) return <BagSkeleton />;
   if (orderPage) return <OrderSkeleton numero={orderPage.params.numero} />;
+  if (ordersPage) return <OrdersSkeleton />;
   if (aboutPage) {
     return (
       <AboutSkeleton

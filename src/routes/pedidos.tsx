@@ -17,6 +17,7 @@ import {
 } from "@/lib/orders";
 import { getItem, getStore } from "@/lib/catalog";
 import { Picture } from "@/components/Picture";
+import { OrdersSkeleton } from "@/components/OrdersSkeleton";
 
 export const Route = createFileRoute("/pedidos")({
   head: () =>
@@ -52,7 +53,10 @@ function OrdersPage() {
   const active = sorted.filter(isActive);
   const previous = sorted.filter((order) => !isActive(order));
 
-  if (ready && !signedIn) {
+  // Polimento 47: while the banco answers, the drawing of the screen, not an empty list.
+  if (!ready) return <OrdersSkeleton />;
+
+  if (!signedIn) {
     return (
       <div className="mx-auto min-h-screen w-full max-w-[480px] bg-background pb-28">
         <h1 className="px-5 pt-6 text-[28px] font-bold">Pedidos</h1>
