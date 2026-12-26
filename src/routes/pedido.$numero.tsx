@@ -1,6 +1,16 @@
 import { clockNow } from "@/lib/clock";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowLeft, ChevronRight, MessageCircle, Phone, Sandwich, Star, Store } from "lucide-react";
+import {
+  ArrowLeft,
+  ChevronRight,
+  MessageCircle,
+  Phone,
+  Sandwich,
+  ShoppingBag,
+  Star,
+  Store,
+  X,
+} from "lucide-react";
 import { type RefObject, useEffect, useRef, useState } from "react";
 
 import {
@@ -219,6 +229,19 @@ function OrderPage() {
           </p>
         </header>
         <main className="flex-1 rounded-t-[32px] bg-card px-5 pt-5 pb-8">
+          {/* Polimento 46: a light drawing, the bag with a soft X, in place of the empty space. */}
+          <div
+            aria-hidden
+            data-desenho-do-pedido-parado=""
+            className="mb-5 flex justify-center pt-1 animate-in fade-in-0 zoom-in-90 duration-500 motion-reduce:animate-none"
+          >
+            <span className="relative flex size-20 items-center justify-center rounded-full bg-tint-pink text-brand">
+              <ShoppingBag size={34} strokeWidth={1.5} />
+              <span className="absolute -right-0.5 -bottom-0.5 flex size-8 items-center justify-center rounded-full border-4 border-card bg-tint-cream text-secondary-foreground">
+                <X className="size-4" strokeWidth={2.5} />
+              </span>
+            </span>
+          </div>
           {(situation === "recusado" || cancelledByStore(order)) && (
             <section className="rounded-3xl bg-tint-pink px-[18px] py-5">
               <h2 className="text-[17px] font-bold">Motivo</h2>
