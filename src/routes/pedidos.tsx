@@ -20,6 +20,7 @@ import {
 import { getItem, getStore } from "@/lib/catalog";
 import { CARD_STEPS, cardStep } from "@/lib/etapas-do-cartao";
 import { NEW_STEP_IN } from "@/lib/etapa-nova";
+import { LIST_IN, listDelay } from "@/lib/lista-suave";
 import { Picture } from "@/components/Picture";
 import { OrdersSkeleton } from "@/components/OrdersSkeleton";
 
@@ -208,10 +209,15 @@ function OrdersPage() {
         <section className="mt-9">
           <h2 className="text-xl font-bold">Anteriores</h2>
           <ul className="mt-1 divide-y divide-border">
-            {previous.map((order) => {
+            {previous.map((order, index) => {
               const store = getStore(order.storeSlug);
               return (
-                <li key={order.number} className="py-4">
+                <li
+                  key={order.number}
+                  data-entra-suave=""
+                  className={`py-4 ${LIST_IN}`}
+                  style={{ animationDelay: `${listDelay(index)}ms` }}
+                >
                   <Link
                     to="/pedido/$numero/resumo"
                     params={{ numero: order.number }}
