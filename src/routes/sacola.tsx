@@ -308,8 +308,13 @@ function BagPage() {
     { name: "Zupt", cents: totals.zuptCents, color: "bg-primary" },
   ];
 
+  // Polimento 57: with no address, the notice makes the bottom bar taller; the page leaves room.
+  const needsAddress = !closed && blocked.length === 0 && !notAccepted && !belowMinimum && !address;
+
   return (
-    <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-32">
+    <div
+      className={`mx-auto min-h-screen w-full max-w-[480px] bg-card ${needsAddress ? "pb-52" : "pb-32"}`}
+    >
       {/* Polimento 33: the top stays while the bag scrolls, on glass, with a line once it moved. */}
       <header
         data-topo-da-sacola=""
@@ -626,10 +631,23 @@ function BagPage() {
             minCents={totals.minOrderCents}
           />
         )}
-        {!closed && blocked.length === 0 && !notAccepted && !belowMinimum && !address && (
-          <p role="status" className="mb-2 text-center text-sm text-muted-foreground">
-            Escolha o endereço de entrega para fazer o pedido.
-          </p>
+        {needsAddress && (
+          // Polimento 57: a clear notice, with the button to choose the address right there.
+          <div
+            data-falta-endereco=""
+            className="mb-3 flex items-center gap-3 rounded-[18px] bg-tint-pink py-2.5 pr-2.5 pl-4"
+          >
+            <p role="status" className="min-w-0 flex-1 text-sm leading-snug font-semibold">
+              Escolha o endereço de entrega para fazer o pedido.
+            </p>
+            <Link
+              to="/enderecos"
+              search={{ de: "sacola" }}
+              className="flex h-11 shrink-0 items-center rounded-full bg-primary px-4 text-sm font-bold text-primary-foreground"
+            >
+              Escolher o endereço
+            </Link>
+          </div>
         )}
         <button
           type="button"
