@@ -54,6 +54,11 @@ export const Route = createFileRoute("/loja/$slug_/$itemId")({
 const stepButton =
   "flex size-12 shrink-0 items-center justify-center rounded-full bg-tint-mint text-brand";
 
+/** Plano de polimento, Etapa T1: the + and - of the bar a little smaller on a small phone. */
+function smallStep(longPrice: boolean) {
+  return `max-[359px]:size-10 ${longPrice ? "max-[389px]:size-10" : ""}`;
+}
+
 function ItemPage() {
   const { slug, itemId } = Route.useParams();
   const { ready, catalog } = useApp();
@@ -93,6 +98,11 @@ function ItemScreen({ store, item }: { store: Store; item: MenuItem }) {
   // Etapa 46: sold by weight, `qty` counts the steps of weight the store chose.
   const step = item.weightStep;
   const weight = step ? weightText(gramsOf(step, qty)) : null;
+  const priceText = formatBRL(stepPrice(item, picks) * qty);
+  // Plano de polimento, Etapa T1 (27/12/2026): on a small phone the bar gets a little tighter so
+  // the price of "Adicionar" shows whole: always below 360 px, and up to 389 px when the price is
+  // R$ 100 or more (it would touch the round edge). From 390 px, as before.
+  const longPrice = priceText.length >= 9;
 
   // Etapa 40: tapping a choice; "um" swaps, the others turn on and off up to the max.
   const toggle = (group: OptionGroup, choiceId: string) =>
@@ -299,21 +309,24 @@ function ItemScreen({ store, item }: { store: Store; item: MenuItem }) {
         )}
       </main>
 
-      <div className="fixed bottom-0 left-1/2 z-20 flex w-full max-w-[480px] -translate-x-1/2 items-center gap-3 border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div
+        data-barra-do-item=""
+        className={`fixed bottom-0 left-1/2 z-20 flex w-full max-w-[480px] -translate-x-1/2 items-center gap-3 border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] max-[359px]:gap-2 max-[359px]:px-4 ${longPrice ? "max-[389px]:gap-2 max-[389px]:px-4" : ""}`}
+      >
         <div className={`flex items-center ${step ? "hidden" : ""}`}>
           <button
             type="button"
             aria-label="Diminuir a quantidade"
             disabled={qty <= 1}
             onClick={() => setQty((value) => Math.max(1, value - 1))}
-            className={`${stepButton} disabled:opacity-50`}
+            className={`${stepButton} ${smallStep(longPrice)} disabled:opacity-50`}
           >
             <Minus className="size-5" strokeWidth={2.5} />
           </button>
           <span
             aria-live="polite"
             aria-label={`Quantidade: ${qty}`}
-            className="w-9 text-center text-lg font-bold"
+            className={`w-9 text-center text-lg font-bold max-[359px]:w-7 ${longPrice ? "max-[389px]:w-7" : ""}`}
           >
             {qty}
           </span>
@@ -321,7 +334,7 @@ function ItemScreen({ store, item }: { store: Store; item: MenuItem }) {
             type="button"
             aria-label="Aumentar a quantidade"
             onClick={() => setQty((value) => Math.min(99, value + 1))}
-            className={stepButton}
+            className={`${stepButton} ${smallStep(longPrice)}`}
           >
             <Plus className="size-5" strokeWidth={2.5} />
           </button>
@@ -330,7 +343,8 @@ function ItemScreen({ store, item }: { store: Store; item: MenuItem }) {
           type="button"
           disabled={!orderable}
           onClick={addToBag}
-          className="flex h-[58px] min-w-0 flex-1 items-center justify-between gap-2 rounded-full bg-primary px-5 text-[17px] font-bold whitespace-nowrap text-primary-foreground disabled:bg-muted disabled:text-muted-foreground"
+          data-adicionar=""
+          className={`flex h-[58px] min-w-0 flex-1 items-center justify-between gap-2 rounded-full bg-primary px-5 text-[17px] font-bold whitespace-nowrap text-primary-foreground disabled:bg-muted disabled:text-muted-foreground ${longPrice ? "max-[389px]:px-3.5 max-[389px]:text-[15px] max-[359px]:gap-1.5 max-[359px]:text-[14px]" : "max-[359px]:px-3.5 max-[359px]:text-[15px]"}`}
         >
           <span>
             {orderable
@@ -341,7 +355,7 @@ function ItemScreen({ store, item }: { store: Store; item: MenuItem }) {
                 ? "Loja fechada"
                 : "Indisponível"}
           </span>
-          <ChangingPrice text={formatBRL(stepPrice(item, picks) * qty)} />
+          <ChangingPrice text={priceText} />
         </button>
       </div>
     </div>

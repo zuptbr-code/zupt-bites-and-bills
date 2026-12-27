@@ -149,7 +149,7 @@ function SplitPage() {
               event.preventDefault();
               add();
             }}
-            className="mt-4 flex gap-2"
+            className="mt-4 flex gap-2 max-[389px]:flex-col"
           >
             <input
               type="text"
@@ -164,12 +164,12 @@ function SplitPage() {
                 setProblem(null);
               }}
               aria-invalid={problem ? true : undefined}
-              className={`h-[52px] min-w-0 flex-1 px-5 ${boxClass}`}
+              className={`h-[52px] min-w-0 flex-1 px-5 max-[389px]:flex-none ${boxClass}`}
             />
             <button
               type="submit"
               disabled={full}
-              className="flex h-[52px] shrink-0 items-center gap-2 rounded-full bg-secondary px-5 text-base font-bold text-secondary-foreground disabled:opacity-50"
+              className="flex h-[52px] shrink-0 items-center gap-2 rounded-full bg-secondary px-5 text-base font-bold text-secondary-foreground disabled:opacity-50 max-[389px]:justify-center"
             >
               <UserPlus className="size-5" strokeWidth={2} />
               Adicionar

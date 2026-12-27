@@ -250,7 +250,7 @@ function Index() {
                 </div>
                 <div className="min-w-0 leading-snug">
                   <h2 className="truncate text-base font-bold">{orderTitle(lastOrder)}</h2>
-                  <p className="truncate text-sm text-muted-foreground">Seu último pedido</p>
+                  <p className="text-sm text-muted-foreground">Seu último pedido</p>
                   <p className="text-sm font-bold">{formatBRL(lastOrder.itemsCents)}</p>
                 </div>
                 <button

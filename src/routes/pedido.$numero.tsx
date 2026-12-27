@@ -352,7 +352,7 @@ function OrderPage() {
           )}
           <div className="min-w-0 leading-snug">
             <h2 className="truncate text-lg font-bold">{courier ?? storeName}</h2>
-            <p className="truncate text-[15px] text-muted-foreground">
+            <p className="text-[15px] text-muted-foreground">
               {courier ? "Entregador da loja" : "Loja do seu pedido"}
             </p>
           </div>

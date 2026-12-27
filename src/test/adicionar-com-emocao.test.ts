@@ -41,7 +41,9 @@ describe("Adicionar com emoção (Polimento 26)", () => {
     expect(onDone.indexOf("jumpBagOnReturn(first)")).toBeLessThan(onDone.indexOf("navigate("));
     expect(screen).toContain("const first = totals.count === 0;");
     // The price of the button: comes up from below when it changes, not when the page opens.
-    expect(screen).toContain("<ChangingPrice text={formatBRL(stepPrice(item, picks) * qty)} />");
+    // Plano de polimento, Etapa T1: the same price, now kept in priceText (it also sets the size).
+    expect(screen).toContain("const priceText = formatBRL(stepPrice(item, picks) * qty);");
+    expect(screen).toContain("<ChangingPrice text={priceText} />");
     expect(screen).toMatch(/key=\{text\}[\s\S]*slide-in-from-bottom-2 motion-reduce:animate-none/);
   });
 

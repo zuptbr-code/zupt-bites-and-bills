@@ -379,7 +379,9 @@ function BagPage() {
                 data-foto-da-sacola=""
               />
               <div className="min-w-0">
-                <h2 className="truncate text-[17px] font-bold">{item.name}</h2>
+                <h2 className="line-clamp-2 text-[17px] leading-snug font-bold break-words">
+                  {item.name}
+                </h2>
                 {optionsText && (
                   <p className="line-clamp-2 text-sm break-words text-muted-foreground">
                     {optionsText}
