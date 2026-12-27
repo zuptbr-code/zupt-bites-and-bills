@@ -28,6 +28,7 @@ import {
   MAX_DISTRICT_FEES,
   MAX_MINUTES,
   MIN_MINUTES,
+  KNOWS_COURIER_ERROR,
   KNOWS_COURIER_LABEL,
   checkCourierInvite,
   checkCourierPay,
@@ -101,6 +102,9 @@ function DeliveryForm({ store, couriers: startCouriers }: { store: Store; courie
   const [courierTried, setCourierTried] = useState(false);
   // Polimento 61: "Conheço este entregador e me responsabilizo por ele.", marked for each invite.
   const [knowsCourier, setKnowsCourier] = useState(false);
+  // Polimento 69: the same box to approve a courier who asked to deliver for the store.
+  const [knowsAsking, setKnowsAsking] = useState<Record<string, boolean>>({});
+  const [approveTried, setApproveTried] = useState<string | null>(null);
   const errors = tried ? { ...checkStoreDelivery(form), ...checkCourierPay(form) } : {};
   // Valor por entrega (Etapa 29): only asked with free delivery.
   const freeDelivery = centsFromDigits(form.delivery) === 0;
@@ -270,13 +274,50 @@ function DeliveryForm({ store, couriers: startCouriers }: { store: Store; courie
             <p className="text-[15px] font-bold">Pedidos para entregar</p>
             <ul className="mt-1 divide-y divide-border">
               {requests.map((one) => (
-                <li key={one.phone} className="py-2.5">
+                <li key={one.phone} className="py-2.5" data-pedido-para-entregar="">
                   <span className="block truncate text-[17px] font-semibold">{one.name}</span>
                   <span className="block text-[15px] text-muted-foreground">{one.phone}</span>
+                  {/* Polimento 69: approving, the store also says it knows the courier. */}
+                  <div className="mt-2 flex items-start gap-3">
+                    <input
+                      id={`conheco-${one.phone.replace(/\D/g, "")}`}
+                      type="checkbox"
+                      checked={knowsAsking[one.phone] === true}
+                      aria-invalid={
+                        approveTried === one.phone && !knowsAsking[one.phone] ? true : undefined
+                      }
+                      aria-describedby={
+                        approveTried === one.phone && !knowsAsking[one.phone]
+                          ? `conheco-${one.phone.replace(/\D/g, "")}-erro`
+                          : undefined
+                      }
+                      onChange={(event) =>
+                        setKnowsAsking((now) => ({ ...now, [one.phone]: event.target.checked }))
+                      }
+                      className="mt-0.5 size-6 shrink-0 accent-brand"
+                    />
+                    <label
+                      htmlFor={`conheco-${one.phone.replace(/\D/g, "")}`}
+                      className="text-[15px] leading-snug"
+                    >
+                      {KNOWS_COURIER_LABEL}
+                    </label>
+                  </div>
+                  {approveTried === one.phone && !knowsAsking[one.phone] && (
+                    <p
+                      id={`conheco-${one.phone.replace(/\D/g, "")}-erro`}
+                      role="alert"
+                      className="mt-1.5 text-sm font-semibold text-secondary-foreground"
+                    >
+                      {KNOWS_COURIER_ERROR}
+                    </p>
+                  )}
                   <div className="mt-2 flex gap-2">
                     <button
                       type="button"
                       onClick={() => {
+                        setApproveTried(one.phone);
+                        if (!knowsAsking[one.phone]) return;
                         if (!approveCourierRequest(store.slug, one.phone)) return;
                         // The list on the screen gets the courier too, so Salvar keeps him.
                         setCouriers((current) =>
