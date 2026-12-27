@@ -14,6 +14,7 @@ import {
   Share2,
   ShoppingBag,
   Store as StoreIcon,
+  Zap,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -22,7 +23,9 @@ import { OnOff, OpenSwitch, StatusBanner, StoreFrame, StoreNotFound } from "@/co
 import { Picture } from "@/components/Picture";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { PanelSignIn } from "@/components/SignInPrompt";
+import { setAutoAccept, useAutoAcceptOn } from "@/components/useAutoAccept";
 import { useShareStore } from "@/components/useShareStore";
+import { autoAcceptText } from "@/lib/auto-accept";
 import { formatFee } from "@/lib/cart";
 import { couriersOf, paymentsText, storeAddressLine, storeLink } from "@/lib/catalog";
 import { pageHead } from "@/lib/head";
@@ -87,6 +90,7 @@ function StoreDataPage() {
   const { ready, storeSignedIn, catalog, panelStore, setNewOrderSound, setStorePickup } = useApp();
   const share = useShareStore();
   const store = panelStore(slug);
+  const autoAccept = useAutoAcceptOn(slug);
 
   if (!ready) return <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card" />;
   if (!storeSignedIn) return <PanelSignIn back={`/painel/${slug}/dados`} />;
@@ -187,6 +191,25 @@ function StoreDataPage() {
               on={store.newOrderSound}
               label="Som de pedido novo"
               onChange={(on) => setNewOrderSound(slug, on)}
+            />
+          </li>
+          {/* Polimento 82: the new order is accepted by itself, on this device. */}
+          <li className={rowClass} data-aceitar-automatico>
+            <span className="flex size-11 items-center justify-center rounded-[14px] bg-tint-mint text-brand">
+              <Zap className="size-[22px]" strokeWidth={1.75} />
+            </span>
+            <span className="min-w-0 leading-snug">
+              <span className="block truncate text-[17px] font-semibold">
+                Aceitar pedidos automático
+              </span>
+              <span className="block text-[15px] text-muted-foreground">
+                {autoAcceptText(autoAccept, store.printer)}
+              </span>
+            </span>
+            <OnOff
+              on={autoAccept}
+              label="Aceitar pedidos automático"
+              onChange={(on) => setAutoAccept(slug, on)}
             />
           </li>
           {/* Polimento 67: the customer can pick the order up at the store, with no delivery. */}

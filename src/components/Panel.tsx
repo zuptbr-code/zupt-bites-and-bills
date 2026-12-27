@@ -15,6 +15,7 @@ import { useApp } from "@/components/AppProvider";
 import { CountBadge } from "@/components/CountBadge";
 import { Picture } from "@/components/Picture";
 import { ScreenNotFound } from "@/components/ScreenMessage";
+import { useAutoAccept } from "@/components/useAutoAccept";
 import { useNewOrderSound } from "@/components/useNewOrderSound";
 import { usePushAlerts } from "@/components/usePushAlerts";
 import { ZuptLogo } from "@/components/ZuptLogo";
@@ -186,9 +187,13 @@ function StoreMenu({ store, active }: { store?: Store; active?: PanelTab }) {
   );
 }
 
-/** The sound and the tab title of an open store (Etapa 22); nothing to draw. */
+/**
+ * The sound and the tab title of an open store (Etapa 22) and, with the switch on, the new
+ * orders accepted by themselves (Polimento 82); nothing to draw.
+ */
 function NewOrderSound({ store }: { store: Store }) {
   useNewOrderSound(store);
+  useAutoAccept(store);
   return null;
 }
 
