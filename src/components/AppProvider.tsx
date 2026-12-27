@@ -1844,6 +1844,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const enterWith = useCallback((area: SupabaseArea, result: AuthResult) => {
     if ("error" in result) return result.error;
     setState((current) => withAccount(current, area, result.account));
+    // Polimento 66: entering with the app open also learns the phone already confirmed (before,
+    // it kept the "none" of the opening and asked a code that the banco never sends again).
+    setConfirmedPhones((now) => ({ ...now, [area]: result.account.confirmedPhone }));
     return null;
   }, []);
 
