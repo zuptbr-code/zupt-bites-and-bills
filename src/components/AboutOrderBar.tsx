@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ChevronRight, UtensilsCrossed } from "lucide-react";
 
 import { MinimumLine } from "@/components/MinimumLine";
+import { categories } from "@/components/categories";
 import type { AboutBar } from "@/lib/about-bar";
 import { formatBRL } from "@/lib/cart";
 import { wordsOf } from "@/lib/palavras";
@@ -18,7 +19,8 @@ const circle =
  * "Ver cardápio" goes to the store page (in the prévia, to the prévia); while the bag has items of
  * this store it is "Ver sacola" with the count and the value, like the bar of the store page, with
  * the line of the minimum order under the minimum. Etapa C2 (plano das telas do cliente): a store
- * of Mercado, Farmácia or Pet says "Ver produtos".
+ * of Mercado, Farmácia or Pet says "Ver produtos". Acerto A3: with the drawing of its category (the
+ * same as in Início); comida keeps the fork and knife.
  */
 export function AboutOrderBar({
   slug,
@@ -32,6 +34,10 @@ export function AboutOrderBar({
   /** The store's category; without it, the words of comida. */
   category?: string;
 }) {
+  const SeeIcon =
+    category && category !== "comida"
+      ? (categories.find((one) => one.id === category)?.icon ?? UtensilsCrossed)
+      : UtensilsCrossed;
   return (
     <div
       data-barra-pedir={bar.kind}
@@ -56,7 +62,7 @@ export function AboutOrderBar({
           className={pill}
         >
           <span aria-hidden className={circle}>
-            <UtensilsCrossed className="size-5" strokeWidth={2.25} />
+            <SeeIcon className="size-5" strokeWidth={2.25} />
           </span>
           <span className="flex-1">{wordsOf(category).seeMenu}</span>
           <ChevronRight aria-hidden className="size-5" strokeWidth={2.5} />

@@ -223,6 +223,7 @@
 - 27/12/2026 — O dono mandou fazer os cinco acertos, no automático: "Pode fazer os cinco acertos no automático". Eles estão na seção 9.
 - 27/12/2026 — Acerto A1 feito (branch `acerto-1`, fonte da verdade 7.137): a Buscar em 320 px, com os quadrados das categorias separados como os do Início.
 - 27/12/2026 — Acerto A2 feito (branch `acerto-2`, fonte da verdade 7.138): o aviso "Outro entregador já pegou este pedido." para quem perde o "Peguei o pedido".
+- 27/12/2026 — Acerto A3 feito (branch `acerto-3`, fonte da verdade 7.139): o desenho da categoria no "Ver produtos".
 
 ## 9. Os cinco acertos (pedido do dono, 27/12/2026)
 
@@ -232,7 +233,7 @@ Depois do plano, o dono mandou fazer cinco acertos da lista de achados (seção 
 | ------ | ---------------------------------------------- | --------------------------- |
 | A1     | Buscar no celular pequeno (320 px)             | feito em 27/12/2026 (7.137) |
 | A2     | "Outro entregador já pegou" quando dois tocam  | feito em 27/12/2026 (7.138) |
-| A3     | O desenho do "Ver produtos"                    | a fazer                     |
+| A3     | O desenho do "Ver produtos"                    | feito em 27/12/2026 (7.139) |
 | A4     | Os itens do "Imprimir teste" de cada categoria | a fazer                     |
 | A5     | "Entrar com Google" no Painel da loja          | a fazer                     |
 
@@ -248,7 +249,7 @@ Depois do plano, o dono mandou fazer cinco acertos da lista de achados (seção 
 
 ### Acerto A3 — O desenho do "Ver produtos" (achado da Etapa C2)
 
-- [ ] Em Sobre a loja, o botão "Ver produtos" do Mercado, da Farmácia e do Pet mostra o desenho da categoria (a cesta, o remédio e a patinha, os mesmos do Início). A comida continua com o garfo e a faca.
+- [x] Em Sobre a loja, o botão "Ver produtos" do Mercado, da Farmácia e do Pet mostra o desenho da categoria (a cesta, o remédio e a patinha, os mesmos do Início). A comida continua com o garfo e a faca.
 
 ### Acerto A4 — Os itens do "Imprimir teste" (achado da Etapa C5)
 

@@ -45,6 +45,7 @@ Comece em https://zupt-bites-and-bills.lovable.app
 | C25 | Abra Sobre a loja da Curto Burguer: https://zupt-bites-and-bills.lovable.app/loja/curto-burguer/sobre | Continua "Ver cardápio" e "Fotos do cardápio": a comida não mudou (Etapa C2)                                      | [ ] |
 | C26 | Só num celular pequeno (tela estreita): abra a tela inicial                                           | Os quatro quadrados das categorias têm espaço entre eles e "Convidar amigos" fica numa linha só (Etapa C6)        | [ ] |
 | C27 | Só num celular pequeno: abra https://zupt-bites-and-bills.lovable.app/buscar                          | Os quatro quadrados das categorias têm espaço entre eles (Acerto A1)                                              | [ ] |
+| C28 | Abra Sobre a loja de um mercado, uma farmácia ou um pet shop (quando houver um)                       | O botão "Ver produtos" tem o desenho da categoria, e não o garfo e a faca (Acerto A3)                             | [ ] |
 
 ## L — Loja (o Painel da loja)
 
