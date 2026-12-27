@@ -14,7 +14,7 @@
 **Quem é quem**
 
 1. A Zupt só liga clientes a lojas: não prepara nem entrega. O texto deixa clara a responsabilidade da loja pelo pedido, pelo preço e pela entrega? E a da Zupt, perante o cliente?
-2. O entregador é da loja: a Zupt "não contrata nem paga o entregador e não fica com parte da taxa de entrega". A frase está bem escrita para não parecer vínculo de trabalho com a Zupt?
+2. O entregador é da loja: a Zupt "não contrata nem paga o entregador e não fica com parte da taxa de entrega". A frase está bem escrita para não parecer vínculo de trabalho com a Zupt? Desde 26/12/2026 (Polimento 60), a parte "Entregadores" também diz: "A loja escolhe e convida os seus entregadores e é a única responsável por conhecê-los e conferir quem são. A Zupt não confere documentos nem responde pelos entregadores.". Isso basta para a responsabilidade ficar com a loja?
 3. As lojas pagam à Zupt uma porcentagem, uma mensalidade ou as duas, com teste grátis de até 3 meses, e podem ser suspensas, sempre com motivo. Isso pode ficar nos Termos de uso de todos ou precisa de um contrato próprio para as lojas?
 
 **Dados pessoais (LGPD)**
