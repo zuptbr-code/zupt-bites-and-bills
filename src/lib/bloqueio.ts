@@ -1,7 +1,9 @@
 // Polimento 64 (seção 12, item 64): bloquear cliente na loja. Pure rules and texts; the banco
 // (public.block_customer, public.unblock_customer, public.am_i_blocked) keeps and checks them.
 
-export type BlockReason = "trote" | "calote" | "ameaca" | "outro";
+export type BlockReason = "fraude" | "trote" | "calote" | "ameaca" | "outro";
+/** Who blocks: the store (only there, Polimento 64) or the Zupt (every store, Polimento 65). */
+export type BlockScope = "loja" | "zupt";
 
 export const blockReasons: { value: BlockReason; name: string }[] = [
   { value: "trote", name: "Trote" },
@@ -10,7 +12,14 @@ export const blockReasons: { value: BlockReason; name: string }[] = [
   { value: "outro", name: "Outro" },
 ];
 
+/** Polimento 65: the Zupt blocks mostly for fraud, so Fraude comes first. */
+export const zuptBlockReasons: { value: BlockReason; name: string }[] = [
+  { value: "fraude", name: "Fraude" },
+  ...blockReasons,
+];
+
 export const blockReasonName: Record<BlockReason, string> = {
+  fraude: "Fraude",
   trote: "Trote",
   calote: "Calote",
   ameaca: "Ameaça",
@@ -40,3 +49,11 @@ export const BLOCKED_TITLE = "Cliente bloqueado";
 export const BLOCKED_TEXT =
   "Não consegue mais pedir na sua loja. Para desbloquear, vá em Dados da loja, Clientes bloqueados.";
 export const BLOCK_FAILED = "Não deu para bloquear agora. Confira a internet e tente de novo.";
+
+/** Polimento 65: blocked by the Zupt, no store takes the order; neutral too. */
+export const ZUPT_REFUSES_TEXT =
+  "Sua conta não está podendo fazer pedidos no momento. Se precisar, fale com a Zupt na Ajuda.";
+
+export const ZUPT_BLOCKED_TITLE = "Cliente bloqueado em todas as lojas";
+export const ZUPT_BLOCKED_TEXT =
+  "Não consegue mais pedir em nenhuma loja do Zupt. Para desbloquear, vá em Bloqueados.";

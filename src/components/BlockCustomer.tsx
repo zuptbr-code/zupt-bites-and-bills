@@ -1,4 +1,5 @@
-// Polimento 64: "Bloquear cliente", on the order of the store (seção 12, item 64).
+// Polimento 64: "Bloquear cliente", on the order of the store (seção 12, item 64). From
+// Polimento 65, also "Bloquear em todas as lojas", on the order in the Painel da Zupt (item 65).
 import { Ban } from "lucide-react";
 import { useState } from "react";
 
@@ -26,11 +27,41 @@ import {
   BLOCKED_TITLE,
   blockError,
   blockReasons,
+  ZUPT_BLOCKED_TEXT,
+  ZUPT_BLOCKED_TITLE,
+  zuptBlockReasons,
   type BlockReason,
+  type BlockScope,
 } from "@/lib/bloqueio";
 import { blockCustomerDb } from "@/lib/bloqueio-db";
 
-export function BlockCustomer({ orderNumber, name }: { orderNumber: string; name: string }) {
+const texts = {
+  loja: {
+    button: "Bloquear cliente",
+    title: (name: string) => `Bloquear ${name}?`,
+    text: "Não vai conseguir pedir na sua loja. Nas outras lojas do Zupt, continua pedindo. O motivo fica só com a sua loja e a Zupt.",
+    reasons: blockReasons,
+    done: [BLOCKED_TITLE, BLOCKED_TEXT],
+  },
+  zupt: {
+    button: "Bloquear em todas as lojas",
+    title: (name: string) => `Bloquear ${name} em todas as lojas?`,
+    text: "Não vai conseguir pedir em nenhuma loja do Zupt. Use em caso de fraude. O motivo fica só com a Zupt.",
+    reasons: zuptBlockReasons,
+    done: [ZUPT_BLOCKED_TITLE, ZUPT_BLOCKED_TEXT],
+  },
+} as const;
+
+export function BlockCustomer({
+  orderNumber,
+  name,
+  scope = "loja",
+}: {
+  orderNumber: string;
+  name: string;
+  scope?: BlockScope;
+}) {
+  const words = texts[scope];
   const { notify } = useApp();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<BlockReason | null>(null);
@@ -54,19 +85,20 @@ export function BlockCustomer({ orderNumber, name }: { orderNumber: string; name
         className="mt-2 flex h-11 items-center gap-2 px-1 text-[15px] font-bold text-secondary-foreground"
       >
         <Ban className="size-5" strokeWidth={2} />
-        Bloquear cliente
+        {words.button}
       </button>
       <AlertDialog open={open} onOpenChange={close}>
         <AlertDialogContent className={appDialogClass}>
           <AlertDialogHeader className="space-y-2 text-left">
-            <AlertDialogTitle className="text-[22px] font-bold">Bloquear {name}?</AlertDialogTitle>
+            <AlertDialogTitle className="text-[22px] font-bold">
+              {words.title(name)}
+            </AlertDialogTitle>
             <AlertDialogDescription className="text-base text-muted-foreground">
-              Não vai conseguir pedir na sua loja. Nas outras lojas do Zupt, continua pedindo. O
-              motivo fica só com a sua loja e a Zupt.
+              {words.text}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div role="radiogroup" aria-label="Motivo do bloqueio" className="space-y-2">
-            {blockReasons.map((one) => (
+            {words.reasons.map((one) => (
               <button
                 key={one.value}
                 type="button"
@@ -108,14 +140,14 @@ export function BlockCustomer({ orderNumber, name }: { orderNumber: string; name
                 setTried(true);
                 if (blockError(reason, note) || !reason) return;
                 setBusy(true);
-                const done = await blockCustomerDb(orderNumber, reason, note);
+                const done = await blockCustomerDb(orderNumber, reason, note, scope);
                 setBusy(false);
                 if (!done) {
                   notify("Não deu para bloquear", BLOCK_FAILED);
                   return;
                 }
                 close(false);
-                notify(BLOCKED_TITLE, BLOCKED_TEXT);
+                notify(words.done[0], words.done[1]);
               }}
               className={appMainButtonClass}
             >

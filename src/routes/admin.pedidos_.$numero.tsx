@@ -11,6 +11,7 @@ import {
   appQuietButtonClass,
   useApp,
 } from "@/components/AppProvider";
+import { BlockCustomer } from "@/components/BlockCustomer";
 import { CallDialog } from "@/components/Chat";
 import { boxClass } from "@/components/Field";
 import { BackIcon, backButtonClass } from "@/components/ScreenHeader";
@@ -266,6 +267,10 @@ function AdminOrder({ numero }: { numero: string }) {
               canCall={Boolean(order.customer?.phone)}
               onCall={() => setCalling("cliente")}
             />
+            {/* Polimento 65: the Zupt blocks the customer at every store, always with the reason. */}
+            {order.customer && !order.deletedAccount && (
+              <BlockCustomer orderNumber={numero} name={customerName} scope="zupt" />
+            )}
           </div>
 
           <div className="order-4">

@@ -2,6 +2,7 @@ import { clockNow } from "@/lib/clock";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Link, Navigate, useNavigate } from "@tanstack/react-router";
 import {
+  Ban,
   ChevronRight,
   ClipboardList,
   Download,
@@ -45,6 +46,8 @@ const adminTabs = [
   { id: "pedidos", to: "/admin/pedidos", name: "Pedidos", icon: ClipboardList },
   { id: "problemas", to: "/admin/problemas", name: "Problemas", icon: MessageCircleWarning },
   { id: "avaliacoes", to: "/admin/avaliacoes", name: "Avaliações", icon: Star },
+  // Polimento 65: the customers the Zupt blocked at every store, with Desbloquear.
+  { id: "bloqueados", to: "/admin/bloqueados", name: "Bloqueados", icon: Ban },
 ] as const;
 
 // Each option enters with its screen (seção 14.7, never "Em breve"): Resumo in Etapa 19,

@@ -16,7 +16,7 @@ import {
 
 import { useApp } from "@/components/AppProvider";
 import { useStoreRefuses } from "@/components/useStoreRefuses";
-import { STORE_REFUSES_TEXT } from "@/lib/bloqueio";
+import { STORE_REFUSES_TEXT, ZUPT_REFUSES_TEXT } from "@/lib/bloqueio";
 import { addressLine } from "@/lib/addresses";
 import {
   UNDO_MS,
@@ -290,7 +290,7 @@ function BagPage() {
   const belowMinimum = totals.missingForMinimumCents > 0;
   // A closed store or a paused item stops the order, with the reason on screen (seção 8).
   const closed = !store.open;
-  const refused = !closed && storeRefuses;
+  const refused = !closed && storeRefuses !== null;
   const blocked = lines.filter((line) => !canOrderItem(line.item));
   const blockedNames = blocked.map((line) => line.item.name);
   // A way the store does not accept stops the order (Etapa 22, seção 14.8).
@@ -617,7 +617,7 @@ function BagPage() {
             data-loja-nao-recebe=""
             className="mb-2 text-center text-sm font-semibold text-secondary-foreground"
           >
-            {STORE_REFUSES_TEXT}
+            {storeRefuses === "zupt" ? ZUPT_REFUSES_TEXT : STORE_REFUSES_TEXT}
           </p>
         )}
         {!closed && !refused && blocked.length > 0 && (

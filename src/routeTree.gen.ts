@@ -26,6 +26,7 @@ import { Route as SacolaRouteImport } from './routes/sacola'
 import { Route as TermosRouteImport } from './routes/termos'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAvaliacoesRouteImport } from './routes/admin.avaliacoes'
+import { Route as AdminBloqueadosRouteImport } from './routes/admin.bloqueados'
 import { Route as AdminConfiguracoesRouteImport } from './routes/admin.configuracoes'
 import { Route as AdminEntrarRouteImport } from './routes/admin.entrar'
 import { Route as AdminFinanceiroRouteImport } from './routes/admin.financeiro'
@@ -162,6 +163,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
 const AdminAvaliacoesRoute = AdminAvaliacoesRouteImport.update({
   id: '/admin/avaliacoes',
   path: '/admin/avaliacoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminBloqueadosRoute = AdminBloqueadosRouteImport.update({
+  id: '/admin/bloqueados',
+  path: '/admin/bloqueados',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminConfiguracoesRoute = AdminConfiguracoesRouteImport.update({
@@ -445,6 +451,7 @@ export interface FileRoutesByFullPath {
   '/sacola': typeof SacolaRoute
   '/termos': typeof TermosRoute
   '/admin/avaliacoes': typeof AdminAvaliacoesRoute
+  '/admin/bloqueados': typeof AdminBloqueadosRoute
   '/admin/configuracoes': typeof AdminConfiguracoesRoute
   '/admin/entrar': typeof AdminEntrarRoute
   '/admin/financeiro': typeof AdminFinanceiroRoute
@@ -516,6 +523,7 @@ export interface FileRoutesByTo {
   '/sacola': typeof SacolaRoute
   '/termos': typeof TermosRoute
   '/admin/avaliacoes': typeof AdminAvaliacoesRoute
+  '/admin/bloqueados': typeof AdminBloqueadosRoute
   '/admin/configuracoes': typeof AdminConfiguracoesRoute
   '/admin/entrar': typeof AdminEntrarRoute
   '/admin/financeiro': typeof AdminFinanceiroRoute
@@ -588,6 +596,7 @@ export interface FileRoutesById {
   '/sacola': typeof SacolaRoute
   '/termos': typeof TermosRoute
   '/admin/avaliacoes': typeof AdminAvaliacoesRoute
+  '/admin/bloqueados': typeof AdminBloqueadosRoute
   '/admin/configuracoes': typeof AdminConfiguracoesRoute
   '/admin/entrar': typeof AdminEntrarRoute
   '/admin/financeiro': typeof AdminFinanceiroRoute
@@ -661,6 +670,7 @@ export interface FileRouteTypes {
     | '/sacola'
     | '/termos'
     | '/admin/avaliacoes'
+    | '/admin/bloqueados'
     | '/admin/configuracoes'
     | '/admin/entrar'
     | '/admin/financeiro'
@@ -732,6 +742,7 @@ export interface FileRouteTypes {
     | '/sacola'
     | '/termos'
     | '/admin/avaliacoes'
+    | '/admin/bloqueados'
     | '/admin/configuracoes'
     | '/admin/entrar'
     | '/admin/financeiro'
@@ -803,6 +814,7 @@ export interface FileRouteTypes {
     | '/sacola'
     | '/termos'
     | '/admin/avaliacoes'
+    | '/admin/bloqueados'
     | '/admin/configuracoes'
     | '/admin/entrar'
     | '/admin/financeiro'
@@ -875,6 +887,7 @@ export interface RootRouteChildren {
   SacolaRoute: typeof SacolaRoute
   TermosRoute: typeof TermosRoute
   AdminAvaliacoesRoute: typeof AdminAvaliacoesRoute
+  AdminBloqueadosRoute: typeof AdminBloqueadosRoute
   AdminConfiguracoesRoute: typeof AdminConfiguracoesRoute
   AdminEntrarRoute: typeof AdminEntrarRoute
   AdminFinanceiroRoute: typeof AdminFinanceiroRoute
@@ -1049,6 +1062,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/avaliacoes'
       fullPath: '/admin/avaliacoes'
       preLoaderRoute: typeof AdminAvaliacoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/bloqueados': {
+      id: '/admin/bloqueados'
+      path: '/admin/bloqueados'
+      fullPath: '/admin/bloqueados'
+      preLoaderRoute: typeof AdminBloqueadosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/configuracoes': {
@@ -1435,6 +1455,7 @@ const rootRouteChildren: RootRouteChildren = {
   SacolaRoute: SacolaRoute,
   TermosRoute: TermosRoute,
   AdminAvaliacoesRoute: AdminAvaliacoesRoute,
+  AdminBloqueadosRoute: AdminBloqueadosRoute,
   AdminConfiguracoesRoute: AdminConfiguracoesRoute,
   AdminEntrarRoute: AdminEntrarRoute,
   AdminFinanceiroRoute: AdminFinanceiroRoute,

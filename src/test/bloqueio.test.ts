@@ -31,7 +31,7 @@ describe("Bloquear cliente na loja (Polimento 64)", () => {
     const bag = read("src/routes/sacola.tsx");
     expect(bag).toContain("const storeRefuses = useStoreRefuses(cart.storeSlug, signedIn);");
     expect(bag).toContain("placing || closed || refused ||");
-    expect(bag).toContain("{STORE_REFUSES_TEXT}");
+    expect(bag).toContain("STORE_REFUSES_TEXT}");
   });
 
   it("no pedido da loja, o botão Bloquear cliente (não para conta excluída)", () => {
@@ -42,7 +42,10 @@ describe("Bloquear cliente na loja (Polimento 64)", () => {
 
   it("nos Dados da loja, Clientes bloqueados abre a lista com Desbloquear", () => {
     expect(read("src/routes/painel.$slug_.dados.tsx")).toContain('to="/painel/$slug/bloqueados"');
-    expect(read("src/routes/painel.$slug_.bloqueados.tsx")).toContain("Desbloquear");
+    expect(read("src/routes/painel.$slug_.bloqueados.tsx")).toContain(
+      '<BlocksList scope="loja" slug={store.slug} />',
+    );
+    expect(read("src/components/BlocksList.tsx")).toContain("Desbloquear");
   });
 
   it("a mudança do banco só acrescenta: nada é apagado nem renomeado", () => {

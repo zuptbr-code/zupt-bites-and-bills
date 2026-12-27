@@ -44,6 +44,7 @@
 13. O pagamento é na entrega, direto para a loja, e a conta rachada é só uma conta: cada amigo paga a sua parte a quem fez o pedido, fora do app. O texto deixa claro que a Zupt não recebe esse dinheiro?
 14. O que o Código de Defesa do Consumidor pede que os Termos digam: canal de atendimento, cancelamento, arrependimento e foro?
 15. **Bloquear cliente (Polimento 64):** a loja pode bloquear um cliente só na loja dela, sempre com o motivo (trote, calote, ameaça ou outro, escrito). O cliente vê só "Esta loja não está recebendo pedidos da sua conta. Você pode pedir em outras lojas do Zupt.", sem o motivo, e continua pedindo nas outras lojas. A loja pode desbloquear quando quiser. Isso está de acordo com a lei do consumidor? Os Termos precisam dizer algo sobre o bloqueio?
+16. **Bloqueio pela Zupt (Polimento 65):** a Zupt pode bloquear um cliente em todas as lojas, em caso de fraude, sempre com o motivo, e desbloquear quando quiser. O cliente vê só "Sua conta não está podendo fazer pedidos no momento. Se precisar, fale com a Zupt na Ajuda.". O texto e o caminho para o cliente pedir a revisão estão suficientes?
 
 ## 3. Depois da revisão
 
