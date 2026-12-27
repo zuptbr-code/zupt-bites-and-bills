@@ -1344,12 +1344,24 @@ export const sampleSearches = ["Hambúrguer", "Lasanha", "Pão caseiro"];
 
 // EXEMPLO: the comanda of "Imprimir teste" (tela 55, Etapa 24): the store's name and today.
 // Etapa C5: a store of Mercado, Farmácia or Pet (kitchen false) prints "SEPARAÇÃO", no ingredients.
+/**
+ * Acerto A4 (27/12/2026): the items of the test of a store of Mercado, Farmácia or Pet, with the
+ * same prices and total as the comida's.
+ */
+const TEST_PRODUCTS: Record<string, string> = {
+  mercado: "Água mineral 1,5 L",
+  farmacia: "Álcool em gel 500 ml",
+  pet: "Petisco de teste",
+};
+
 export function testTicket(
   storeName: string,
   now: Date,
   ingredients = false,
   kitchen = true,
+  category?: string,
 ): Ticket {
+  const second = kitchen ? undefined : TEST_PRODUCTS[category ?? ""];
   return {
     storeName,
     number: "TESTE",
@@ -1369,19 +1381,24 @@ export function testTicket(
       city: "Pouso Alegre",
       reference: "Perto da praça",
     },
-    items: [
-      {
-        qty: 1,
-        name: "Lanche de teste",
-        cents: 2890,
-        note: "sem cebola",
-        // Polimento 75: with "Ingredientes na via da cozinha" on.
-        ...(ingredients && kitchen
-          ? { ingredients: "pão, carne de 150 g, queijo, alface, tomate" }
-          : {}),
-      },
-      { qty: 2, name: "Refrigerante lata", cents: 1200 },
-    ],
+    items: second
+      ? [
+          { qty: 1, name: "Produto de teste", cents: 2890, note: "embalar separado" },
+          { qty: 2, name: second, cents: 1200 },
+        ]
+      : [
+          {
+            qty: 1,
+            name: "Lanche de teste",
+            cents: 2890,
+            note: "sem cebola",
+            // Polimento 75: with "Ingredientes na via da cozinha" on.
+            ...(ingredients && kitchen
+              ? { ingredients: "pão, carne de 150 g, queijo, alface, tomate" }
+              : {}),
+          },
+          { qty: 2, name: "Refrigerante lata", cents: 1200 },
+        ],
     itemsCents: 4090,
     deliveryCents: 490,
     totalCents: 4580,

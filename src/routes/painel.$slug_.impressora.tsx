@@ -338,7 +338,13 @@ function PrinterForm({ store }: { store: Store }) {
           type="button"
           onClick={() =>
             void send(
-              testTicket(store.name, clockNow(), printer.ingredients, words.kitchen),
+              testTicket(
+                store.name,
+                clockNow(),
+                printer.ingredients,
+                words.kitchen,
+                store.category,
+              ),
               printer,
             )
           }

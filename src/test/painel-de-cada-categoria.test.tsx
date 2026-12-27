@@ -97,8 +97,9 @@ describe("Etapa C5: o Painel e a impressão de cada categoria", () => {
     expect(printer).toContain("const words = panelWordsOf(store.category);");
     expect(printer).toContain("{words.kitchen && (");
     expect(printer).toContain("{words.notInFirst}");
-    expect(printer).toContain(
-      "testTicket(store.name, clockNow(), printer.ingredients, words.kitchen)",
+    // Acerto A4: with the store's category too (the items of the test).
+    expect(printer).toMatch(
+      /testTicket\(\s*store\.name,\s*clockNow\(\),\s*printer\.ingredients,\s*words\.kitchen,/,
     );
     const item = readFileSync("src/routes/painel.$slug_.itens_.$item.tsx", "utf8");
     expect(item).toContain("const words = panelWordsOf(store?.category);");
