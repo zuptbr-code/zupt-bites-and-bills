@@ -2,7 +2,7 @@
 // "Financeiro"). Money in integer cents; orders count by the full day they were placed.
 import type { Catalog } from "./catalog";
 import { addDays, dayKey, dayOfNextMonth, monthLabel } from "./dates";
-import { formatBRL, paymentLabel } from "./cart";
+import { formatBRL, paymentLabelOf } from "./cart";
 import { statusNameOf, type Order } from "./orders";
 import { chargeMonths, defaultGeneral, monthlyFor, orderCommission as zuptPart } from "./billing";
 import type { GeneralBilling } from "./billing";
@@ -292,7 +292,7 @@ export function ordersCsv(orders: Order[], catalog: Catalog) {
       orderDateTime(order),
       names.get(order.storeSlug) ?? "Loja",
       order.customer?.name ?? "Cliente",
-      paymentLabel[order.payment.method],
+      paymentLabelOf(order.payment.method, order.pickup === true),
       csvMoney(order.totalCents),
       statusNameOf(order),
     ]),
