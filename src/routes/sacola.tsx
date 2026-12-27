@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 
 import { useApp } from "@/components/AppProvider";
+import { useStoreRefuses } from "@/components/useStoreRefuses";
+import { STORE_REFUSES_TEXT } from "@/lib/bloqueio";
 import { addressLine } from "@/lib/addresses";
 import {
   UNDO_MS,
@@ -193,6 +195,8 @@ function BagPage() {
   useEffect(() => {
     if (cart.storeSlug) setLeftStore(cart.storeSlug);
   }, [cart.storeSlug]);
+  // Polimento 64: the store blocked this account: a neutral notice, and no order there.
+  const storeRefuses = useStoreRefuses(cart.storeSlug, signedIn);
   const moneyBox = useRef<HTMLElement>(null);
   const moneySeen = useSeen(moneyBox, ready);
 
@@ -286,6 +290,7 @@ function BagPage() {
   const belowMinimum = totals.missingForMinimumCents > 0;
   // A closed store or a paused item stops the order, with the reason on screen (seção 8).
   const closed = !store.open;
+  const refused = !closed && storeRefuses;
   const blocked = lines.filter((line) => !canOrderItem(line.item));
   const blockedNames = blocked.map((line) => line.item.name);
   // A way the store does not accept stops the order (Etapa 22, seção 14.8).
@@ -309,7 +314,8 @@ function BagPage() {
   ];
 
   // Polimento 57: with no address, the notice makes the bottom bar taller; the page leaves room.
-  const needsAddress = !closed && blocked.length === 0 && !notAccepted && !belowMinimum && !address;
+  const needsAddress =
+    !closed && !refused && blocked.length === 0 && !notAccepted && !belowMinimum && !address;
 
   return (
     <div
@@ -605,7 +611,16 @@ function BagPage() {
             {store.name} está fechada agora. Volte mais tarde para pedir.
           </p>
         )}
-        {!closed && blocked.length > 0 && (
+        {refused && (
+          <p
+            role="status"
+            data-loja-nao-recebe=""
+            className="mb-2 text-center text-sm font-semibold text-secondary-foreground"
+          >
+            {STORE_REFUSES_TEXT}
+          </p>
+        )}
+        {!closed && !refused && blocked.length > 0 && (
           <p
             role="status"
             className="mb-2 text-center text-sm font-semibold text-secondary-foreground"
@@ -615,7 +630,7 @@ function BagPage() {
             para pedir.
           </p>
         )}
-        {!closed && blocked.length === 0 && notAccepted && (
+        {!closed && !refused && blocked.length === 0 && notAccepted && (
           <p
             role="status"
             className="mb-2 text-center text-sm font-semibold text-secondary-foreground"
@@ -624,7 +639,7 @@ function BagPage() {
           </p>
         )}
         {/* Polimento 31: the line of the store page, that fills up as the customer adds things. */}
-        {!closed && blocked.length === 0 && !notAccepted && belowMinimum && (
+        {!closed && !refused && blocked.length === 0 && !notAccepted && belowMinimum && (
           <MinimumLine
             missingCents={totals.missingForMinimumCents}
             fill={minimumFill(totals.itemsCents, totals.minOrderCents)}
@@ -651,7 +666,9 @@ function BagPage() {
         )}
         <button
           type="button"
-          disabled={placing || closed || blocked.length > 0 || !!notAccepted || belowMinimum}
+          disabled={
+            placing || closed || refused || blocked.length > 0 || !!notAccepted || belowMinimum
+          }
           // Polimento 58: with no address, the button still looks off, but a tap says what is
           // missing and opens "Onde entregar?" (before, it did nothing).
           aria-disabled={needsAddress || undefined}

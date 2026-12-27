@@ -9,7 +9,8 @@ describe("O botão do pedido explica quando falta o endereço (Polimento 58)", (
 
   it("sem endereço, o botão continua com cara de apagado, mas pode ser tocado", () => {
     expect(button).toContain(
-      "disabled={placing || closed || blocked.length > 0 || !!notAccepted || belowMinimum}",
+      // Polimento 64: the store that blocked the account also stops the button.
+      "placing || closed || refused || blocked.length > 0 || !!notAccepted || belowMinimum",
     );
     expect(button).toContain("aria-disabled={needsAddress || undefined}");
     expect(button).toContain(

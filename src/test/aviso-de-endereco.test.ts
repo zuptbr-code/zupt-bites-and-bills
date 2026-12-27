@@ -9,7 +9,8 @@ describe("Aviso claro de endereço na sacola (Polimento 57)", () => {
 
   it("só aparece sem endereço, quando nada mais impede o pedido", () => {
     expect(screen).toContain(
-      "const needsAddress = !closed && blocked.length === 0 && !notAccepted && !belowMinimum && !address;",
+      // Polimento 64: the store that blocked the account also stops the notice.
+      "!closed && !refused && blocked.length === 0 && !notAccepted && !belowMinimum && !address;",
     );
     expect(screen.slice(start - 200, start)).toContain("{needsAddress && (");
   });

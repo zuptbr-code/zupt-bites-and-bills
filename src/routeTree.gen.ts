@@ -58,6 +58,7 @@ import { Route as EntregadorGanhosLojaRouteImport } from './routes/entregador.ga
 import { Route as EntregadorLojasProcurarRouteImport } from './routes/entregador.lojas_.procurar'
 import { Route as LojaSlugItemIdRouteImport } from './routes/loja.$slug_.$itemId'
 import { Route as LojaSlugSobreRouteImport } from './routes/loja.$slug_.sobre'
+import { Route as PainelSlugBloqueadosRouteImport } from './routes/painel.$slug_.bloqueados'
 import { Route as PainelSlugDadosRouteImport } from './routes/painel.$slug_.dados'
 import { Route as PainelSlugEnderecoRouteImport } from './routes/painel.$slug_.endereco'
 import { Route as PainelSlugEntregaRouteImport } from './routes/painel.$slug_.entrega'
@@ -325,6 +326,11 @@ const LojaSlugSobreRoute = LojaSlugSobreRouteImport.update({
   path: '/loja/$slug/sobre',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PainelSlugBloqueadosRoute = PainelSlugBloqueadosRouteImport.update({
+  id: '/painel/$slug_/bloqueados',
+  path: '/painel/$slug/bloqueados',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PainelSlugDadosRoute = PainelSlugDadosRouteImport.update({
   id: '/painel/$slug_/dados',
   path: '/painel/$slug/dados',
@@ -472,6 +478,7 @@ export interface FileRoutesByFullPath {
   '/entregador/lojas/procurar': typeof EntregadorLojasProcurarRoute
   '/loja/$slug/$itemId': typeof LojaSlugItemIdRoute
   '/loja/$slug/sobre': typeof LojaSlugSobreRoute
+  '/painel/$slug/bloqueados': typeof PainelSlugBloqueadosRoute
   '/painel/$slug/dados': typeof PainelSlugDadosRoute
   '/painel/$slug/endereco': typeof PainelSlugEnderecoRoute
   '/painel/$slug/entrega': typeof PainelSlugEntregaRoute
@@ -542,6 +549,7 @@ export interface FileRoutesByTo {
   '/entregador/lojas/procurar': typeof EntregadorLojasProcurarRoute
   '/loja/$slug/$itemId': typeof LojaSlugItemIdRoute
   '/loja/$slug/sobre': typeof LojaSlugSobreRoute
+  '/painel/$slug/bloqueados': typeof PainelSlugBloqueadosRoute
   '/painel/$slug/dados': typeof PainelSlugDadosRoute
   '/painel/$slug/endereco': typeof PainelSlugEnderecoRoute
   '/painel/$slug/entrega': typeof PainelSlugEntregaRoute
@@ -613,6 +621,7 @@ export interface FileRoutesById {
   '/entregador/lojas_/procurar': typeof EntregadorLojasProcurarRoute
   '/loja/$slug_/$itemId': typeof LojaSlugItemIdRoute
   '/loja/$slug_/sobre': typeof LojaSlugSobreRoute
+  '/painel/$slug_/bloqueados': typeof PainelSlugBloqueadosRoute
   '/painel/$slug_/dados': typeof PainelSlugDadosRoute
   '/painel/$slug_/endereco': typeof PainelSlugEnderecoRoute
   '/painel/$slug_/entrega': typeof PainelSlugEntregaRoute
@@ -685,6 +694,7 @@ export interface FileRouteTypes {
     | '/entregador/lojas/procurar'
     | '/loja/$slug/$itemId'
     | '/loja/$slug/sobre'
+    | '/painel/$slug/bloqueados'
     | '/painel/$slug/dados'
     | '/painel/$slug/endereco'
     | '/painel/$slug/entrega'
@@ -755,6 +765,7 @@ export interface FileRouteTypes {
     | '/entregador/lojas/procurar'
     | '/loja/$slug/$itemId'
     | '/loja/$slug/sobre'
+    | '/painel/$slug/bloqueados'
     | '/painel/$slug/dados'
     | '/painel/$slug/endereco'
     | '/painel/$slug/entrega'
@@ -825,6 +836,7 @@ export interface FileRouteTypes {
     | '/entregador/lojas_/procurar'
     | '/loja/$slug_/$itemId'
     | '/loja/$slug_/sobre'
+    | '/painel/$slug_/bloqueados'
     | '/painel/$slug_/dados'
     | '/painel/$slug_/endereco'
     | '/painel/$slug_/entrega'
@@ -896,6 +908,7 @@ export interface RootRouteChildren {
   EntregadorLojasProcurarRoute: typeof EntregadorLojasProcurarRoute
   LojaSlugItemIdRoute: typeof LojaSlugItemIdRoute
   LojaSlugSobreRoute: typeof LojaSlugSobreRoute
+  PainelSlugBloqueadosRoute: typeof PainelSlugBloqueadosRoute
   PainelSlugDadosRoute: typeof PainelSlugDadosRoute
   PainelSlugEnderecoRoute: typeof PainelSlugEnderecoRoute
   PainelSlugEntregaRoute: typeof PainelSlugEntregaRoute
@@ -1262,6 +1275,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LojaSlugSobreRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/painel/$slug_/bloqueados': {
+      id: '/painel/$slug_/bloqueados'
+      path: '/painel/$slug/bloqueados'
+      fullPath: '/painel/$slug/bloqueados'
+      preLoaderRoute: typeof PainelSlugBloqueadosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/painel/$slug_/dados': {
       id: '/painel/$slug_/dados'
       path: '/painel/$slug/dados'
@@ -1448,6 +1468,7 @@ const rootRouteChildren: RootRouteChildren = {
   EntregadorLojasProcurarRoute: EntregadorLojasProcurarRoute,
   LojaSlugItemIdRoute: LojaSlugItemIdRoute,
   LojaSlugSobreRoute: LojaSlugSobreRoute,
+  PainelSlugBloqueadosRoute: PainelSlugBloqueadosRoute,
   PainelSlugDadosRoute: PainelSlugDadosRoute,
   PainelSlugEnderecoRoute: PainelSlugEnderecoRoute,
   PainelSlugEntregaRoute: PainelSlugEntregaRoute,

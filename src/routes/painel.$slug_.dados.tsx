@@ -1,6 +1,7 @@
 import { clockNow } from "@/lib/clock";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import {
+  Ban,
   Bell,
   Bike,
   ChevronRight,
@@ -57,7 +58,8 @@ function MenuRow({
     | "/painel/$slug/entrega"
     | "/painel/$slug/pagamentos"
     | "/painel/$slug/impressora"
-    | "/painel/$slug/whatsapp";
+    | "/painel/$slug/whatsapp"
+    | "/painel/$slug/bloqueados";
   slug: string;
   icon: LucideIcon;
   title: string;
@@ -201,6 +203,14 @@ function StoreDataPage() {
             icon={MessageCircle}
             title="WhatsApp automático"
             text={whatsappText(whatsappOf(store))}
+          />
+          {/* Polimento 64: the customers the store blocked, with Desbloquear. */}
+          <MenuRow
+            to="/painel/$slug/bloqueados"
+            slug={slug}
+            icon={Ban}
+            title="Clientes bloqueados"
+            text="Quem não pode pedir na sua loja"
           />
         </ul>
 

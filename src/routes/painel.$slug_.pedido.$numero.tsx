@@ -11,6 +11,7 @@ import {
   useApp,
 } from "@/components/AppProvider";
 import { AddressLines } from "@/components/AddressLines";
+import { BlockCustomer } from "@/components/BlockCustomer";
 import { CallDialog } from "@/components/Chat";
 import { CountBadge } from "@/components/CountBadge";
 import { boxClass } from "@/components/Field";
@@ -283,6 +284,10 @@ function StoreOrderPage() {
                 )}
               </div>
             </div>
+            {/* Polimento 64: the store blocks the customer, always with the reason. */}
+            {order.customer && !order.deletedAccount && (
+              <BlockCustomer orderNumber={numero} name={customerName} />
+            )}
           </div>
           <div className="order-7">
             <section className="mt-5 rounded-3xl bg-background p-[18px]">
