@@ -1136,6 +1136,8 @@ export function testTicket(storeName: string, now: Date, ingredients = false): T
     customer: { name: "Maria Teste", phone: "(35) 99999-0000" },
     // Polimento 73: how a returning customer shows on the comanda.
     history: "8º pedido. O último foi há 25 dias",
+    // Polimento 76: accepted now, ready in the store's time.
+    readyBy: addMinutes(addMinutes("00:00", now.getHours() * 60 + now.getMinutes()), 30),
     address: "Rua de Exemplo, 100 - Centro, Pouso Alegre",
     // Polimento 63: the full address, for the via da entrega.
     place: {

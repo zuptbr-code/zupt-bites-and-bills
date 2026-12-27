@@ -150,6 +150,8 @@ export type Ticket = {
   pickup?: true;
   /** Polimento 73: "CLIENTE NOVO: 1º pedido na loja" or "8º pedido. O último foi há 25 dias". */
   history?: string;
+  /** Polimento 76: the time the store promised ("19:40"), once it accepted the order. */
+  readyBy?: string;
 };
 
 /** The comanda of an order. The delivery code never goes in it: only the customer knows it. */
@@ -186,7 +188,17 @@ export function ticketOf(
     chargeCents: chargeAtDelivery(order),
     ...(order.pickup ? { pickup: true as const } : {}),
     ...(history ? { history } : {}),
+    ...(order.arrival ? { readyBy: order.arrival } : {}),
   };
+}
+
+/**
+ * Polimento 76: the line of the via da cozinha. On a pickup, the order has to be ready at the
+ * time the customer was promised; on a delivery, that is the time it reaches the customer.
+ */
+export function readyByText(ticket: Pick<Ticket, "readyBy" | "pickup">): string | null {
+  if (!ticket.readyBy) return null;
+  return ticket.pickup ? `PRONTO ATÉ ${ticket.readyBy}` : `CHEGA AO CLIENTE ÀS ${ticket.readyBy}`;
 }
 
 // Money never breaks across two lines ("R$" and the value stay together).
@@ -342,6 +354,9 @@ export function kitchenLines(ticket: Ticket, paper: PaperWidth, noAccents = fals
   if (ticket.pickup) centered("RETIRADA NA LOJA", { bold: true });
   // Polimento 73: whether the customer is new or how long since the last purchase.
   if (ticket.history) centered(ticket.history, { bold: true });
+  // Polimento 76: by when the order has to be ready.
+  const ready = readyByText(ticket);
+  if (ready) centered(ready, { bold: true });
   out.push(rule);
   for (const item of ticket.items) {
     const name = `${item.grams ? weightText(item.grams) : `${item.qty}x`} ${item.name}`;

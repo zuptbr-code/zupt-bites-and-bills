@@ -1,4 +1,5 @@
 import { clockNow } from "@/lib/clock";
+import { addMinutes, clockTime } from "@/lib/dates";
 import { ProblemPhoto } from "@/components/ProblemPhoto";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { Hand, MessageCircle, Phone, Printer, Star } from "lucide-react";
@@ -199,7 +200,9 @@ function StoreOrderPage() {
     // Etapa 24: with "Imprimir ao aceitar o pedido" on, Aceitar also prints the comanda.
     const store = panelStore(slug);
     if (moveOrder(numero, action.to) && action.to === "aceito" && store?.printer?.printOnAccept) {
-      void printOrder(order, store);
+      // Polimento 76: the comanda already says by when (the same time the customer is told).
+      const arrival = order.arrival ?? addMinutes(clockTime(clockNow()), store.minutes);
+      void printOrder({ ...order, arrival }, store);
     }
   };
 
