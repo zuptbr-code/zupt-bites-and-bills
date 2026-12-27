@@ -127,7 +127,7 @@
 | Etapa | Nome                                                                      | Situação         |
 | ----- | ------------------------------------------------------------------------- | ---------------- |
 | F1    | Link com número sem a tela de erro                                        | feita 27/12/2026 |
-| F2    | As 8 funções novas do banco no jeito seguro (banco de teste e de verdade) | espera o começar |
+| F2    | As 8 funções novas do banco no jeito seguro (banco de teste e de verdade) | feita 27/12/2026 |
 | F3    | O teste da lei de dados volta a rodar                                     | espera o começar |
 | F4    | Os botões de letra vermelha fáceis de ler                                 | espera o começar |
 | T1    | Celular pequeno (320 px)                                                  | espera o começar |
@@ -157,19 +157,19 @@
 
 ### Etapa F2 — As 8 funções novas do banco no jeito seguro (achado 2; decisão D1)
 
-- [ ] Uma mudança nova em `supabase/migrations`, no jeito da Etapa 59 (`20261222080000_avisos_de_seguranca.sql`):
+- [x] Uma mudança nova em `supabase/migrations`, no jeito da Etapa 59 (`20261222080000_avisos_de_seguranca.sql`):
   - cada uma das 8 funções vai para o esquema private, com o mesmo conteúdo;
   - no esquema público fica a porta, com o mesmo nome e os mesmos campos, que roda como quem chamou;
   - quem pode chamar continua o mesmo: só quem entrou na conta.
-- [ ] Primeiro no banco de teste:
+- [x] Primeiro no banco de teste:
   - os testes do banco: bloqueio, bloqueio pela Zupt, "Cheguei", retirada, travas e servidor;
   - os avisos de segurança de 9 para 1.
-- [ ] Os roteiros no navegador, no banco de teste:
+- [x] Os roteiros no navegador, no banco de teste:
   - a loja bloqueia e desbloqueia um cliente;
   - a Zupt bloqueia e desbloqueia um cliente;
   - o cliente bloqueado vê o aviso certo;
   - o "Cheguei" do cliente e o "Cliente chegou" na loja.
-- [ ] Depois, no banco de verdade, conferindo antes o nome "zupt" e a organização:
+- [x] Depois, no banco de verdade, conferindo antes o nome "zupt" e a organização:
   - a mesma mudança;
   - os avisos de segurança de 9 para 1;
   - a comparação dos dois bancos: iguais.
@@ -300,3 +300,4 @@
   - os testes do banco: 223 certos em 9 arquivos; o da lei de dados parou no começo (achado 3);
   - os dados de teste foram recarregados no fim. O banco de verdade só foi lido.
 - 27/12/2026 — Etapa F1 feita (branch `funcao-1`, fonte da verdade 7.144): um link escrito à mão com número ou true/false (como `/buscar?q=123`) não abre mais a tela de erro: a regra `linkText` (`src/lib/link-texto.ts`) faz do número o mesmo texto e deixa de fora o que não é texto; as 13 telas que leem o link usam a regra. A volta depois de entrar continua aceitando só uma tela do app. Conferido: 21 links no navegador sem erro, 991 testes e os 17 roteiros de sempre (254 conferências) certos.
+- 27/12/2026 — Etapa F2 feita (branch `funcao-2`, fonte da verdade 7.145): as 8 funções novas do banco (bloqueio pela loja e pela Zupt e "Cheguei na loja") no jeito seguro da Etapa 59: a função no esquema private, com o mesmo conteúdo, e a porta no público, com o mesmo nome e campos, rodando como quem chamou (`20261227070000_portas_das_funcoes.sql`). Primeiro no banco de teste (9 testes do banco e os 17 roteiros de sempre certos), depois no de verdade, conferindo o nome "zupt" e a organização. Avisos de segurança do Supabase de 9 para 1 nos dois bancos. Os dois bancos iguais; nenhum dado mudou.
