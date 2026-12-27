@@ -3,17 +3,23 @@
 import { changeCents, formatBRL, formatFee, paymentLabel, type Payment } from "./cart";
 import { getItem } from "./catalog";
 import { orderDateTime } from "./finance";
-import { chargeAtDelivery, type Order } from "./orders";
+import { chargeAtDelivery, type Order, type Place } from "./orders";
 import { weightText } from "./weight";
 
 export type PaperWidth = 58 | 80;
 export type PrintMode = "janela" | "direto";
 
+/**
+ * Vias (tela 55): 1 comanda, the same comanda twice, or (Polimento 63) "Cozinha + entrega":
+ * one for the kitchen, without prices, and a full one to staple to the order.
+ */
+export type Copies = 1 | 2 | "cozinha";
+
 /** What the store saves on tela 55. */
 export type PrinterSettings = {
   paper: PaperWidth;
   mode: PrintMode;
-  copies: 1 | 2;
+  copies: Copies;
   printOnAccept: boolean;
   noAccents: boolean;
 };
@@ -34,7 +40,7 @@ export function readPrinter(value: unknown): PrinterSettings | null {
   return {
     paper: raw.paper === 80 ? 80 : 58,
     mode: raw.mode === "direto" ? "direto" : "janela",
-    copies: raw.copies === 2 ? 2 : 1,
+    copies: raw.copies === 2 || raw.copies === "cozinha" ? raw.copies : 1,
     printOnAccept: raw.printOnAccept === true,
     noAccents: raw.noAccents === true,
   };
@@ -117,6 +123,8 @@ export type Ticket = {
   when: string;
   customer: { name: string; phone: string };
   address: string;
+  /** Polimento 63: the full address, for the via da entrega (orders placed before have none). */
+  place?: Place;
   items: {
     qty: number;
     /** Etapa 46: the weight of an item sold by weight. */
@@ -142,6 +150,7 @@ export function ticketOf(order: Order, storeName: string): Ticket {
     when: orderDateTime(order),
     customer: { name: order.customer?.name ?? "Cliente", phone: order.customer?.phone ?? "" },
     address: order.address,
+    ...(order.place ? { place: { ...order.place } } : {}),
     items: order.lines.map((line) => {
       const item = getItem(line.itemId);
       return {
@@ -180,7 +189,13 @@ function sides(left: string, right: string, width: number): string[] {
  * The comanda (seção 14.8), wrapped for the paper: the store, the order, the day and time,
  * ENTREGAR PARA, the items, the totals, the payment and, in big letters, what to charge.
  */
-export function ticketLines(ticket: Ticket, paper: PaperWidth, noAccents = false): TicketLine[] {
+export function ticketLines(
+  ticket: Ticket,
+  paper: PaperWidth,
+  noAccents = false,
+  /** Polimento 63: "entrega" is the via to staple, with the full address and the reference. */
+  kind: "comanda" | "entrega" = "comanda",
+): TicketLine[] {
   const width = lineWidth(paper);
   const rule: TicketLine = { text: "-".repeat(width) };
   const out: TicketLine[] = [];
@@ -193,6 +208,10 @@ export function ticketLines(ticket: Ticket, paper: PaperWidth, noAccents = false
     for (const line of wrapText(text, room)) out.push({ text: center(line, room), ...style });
   };
 
+  if (kind === "entrega") {
+    centered("VIA DA ENTREGA", { bold: true });
+    out.push(rule);
+  }
   centered(ticket.storeName, { bold: true });
   centered(`Pedido ${ticket.number}`, { bold: true });
   centered(ticket.when);
@@ -200,7 +219,9 @@ export function ticketLines(ticket: Ticket, paper: PaperWidth, noAccents = false
   add("ENTREGAR PARA", { bold: true });
   add(ticket.customer.name);
   if (ticket.customer.phone) add(ticket.customer.phone);
-  add(ticket.address);
+  if (kind === "entrega" && ticket.place) {
+    for (const line of fullAddress(ticket.place)) add(line);
+  } else add(ticket.address);
   out.push(rule);
   for (const item of ticket.items) {
     for (const text of sides(
@@ -240,10 +261,74 @@ export function ticketLines(ticket: Ticket, paper: PaperWidth, noAccents = false
   out.push(rule);
   centered("Pedido feito pelo Zupt");
 
+  return finish(out, noAccents);
+}
+
+function finish(out: TicketLine[], noAccents: boolean) {
   return out.map((line) => ({
     ...line,
     text: noAccents ? withoutAccents(line.text) : line.text.replace(/\u00a0/g, " "),
   }));
+}
+
+/** Polimento 63: "Rua, 12, apto 3", "Centro - Pouso Alegre" and "Referência: …". */
+export function fullAddress(place: Place): string[] {
+  const street = [place.street, place.number, place.complement].filter(Boolean).join(", ");
+  const district = [place.district, place.city].filter(Boolean).join(" - ");
+  return [street, district, place.reference ? `Referência: ${place.reference}` : ""].filter(
+    Boolean,
+  );
+}
+
+/**
+ * Polimento 63: the via da cozinha. The number of the order big, the time and the items in big
+ * letters, with the options and the observations stand out ("SEM CEBOLA"). No price, address
+ * or phone.
+ */
+export function kitchenLines(ticket: Ticket, paper: PaperWidth, noAccents = false): TicketLine[] {
+  const width = lineWidth(paper);
+  const half = width / 2;
+  const rule: TicketLine = { text: "-".repeat(width) };
+  const out: TicketLine[] = [];
+  const centered = (text: string, style: Omit<TicketLine, "text"> = {}) => {
+    const room = style.big ? half : width;
+    for (const line of wrapText(text, room)) out.push({ text: center(line, room), ...style });
+  };
+  centered("COZINHA", { bold: true });
+  out.push(rule);
+  centered(`Pedido ${ticket.number}`, { big: true, bold: true });
+  centered(ticket.when);
+  out.push(rule);
+  for (const item of ticket.items) {
+    const name = `${item.grams ? weightText(item.grams) : `${item.qty}x`} ${item.name}`;
+    for (const text of wrapText(name, half)) out.push({ text, big: true, bold: true });
+    for (const part of item.options ? item.options.split(" · ") : []) {
+      for (const text of wrapText(`> ${part}`, width)) out.push({ text, bold: true });
+    }
+    if (item.note) {
+      for (const text of wrapText(item.note.toUpperCase(), half)) {
+        out.push({ text, big: true, bold: true });
+      }
+    }
+    out.push({ text: "" });
+  }
+  out.push(rule);
+  return finish(out, noAccents);
+}
+
+/** The pages to print, one per via, as the store chose on tela 55. */
+export function ticketPages(
+  ticket: Ticket,
+  printer: Pick<PrinterSettings, "paper" | "noAccents" | "copies">,
+): TicketLine[][] {
+  if (printer.copies === "cozinha") {
+    return [
+      kitchenLines(ticket, printer.paper, printer.noAccents),
+      ticketLines(ticket, printer.paper, printer.noAccents, "entrega"),
+    ];
+  }
+  const one = ticketLines(ticket, printer.paper, printer.noAccents);
+  return printer.copies === 2 ? [one, one] : [one];
 }
 
 /** The comanda as plain text (big lines once, as they are). */
@@ -314,13 +399,21 @@ const LF = 0x0a;
  * ignores the cut). With 2 copies, the same comanda twice.
  */
 export function escposBytes(lines: TicketLine[], copies: 1 | 2 = 1): Uint8Array {
-  const one: number[] = [ESC, 0x40, ESC, 0x74, 2];
-  for (const line of lines) {
-    one.push(ESC, 0x45, line.bold ? 1 : 0, GS, 0x21, line.big ? 0x11 : 0x00);
-    one.push(...encodeCp850(line.text), LF);
+  return escposPages(copies === 2 ? [lines, lines] : [lines]);
+}
+
+/** Polimento 63: each page (via) printed and cut, one after the other. */
+export function escposPages(pages: TicketLine[][]): Uint8Array {
+  const all: number[] = [];
+  for (const lines of pages) {
+    all.push(ESC, 0x40, ESC, 0x74, 2);
+    for (const line of lines) {
+      all.push(ESC, 0x45, line.bold ? 1 : 0, GS, 0x21, line.big ? 0x11 : 0x00);
+      all.push(...encodeCp850(line.text), LF);
+    }
+    all.push(ESC, 0x45, 0, GS, 0x21, 0x00, ESC, 0x64, 4, GS, 0x56, 0x42, 0x00);
   }
-  one.push(ESC, 0x45, 0, GS, 0x21, 0x00, ESC, 0x64, 4, GS, 0x56, 0x42, 0x00);
-  return Uint8Array.from(copies === 2 ? [...one, ...one] : one);
+  return Uint8Array.from(all);
 }
 
 const escapeHtml = (text: string) =>
@@ -331,21 +424,36 @@ const escapeHtml = (text: string) =>
  * 48 mm on 58 mm paper and 72 mm on 80 mm), one page per copy.
  */
 export function ticketHtml(lines: TicketLine[], paper: PaperWidth, copies: 1 | 2 = 1) {
+  return ticketHtmlPages(copies === 2 ? [lines, lines] : [lines], paper);
+}
+
+/** Polimento 63: one page per via; the paper is as tall as the longest via. */
+export function ticketHtmlPages(pages: TicketLine[][], paper: PaperWidth) {
   const area = paper === 80 ? 72 : 48;
   const width = lineWidth(paper);
-  const body = lines
-    .map(
-      (line) =>
-        `<div class="${[line.bold && "b", line.big && "g"].filter(Boolean).join(" ")}">${escapeHtml(line.text) || "&nbsp;"}</div>`,
-    )
+  const html = pages
+    .map((lines) => {
+      const body = lines
+        .map(
+          (line) =>
+            `<div class="${[line.bold && "b", line.big && "g"].filter(Boolean).join(" ")}">${escapeHtml(line.text) || "&nbsp;"}</div>`,
+        )
+        .join("");
+      return `<div class="comanda">${body}</div>`;
+    })
     .join("");
-  const page = `<div class="comanda">${body}</div>`;
   // One letter of Courier is 0.6 of its size: the line fits the printable area exactly.
   const letter = area / width / 0.6;
   // The page is as tall as the comanda (2 mm above, 6 mm below), so no blank paper comes out.
-  const tall = 8 + lines.reduce((sum, line) => sum + letter * (line.big ? 2.3 : 1.25), 0);
+  const tall =
+    8 +
+    Math.max(
+      ...pages.map((lines) =>
+        lines.reduce((sum, line) => sum + letter * (line.big ? 2.3 : 1.25), 0),
+      ),
+    );
   return {
     css: `@page{size:${paper}mm ${Math.ceil(tall + 2)}mm;margin:0}#zupt-comanda .comanda{box-sizing:content-box;width:${area}mm;padding:2mm ${(paper - area) / 2}mm 6mm;font:${letter.toFixed(3)}mm/1.25 "Courier New",Courier,monospace;color:#000;background:#fff;white-space:pre;break-after:page}#zupt-comanda .comanda:last-child{break-after:auto}#zupt-comanda .b{font-weight:700}#zupt-comanda .g{font-size:2em;line-height:1.15}`,
-    html: copies === 2 ? `${page}${page}` : page,
+    html,
   };
 }

@@ -1125,6 +1125,15 @@ export function testTicket(storeName: string, now: Date): Ticket {
     when: `${dayKey(now).split("-").reverse().join("/")} ${addMinutes("00:00", now.getHours() * 60 + now.getMinutes())}`,
     customer: { name: "Cliente de teste", phone: "(35) 99999-0000" },
     address: "Rua de Exemplo, 100 - Centro, Pouso Alegre",
+    // Polimento 63: the full address, for the via da entrega.
+    place: {
+      street: "Rua de Exemplo",
+      number: "100",
+      complement: "",
+      district: "Centro",
+      city: "Pouso Alegre",
+      reference: "Perto da praça",
+    },
     items: [
       { qty: 1, name: "Lanche de teste", cents: 2890, note: "sem cebola" },
       { qty: 2, name: "Refrigerante lata", cents: 1200 },

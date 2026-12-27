@@ -245,8 +245,14 @@ function PrinterForm({ store }: { store: Store }) {
           legend="Vias"
           value={printer.copies}
           options={[
-            { value: 1, name: "1 via" },
-            { value: 2, name: "2 vias" },
+            { value: 1, name: "1 via", text: "Uma comanda." },
+            { value: 2, name: "2 vias iguais", text: "A mesma comanda duas vezes." },
+            // Polimento 63: one for the kitchen, without prices, and one to staple to the order.
+            {
+              value: "cozinha",
+              name: "Cozinha + entrega",
+              text: "Uma para a cozinha, sem preços, e uma completa para grampear no pedido.",
+            },
           ]}
           onChange={(copies) => change({ copies })}
         />
