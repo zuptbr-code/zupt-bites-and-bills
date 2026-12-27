@@ -216,8 +216,10 @@ function Index() {
                 onClick={() => toggleCategory(id)}
                 className="flex flex-col items-center gap-2"
               >
+                {/* Etapa C6 (plano das telas do cliente): a bit smaller below 360 px, with room
+                    between them; from 360 px on, as before. */}
                 <span
-                  className={`flex size-[74px] items-center justify-center rounded-[22px] text-brand ${tint} ${selected ? "ring-2 ring-brand" : ""}`}
+                  className={`flex size-[74px] items-center justify-center rounded-[22px] text-brand max-[359px]:size-[62px] max-[359px]:rounded-[20px] ${tint} ${selected ? "ring-2 ring-brand" : ""}`}
                 >
                   <Icon size={31} strokeWidth={1.5} />
                 </span>
@@ -269,8 +271,9 @@ function Index() {
                 <Link
                   to="/rachar"
                   search={{ de: "inicio" }}
-                  className="mt-4 flex h-11 w-fit items-center rounded-full bg-card px-[18px] text-[15px] font-bold text-secondary-foreground"
+                  className="mt-4 flex h-11 w-fit items-center rounded-full bg-card px-[18px] text-[15px] font-bold whitespace-nowrap text-secondary-foreground max-[359px]:px-4"
                 >
+                  {/* Etapa C6: on one line below 360 px too (a little less room at the sides). */}
                   Convidar amigos
                 </Link>
               </div>
