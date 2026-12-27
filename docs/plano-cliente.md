@@ -101,7 +101,7 @@
 | C1    | Lojas de exemplo de Farmácia e Pet (banco de teste) | feita em 27/12/2026 (7.130)  |
 | C2    | As palavras de cada categoria (app do cliente)      | feita em 27/12/2026 (7.131)  |
 | C3    | Início: categoria sem loja e os detalhes            | feita em 27/12/2026 (7.132)  |
-| C4    | Buscar: a frase certa                               | espera o dono mandar começar |
+| C4    | Buscar: a frase certa                               | feita em 27/12/2026 (7.133)  |
 | C5    | O Painel e a impressão de cada categoria            | espera o dono mandar começar |
 | C6    | Início no celular pequeno (320 px)                  | espera o dono mandar começar |
 | C7    | Conferência final e o relatório                     | espera o dono mandar começar |
@@ -162,8 +162,8 @@
 
 ### Etapa C4 — Buscar: a frase certa (achado 7)
 
-- [ ] Só com a categoria (sem filtro): a mesma frase da Etapa C3 ("Ainda não há farmácias perto de você."). Com filtro, continua "com esses filtros". Com texto digitado, continua "Não achamos lojas nem itens para …".
-- [ ] Testes e a conferência no navegador: as quatro categorias, com e sem filtro, com e sem texto.
+- [x] Só com a categoria (sem filtro): a mesma frase da Etapa C3 ("Ainda não há farmácias perto de você."). Com filtro, continua "com esses filtros". Com texto digitado, continua "Não achamos lojas nem itens para …".
+- [x] Testes e a conferência no navegador: as quatro categorias, com e sem filtro, com e sem texto.
 - **Não pode quebrar:** os filtros, as buscas recentes e o "+" dos itens.
 
 ### Etapa C5 — O Painel e a impressão de cada categoria (achado 10)
@@ -216,3 +216,4 @@
 - 27/12/2026 — Etapa C1 feita (branch `cliente-1`, fonte da verdade 7.130): a Farmácia Saúde (Higiene, Cuidados e Bem-estar, só produtos sem receita) e o Pet Amigo (Cachorro, Gato e Brinquedos, com uma ração por peso), só no banco de teste, sem fotos e sem pedidos de exemplo. Um pedido de teste do começo ao fim em cada uma, no banco de teste. O banco de verdade não mudou.
 - 27/12/2026 — Etapa C2 feita (branch `cliente-2`, fonte da verdade 7.131): as palavras de cada categoria, num lugar só (`src/lib/palavras.ts`). Comida continua igual, a não ser a busca sem categoria ("Buscar item ou loja"). Dois achados fora do plano foram para a seção 12 da fonte da verdade.
 - 27/12/2026 — Etapa C3 feita (branch `cliente-3`, fonte da verdade 7.132): o Início com a categoria sem loja, a frase sem "de comida", o botão dos filtros e o sininho.
+- 27/12/2026 — Etapa C4 feita (branch `cliente-4`, fonte da verdade 7.133): a Buscar com a frase certa só com a categoria. Um achado fora do plano ("Ver todas" numa cidade sem lojas) foi para a seção 12 da fonte da verdade.
