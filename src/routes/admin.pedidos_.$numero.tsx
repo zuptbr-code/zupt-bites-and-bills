@@ -43,6 +43,7 @@ import {
   deliveredWithoutCode,
   pickedLabel,
   statusName,
+  statusNameOf,
   type Order,
   lineAmount,
   lineKgText,
@@ -139,12 +140,16 @@ function AdminOrder({ numero }: { numero: string }) {
             aria-label="Etapa e horários"
             className="order-1 rounded-3xl bg-tint-mint p-[18px]"
           >
-            <h2 className={`${sectionTitle} text-brand`}>{statusName[order.status]}</h2>
+            <h2 className={`${sectionTitle} text-brand`}>{statusNameOf(order)}</h2>
             {timeline.length > 0 ? (
               <ol className="mt-2 space-y-1">
                 {timeline.map(({ status, time }) => (
                   <li key={status} className="flex justify-between gap-3 text-base">
-                    <span>{status === "aguardando" ? "Pedido feito" : statusName[status]}</span>
+                    <span>
+                      {status === "aguardando"
+                        ? "Pedido feito"
+                        : statusNameOf({ ...order, status })}
+                    </span>
                     <span className="font-semibold">{time}</span>
                   </li>
                 ))}
@@ -313,8 +318,13 @@ function AdminOrder({ numero }: { numero: string }) {
 
           {/* Etapa 28: the full address, frozen with the order. */}
           <section className={`order-7 ${card}`}>
-            <h2 className={sectionTitle}>Entregar em</h2>
-            <AddressLines order={order} />
+            {/* Polimento 68: picking up at the store, no address of the customer. */}
+            <h2 className={sectionTitle}>{order.pickup ? "Retirada na loja" : "Entregar em"}</h2>
+            {order.pickup ? (
+              <p className="mt-0.5 text-base">O cliente busca na loja, sem entrega.</p>
+            ) : (
+              <AddressLines order={order} />
+            )}
           </section>
 
           {(order.courier || order.called) && (

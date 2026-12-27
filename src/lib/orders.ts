@@ -45,6 +45,20 @@ export const statusName: Record<OrderStatus, string> = {
   cancelado: "Cancelado",
 };
 
+/**
+ * Polimento 68: the names of the steps of an order the customer picks up at the store. Pronto
+ * is "Pronto para buscar" and Entregue is "Retirado"; no courier, so Saiu and Chegou never come.
+ */
+export const pickupStatusName: Partial<Record<OrderStatus, string>> = {
+  pronto: "Pronto para buscar",
+  entregue: "Retirado",
+};
+
+/** The name of the step of this order (Polimento 68: the pickup ones have their own). */
+export function statusNameOf(order: Pick<Order, "status" | "pickup">) {
+  return (order.pickup && pickupStatusName[order.status]) || statusName[order.status];
+}
+
 export type Courier = { name: string; phone: string };
 /**
  * The full address of the order (Etapa 28), frozen when it is placed: later changes to the
@@ -193,6 +207,8 @@ const moves: { from: OrderStatus; to: OrderStatus; by: Actor }[] = [
   { from: "saiu", to: "chegou", by: "entregador" },
   { from: "chegou", to: "entregue", by: "loja" },
   { from: "chegou", to: "entregue", by: "entregador" },
+  // Polimento 68: picking up at the store, the store gives the order with the code (only then).
+  { from: "pronto", to: "entregue", by: "loja" },
   // Etapa 33: after accepting, only the store cancels, always with a reason.
   { from: "aceito", to: "cancelado", by: "loja" },
   { from: "preparando", to: "cancelado", by: "loja" },
@@ -211,6 +227,16 @@ export function allMoves() {
 
 export function canMove(from: OrderStatus, to: OrderStatus, by: Actor) {
   return moves.some((move) => move.from === from && move.to === to && move.by === by);
+}
+
+/**
+ * Polimento 68: the moves of this order. Picking up at the store, Pronto goes straight to
+ * Entregue (Retirado) and never to Saiu; with delivery, Pronto never skips to Entregue.
+ */
+export function canMoveOrder(order: Pick<Order, "status" | "pickup">, to: OrderStatus, by: Actor) {
+  if (!canMove(order.status, to, by)) return false;
+  if (order.status !== "pronto") return true;
+  return order.pickup ? to !== "saiu" : to !== "entregue";
 }
 
 /** Cancelar pedido (Etapa 33): the store can cancel it in this step. */
@@ -362,7 +388,7 @@ export function moveOrder(
     courierCents?: number;
   } = {},
 ): Order | null {
-  if (!canMove(order.status, to, by)) return null;
+  if (!canMoveOrder(order, to, by)) return null;
   if (to === "saiu" && !extra.courier) return null;
   if (to === "recusado" && !extra.reason?.trim()) return null;
   const storeCancels = to === "cancelado" && by === "loja";
@@ -446,6 +472,16 @@ export function noticesFor(order: Order, storeName: string): Notice[] {
       return [one("Pedido aceito", `A loja aceitou o pedido ${order.number}`)];
     case "preparando":
       return [one(`${storeName} está preparando`, `Pedido ${order.number}`)];
+    // Polimento 68: picking up at the store, the customer knows it can be fetched.
+    case "pronto":
+      return order.pickup
+        ? [
+            one(
+              "Seu pedido está pronto",
+              `Pode buscar na ${storeName}. Diga o código do pedido na loja.`,
+            ),
+          ]
+        : [];
     case "saiu":
       return [
         one(
@@ -465,7 +501,11 @@ export function noticesFor(order: Order, storeName: string): Notice[] {
           icon: "star",
           opens: "avaliar",
         },
-        one("Pedido entregue", `${storeName}, ${formatBRL(order.totalCents)}`, "resumo"),
+        one(
+          order.pickup ? "Pedido retirado" : "Pedido entregue",
+          `${storeName}, ${formatBRL(order.totalCents)}`,
+          "resumo",
+        ),
       ];
     case "recusado":
       return [one("Pedido recusado", order.refusalReason ?? `Pedido ${order.number}`)];

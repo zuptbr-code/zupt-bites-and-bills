@@ -85,6 +85,8 @@ describe("order steps (fonte da verdade, seção 8)", () => {
       "preparando>cancelado:loja",
       "pronto>saiu:loja",
       "pronto>saiu:entregador",
+      // Polimento 68: picking up at the store, the store gives it with the code (canMoveOrder).
+      "pronto>entregue:loja",
       "pronto>cancelado:loja",
       "saiu>chegou:loja",
       "saiu>chegou:entregador",

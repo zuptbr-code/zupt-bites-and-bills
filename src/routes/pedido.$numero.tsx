@@ -7,6 +7,7 @@ import {
   Phone,
   Sandwich,
   ShoppingBag,
+  MapPin,
   Star,
   Store,
   X,
@@ -43,7 +44,7 @@ import { formatBRL } from "@/lib/cart";
 import { NEW_STEP_IN, buzzNewStep } from "@/lib/etapa-nova";
 import { newMessagesText } from "@/lib/chat";
 import { cancelledByStore, isStalled, type OrderStatus } from "@/lib/orders";
-import { getStore } from "@/lib/catalog";
+import { getStore, storeAddressLine } from "@/lib/catalog";
 import { RATE_TIME_OVER, rateTimeOver } from "@/lib/ratings";
 
 export const Route = createFileRoute("/pedido/$numero")({
@@ -146,7 +147,9 @@ function OrderPage() {
   }
 
   const situation = order.status;
-  const step = trackSteps[situation];
+  // Polimento 68: picking up at the store, Pronto para buscar is the third dot.
+  const pickup = order.pickup === true;
+  const step = pickup && situation === "pronto" ? "saiu" : trackSteps[situation];
   const rating = order.rating;
   // Avaliar até 7 dias depois do dia da entrega (Etapa 30).
   const timeOver = rateTimeOver(order, clockNow());
@@ -164,7 +167,12 @@ function OrderPage() {
     cancelado: "Pedido cancelado",
     entregue: "Pedido entregue",
   };
-  const headline = headlines[situation] ?? `Chega às ${arrival}`;
+  if (pickup) {
+    headlines.pronto = "Pronto para buscar";
+    headlines.entregue = "Pedido retirado";
+  }
+  const headline =
+    headlines[situation] ?? (pickup ? `Fica pronto às ${arrival}` : `Chega às ${arrival}`);
   const messages: Record<OrderStatus, string> = {
     aguardando: stalled
       ? `${storeName} ainda não respondeu.`
@@ -183,6 +191,12 @@ function OrderPage() {
       ? `Chegou às ${order.times.entregue}. Bom apetite!`
       : `Chegou em ${order.date}. Bom apetite!`,
   };
+  if (pickup) {
+    messages.pronto = "Seu pedido está pronto. Pode buscar na loja.";
+    messages.entregue = order.times.entregue
+      ? `Retirado às ${order.times.entregue}. Bom apetite!`
+      : `Retirado em ${order.date}. Bom apetite!`;
+  }
   // Polimento 40: the new step's title and line come in smoothly (the live line stays the same
   // element, so the screen reader still reads it).
   const title = stepChanged ? (
@@ -199,10 +213,13 @@ function OrderPage() {
   ) : (
     messages[situation]
   );
+  // The code stands out when it is time to say it: the courier arrived, or the order waits at
+  // the store (Polimento 68).
+  const codeNow = pickup ? situation === "pronto" : situation === "chegou";
   const times = [
     order.times.aceito ?? "",
     order.times.preparando ?? "",
-    order.times.saiu ?? "",
+    (pickup ? order.times.pronto : order.times.saiu) ?? "",
     order.times.entregue ?? arrival,
   ];
 
@@ -294,7 +311,12 @@ function OrderPage() {
       </header>
 
       <div className="mt-4 pb-3">
-        <OrderTrack step={step} times={times} delivered={situation === "entregue"} />
+        <OrderTrack
+          step={step}
+          times={times}
+          delivered={situation === "entregue"}
+          pickup={pickup}
+        />
       </div>
 
       <main className="flex-1 rounded-t-[32px] bg-card px-5 pt-5 pb-8">
@@ -389,22 +411,42 @@ function OrderPage() {
           </section>
         ) : (
           <section
-            data-codigo-em-destaque={situation === "chegou" ? "" : undefined}
-            className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-3xl bg-tint-pink px-[18px] py-5 ${situation === "chegou" ? "cartao-pulsa" : ""}`}
+            data-codigo-em-destaque={codeNow ? "" : undefined}
+            className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-3xl bg-tint-pink px-[18px] py-5 ${codeNow ? "cartao-pulsa" : ""}`}
           >
             {/* Polimento 42: the courier has arrived: the card pulses and the numbers grow. */}
             <div>
-              <h2 className="text-[17px] font-bold">Código de entrega</h2>
+              <h2 className="text-[17px] font-bold">
+                {pickup ? "Código do pedido" : "Código de entrega"}
+              </h2>
               <p className="mt-0.5 text-[15px] leading-snug">
-                Diga ao {courier ?? "entregador"} só quando ele chegar.
+                {pickup
+                  ? "Diga na loja quando for buscar."
+                  : `Diga ao ${courier ?? "entregador"} só quando ele chegar.`}
               </p>
             </div>
             <p
               data-numeros-do-codigo=""
-              className={`${situation === "chegou" ? "text-[44px] leading-none" : "text-[34px]"} font-extrabold tracking-[0.08em] text-secondary-foreground transition-[font-size] duration-300 motion-reduce:transition-none`}
+              className={`${codeNow ? "text-[44px] leading-none" : "text-[34px]"} font-extrabold tracking-[0.08em] text-secondary-foreground transition-[font-size] duration-300 motion-reduce:transition-none`}
             >
               {order.deliveryCode}
             </p>
+          </section>
+        )}
+
+        {/* Polimento 68: picking up, where to fetch the order. */}
+        {pickup && situation !== "entregue" && (
+          <section
+            data-buscar-na-loja=""
+            className="mt-5 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-3xl bg-tint-mint p-[18px]"
+          >
+            <span className="flex size-11 items-center justify-center rounded-[12px] bg-card text-brand">
+              <MapPin className="size-5" strokeWidth={2} />
+            </span>
+            <div className="min-w-0 leading-snug">
+              <h2 className="text-[17px] font-bold">Buscar na loja</h2>
+              <p className="text-[15px]">{storeAddressLine(store?.address ?? null) ?? storeName}</p>
+            </div>
           </section>
         )}
 

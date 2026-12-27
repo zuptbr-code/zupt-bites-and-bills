@@ -3,7 +3,7 @@
 import type { Catalog } from "./catalog";
 import { addDays, dayKey, dayOfNextMonth, monthLabel } from "./dates";
 import { formatBRL, paymentLabel } from "./cart";
-import { statusName, type Order } from "./orders";
+import { statusNameOf, type Order } from "./orders";
 import { chargeMonths, defaultGeneral, monthlyFor, orderCommission as zuptPart } from "./billing";
 import type { GeneralBilling } from "./billing";
 import { closingKey, type Store } from "./sample-data";
@@ -294,7 +294,7 @@ export function ordersCsv(orders: Order[], catalog: Catalog) {
       order.customer?.name ?? "Cliente",
       paymentLabel[order.payment.method],
       csvMoney(order.totalCents),
-      statusName[order.status],
+      statusNameOf(order),
     ]),
   ]);
 }

@@ -44,7 +44,7 @@ import {
   noCodeReasons,
   pickedLabel,
   refusalReasons,
-  statusName,
+  statusNameOf,
   storeCanCancel,
   tabOf,
   type Called,
@@ -80,6 +80,15 @@ const nextAction: Partial<Record<OrderStatus, { to: OrderStatus; name: string }>
   pronto: { to: "saiu", name: "Saiu para entrega" },
   saiu: { to: "chegou", name: "Entregador chegou" },
   chegou: { to: "entregue", name: "Confirmar entrega" },
+};
+
+/**
+ * Polimento 68: picking up at the store, no courier. Preparando goes to Pronto para buscar, and
+ * Pronto to Retirado, with the code the customer says at the store.
+ */
+const pickupAction: Partial<Record<OrderStatus, { to: OrderStatus; name: string }>> = {
+  preparando: { to: "pronto", name: "Pronto para buscar" },
+  pronto: { to: "entregue", name: "Retirado" },
 };
 
 const sectionTitle = "text-[17px] font-bold";
@@ -127,7 +136,8 @@ function StoreOrderPage() {
     );
   }
 
-  const action = nextAction[order.status];
+  const pickup = order.pickup === true;
+  const action = (pickup && pickupAction[order.status]) || nextAction[order.status];
   const change =
     order.payment.method === "dinheiro" && order.payment.cashCents
       ? changeCents(chargeAtDelivery(order), order.payment.cashCents)
@@ -135,10 +145,10 @@ function StoreOrderPage() {
   const finalText: Partial<Record<OrderStatus, string>> = {
     // The example orders only keep the day they were delivered.
     entregue: deliveredWithoutCode(order)
-      ? `Entregue às ${order.times.entregue ?? ""}, sem código: ${order.noCodeReason ?? ""}`
+      ? `${pickup ? "Retirado" : "Entregue"} às ${order.times.entregue ?? ""}, sem código: ${order.noCodeReason ?? ""}`
       : order.times.entregue
-        ? `Entregue às ${order.times.entregue}.`
-        : `Entregue em ${order.date}.`,
+        ? `${pickup ? "Retirado" : "Entregue"} às ${order.times.entregue}.`
+        : `${pickup ? "Retirado" : "Entregue"} em ${order.date}.`,
     recusado: `Recusado: ${order.refusalReason ?? ""}`,
     cancelado: cancelledByStore(order)
       ? `Cancelado pela loja: ${order.cancelReason ?? ""}`
@@ -169,6 +179,11 @@ function StoreOrderPage() {
 
   const openAction = () => {
     if (!action) return;
+    // Polimento 68: picking up, nobody is called: the customer comes to the store.
+    if (action.to === "pronto" && pickup) {
+      moveOrder(numero, "pronto", { called: "ninguem" });
+      return;
+    }
     if (action.to === "pronto") return openCall();
     if (action.to === "saiu") {
       setCourierName(couriers[0]?.name ?? "");
@@ -188,7 +203,7 @@ function StoreOrderPage() {
 
   return (
     <StoreFrame store={panelStore(slug)} wide className="pb-36">
-      <ScreenHeader title={`Pedido ${numero}`} subtitle={statusName[order.status]}>
+      <ScreenHeader title={`Pedido ${numero}`} subtitle={statusNameOf(order)}>
         <Link
           to="/painel/$slug"
           params={{ slug }}
@@ -290,9 +305,19 @@ function StoreOrderPage() {
             )}
           </div>
           <div className="order-7">
-            <section className="mt-5 rounded-3xl bg-background p-[18px]">
-              <h2 className={sectionTitle}>Entregar em</h2>
-              <AddressLines order={order} />
+            {/* Polimento 68: picking up, the customer comes to the store: no address. */}
+            <section
+              className={`mt-5 rounded-3xl p-[18px] ${pickup ? "bg-tint-mint" : "bg-background"}`}
+              data-retirada-na-loja={pickup ? "" : undefined}
+            >
+              <h2 className={sectionTitle}>{pickup ? "Retirada na loja" : "Entregar em"}</h2>
+              {pickup ? (
+                <p className="mt-0.5 text-base">
+                  O cliente vem buscar. Confira o código do pedido na hora de entregar.
+                </p>
+              ) : (
+                <AddressLines order={order} />
+              )}
               {order.courier && (
                 <p className="mt-2 text-[15px] text-muted-foreground lg:hidden">
                   Entregador: {order.courier.name}, {order.courier.phone}
@@ -385,7 +410,15 @@ function StoreOrderPage() {
                 {finalText[order.status]}
               </p>
             )}
-            {order.status === "pronto" && (
+            {order.status === "pronto" && pickup && (
+              <p
+                role="status"
+                className="mt-4 rounded-3xl bg-tint-cream p-[18px] text-base font-semibold"
+              >
+                Pronto para buscar. O cliente recebeu o aviso.
+              </p>
+            )}
+            {order.status === "pronto" && !pickup && (
               <section className="mt-4 rounded-3xl bg-tint-cream p-[18px]">
                 <p role="status" className="text-base font-semibold">
                   {calledLabel(order)}
@@ -446,7 +479,9 @@ function StoreOrderPage() {
           </div>
           <div className="order-9">
             <section className="mt-3 rounded-3xl bg-background p-[18px]">
-              <h2 className={sectionTitle}>Cobrar na entrega</h2>
+              <h2 className={sectionTitle}>
+                {pickup ? "Cobrar na retirada" : "Cobrar na entrega"}
+              </h2>
               <p className="mt-0.5 text-[21px] font-bold">{formatBRL(chargeAtDelivery(order))}</p>
               <p className="text-base">{paymentLabel[order.payment.method]}</p>
               {order.payment.method === "dinheiro" && (
@@ -687,7 +722,9 @@ function StoreOrderPage() {
       <AlertDialog open={dialog === "entregue"} onOpenChange={(open) => !open && setDialog(null)}>
         <AlertDialogContent className={appDialogClass}>
           <AlertDialogHeader className="space-y-2 text-left">
-            <AlertDialogTitle className="text-[22px] font-bold">Código de entrega</AlertDialogTitle>
+            <AlertDialogTitle className="text-[22px] font-bold">
+              {pickup ? "Código do pedido" : "Código de entrega"}
+            </AlertDialogTitle>
             <AlertDialogDescription className="text-base text-muted-foreground">
               Digite os 4 números que o cliente disser.
             </AlertDialogDescription>
@@ -697,7 +734,7 @@ function StoreOrderPage() {
               type="text"
               inputMode="numeric"
               autoComplete="off"
-              aria-label="Código de entrega"
+              aria-label={pickup ? "Código do pedido" : "Código de entrega"}
               aria-invalid={codeError || undefined}
               maxLength={4}
               value={code}

@@ -9,7 +9,14 @@ import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { useMyOrder } from "@/components/useOrder";
 import { formatBRL, formatFee } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
-import { isActive, repeatEntries, statusName, lineAmount, lineKgText } from "@/lib/orders";
+import {
+  isActive,
+  repeatEntries,
+  statusName,
+  statusNameOf,
+  lineAmount,
+  lineKgText,
+} from "@/lib/orders";
 import { ratingOf } from "@/lib/ratings";
 import { getItem, getStore } from "@/lib/catalog";
 import { Picture } from "@/components/Picture";
@@ -62,7 +69,7 @@ function OrderSummaryPage() {
         <p className="mt-1 flex h-9 w-fit items-center rounded-full bg-tint-mint px-3.5 text-sm font-semibold text-brand">
           {active
             ? `${order.date}, em andamento`
-            : `${order.date}, ${statusName[order.status].toLowerCase()}`}
+            : `${order.date}, ${statusNameOf(order).toLowerCase()}`}
         </p>
 
         <ul className="mt-3 divide-y divide-border border-b border-border">

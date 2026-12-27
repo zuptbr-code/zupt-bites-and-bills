@@ -1,4 +1,4 @@
-import { Bike, Check, ChefHat, House, type LucideIcon } from "lucide-react";
+import { Bike, Check, ChefHat, House, ShoppingBag, Store, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 
 export const orderSteps = ["aceito", "preparando", "saiu", "entregue"] as const;
@@ -33,8 +33,21 @@ const painted: Record<OrderStep, number> = {
   entregue: top + diagonal + bottom,
 };
 
-const labels = ["Aceito", "Preparando", "Saiu", "Sua casa"] as const;
-const icons: [LucideIcon, LucideIcon, LucideIcon, LucideIcon] = [Check, ChefHat, Bike, House];
+const deliveryLabels = ["Aceito", "Preparando", "Saiu", "Sua casa"] as const;
+const deliveryIcons: [LucideIcon, LucideIcon, LucideIcon, LucideIcon] = [
+  Check,
+  ChefHat,
+  Bike,
+  House,
+];
+// Polimento 68: picking up at the store, the third dot is Pronto and the last is Retirado.
+const pickupLabels = ["Aceito", "Preparando", "Pronto", "Retirado"] as const;
+const pickupIcons: [LucideIcon, LucideIcon, LucideIcon, LucideIcon] = [
+  Check,
+  ChefHat,
+  Store,
+  ShoppingBag,
+];
 const labelPlaces = [
   { x: 54, y: 20, anchor: "start" },
   { x: 346, y: 20, anchor: "end" },
@@ -47,6 +60,7 @@ export function OrderTrack({
   times,
   sketch = false,
   delivered = false,
+  pickup = false,
 }: {
   step: OrderStep;
   times: string[];
@@ -54,7 +68,11 @@ export function OrderTrack({
   delivered?: boolean;
   /** The drawing of the page while it loads (Polimento 37): no shine of the waiting order. */
   sketch?: boolean;
+  /** Polimento 68: the customer picks the order up at the store. */
+  pickup?: boolean;
 }) {
+  const labels = pickup ? pickupLabels : deliveryLabels;
+  const icons = pickup ? pickupIcons : deliveryIcons;
   const stepIndex = step === "aguardando" ? -1 : orderSteps.indexOf(step);
   const marker = step === "saiu" ? courierOnTheWay : tips[stepIndex];
   const MarkerIcon = icons[stepIndex];

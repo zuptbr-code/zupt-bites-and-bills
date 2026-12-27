@@ -64,7 +64,8 @@ describe("fazer o pedido com as mesmas regras no app e no servidor", () => {
 
 describe("quem pode mudar cada etapa", () => {
   it("o banco tem as mesmas mudanças de etapa do app", () => {
-    const sql = readFileSync("supabase/migrations/20261222050000_servidor_confere.sql", "utf8");
+    // Polimento 68: the list now lives in the migration of the pickup (one move more).
+    const sql = readFileSync("supabase/migrations/20261227040000_retirada_o_pedido.sql", "utf8");
     const block = sql.slice(sql.indexOf("-- moves:início"), sql.indexOf("-- moves:fim"));
     const inBanco = [...block.matchAll(/\('(\w+)', '(\w+)', '(\w+)'\)/g)].map((m) =>
       [m[1], m[2], m[3]].join(" "),

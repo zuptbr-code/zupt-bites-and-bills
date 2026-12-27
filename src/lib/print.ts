@@ -140,6 +140,8 @@ export type Ticket = {
   payment: Payment;
   /** What the courier charges when the order arrives (0 = "PAGO"). */
   chargeCents: number;
+  /** Polimento 68: the customer picks the order up at the store (no address, no courier). */
+  pickup?: true;
 };
 
 /** The comanda of an order. The delivery code never goes in it: only the customer knows it. */
@@ -167,6 +169,7 @@ export function ticketOf(order: Order, storeName: string): Ticket {
     totalCents: order.totalCents,
     payment: order.payment,
     chargeCents: chargeAtDelivery(order),
+    ...(order.pickup ? { pickup: true as const } : {}),
   };
 }
 
@@ -208,18 +211,26 @@ export function ticketLines(
     for (const line of wrapText(text, room)) out.push({ text: center(line, room), ...style });
   };
 
+  const pickup = ticket.pickup === true;
   if (kind === "entrega") {
-    centered("VIA DA ENTREGA", { bold: true });
+    centered(pickup ? "VIA DA RETIRADA" : "VIA DA ENTREGA", { bold: true });
+    out.push(rule);
+  }
+  // Polimento 68: picking up at the store, it says so in big letters, and no address.
+  if (pickup) {
+    centered("RETIRADA NA LOJA", { big: true, bold: true });
     out.push(rule);
   }
   centered(ticket.storeName, { bold: true });
   centered(`Pedido ${ticket.number}`, { bold: true });
   centered(ticket.when);
   out.push(rule);
-  add("ENTREGAR PARA", { bold: true });
+  add(pickup ? "CLIENTE" : "ENTREGAR PARA", { bold: true });
   add(ticket.customer.name);
   if (ticket.customer.phone) add(ticket.customer.phone);
-  if (kind === "entrega" && ticket.place) {
+  if (pickup) {
+    add("Vem buscar na loja. Confira o código do pedido.");
+  } else if (kind === "entrega" && ticket.place) {
     for (const line of fullAddress(ticket.place)) add(line);
   } else add(ticket.address);
   out.push(rule);
@@ -241,8 +252,10 @@ export function ticketLines(
   }
   out.push(rule);
   for (const text of sides("Itens", money(ticket.itemsCents), width)) out.push({ text });
-  for (const text of sides("Taxa de entrega", formatFee(ticket.deliveryCents), width)) {
-    out.push({ text });
+  if (!pickup) {
+    for (const text of sides("Taxa de entrega", formatFee(ticket.deliveryCents), width)) {
+      out.push({ text });
+    }
   }
   for (const text of sides("Total", money(ticket.totalCents), width))
     out.push({ text, bold: true });
@@ -253,7 +266,8 @@ export function ticketLines(
     if (change) add(`Troco para ${money(ticket.payment.cashCents)}: levar ${money(change)}`);
   }
   out.push({ text: "" });
-  add(ticket.chargeCents > 0 ? `COBRAR NA ENTREGA: ${money(ticket.chargeCents)}` : "PAGO", {
+  const charge = pickup ? "COBRAR NA RETIRADA" : "COBRAR NA ENTREGA";
+  add(ticket.chargeCents > 0 ? `${charge}: ${money(ticket.chargeCents)}` : "PAGO", {
     big: true,
     bold: true,
   });
@@ -298,6 +312,8 @@ export function kitchenLines(ticket: Ticket, paper: PaperWidth, noAccents = fals
   out.push(rule);
   centered(`Pedido ${ticket.number}`, { big: true, bold: true });
   centered(ticket.when);
+  // Polimento 68: the kitchen also knows the customer comes to fetch it.
+  if (ticket.pickup) centered("RETIRADA NA LOJA", { bold: true });
   out.push(rule);
   for (const item of ticket.items) {
     const name = `${item.grams ? weightText(item.grams) : `${item.qty}x`} ${item.name}`;

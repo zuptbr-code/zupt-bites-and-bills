@@ -16,6 +16,7 @@ import {
   ordersInTab,
   panelTabs,
   statusName,
+  statusNameOf,
   waitingLabel,
   waitingMinutes,
   STALLED_MINUTES,
@@ -98,7 +99,7 @@ function OrderCard({
         </span>
         <span className="mt-1.5 flex flex-wrap gap-2">
           <span className="inline-flex h-7 items-center rounded-full bg-tint-mint px-3 text-sm font-semibold text-brand">
-            {statusName[order.status]}
+            {statusNameOf(order)}
           </span>
           {stalled && (
             <span className="inline-flex h-7 items-center rounded-full bg-tint-pink px-3 text-sm font-semibold text-destructive">

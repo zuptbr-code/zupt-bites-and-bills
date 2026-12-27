@@ -15,6 +15,7 @@ import {
   isActive,
   repeatEntries,
   statusName,
+  statusNameOf,
   type Order,
   lineAmount,
 } from "@/lib/orders";
@@ -48,7 +49,13 @@ function progressText(order: Order): [string, string] {
     case "chegou":
       return [`${courier} chegou`, "Diga o código de entrega"];
     default:
-      return [`Chega às ${order.arrival ?? ""}`, statusName[order.status]];
+      // Polimento 68: picking up at the store, the time it is ready (or that it can be fetched).
+      if (order.pickup) {
+        return order.status === "pronto"
+          ? ["Pronto para buscar", "Pode buscar na loja"]
+          : [`Fica pronto às ${order.arrival ?? ""}`, statusNameOf(order)];
+      }
+      return [`Chega às ${order.arrival ?? ""}`, statusNameOf(order)];
   }
 }
 
@@ -263,12 +270,12 @@ function OrdersPage() {
                         <span className="flex min-w-0 items-center gap-2 text-[15px] text-muted-foreground">
                           <span className="truncate">{order.date}</span>
                           <span className="flex h-6 shrink-0 items-center rounded-full bg-tint-pink px-2.5 text-[13px] font-semibold text-secondary-foreground">
-                            {statusName[order.status]}
+                            {statusNameOf(order)}
                           </span>
                         </span>
                       ) : (
                         <span className="block truncate text-[15px] text-muted-foreground">
-                          {order.date}, {statusName[order.status].toLowerCase()}
+                          {order.date}, {statusNameOf(order).toLowerCase()}
                         </span>
                       )}
                       <span className="mt-0.5 block truncate text-[15px]">{summaryOf(order)}</span>
