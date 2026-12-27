@@ -3,6 +3,7 @@
 import { useCallback, useSyncExternalStore } from "react";
 
 import { useApp } from "@/components/AppProvider";
+import { historyText } from "@/lib/customer-history";
 import type { Order } from "@/lib/orders";
 import {
   defaultPrinter,
@@ -262,7 +263,7 @@ const closedList = (error: unknown) =>
  * that does not have it, the print window. An error shows the message of seção 14.8.
  */
 export function usePrint() {
-  const { notify } = useApp();
+  const { notify, orders } = useApp();
   const send = useCallback(
     async (ticket: Ticket, settings: PrinterSettings | null) => {
       const printer = settings ?? defaultPrinter;
@@ -282,9 +283,11 @@ export function usePrint() {
     },
     [notify],
   );
+  // Polimento 73: the comanda says whether the customer is new or how long since the last one.
   const printOrder = useCallback(
-    (order: Order, store: Store) => send(ticketOf(order, store.name), store.printer),
-    [send],
+    (order: Order, store: Store) =>
+      send(ticketOf(order, store.name, historyText(order, orders)), store.printer),
+    [send, orders],
   );
   return { send, printOrder };
 }

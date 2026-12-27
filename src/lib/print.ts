@@ -142,10 +142,12 @@ export type Ticket = {
   chargeCents: number;
   /** Polimento 68: the customer picks the order up at the store (no address, no courier). */
   pickup?: true;
+  /** Polimento 73: "CLIENTE NOVO: 1º pedido na loja" or "8º pedido. O último foi há 25 dias". */
+  history?: string;
 };
 
 /** The comanda of an order. The delivery code never goes in it: only the customer knows it. */
-export function ticketOf(order: Order, storeName: string): Ticket {
+export function ticketOf(order: Order, storeName: string, history?: string | null): Ticket {
   return {
     storeName,
     number: order.number,
@@ -170,6 +172,7 @@ export function ticketOf(order: Order, storeName: string): Ticket {
     payment: order.payment,
     chargeCents: chargeAtDelivery(order),
     ...(order.pickup ? { pickup: true as const } : {}),
+    ...(history ? { history } : {}),
   };
 }
 
@@ -228,6 +231,7 @@ export function ticketLines(
   add(pickup ? "CLIENTE" : "ENTREGAR PARA", { bold: true });
   add(ticket.customer.name);
   if (ticket.customer.phone) add(ticket.customer.phone);
+  if (ticket.history) add(ticket.history, { bold: true });
   if (pickup) {
     add("Vem buscar na loja. Confira o código do pedido.");
   } else if (kind === "entrega" && ticket.place) {
@@ -314,6 +318,8 @@ export function kitchenLines(ticket: Ticket, paper: PaperWidth, noAccents = fals
   centered(ticket.when);
   // Polimento 68: the kitchen also knows the customer comes to fetch it.
   if (ticket.pickup) centered("RETIRADA NA LOJA", { bold: true });
+  // Polimento 73: whether the customer is new or how long since the last purchase.
+  if (ticket.history) centered(ticket.history, { bold: true });
   out.push(rule);
   for (const item of ticket.items) {
     const name = `${item.grams ? weightText(item.grams) : `${item.qty}x`} ${item.name}`;

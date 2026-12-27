@@ -35,7 +35,14 @@ describe("Etapa 51: pedidos no banco", () => {
       data: orderToPlace(first),
     };
     const mine = orderOfRow(row, "4321", "eu");
-    expect(mine).toEqual({ ...first, number: "1050", status: "aceito", deliveryCode: "4321" });
+    expect(mine).toEqual({
+      ...first,
+      number: "1050",
+      status: "aceito",
+      deliveryCode: "4321",
+      // Polimento 73: who placed it stays in the app, for the comanda.
+      customerId: "eu",
+    });
     expect(mine.otherCustomer).toBeUndefined();
   });
 

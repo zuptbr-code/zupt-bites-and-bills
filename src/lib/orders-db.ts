@@ -14,7 +14,7 @@ import { supabaseFor, type SupabaseArea } from "./supabase";
 export const ORDER_CHANGED = "Este pedido mudou em outro aparelho. Confira de novo.";
 
 /** Parts of the order that never go to the banco inside the order itself. */
-const LOCAL_KEYS = ["deliveryCode", "otherCustomer", "number"] as const;
+const LOCAL_KEYS = ["deliveryCode", "otherCustomer", "number", "customerId"] as const;
 
 export type OrderRow = {
   number: number;
@@ -48,6 +48,8 @@ export function orderOfRow(row: OrderRow, code: string | null, me: string | null
     number: String(row.number),
     status: row.status as OrderStatus,
     deliveryCode: code ?? "",
+    // Polimento 73: who placed it, for "há quanto tempo o cliente não compra" (only in the app).
+    ...(row.customer_id ? { customerId: row.customer_id } : {}),
     ...(mine ? {} : { otherCustomer: true as const }),
   };
 }
