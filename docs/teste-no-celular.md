@@ -44,6 +44,7 @@ Comece em https://zupt-bites-and-bills.lovable.app
 | C24 | Abra https://zupt-bites-and-bills.lovable.app/buscar?categoria=pet                                    | "Nada por aqui" com "Ainda não há pet shops perto de você." (Etapa C4)                                            | [ ] |
 | C25 | Abra Sobre a loja da Curto Burguer: https://zupt-bites-and-bills.lovable.app/loja/curto-burguer/sobre | Continua "Ver cardápio" e "Fotos do cardápio": a comida não mudou (Etapa C2)                                      | [ ] |
 | C26 | Só num celular pequeno (tela estreita): abra a tela inicial                                           | Os quatro quadrados das categorias têm espaço entre eles e "Convidar amigos" fica numa linha só (Etapa C6)        | [ ] |
+| C27 | Só num celular pequeno: abra https://zupt-bites-and-bills.lovable.app/buscar                          | Os quatro quadrados das categorias têm espaço entre eles (Acerto A1)                                              | [ ] |
 
 ## L — Loja (o Painel da loja)
 

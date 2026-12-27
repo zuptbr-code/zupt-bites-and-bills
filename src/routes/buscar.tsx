@@ -171,8 +171,9 @@ function SearchPage() {
                     replace
                     className="flex flex-col items-center gap-2"
                   >
+                    {/* Acerto A1: in 320 px, room between the four (as in Início since C6). */}
                     <span
-                      className={`flex size-[74px] items-center justify-center rounded-[22px] text-brand ${tint}`}
+                      className={`flex size-[74px] items-center justify-center rounded-[22px] text-brand max-[359px]:size-[62px] max-[359px]:rounded-[20px] ${tint}`}
                     >
                       <Icon size={31} strokeWidth={1.5} />
                     </span>

@@ -220,3 +220,41 @@
 - 27/12/2026 — Etapa C5 feita (branch `cliente-5`, fonte da verdade 7.134): o Painel e a impressão de cada categoria. A comida continua igual, letra por letra. Três achados fora do plano foram para a seção 12 da fonte da verdade.
 - 27/12/2026 — Etapa C6 feita (branch `cliente-6`, fonte da verdade 7.135): o Início no celular pequeno (320 px). Um achado fora do plano (os quadrados da Buscar em 320 px) foi para a seção 12 da fonte da verdade.
 - 27/12/2026 — Etapa C7 feita (branch `cliente-7`, fonte da verdade 7.136): a conferência final. O plano das telas do cliente terminou: as etapas C1 a C7 estão feitas. D3, D4 e D5 continuam esperando o dono.
+- 27/12/2026 — O dono mandou fazer os cinco acertos, no automático: "Pode fazer os cinco acertos no automático". Eles estão na seção 9.
+- 27/12/2026 — Acerto A1 feito (branch `acerto-1`, fonte da verdade 7.137): a Buscar em 320 px, com os quadrados das categorias separados como os do Início.
+
+## 9. Os cinco acertos (pedido do dono, 27/12/2026)
+
+Depois do plano, o dono mandou fazer cinco acertos da lista de achados (seção 12 da fonte da verdade), no mesmo modo automático da seção 2: "Pode fazer os cinco acertos no automático". Cada acerto tem a sua branch (`acerto-N`), os testes, a montagem e a conferência no navegador (as telas do acerto e as conferências de sempre), os documentos e só então a `main`, com 1 minuto entre um e o outro. No banco nada muda: nenhum acerto mexe nas tabelas.
+
+| Acerto | Nome                                           | Situação                    |
+| ------ | ---------------------------------------------- | --------------------------- |
+| A1     | Buscar no celular pequeno (320 px)             | feito em 27/12/2026 (7.137) |
+| A2     | "Outro entregador já pegou" quando dois tocam  | a fazer                     |
+| A3     | O desenho do "Ver produtos"                    | a fazer                     |
+| A4     | Os itens do "Imprimir teste" de cada categoria | a fazer                     |
+| A5     | "Entrar com Google" no Painel da loja          | a fazer                     |
+
+### Acerto A1 — Buscar no celular pequeno (achado da Etapa C6)
+
+- [x] Em 320 px, os quatro quadrados das categorias da Buscar com espaço entre eles, como os do Início desde a Etapa C6 (62 px só ali). Em 360 px ou mais, iguais a hoje.
+- [x] Conferência no navegador em 320, 360, 390 e 412 px.
+
+### Acerto A2 — "Outro entregador já pegou este pedido." (achado da Etapa C7)
+
+- [ ] No app do entregador, na tela da entrega: se o pedido estava na tela para ele pegar e some (outro entregador pegou, ou a loja mandou com outro), a tela diz "Outro entregador já pegou este pedido.", e não "Entrega não encontrada". Cancelado pela loja continua "A loja cancelou este pedido.". Um link de um pedido que nunca esteve na tela dele continua "Entrega não encontrada".
+- [ ] Conferência com dois entregadores tocando "Peguei o pedido" quase ao mesmo tempo, no banco de teste: só um leva; o outro vê o aviso certo.
+
+### Acerto A3 — O desenho do "Ver produtos" (achado da Etapa C2)
+
+- [ ] Em Sobre a loja, o botão "Ver produtos" do Mercado, da Farmácia e do Pet mostra o desenho da categoria (a cesta, o remédio e a patinha, os mesmos do Início). A comida continua com o garfo e a faca.
+
+### Acerto A4 — Os itens do "Imprimir teste" (achado da Etapa C5)
+
+- [ ] No Painel, o "Imprimir teste" de uma loja de Mercado, Farmácia ou Pet sai com itens dessa categoria, com os mesmos preços e o mesmo total: "Produto de teste" (com a observação "embalar separado") e 2 de "Água mineral 1,5 L" (Mercado), "Álcool em gel 500 ml" (Farmácia) ou "Petisco de teste" (Pet). A comida continua igual, letra por letra ("Lanche de teste" e "Refrigerante lata").
+
+### Acerto A5 — "Entrar com Google" no Painel da loja (anotado em 22/12/2026)
+
+- [ ] Na tela de entrar do Painel da loja, o botão "Entrar com Google", como no app do cliente: só aparece quando o banco tem o Google ligado (o de verdade tem; o de teste não), com a frase "Ao entrar com o Google, você aceita os Termos de uso e a Política de privacidade". Volta para o Painel já dentro da conta da loja. O e-mail do dono do Zupt continua só para o Painel da Zupt.
+- [ ] Entrar com e-mail e senha continua igual. O "Entrar com Google" do cliente continua igual.
+- [ ] Conferência no navegador: o botão, a ida para o Google com a volta certa, e a volta entrando na conta da loja (no banco de teste, sem passar pelo Google).
