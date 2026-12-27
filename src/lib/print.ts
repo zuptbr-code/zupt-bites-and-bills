@@ -23,9 +23,14 @@ export type PrinterSettings = {
   printOnAccept: boolean;
   noAccents: boolean;
   /** Polimento 75: os ingredientes de cada item na via da cozinha (off at first). */
-  ingredients: boolean; /** Polimento 79: a frase da loja no fim da via do cliente ("" = none). */
+  ingredients: boolean;
+  /** Polimento 79: a frase da loja no fim da via do cliente ("" = none). */
   message: string;
+  /** Polimento 80: "grande" prints every letter twice as tall (same letters per line). */
+  size: LetterSize;
 };
+
+export type LetterSize = "normal" | "grande";
 
 /** Polimento 79: the most letters of the store's frase. */
 export const MESSAGE_LENGTH = 120;
@@ -39,6 +44,7 @@ export const defaultPrinter: PrinterSettings = {
   noAccents: false,
   ingredients: false,
   message: "",
+  size: "normal",
 };
 
 /** A saved printer, or null when the value is missing or damaged. */
@@ -53,6 +59,7 @@ export function readPrinter(value: unknown): PrinterSettings | null {
     noAccents: raw.noAccents === true,
     ingredients: raw.ingredients === true,
     message: typeof raw.message === "string" ? raw.message.trim().slice(0, MESSAGE_LENGTH) : "",
+    size: raw.size === "grande" ? "grande" : "normal",
   };
 }
 
@@ -157,7 +164,8 @@ export type Ticket = {
   /** Polimento 73: "CLIENTE NOVO: 1º pedido na loja" or "8º pedido. O último foi há 25 dias". */
   history?: string;
   /** Polimento 76: the time the store promised ("19:40"), once it accepted the order. */
-  readyBy?: string; /** Polimento 79: a frase da loja, at the end of the via do cliente (never the kitchen's). */
+  readyBy?: string;
+  /** Polimento 79: a frase da loja, at the end of the via do cliente (never the kitchen's). */
   storeMessage?: string;
 };
 
@@ -503,12 +511,17 @@ export function escposBytes(lines: TicketLine[], copies: 1 | 2 = 1): Uint8Array 
 }
 
 /** Polimento 63: each page (via) printed and cut, one after the other. */
-export function escposPages(pages: TicketLine[][]): Uint8Array {
+export function escposPages(
+  pages: TicketLine[][],
+  /** Polimento 80: "Letra grande": the other lines twice as tall (0x01), as wide as before. */
+  tall = false,
+): Uint8Array {
   const all: number[] = [];
+  const normal = tall ? 0x01 : 0x00;
   for (const lines of pages) {
     all.push(ESC, 0x40, ESC, 0x74, 2);
     for (const line of lines) {
-      all.push(ESC, 0x45, line.bold ? 1 : 0, GS, 0x21, line.big ? 0x11 : 0x00);
+      all.push(ESC, 0x45, line.bold ? 1 : 0, GS, 0x21, line.big ? 0x11 : normal);
       all.push(...encodeCp850(line.text), LF);
     }
     all.push(ESC, 0x45, 0, GS, 0x21, 0x00, ESC, 0x64, 4, GS, 0x56, 0x42, 0x00);
@@ -528,7 +541,12 @@ export function ticketHtml(lines: TicketLine[], paper: PaperWidth, copies: 1 | 2
 }
 
 /** Polimento 63: one page per via; the paper is as tall as the longest via. */
-export function ticketHtmlPages(pages: TicketLine[][], paper: PaperWidth) {
+export function ticketHtmlPages(
+  pages: TicketLine[][],
+  paper: PaperWidth,
+  /** Polimento 80: "Letra grande": the other lines twice as tall, as wide as before. */
+  taller = false,
+) {
   const area = paper === 80 ? 72 : 48;
   const width = lineWidth(paper);
   const html = pages
@@ -549,11 +567,11 @@ export function ticketHtmlPages(pages: TicketLine[][], paper: PaperWidth) {
     8 +
     Math.max(
       ...pages.map((lines) =>
-        lines.reduce((sum, line) => sum + letter * (line.big ? 2.3 : 1.25), 0),
+        lines.reduce((sum, line) => sum + letter * (line.big ? 2.3 : taller ? 2.5 : 1.25), 0),
       ),
     );
   return {
-    css: `@page{size:${paper}mm ${Math.ceil(tall + 2)}mm;margin:0}#zupt-comanda .comanda{box-sizing:content-box;width:${area}mm;padding:2mm ${(paper - area) / 2}mm 6mm;font:${letter.toFixed(3)}mm/1.25 "Courier New",Courier,monospace;color:#000;background:#fff;white-space:pre;break-after:page}#zupt-comanda .comanda:last-child{break-after:auto}#zupt-comanda .b{font-weight:700}#zupt-comanda .g{font-size:2em;line-height:1.15}`,
+    css: `@page{size:${paper}mm ${Math.ceil(tall + 2)}mm;margin:0}#zupt-comanda .comanda{box-sizing:content-box;width:${area}mm;padding:2mm ${(paper - area) / 2}mm 6mm;font:${letter.toFixed(3)}mm/1.25 "Courier New",Courier,monospace;color:#000;background:#fff;white-space:pre;break-after:page}#zupt-comanda .comanda:last-child{break-after:auto}#zupt-comanda .b{font-weight:700}#zupt-comanda .g{font-size:2em;line-height:1.15}${taller ? "#zupt-comanda .comanda>div:not(.g){line-height:2.5;transform:scaleY(2);transform-origin:center}" : ""}`,
     html,
   };
 }

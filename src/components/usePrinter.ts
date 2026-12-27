@@ -240,7 +240,11 @@ function printInWindow(ticket: Ticket, printer: PrinterSettings) {
   document.getElementById("zupt-comanda")?.remove();
   document.getElementById("zupt-comanda-estilo")?.remove();
   // Polimento 63: one page per via ("Cozinha + entrega" prints two different ones).
-  const page = ticketHtmlPages(ticketPages(ticket, printer), printer.paper);
+  const page = ticketHtmlPages(
+    ticketPages(ticket, printer),
+    printer.paper,
+    printer.size === "grande",
+  );
   const style = document.createElement("style");
   style.id = "zupt-comanda-estilo";
   style.textContent = `#zupt-comanda{display:none}@media print{body>*:not(#zupt-comanda){display:none!important}#zupt-comanda{display:block}html,body{margin:0;padding:0;background:#fff}}${page.css}`;
@@ -276,7 +280,7 @@ export function usePrint() {
       }
       try {
         const device = await currentPrinter();
-        await device.write(escposPages(ticketPages(ticket, printer)));
+        await device.write(escposPages(ticketPages(ticket, printer), printer.size === "grande"));
         return true;
       } catch (error) {
         if (connected && !closedList(error)) connected = null;

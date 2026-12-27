@@ -258,6 +258,21 @@ function PrinterForm({ store }: { store: Store }) {
           onChange={(copies) => change({ copies })}
         />
 
+        {/* Polimento 80: taller letters, easier to read from a distance. */}
+        <Choices
+          legend="Tamanho da letra"
+          value={printer.size}
+          options={[
+            { value: "normal", name: "Normal", text: "Como sempre foi." },
+            {
+              value: "grande",
+              name: "Grande",
+              text: "Letras mais altas, mais fáceis de ler de longe. Gasta mais papel.",
+            },
+          ]}
+          onChange={(size) => change({ size })}
+        />
+
         <ul className="mt-4 divide-y divide-border border-y border-border">
           <SwitchRow
             title="Imprimir ao aceitar o pedido"
