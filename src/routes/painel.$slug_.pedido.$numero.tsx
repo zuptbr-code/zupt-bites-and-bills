@@ -24,6 +24,7 @@ import { ZuptAnswer } from "@/components/ZuptAnswer";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { useOrder } from "@/components/useOrder";
 import { usePrint } from "@/components/usePrinter";
+import { printVias } from "@/lib/print";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -115,7 +116,15 @@ function StoreOrderPage() {
   const unseen = unseenMessages(numero, "loja");
   const couriers = couriersOf(slug, catalog);
   const [dialog, setDialog] = useState<
-    "recusar" | "cancelar" | "chamar" | "saiu" | "entregue" | "semcodigo" | "ligar" | null
+    | "recusar"
+    | "cancelar"
+    | "chamar"
+    | "saiu"
+    | "entregue"
+    | "semcodigo"
+    | "ligar"
+    | "imprimir"
+    | null
   >(null);
   // Chamar quem? (Etapa 27): "todos" or the phone of one courier.
   const [callChoice, setCallChoice] = useState("todos");
@@ -396,12 +405,11 @@ function StoreOrderPage() {
                 : `Feito em ${order.date}`}
             </p>
             {/* Etapa 24: prints the comanda again whenever the store wants, in any step. */}
+            {/* Polimento 81: it asks which via to print. */}
             <button
               type="button"
-              onClick={() => {
-                const store = panelStore(slug);
-                if (store) void printOrder(order, store);
-              }}
+              data-imprimir-pedido
+              onClick={() => setDialog("imprimir")}
               className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full border-2 border-border bg-card text-base font-bold"
             >
               <Printer className="size-5" strokeWidth={2} />
@@ -690,6 +698,36 @@ function StoreOrderPage() {
             <button type="button" onClick={confirmCall} className={confirmButton}>
               Confirmar
             </button>
+            <AlertDialogCancel className={appQuietButtonClass}>Voltar</AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Polimento 81: Imprimir pedido, choosing the via. */}
+      <AlertDialog open={dialog === "imprimir"} onOpenChange={(open) => !open && setDialog(null)}>
+        <AlertDialogContent className={appDialogClass}>
+          <AlertDialogHeader className="space-y-2 text-left">
+            <AlertDialogTitle className="text-[22px] font-bold">Imprimir pedido</AlertDialogTitle>
+            <AlertDialogDescription className="text-base text-muted-foreground">
+              Qual via você quer imprimir?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
+            {printVias(pickup).map((choice) => (
+              <button
+                key={choice.via}
+                type="button"
+                data-via={choice.via}
+                onClick={() => {
+                  setDialog(null);
+                  const store = panelStore(slug);
+                  if (store) void printOrder(order, store, choice.via);
+                }}
+                className={choice.via === "duas" ? confirmButton : appQuietButtonClass}
+              >
+                {choice.name}
+              </button>
+            ))}
             <AlertDialogCancel className={appQuietButtonClass}>Voltar</AlertDialogCancel>
           </AlertDialogFooter>
         </AlertDialogContent>

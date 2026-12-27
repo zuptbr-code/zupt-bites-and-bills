@@ -12,6 +12,7 @@ import {
   ticketOf,
   ticketPages,
   withStoreMessage,
+  type PrintVia,
   type PrinterSettings,
   type Ticket,
 } from "@/lib/print";
@@ -236,12 +237,12 @@ export function usePrinterDevice() {
 }
 
 /** Janela de impressão: the comanda alone in the page, then the browser's print window. */
-function printInWindow(ticket: Ticket, printer: PrinterSettings) {
+function printInWindow(ticket: Ticket, printer: PrinterSettings, via?: PrintVia) {
   document.getElementById("zupt-comanda")?.remove();
   document.getElementById("zupt-comanda-estilo")?.remove();
   // Polimento 63: one page per via ("Cozinha + entrega" prints two different ones).
   const page = ticketHtmlPages(
-    ticketPages(ticket, printer),
+    ticketPages(ticket, printer, via),
     printer.paper,
     printer.size === "grande",
   );
@@ -270,17 +271,19 @@ const closedList = (error: unknown) =>
 export function usePrint() {
   const { notify, orders } = useApp();
   const send = useCallback(
-    async (plain: Ticket, settings: PrinterSettings | null) => {
+    async (plain: Ticket, settings: PrinterSettings | null, via?: PrintVia) => {
       const printer = settings ?? defaultPrinter;
       // Polimento 79: the store's frase at the end of the via do cliente.
       const ticket = withStoreMessage(plain, printer);
       if (printer.mode !== "direto" || directKinds().length === 0) {
-        printInWindow(ticket, printer);
+        printInWindow(ticket, printer, via);
         return true;
       }
       try {
         const device = await currentPrinter();
-        await device.write(escposPages(ticketPages(ticket, printer), printer.size === "grande"));
+        await device.write(
+          escposPages(ticketPages(ticket, printer, via), printer.size === "grande"),
+        );
         return true;
       } catch (error) {
         if (connected && !closedList(error)) connected = null;
@@ -292,7 +295,7 @@ export function usePrint() {
   );
   // Polimento 73: the comanda says whether the customer is new or how long since the last one.
   const printOrder = useCallback(
-    (order: Order, store: Store) =>
+    (order: Order, store: Store, via?: PrintVia) =>
       send(
         ticketOf(
           order,
@@ -301,6 +304,7 @@ export function usePrint() {
           store.printer?.ingredients === true,
         ),
         store.printer,
+        via,
       ),
     [send, orders],
   );

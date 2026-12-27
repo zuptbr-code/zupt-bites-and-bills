@@ -415,6 +415,18 @@ export function firstNameOf(name: string): string | null {
   return first;
 }
 
+/** Polimento 81: "Imprimir pedido" asks which via: both, only the kitchen's or only the other. */
+export type PrintVia = "duas" | "cozinha" | "entrega";
+
+/** Polimento 81: the vias of "Imprimir pedido"; a pickup has the via da retirada. */
+export function printVias(pickup: boolean): { via: PrintVia; name: string }[] {
+  return [
+    { via: "duas", name: "As duas vias" },
+    { via: "cozinha", name: "Só a da cozinha" },
+    { via: "entrega", name: pickup ? "Só a da retirada" : "Só a da entrega" },
+  ];
+}
+
 /** Polimento 79: the comanda with the store's frase, when tela 55 has one. */
 export function withStoreMessage(
   ticket: Ticket,
@@ -428,8 +440,14 @@ export function withStoreMessage(
 export function ticketPages(
   ticket: Ticket,
   printer: Pick<PrinterSettings, "paper" | "noAccents" | "copies">,
+  /** Polimento 81: Imprimir pedido with the via chosen; left out, as tela 55 says. */
+  via?: PrintVia,
 ): TicketLine[][] {
-  if (printer.copies === "cozinha") {
+  if (via === "cozinha") return [kitchenLines(ticket, printer.paper, printer.noAccents)];
+  if (via === "entrega") {
+    return [ticketLines(ticket, printer.paper, printer.noAccents, "entrega")];
+  }
+  if (printer.copies === "cozinha" || via === "duas") {
     return [
       kitchenLines(ticket, printer.paper, printer.noAccents),
       ticketLines(ticket, printer.paper, printer.noAccents, "entrega"),
