@@ -108,7 +108,7 @@ export function OptionsEditor({
                   type="button"
                   aria-label={`Apagar ${group.name}`}
                   onClick={() => onChange(groups.filter((one) => one.id !== group.id))}
-                  className="h-11 text-base font-semibold text-destructive"
+                  className="h-11 rounded-full border-2 border-border bg-card px-4 text-base font-semibold text-destructive"
                 >
                   Apagar
                 </button>
@@ -294,7 +294,7 @@ function GroupWindow({
                       return { ...current, choices, max: Math.min(current.max, top) };
                     })
                   }
-                  className="flex h-11 items-center gap-2 text-base font-semibold text-destructive"
+                  className="flex h-11 items-center gap-2 rounded-full border-2 border-border bg-card px-4 text-base font-semibold text-destructive"
                 >
                   <Trash2 className="size-5" strokeWidth={2} />
                   Tirar

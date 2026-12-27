@@ -129,7 +129,7 @@
 | F1    | Link com número sem a tela de erro                                        | feita 27/12/2026 |
 | F2    | As 8 funções novas do banco no jeito seguro (banco de teste e de verdade) | feita 27/12/2026 |
 | F3    | O teste da lei de dados volta a rodar                                     | feita 27/12/2026 |
-| F4    | Os botões de letra vermelha fáceis de ler                                 | espera o começar |
+| F4    | Os botões de letra vermelha fáceis de ler                                 | feita 27/12/2026 |
 | T1    | Celular pequeno (320 px)                                                  | espera o começar |
 | T2    | Início e Buscar abrem com o desenho da tela                               | espera o começar |
 | T3    | As outras telas do cliente e as de Entrar abrem com o desenho             | espera o começar |
@@ -184,9 +184,9 @@
 
 ### Etapa F4 — Os botões de letra vermelha fáceis de ler (achado 4)
 
-- [ ] "Apagar" (opções do item) e "Tirar" (cada bairro, em Entrega) com o fundo branco e a borda, como o "Cancelar pedido". A cor das letras não muda.
-- [ ] Procurar no app outros botões de letra vermelha sobre o cinza claro e fazer o mesmo.
-- [ ] A acessibilidade sem erro nessas telas, no celular e no computador.
+- [x] "Apagar" (opções do item) e "Tirar" (cada bairro, em Entrega) com o fundo branco e a borda, como o "Cancelar pedido". A cor das letras não muda.
+- [x] Procurar no app outros botões de letra vermelha sobre o cinza claro e fazer o mesmo.
+- [x] A acessibilidade sem erro nessas telas, no celular e no computador.
 - **Não pode quebrar:** apagar uma opção do item e tirar um bairro.
 
 ### Etapa T1 — Celular pequeno (320 px) (achado 7)
@@ -302,3 +302,4 @@
 - 27/12/2026 — Etapa F1 feita (branch `funcao-1`, fonte da verdade 7.144): um link escrito à mão com número ou true/false (como `/buscar?q=123`) não abre mais a tela de erro: a regra `linkText` (`src/lib/link-texto.ts`) faz do número o mesmo texto e deixa de fora o que não é texto; as 13 telas que leem o link usam a regra. A volta depois de entrar continua aceitando só uma tela do app. Conferido: 21 links no navegador sem erro, 991 testes e os 17 roteiros de sempre (254 conferências) certos.
 - 27/12/2026 — Etapa F2 feita (branch `funcao-2`, fonte da verdade 7.145): as 8 funções novas do banco (bloqueio pela loja e pela Zupt e "Cheguei na loja") no jeito seguro da Etapa 59: a função no esquema private, com o mesmo conteúdo, e a porta no público, com o mesmo nome e campos, rodando como quem chamou (`20261227070000_portas_das_funcoes.sql`). Primeiro no banco de teste (9 testes do banco e os 17 roteiros de sempre certos), depois no de verdade, conferindo o nome "zupt" e a organização. Avisos de segurança do Supabase de 9 para 1 nos dois bancos. Os dois bancos iguais; nenhum dado mudou.
 - 27/12/2026 — Etapa F3 feita (branch `funcao-3`, fonte da verdade 7.146): o teste do banco da lei de dados (`supabase/tests/lgpd.sql`) voltou a rodar: o pedido de entrega passa por "saiu" e "chegou" antes de "entregue", como no app desde a retirada na loja (Polimento 68). Só o teste mudou; o app e o banco não mudaram. Os 10 testes do banco rodaram no banco de teste: 248 conferências certas, sem nada gravado.
+- 27/12/2026 — Etapa F4 feita (branch `funcao-4`, fonte da verdade 7.147): os botões de letra vermelha sobre o cinza claro ganharam o fundo branco e a borda, como o "Cancelar pedido": "Apagar" e "Tirar a opção" (opções do item) e "Tirar" (cada bairro, em Entrega). A cor das letras não mudou. Procurados os outros botões vermelhos do app: não há outro sobre o cinza. Conferido no computador e no celular: a acessibilidade sem erro, apagar a opção e tirar o bairro funcionando, e os 17 roteiros de sempre certos.

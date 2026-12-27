@@ -234,7 +234,7 @@ function DeliveryForm({ store, couriers: startCouriers }: { store: Store; courie
                         (form.districtFees ?? []).filter((_, at) => at !== index),
                       )
                     }
-                    className="flex h-11 items-center gap-2 text-base font-semibold text-destructive"
+                    className="flex h-11 items-center gap-2 rounded-full border-2 border-border bg-card px-4 text-base font-semibold text-destructive"
                   >
                     <Trash2 className="size-5" strokeWidth={2} />
                     Tirar
