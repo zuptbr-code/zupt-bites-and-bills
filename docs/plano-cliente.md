@@ -98,7 +98,7 @@
 
 | Etapa | Nome                                                | Situação                     |
 | ----- | --------------------------------------------------- | ---------------------------- |
-| C1    | Lojas de exemplo de Farmácia e Pet (banco de teste) | espera o dono mandar começar |
+| C1    | Lojas de exemplo de Farmácia e Pet (banco de teste) | feita em 27/12/2026 (7.130)  |
 | C2    | As palavras de cada categoria (app do cliente)      | espera o dono mandar começar |
 | C3    | Início: categoria sem loja e os detalhes            | espera o dono mandar começar |
 | C4    | Buscar: a frase certa                               | espera o dono mandar começar |
@@ -110,14 +110,14 @@
 
 ### Etapa C1 — Lojas de exemplo de Farmácia e Pet (achado 13; decisão D1)
 
-- [ ] Em `src/lib/sample-data.ts`, como as outras lojas de exemplo: uma farmácia e um pet shop, aprovados e abertos, com a conta de loja de exemplo.
+- [x] Em `src/lib/sample-data.ts`, como as outras lojas de exemplo: uma farmácia e um pet shop, aprovados e abertos, com a conta de loja de exemplo.
   - Farmácia: seções como Higiene, Cuidados e Bem-estar; só produtos **sem receita** (por exemplo, protetor solar, escova de dentes, álcool em gel).
   - Pet shop: seções como Cachorro, Gato e Brinquedos; uma ração **vendida por peso**.
   - Sem fotos novas: os produtos e as lojas mostram o desenho do Z.
-- [ ] O arquivo dos dados de teste (`supabase/dados-de-teste.sql`) refeito pelo script de sempre, e os dados de teste recarregados **só no banco de teste**.
-- [ ] Os testes que contam as lojas de exemplo, atualizados.
-- [ ] Conferir: as categorias Farmácia e Pet mostram a loja; um pedido de teste numa farmácia e num pet shop, do começo ao fim, no banco de teste.
-- [ ] Na fonte da verdade, a linha da seção 11 ("Lojas de exemplo de Farmácia e Pet") marcada como feita no banco de teste, com a data.
+- [x] O arquivo dos dados de teste (`supabase/dados-de-teste.sql`) refeito pelo script de sempre, e os dados de teste recarregados **só no banco de teste**.
+- [x] Os testes que contam as lojas de exemplo, atualizados.
+- [x] Conferir: as categorias Farmácia e Pet mostram a loja; um pedido de teste numa farmácia e num pet shop, do começo ao fim, no banco de teste.
+- [x] Na fonte da verdade, a linha da seção 11 ("Lojas de exemplo de Farmácia e Pet") marcada como feita no banco de teste, com a data.
 - **Não pode quebrar:** o banco de verdade continua sem exemplos; as contas de exemplo (senha 123456) e o "Recarregar dados de teste" continuam iguais.
 
 ### Etapa C2 — As palavras de cada categoria (achados 1, 2, 3 e 4; decisão D2)
@@ -212,3 +212,5 @@
 ## 8. Registro
 
 - 27/12/2026 — Plano criado a pedido do dono, depois da análise da seção 3. Nada feito ainda: começa quando o dono mandar, depois da finalização.
+- 27/12/2026 — O dono mandou começar agora, no automático, antes do piloto: "Pode começar agora no automático". As decisões D1 e D2 seguem o recomendado (o dono não pediu outra coisa); D3, D4 e D5 continuam esperando o dono.
+- 27/12/2026 — Etapa C1 feita (branch `cliente-1`, fonte da verdade 7.130): a Farmácia Saúde (Higiene, Cuidados e Bem-estar, só produtos sem receita) e o Pet Amigo (Cachorro, Gato e Brinquedos, com uma ração por peso), só no banco de teste, sem fotos e sem pedidos de exemplo. Um pedido de teste do começo ao fim em cada uma, no banco de teste. O banco de verdade não mudou.

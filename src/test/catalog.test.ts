@@ -262,7 +262,7 @@ describe("lojas e itens (seção 8 e F6)", () => {
     // Com o catálogo de exemplo (o atual nos testes), o mínimo da Brasa é R$ 20,00.
     const bag = addToCart(emptyCart, [{ itemId: "guarana-lata", qty: 1 }]);
     expect(bag.ok && cartTotals(bag.cart).missingForMinimumCents).toBe(1350);
-    expect(searchCatalog({ term: "", filters: [] }).stores).toHaveLength(3);
+    expect(searchCatalog({ term: "", filters: [] }).stores).toHaveLength(5);
   });
 });
 

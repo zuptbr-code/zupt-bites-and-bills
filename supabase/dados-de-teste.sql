@@ -328,6 +328,170 @@ values ('catalogo', '{
       "whatsapp": null,
       "gallery": [],
       "pickup": false
+    },
+    {
+      "slug": "farmacia-saude",
+      "owner_email": "loja@exemplo.com",
+      "position": 3,
+      "name": "Farmácia Saúde",
+      "kind": "Farmácia",
+      "category": "farmacia",
+      "rating": "Nova",
+      "reviews": 0,
+      "minutes": 30,
+      "delivery_cents": 490,
+      "min_order_cents": 0,
+      "courier_cents": 0,
+      "photo": "",
+      "cover": "",
+      "alt": "Farmácia Saúde",
+      "sections": [
+        "Higiene",
+        "Cuidados",
+        "Bem-estar"
+      ],
+      "open": true,
+      "open_until": null,
+      "about": "Farmácia do bairro com higiene, cuidados e bem-estar.",
+      "address": {
+        "street": "Rua das Hortênsias",
+        "number": "52",
+        "complement": "",
+        "district": "Centro",
+        "city": "Pouso Alegre"
+      },
+      "phone": "(35) 99504-2121",
+      "hours": [
+        {
+          "open": true,
+          "from": "07:00",
+          "to": "22:00"
+        },
+        {
+          "open": true,
+          "from": "07:00",
+          "to": "22:00"
+        },
+        {
+          "open": true,
+          "from": "07:00",
+          "to": "22:00"
+        },
+        {
+          "open": true,
+          "from": "07:00",
+          "to": "22:00"
+        },
+        {
+          "open": true,
+          "from": "07:00",
+          "to": "22:00"
+        },
+        {
+          "open": true,
+          "from": "07:00",
+          "to": "22:00"
+        },
+        {
+          "open": true,
+          "from": "07:00",
+          "to": "22:00"
+        }
+      ],
+      "status": "aprovada",
+      "status_reason": "",
+      "payments": {
+        "cartao": true,
+        "dinheiro": true
+      },
+      "new_order_sound": true,
+      "district_fees": null,
+      "billing": null,
+      "whatsapp": null,
+      "gallery": [],
+      "pickup": false
+    },
+    {
+      "slug": "pet-amigo",
+      "owner_email": "loja@exemplo.com",
+      "position": 4,
+      "name": "Pet Amigo",
+      "kind": "Pet shop",
+      "category": "pet",
+      "rating": "Nova",
+      "reviews": 0,
+      "minutes": 35,
+      "delivery_cents": 590,
+      "min_order_cents": 2000,
+      "courier_cents": 0,
+      "photo": "",
+      "cover": "",
+      "alt": "Pet Amigo",
+      "sections": [
+        "Cachorro",
+        "Gato",
+        "Brinquedos"
+      ],
+      "open": true,
+      "open_until": null,
+      "about": "Pet shop com ração, petiscos e brinquedos para cachorro e gato.",
+      "address": {
+        "street": "Rua dos Girassóis",
+        "number": "140",
+        "complement": "",
+        "district": "Jardim Novo",
+        "city": "Pouso Alegre"
+      },
+      "phone": "(35) 99405-6767",
+      "hours": [
+        {
+          "open": true,
+          "from": "08:00",
+          "to": "19:00"
+        },
+        {
+          "open": true,
+          "from": "08:00",
+          "to": "19:00"
+        },
+        {
+          "open": true,
+          "from": "08:00",
+          "to": "19:00"
+        },
+        {
+          "open": true,
+          "from": "08:00",
+          "to": "19:00"
+        },
+        {
+          "open": true,
+          "from": "08:00",
+          "to": "19:00"
+        },
+        {
+          "open": true,
+          "from": "08:00",
+          "to": "19:00"
+        },
+        {
+          "open": true,
+          "from": "09:00",
+          "to": "13:00"
+        }
+      ],
+      "status": "aprovada",
+      "status_reason": "",
+      "payments": {
+        "cartao": true,
+        "dinheiro": true
+      },
+      "new_order_sound": true,
+      "district_fees": null,
+      "billing": null,
+      "whatsapp": null,
+      "gallery": [],
+      "pickup": false
     }
   ],
   "items": [
@@ -603,6 +767,186 @@ values ('catalogo', '{
       "price_cents": 660,
       "photo": "/__l5e/assets-v1/a040f59d-0fe3-4d9e-a88d-7d855c54fa27/leite.jpg",
       "alt": "Garrafa e copo de leite",
+      "available": true,
+      "removed": false,
+      "options": null,
+      "weight_step": null
+    },
+    {
+      "id": "escova-de-dentes",
+      "store_slug": "farmacia-saude",
+      "position": 14,
+      "section": "Higiene",
+      "name": "Escova de dentes macia",
+      "description": "Cerdas macias, 1 unidade",
+      "price_cents": 890,
+      "photo": "",
+      "alt": "",
+      "available": true,
+      "removed": false,
+      "options": null,
+      "weight_step": null
+    },
+    {
+      "id": "alcool-em-gel",
+      "store_slug": "farmacia-saude",
+      "position": 15,
+      "section": "Higiene",
+      "name": "Álcool em gel 70%",
+      "description": "Frasco de 500 ml",
+      "price_cents": 1290,
+      "photo": "",
+      "alt": "",
+      "available": true,
+      "removed": false,
+      "options": null,
+      "weight_step": null
+    },
+    {
+      "id": "protetor-solar",
+      "store_slug": "farmacia-saude",
+      "position": 16,
+      "section": "Cuidados",
+      "name": "Protetor solar FPS 50",
+      "description": "Frasco de 200 ml",
+      "price_cents": 4990,
+      "photo": "",
+      "alt": "",
+      "available": true,
+      "removed": false,
+      "options": null,
+      "weight_step": null
+    },
+    {
+      "id": "curativos",
+      "store_slug": "farmacia-saude",
+      "position": 17,
+      "section": "Cuidados",
+      "name": "Curativos",
+      "description": "Caixa com 10 unidades",
+      "price_cents": 790,
+      "photo": "",
+      "alt": "",
+      "available": true,
+      "removed": false,
+      "options": null,
+      "weight_step": null
+    },
+    {
+      "id": "termometro-digital",
+      "store_slug": "farmacia-saude",
+      "position": 18,
+      "section": "Bem-estar",
+      "name": "Termômetro digital",
+      "description": "Com aviso sonoro",
+      "price_cents": 2490,
+      "photo": "",
+      "alt": "",
+      "available": true,
+      "removed": false,
+      "options": null,
+      "weight_step": null
+    },
+    {
+      "id": "bolsa-termica",
+      "store_slug": "farmacia-saude",
+      "position": 19,
+      "section": "Bem-estar",
+      "name": "Bolsa térmica",
+      "description": "Para água quente ou gelo",
+      "price_cents": 3490,
+      "photo": "",
+      "alt": "",
+      "available": true,
+      "removed": false,
+      "options": null,
+      "weight_step": null
+    },
+    {
+      "id": "racao-para-cachorro",
+      "store_slug": "pet-amigo",
+      "position": 20,
+      "section": "Cachorro",
+      "name": "Ração para cachorro adulto",
+      "description": "A granel, para porte médio. Você escolhe o peso",
+      "price_cents": 1890,
+      "photo": "",
+      "alt": "",
+      "available": true,
+      "removed": false,
+      "options": null,
+      "weight_step": 500
+    },
+    {
+      "id": "petisco-de-frango",
+      "store_slug": "pet-amigo",
+      "position": 21,
+      "section": "Cachorro",
+      "name": "Petisco de frango",
+      "description": "Pacote de 65 g",
+      "price_cents": 990,
+      "photo": "",
+      "alt": "",
+      "available": true,
+      "removed": false,
+      "options": null,
+      "weight_step": null
+    },
+    {
+      "id": "racao-para-gato",
+      "store_slug": "pet-amigo",
+      "position": 22,
+      "section": "Gato",
+      "name": "Ração para gato adulto",
+      "description": "Pacote de 1 kg",
+      "price_cents": 3290,
+      "photo": "",
+      "alt": "",
+      "available": true,
+      "removed": false,
+      "options": null,
+      "weight_step": null
+    },
+    {
+      "id": "areia-higienica",
+      "store_slug": "pet-amigo",
+      "position": 23,
+      "section": "Gato",
+      "name": "Areia higiênica",
+      "description": "Pacote de 4 kg",
+      "price_cents": 2190,
+      "photo": "",
+      "alt": "",
+      "available": true,
+      "removed": false,
+      "options": null,
+      "weight_step": null
+    },
+    {
+      "id": "bolinha-de-borracha",
+      "store_slug": "pet-amigo",
+      "position": 24,
+      "section": "Brinquedos",
+      "name": "Bolinha de borracha",
+      "description": "Para cachorro de porte médio",
+      "price_cents": 1290,
+      "photo": "",
+      "alt": "",
+      "available": true,
+      "removed": false,
+      "options": null,
+      "weight_step": null
+    },
+    {
+      "id": "arranhador",
+      "store_slug": "pet-amigo",
+      "position": 25,
+      "section": "Brinquedos",
+      "name": "Arranhador para gato",
+      "description": "Com bolinha pendurada",
+      "price_cents": 5990,
+      "photo": "",
+      "alt": "",
       "available": true,
       "removed": false,
       "options": null,

@@ -69,7 +69,8 @@ describe("Etapa 52: os entregadores no banco", () => {
 
   it("os dados de teste levam as listas, os vínculos e os pagamentos de hoje", () => {
     const payload = exampleCouriersPayload(today);
-    expect(payload.storeCouriers).toHaveLength(5);
+    // Etapa C1: one courier more in the farmácia and one in the pet shop.
+    expect(payload.storeCouriers).toHaveLength(7);
     expect(payload.links).toHaveLength(2);
     expect(payload.payments.length).toBeGreaterThan(0);
     expect(payload.payments.every((row) => /^\d{11}$/.test(row.phone_digits))).toBe(true);

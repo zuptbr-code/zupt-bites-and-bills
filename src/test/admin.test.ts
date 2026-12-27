@@ -139,9 +139,9 @@ describe("situação da loja (fonte da verdade, seção 8)", () => {
   it("filtros contam as lojas de cada situação, começando em Todas", () => {
     expect(storeFilters[0].id).toBe("todas");
     const made = createStore(sampleCatalog, pizzaria, lugar, "loja@exemplo.com")!;
-    expect(storesIn(made.catalog, "todas")).toHaveLength(4);
+    expect(storesIn(made.catalog, "todas")).toHaveLength(6);
     expect(storesIn(made.catalog, "aguardando").map((s) => s.slug)).toEqual([made.slug]);
-    expect(storesIn(made.catalog, "aprovada")).toHaveLength(3);
+    expect(storesIn(made.catalog, "aprovada")).toHaveLength(5);
     expect(storesIn(made.catalog, "suspensa")).toHaveLength(0);
   });
 });
@@ -169,7 +169,7 @@ describe("dono da Zupt (fonte da verdade, seção 8)", () => {
     expect(summary.delivered).toBe(sum((one) => one.orders.length));
     const going = ["aguardando", "aceito", "preparando", "saiu", "chegou"];
     expect(summary.inProgress).toBe(sampleOrders.filter((o) => going.includes(o.status)).length);
-    expect(summary.approved).toBe(3);
+    expect(summary.approved).toBe(5);
     expect(summary.waiting).toBe(0);
   });
 

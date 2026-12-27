@@ -134,7 +134,7 @@ export type MenuItem = {
 
 const from = (open: string, close: string) => ({ open: true, from: open, to: close });
 
-// EXEMPLO: the e-mail of the example conta de loja, owner of the three example stores.
+// EXEMPLO: the e-mail of the example conta de loja, owner of every example store.
 export const STORE_ACCOUNT_EMAIL = "loja@exemplo.com";
 
 export const stores: Store[] = [
@@ -236,6 +236,75 @@ export const stores: Store[] = [
     },
     phone: "(35) 99603-5566",
     hours: [...Array.from({ length: 6 }, () => from("07:00", "21:00")), from("08:00", "13:00")],
+    status: "aprovada",
+    statusReason: "",
+    ownerEmail: STORE_ACCOUNT_EMAIL,
+    payments: allPayments,
+    newOrderSound: true,
+    printer: null,
+    courierCents: 0,
+  },
+  // EXEMPLO (Etapa C1 do plano das telas do cliente, 27/12/2026): a farmácia and a pet shop, so
+  // the Farmácia and Pet categories can be tested. Only in the banco de teste, like every
+  // example. New stores with no photos (the Z drawing shows) and no example orders.
+  {
+    slug: "farmacia-saude",
+    name: "Farmácia Saúde",
+    kind: "Farmácia",
+    category: "farmacia",
+    rating: "Nova",
+    reviews: 0,
+    minutes: 30,
+    deliveryCents: 490,
+    minOrderCents: 0,
+    photo: "",
+    cover: "",
+    alt: "Farmácia Saúde",
+    sections: ["Higiene", "Cuidados", "Bem-estar"],
+    open: true,
+    about: "Farmácia do bairro com higiene, cuidados e bem-estar.",
+    address: {
+      street: "Rua das Hortênsias",
+      number: "52",
+      complement: "",
+      district: "Centro",
+      city: "Pouso Alegre",
+    },
+    phone: "(35) 99504-2121",
+    hours: Array.from({ length: 7 }, () => from("07:00", "22:00")),
+    status: "aprovada",
+    statusReason: "",
+    ownerEmail: STORE_ACCOUNT_EMAIL,
+    payments: allPayments,
+    newOrderSound: true,
+    printer: null,
+    courierCents: 0,
+  },
+  {
+    slug: "pet-amigo",
+    name: "Pet Amigo",
+    kind: "Pet shop",
+    category: "pet",
+    rating: "Nova",
+    reviews: 0,
+    minutes: 35,
+    deliveryCents: 590,
+    minOrderCents: 2000,
+    photo: "",
+    cover: "",
+    alt: "Pet Amigo",
+    sections: ["Cachorro", "Gato", "Brinquedos"],
+    open: true,
+    about: "Pet shop com ração, petiscos e brinquedos para cachorro e gato.",
+    address: {
+      street: "Rua dos Girassóis",
+      number: "140",
+      complement: "",
+      district: "Jardim Novo",
+      city: "Pouso Alegre",
+    },
+    phone: "(35) 99405-6767",
+    hours: [...Array.from({ length: 6 }, () => from("08:00", "19:00")), from("09:00", "13:00")],
     status: "aprovada",
     statusReason: "",
     ownerEmail: STORE_ACCOUNT_EMAIL,
@@ -446,6 +515,141 @@ export const menuItems: MenuItem[] = [
     alt: "Garrafa e copo de leite",
     available: true,
   },
+  {
+    // EXEMPLO (Etapa C1): only products sold without a prescription.
+    id: "escova-de-dentes",
+    storeSlug: "farmacia-saude",
+    section: "Higiene",
+    name: "Escova de dentes macia",
+    description: "Cerdas macias, 1 unidade",
+    priceCents: 890,
+    photo: "",
+    alt: "",
+    available: true,
+  },
+  {
+    id: "alcool-em-gel",
+    storeSlug: "farmacia-saude",
+    section: "Higiene",
+    name: "Álcool em gel 70%",
+    description: "Frasco de 500 ml",
+    priceCents: 1290,
+    photo: "",
+    alt: "",
+    available: true,
+  },
+  {
+    id: "protetor-solar",
+    storeSlug: "farmacia-saude",
+    section: "Cuidados",
+    name: "Protetor solar FPS 50",
+    description: "Frasco de 200 ml",
+    priceCents: 4990,
+    photo: "",
+    alt: "",
+    available: true,
+  },
+  {
+    id: "curativos",
+    storeSlug: "farmacia-saude",
+    section: "Cuidados",
+    name: "Curativos",
+    description: "Caixa com 10 unidades",
+    priceCents: 790,
+    photo: "",
+    alt: "",
+    available: true,
+  },
+  {
+    id: "termometro-digital",
+    storeSlug: "farmacia-saude",
+    section: "Bem-estar",
+    name: "Termômetro digital",
+    description: "Com aviso sonoro",
+    priceCents: 2490,
+    photo: "",
+    alt: "",
+    available: true,
+  },
+  {
+    id: "bolsa-termica",
+    storeSlug: "farmacia-saude",
+    section: "Bem-estar",
+    name: "Bolsa térmica",
+    description: "Para água quente ou gelo",
+    priceCents: 3490,
+    photo: "",
+    alt: "",
+    available: true,
+  },
+  {
+    // EXEMPLO (Etapa C1): sold by weight, 500 g at a time.
+    id: "racao-para-cachorro",
+    storeSlug: "pet-amigo",
+    section: "Cachorro",
+    name: "Ração para cachorro adulto",
+    description: "A granel, para porte médio. Você escolhe o peso",
+    priceCents: 1890,
+    photo: "",
+    alt: "",
+    available: true,
+    weightStep: 500,
+  },
+  {
+    id: "petisco-de-frango",
+    storeSlug: "pet-amigo",
+    section: "Cachorro",
+    name: "Petisco de frango",
+    description: "Pacote de 65 g",
+    priceCents: 990,
+    photo: "",
+    alt: "",
+    available: true,
+  },
+  {
+    id: "racao-para-gato",
+    storeSlug: "pet-amigo",
+    section: "Gato",
+    name: "Ração para gato adulto",
+    description: "Pacote de 1 kg",
+    priceCents: 3290,
+    photo: "",
+    alt: "",
+    available: true,
+  },
+  {
+    id: "areia-higienica",
+    storeSlug: "pet-amigo",
+    section: "Gato",
+    name: "Areia higiênica",
+    description: "Pacote de 4 kg",
+    priceCents: 2190,
+    photo: "",
+    alt: "",
+    available: true,
+  },
+  {
+    id: "bolinha-de-borracha",
+    storeSlug: "pet-amigo",
+    section: "Brinquedos",
+    name: "Bolinha de borracha",
+    description: "Para cachorro de porte médio",
+    priceCents: 1290,
+    photo: "",
+    alt: "",
+    available: true,
+  },
+  {
+    id: "arranhador",
+    storeSlug: "pet-amigo",
+    section: "Brinquedos",
+    name: "Arranhador para gato",
+    description: "Com bolinha pendurada",
+    priceCents: 5990,
+    photo: "",
+    alt: "",
+    available: true,
+  },
 ];
 
 export type OrderLine = {
@@ -473,6 +677,9 @@ export const sampleCouriers: Record<string, Courier[]> = {
   "brasa-do-bairro": [sampleCourier],
   "cantina-da-nona": [{ name: "Júlia", phone: "(35) 99734-2210" }, sampleCourier],
   "mercado-sol": [{ name: "Carlos", phone: "(35) 99655-7788" }, sampleCourier],
+  // Etapa C1: one courier each, without a conta de entregador (Rafael gets no new invite).
+  "farmacia-saude": [{ name: "Bruno", phone: "(35) 99566-1122" }],
+  "pet-amigo": [{ name: "Diego", phone: "(35) 99477-3344" }],
 };
 
 // EXEMPLO: the example avaliações of the couriers (Etapa 30, seção 15.8): Rafael starts with
@@ -782,11 +989,19 @@ type Planned = {
 };
 
 /** The other customers' orders of one day (offset days from today), at stores open that day. */
+/**
+ * The stores of the other customers' example orders: the first three. The farmácia and the pet
+ * shop of Etapa C1 have none, so the example orders (and every number made from them) stay the
+ * same.
+ */
+const ORDER_STORES = ["brasa-do-bairro", "cantina-da-nona", "mercado-sol"];
+const orderStores = stores.filter((store) => ORDER_STORES.includes(store.slug));
+
 function planDay(offset: number, count: number, today: Date, random: () => number): Planned[] {
   const week = dayIndex(addDays(today, offset));
-  const open = stores.filter((store) => store.hours?.[week]?.open);
+  const open = orderStores.filter((store) => store.hours?.[week]?.open);
   return Array.from({ length: count }, () => {
-    const store = open[Math.floor(random() * open.length)] ?? stores[1]!;
+    const store = open[Math.floor(random() * open.length)] ?? orderStores[1]!;
     const hours = store.hours![week]!;
     // From 15 minutes after opening to 45 minutes before closing.
     const start = minutesOf(hours.from) + 15;

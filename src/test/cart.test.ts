@@ -127,7 +127,8 @@ describe("search rules", () => {
 
   it("filters by time and free delivery", () => {
     const quick = searchCatalog({ term: "", filters: ["ate30"] });
-    expect(quick.stores.map((store) => store.slug)).toEqual(["brasa-do-bairro"]);
+    // Etapa C1: the farmácia of the examples takes 30 minutes too.
+    expect(quick.stores.map((store) => store.slug)).toEqual(["brasa-do-bairro", "farmacia-saude"]);
     const free = searchCatalog({ term: "", filters: ["gratis"] });
     expect(free.stores.map((store) => store.slug)).toEqual(["cantina-da-nona"]);
     expect(searchCatalog({ term: "", filters: ["ate30", "gratis"] }).stores).toEqual([]);

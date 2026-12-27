@@ -37,14 +37,14 @@ const place: PlaceForm = {
 const novo = { name: "Ana", phone: "(35) 97777-0000", email: "ana@exemplo.com" };
 
 describe("três áreas separadas (fonte da verdade, seção 14.8)", () => {
-  it("o lojista de exemplo é dono das 3 lojas de exemplo", () => {
+  it("o lojista de exemplo é dono das 5 lojas de exemplo (a farmácia e o pet shop desde a Etapa C1)", () => {
     expect(storeAccount).toEqual({
       name: "Paulo",
       phone: "(35) 98888-0000",
       email: "loja@exemplo.com",
     });
     expect(sampleCatalog.stores.every((s) => s.ownerEmail === STORE_ACCOUNT_EMAIL)).toBe(true);
-    expect(storesOfAccount(sampleCatalog, " Loja@Exemplo.com ")).toHaveLength(3);
+    expect(storesOfAccount(sampleCatalog, " Loja@Exemplo.com ")).toHaveLength(5);
     expect(storesOfAccount(sampleCatalog, "ana@exemplo.com")).toHaveLength(0);
     expect(hasStoreAccount(sampleCatalog, STORE_ACCOUNT_EMAIL)).toBe(true);
     expect(hasStoreAccount(sampleCatalog, "ana@exemplo.com")).toBe(false);
@@ -93,7 +93,7 @@ describe("três áreas separadas (fonte da verdade, seção 14.8)", () => {
       email: " Paulo@Exemplo.com ",
     });
     expect(saved.profile.email).toBe("paulo@exemplo.com");
-    expect(storesOfAccount(saved.catalog, "paulo@exemplo.com")).toHaveLength(3);
+    expect(storesOfAccount(saved.catalog, "paulo@exemplo.com")).toHaveLength(5);
     expect(storesOfAccount(saved.catalog, STORE_ACCOUNT_EMAIL)).toHaveLength(0);
   });
 
