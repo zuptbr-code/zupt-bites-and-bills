@@ -194,12 +194,27 @@ export function itemOfRow(row: ItemRow): MenuItem {
   };
 }
 
-export type CatalogRows = { stores: StoreRow[]; items: ItemRow[] };
+/** Polimento 75: os ingredientes da cozinha of an item (public.item_kitchen). */
+export type KitchenRow = { item_id: string; store_slug: string; ingredients: string };
+
+export type CatalogRows = {
+  stores: StoreRow[];
+  items: ItemRow[];
+  /** Polimento 75: read and saved only by the conta de loja; left out for the other areas. */
+  kitchen?: KitchenRow[];
+};
+
+const kitchenRow = (item: MenuItem): KitchenRow => ({
+  item_id: item.id,
+  store_slug: item.storeSlug,
+  ingredients: item.kitchen ?? "",
+});
 
 export function catalogRows(catalog: Catalog): CatalogRows {
   return {
     stores: catalog.stores.map(storeRow),
     items: catalog.items.map(itemRow),
+    kitchen: catalog.items.map(kitchenRow),
   };
 }
 
@@ -209,11 +224,22 @@ export function catalogRows(catalog: Catalog): CatalogRows {
  */
 export function catalogOfRows(rows: CatalogRows, local: Catalog): Catalog {
   const printers = new Map(local.stores.map((store) => [store.slug, store.printer]));
+  const kitchen = new Map(
+    (rows.kitchen ?? [])
+      .filter((row) => row.ingredients)
+      .map((row) => [row.item_id, row.ingredients]),
+  );
   return {
     stores: [...rows.stores]
       .sort((a, b) => a.position - b.position)
       .map((row) => storeOfRow(row, printers.get(row.slug) ?? null)),
-    items: [...rows.items].sort((a, b) => a.position - b.position).map(itemOfRow),
+    items: [...rows.items]
+      .sort((a, b) => a.position - b.position)
+      .map((row) => {
+        const item = itemOfRow(row);
+        const ingredients = kitchen.get(row.id);
+        return ingredients ? { ...item, kitchen: ingredients } : item;
+      }),
     couriers: local.couriers,
   };
 }
@@ -251,14 +277,19 @@ export function changedRows(before: Catalog, after: Catalog): CatalogRows {
   const now = catalogRows(after);
   const oldStores = new Map(was.stores.map((row) => [row.slug, JSON.stringify(row)]));
   const oldItems = new Map(was.items.map((row) => [row.id, JSON.stringify(row)]));
+  // Polimento 75: an item with no ingredients and none before is not a change.
+  const oldKitchen = new Map((was.kitchen ?? []).map((row) => [row.item_id, row.ingredients]));
   return {
     stores: now.stores.filter((row) => oldStores.get(row.slug) !== JSON.stringify(row)),
     items: now.items.filter((row) => oldItems.get(row.id) !== JSON.stringify(row)),
+    kitchen: (now.kitchen ?? []).filter(
+      (row) => (oldKitchen.get(row.item_id) ?? "") !== row.ingredients,
+    ),
   };
 }
 
 export function noChanges(rows: CatalogRows) {
-  return rows.stores.length === 0 && rows.items.length === 0;
+  return rows.stores.length === 0 && rows.items.length === 0 && (rows.kitchen ?? []).length === 0;
 }
 
 // --- The banco ---------------------------------------------------------------------------
@@ -278,6 +309,7 @@ export async function loadCatalogDb(areas: SupabaseArea[] = []): Promise<Catalog
   const stores = new Map<string, StoreRow>();
   const items = new Map<string, ItemRow>();
   const billing = new Map<string, StoreBilling>();
+  const kitchen = new Map<string, KitchenRow>();
   const answers = await Promise.all(
     readers.map((area) => {
       const db = supabaseFor(area);
@@ -285,11 +317,17 @@ export async function loadCatalogDb(areas: SupabaseArea[] = []): Promise<Catalog
         db.from("stores").select(STORE_COLUMNS),
         db.from("menu_items").select(ITEM_COLUMNS),
         area === "cliente" ? null : db.from("store_billing").select("store_slug, billing"),
+        // Polimento 75: os ingredientes da cozinha, only with the conta de loja.
+        area === "loja" ? db.from("item_kitchen").select("item_id, store_slug, ingredients") : null,
       ]);
     }),
   );
-  for (const [storeRows, itemRows, billingRows] of answers) {
+  for (const [storeRows, itemRows, billingRows, kitchenRows] of answers) {
     if (storeRows.error || itemRows.error || billingRows?.error) return null;
+    // Without them (a banco without the table yet), the catalog still reads.
+    for (const row of (kitchenRows?.error ? [] : (kitchenRows?.data ?? [])) as KitchenRow[]) {
+      kitchen.set(row.item_id, row);
+    }
     for (const row of storeRows.data as Omit<StoreRow, "billing">[]) {
       stores.set(row.slug, { ...row, billing: null });
     }
@@ -301,6 +339,7 @@ export async function loadCatalogDb(areas: SupabaseArea[] = []): Promise<Catalog
   return {
     stores: [...stores.values()].map((row) => ({ ...row, billing: billing.get(row.slug) ?? null })),
     items: [...items.values()],
+    kitchen: [...kitchen.values()],
   };
 }
 
@@ -336,6 +375,12 @@ export async function saveCatalogDb(rows: CatalogRows, area: SupabaseArea): Prom
   }
   if (rows.items.length > 0) {
     const { error } = await db.from("menu_items").upsert(rows.items, { onConflict: "id" });
+    if (error) return false;
+  }
+  // Polimento 75: after the items (each one has to exist first); only the conta de loja.
+  const kitchen = area === "loja" ? (rows.kitchen ?? []) : [];
+  if (kitchen.length > 0) {
+    const { error } = await db.from("item_kitchen").upsert(kitchen, { onConflict: "item_id" });
     if (error) return false;
   }
   return true;

@@ -125,6 +125,11 @@ export type MenuItem = {
    * (and the options' prices) are per kg; without it, the item is sold by unit.
    */
   weightStep?: WeightStep;
+  /**
+   * Polimento 75: os ingredientes para a via da cozinha. Only the conta de loja (and the Zupt)
+   * reads them, from public.item_kitchen; the customer never sees them.
+   */
+  kitchen?: string;
 };
 
 const from = (open: string, close: string) => ({ open: true, from: open, to: close });
@@ -1123,7 +1128,7 @@ export function sampleNoticesFor(today: Date): Notice[] {
 export const sampleSearches = ["Hambúrguer", "Lasanha", "Pão caseiro"];
 
 // EXEMPLO: the comanda of "Imprimir teste" (tela 55, Etapa 24): the store's name and today.
-export function testTicket(storeName: string, now: Date): Ticket {
+export function testTicket(storeName: string, now: Date, ingredients = false): Ticket {
   return {
     storeName,
     number: "TESTE",
@@ -1142,7 +1147,14 @@ export function testTicket(storeName: string, now: Date): Ticket {
       reference: "Perto da praça",
     },
     items: [
-      { qty: 1, name: "Lanche de teste", cents: 2890, note: "sem cebola" },
+      {
+        qty: 1,
+        name: "Lanche de teste",
+        cents: 2890,
+        note: "sem cebola",
+        // Polimento 75: with "Ingredientes na via da cozinha" on.
+        ...(ingredients ? { ingredients: "pão, carne de 150 g, queijo, alface, tomate" } : {}),
+      },
       { qty: 2, name: "Refrigerante lata", cents: 1200 },
     ],
     itemsCents: 4090,

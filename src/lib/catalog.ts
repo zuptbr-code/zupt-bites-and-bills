@@ -128,7 +128,12 @@ export type ItemForm = {
   options?: OptionGroup[];
   /** Etapa 46: sold by weight, this many grams at a time; left out when sold by unit. */
   weightStep?: WeightStep;
+  /** Polimento 75: os ingredientes para a via da cozinha (the customer never sees them). */
+  kitchen?: string;
 };
+
+/** Polimento 75: the most letters of the ingredients for the kitchen. */
+export const KITCHEN_LENGTH = 300;
 
 export function checkItemForm(form: ItemForm) {
   const errors: Partial<Record<keyof ItemForm, string>> = {};
@@ -407,6 +412,7 @@ export function itemFormOf(item: MenuItem): ItemForm {
     available: item.available,
     options: item.options ?? [],
     ...(item.weightStep ? { weightStep: item.weightStep } : {}),
+    kitchen: item.kitchen ?? "",
   };
 }
 
@@ -673,6 +679,12 @@ export function createStore(
  * Creates (itemId null) or changes an item; a new section joins the store's sections.
  * Returns null when a field is wrong.
  */
+/** Polimento 75: the ingredients for the kitchen, trimmed and cut at 300 letters. */
+function kitchenOf(text: string | undefined): { kitchen?: string } {
+  const kitchen = (text ?? "").trim().slice(0, KITCHEN_LENGTH);
+  return kitchen ? { kitchen } : {};
+}
+
 export function saveItem(
   catalog: Catalog,
   slug: string,
@@ -704,6 +716,7 @@ export function saveItem(
     available: form.available,
     ...(form.options && form.options.length > 0 ? { options: form.options } : {}),
     ...(isWeightStep(form.weightStep) ? { weightStep: form.weightStep } : {}),
+    ...kitchenOf(form.kitchen),
   };
   return {
     catalog: {

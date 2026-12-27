@@ -286,7 +286,15 @@ export function usePrint() {
   // Polimento 73: the comanda says whether the customer is new or how long since the last one.
   const printOrder = useCallback(
     (order: Order, store: Store) =>
-      send(ticketOf(order, store.name, historyText(order, orders)), store.printer),
+      send(
+        ticketOf(
+          order,
+          store.name,
+          historyText(order, orders),
+          store.printer?.ingredients === true,
+        ),
+        store.printer,
+      ),
     [send, orders],
   );
   return { send, printOrder };

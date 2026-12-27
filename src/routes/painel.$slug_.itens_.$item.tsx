@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import {
   DESCRIPTION_LENGTH,
+  KITCHEN_LENGTH,
   checkItemForm,
   getItem,
   getStore,
@@ -233,6 +234,31 @@ function ItemFormScreen({
         )}
 
         <OptionsEditor groups={form.options ?? []} onChange={(groups) => set("options", groups)} />
+
+        {/* Polimento 75: only for the kitchen; the customer never sees it. */}
+        <div>
+          <label htmlFor="ingredientes-cozinha" className="block text-[15px] font-bold">
+            Ingredientes para a cozinha
+          </label>
+          <p id="ingredientes-cozinha-ajuda" className="mt-1 text-sm text-muted-foreground">
+            O cliente não vê. Sai na via da cozinha quando "Ingredientes na via da cozinha" está
+            ligado em Impressora.
+          </p>
+          <textarea
+            id="ingredientes-cozinha"
+            data-ingredientes-cozinha
+            aria-describedby="ingredientes-cozinha-ajuda"
+            rows={3}
+            maxLength={KITCHEN_LENGTH}
+            placeholder="Ex.: pão, 2 carnes de 90 g, queijo, alface, tomate, molho da casa"
+            value={form.kitchen ?? ""}
+            onChange={(event) => set("kitchen", event.target.value)}
+            className={`mt-2 block h-[108px] w-full resize-none px-5 py-4 ${boxClass}`}
+          />
+          <p className="mt-1.5 text-sm text-muted-foreground">
+            {(form.kitchen ?? "").length} de {KITCHEN_LENGTH} letras
+          </p>
+        </div>
 
         <div role="radiogroup" aria-label="Seção">
           <p className="text-[15px] font-bold">Seção</p>

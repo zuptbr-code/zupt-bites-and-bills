@@ -278,11 +278,23 @@ function PrinterForm({ store }: { store: Store }) {
               onChange={(noAccents) => change({ noAccents })}
             />
           </SwitchRow>
+          <SwitchRow
+            title="Ingredientes na via da cozinha"
+            text="Cada item sai com os ingredientes que a loja escreveu em Itens, para quem está aprendendo a montar."
+          >
+            <OnOff
+              on={printer.ingredients}
+              label="Ingredientes na via da cozinha"
+              onChange={(ingredients) => change({ ingredients })}
+            />
+          </SwitchRow>
         </ul>
 
         <button
           type="button"
-          onClick={() => void send(testTicket(store.name, clockNow()), printer)}
+          onClick={() =>
+            void send(testTicket(store.name, clockNow(), printer.ingredients), printer)
+          }
           className="mt-5 flex h-[52px] w-full items-center justify-center gap-2 rounded-full border-2 border-border bg-card text-[17px] font-bold"
         >
           <Printer className="size-5" strokeWidth={2} />

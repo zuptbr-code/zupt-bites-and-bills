@@ -90,6 +90,6 @@ describe("Polimento 73: na impressão", () => {
     expect(read.customerId).toBe("u1");
     expect(orderPatch(read, { ...read, customerId: "u2" } as Order)).toEqual({});
     const printer = readFileSync("src/components/usePrinter.ts", "utf8");
-    expect(printer).toContain("ticketOf(order, store.name, historyText(order, orders))");
+    expect(printer).toContain("historyText(order, orders)");
   });
 });

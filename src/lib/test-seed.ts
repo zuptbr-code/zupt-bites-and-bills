@@ -57,7 +57,9 @@ export function exampleAccounts(): ExampleAccount[] {
 
 /** Etapa 50: the example stores and items, as rows of the banco (the printer stays out). */
 export function exampleCatalog(): CatalogRows {
-  return catalogRows(sampleCatalog);
+  // Polimento 75: the examples have no ingredients for the kitchen.
+  const { kitchen: _kitchen, ...rows } = catalogRows(sampleCatalog);
+  return rows;
 }
 
 function exampleInsert(key: string, value: unknown) {

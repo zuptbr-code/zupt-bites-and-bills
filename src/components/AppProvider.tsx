@@ -1893,6 +1893,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       );
     }
     for (const row of rows.items) rowsOf(areaOf(row.store_slug)).items.push(row);
+    // Polimento 75: os ingredientes da cozinha go only with the conta de loja of the store.
+    for (const row of rows.kitchen ?? []) {
+      if (areaOf(row.store_slug) !== "loja") continue;
+      const part = rowsOf("loja");
+      part.kitchen = [...(part.kitchen ?? []), row];
+    }
     for (const [area, part] of byArea) {
       saving.current += 1;
       persist(() =>

@@ -22,6 +22,8 @@ export type PrinterSettings = {
   copies: Copies;
   printOnAccept: boolean;
   noAccents: boolean;
+  /** Polimento 75: os ingredientes de cada item na via da cozinha (off at first). */
+  ingredients: boolean;
 };
 
 /** Tela 55 starts at 58 mm, the print window, one copy and both switches off. */
@@ -31,6 +33,7 @@ export const defaultPrinter: PrinterSettings = {
   copies: 1,
   printOnAccept: false,
   noAccents: false,
+  ingredients: false,
 };
 
 /** A saved printer, or null when the value is missing or damaged. */
@@ -43,6 +46,7 @@ export function readPrinter(value: unknown): PrinterSettings | null {
     copies: raw.copies === 2 || raw.copies === "cozinha" ? raw.copies : 1,
     printOnAccept: raw.printOnAccept === true,
     noAccents: raw.noAccents === true,
+    ingredients: raw.ingredients === true,
   };
 }
 
@@ -133,6 +137,8 @@ export type Ticket = {
     cents: number;
     options?: string;
     note?: string;
+    /** Polimento 75: only when "Ingredientes na via da cozinha" is on. */
+    ingredients?: string;
   }[];
   itemsCents: number;
   deliveryCents: number;
@@ -147,7 +153,13 @@ export type Ticket = {
 };
 
 /** The comanda of an order. The delivery code never goes in it: only the customer knows it. */
-export function ticketOf(order: Order, storeName: string, history?: string | null): Ticket {
+export function ticketOf(
+  order: Order,
+  storeName: string,
+  history?: string | null,
+  /** Polimento 75: "Ingredientes na via da cozinha" is on. */
+  ingredients = false,
+): Ticket {
   return {
     storeName,
     number: order.number,
@@ -164,6 +176,7 @@ export function ticketOf(order: Order, storeName: string, history?: string | nul
         cents: (line.unitCents ?? item?.priceCents ?? 0) * line.qty,
         ...(line.options ? { options: line.options } : {}),
         ...(line.note ? { note: line.note } : {}),
+        ...(ingredients && item?.kitchen ? { ingredients: item.kitchen } : {}),
       };
     }),
     itemsCents: order.itemsCents,
@@ -253,6 +266,12 @@ export function ticketLines(
     if (item.note) {
       for (const text of wrapText(`Obs.: ${item.note}`, width - 2)) out.push({ text: `  ${text}` });
     }
+    // Polimento 75: with 1 via (or 2 iguais) the comanda also goes to the kitchen.
+    if (item.ingredients && kind === "comanda") {
+      for (const text of wrapText(`Ingredientes: ${item.ingredients}`, width - 2)) {
+        out.push({ text: `  ${text}` });
+      }
+    }
   }
   out.push(rule);
   for (const text of sides("Itens", money(ticket.itemsCents), width)) out.push({ text });
@@ -334,6 +353,10 @@ export function kitchenLines(ticket: Ticket, paper: PaperWidth, noAccents = fals
       for (const text of wrapText(item.note.toUpperCase(), half)) {
         out.push({ text, big: true, bold: true });
       }
+    }
+    // Polimento 75: the ingredients, in normal letters, for whoever is learning to make it.
+    if (item.ingredients) {
+      for (const text of wrapText(`Ingredientes: ${item.ingredients}`, width)) out.push({ text });
     }
     out.push({ text: "" });
   }
