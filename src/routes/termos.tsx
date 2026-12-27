@@ -54,6 +54,8 @@ const sections = [
     title: "Entregadores",
     text: [
       "O entregador combina o trabalho e o pagamento direto com cada loja. A Zupt não contrata nem paga o entregador e não fica com parte da taxa de entrega: o app só organiza os chamados, as entregas e os valores.",
+      // Polimento 60: who answers for the courier, with all the letters (seção 12, item 60).
+      "A loja escolhe e convida os seus entregadores e é a única responsável por conhecê-los e conferir quem são. A Zupt não confere documentos nem responde pelos entregadores.",
     ],
   },
   {
