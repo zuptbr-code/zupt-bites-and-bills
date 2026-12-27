@@ -34,6 +34,15 @@ describe("Bloquear cliente na loja (Polimento 64)", () => {
     expect(bag).toContain("STORE_REFUSES_TEXT}");
   });
 
+  it("sem celular confirmado, diz por que não bloqueou (e não fala da internet)", () => {
+    expect(read("src/lib/bloqueio-db.ts")).toContain(
+      '/sem celular confirmado/.test(error.message) ? "sem-celular" : "erro"',
+    );
+    expect(read("src/components/BlockCustomer.tsx")).toContain(
+      'done === "sem-celular" ? BLOCK_NO_PHONE : BLOCK_FAILED',
+    );
+  });
+
   it("no pedido da loja, o botão Bloquear cliente (não para conta excluída)", () => {
     const screen = read("src/routes/painel.$slug_.pedido.$numero.tsx");
     expect(screen).toContain("{order.customer && !order.deletedAccount && (");

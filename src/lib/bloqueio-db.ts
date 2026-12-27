@@ -34,14 +34,14 @@ function blockOf(row: BlockRow): CustomerBlock {
 
 /**
  * Blocks the customer of the order: at its store ("loja") or, by the Zupt, at every store
- * ("zupt", Polimento 65). False when the banco says no.
+ * ("zupt", Polimento 65). "sem-celular": the customer has no confirmed phone to block.
  */
 export async function blockCustomerDb(
   orderNumber: string,
   reason: BlockReason,
   note: string,
   scope: BlockScope = "loja",
-) {
+): Promise<"ok" | "sem-celular" | "erro"> {
   const area = scope === "zupt" ? "dono" : "loja";
   const name = scope === "zupt" ? "zupt_block_customer" : "block_customer";
   const { error } = await supabaseFor(area).rpc(name, {
@@ -49,7 +49,9 @@ export async function blockCustomerDb(
     p_reason: reason,
     p_note: note.trim(),
   });
-  return !error;
+  if (!error) return "ok";
+  // A customer with no confirmed phone (only the examples of the test banco) cannot be blocked.
+  return /sem celular confirmado/.test(error.message) ? "sem-celular" : "erro";
 }
 
 /** Unblocks; the line stays in the banco with the day it was unblocked. */

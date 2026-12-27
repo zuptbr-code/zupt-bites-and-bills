@@ -49,6 +49,8 @@ export const BLOCKED_TITLE = "Cliente bloqueado";
 export const BLOCKED_TEXT =
   "Não consegue mais pedir na sua loja. Para desbloquear, vá em Dados da loja, Clientes bloqueados.";
 export const BLOCK_FAILED = "Não deu para bloquear agora. Confira a internet e tente de novo.";
+export const BLOCK_NO_PHONE =
+  "Este cliente não tem celular confirmado no Zupt, então não dá para bloquear.";
 
 /** Polimento 65: blocked by the Zupt, no store takes the order; neutral too. */
 export const ZUPT_REFUSES_TEXT =

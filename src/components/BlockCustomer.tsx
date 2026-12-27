@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import {
   BLOCK_FAILED,
+  BLOCK_NO_PHONE,
   BLOCK_NOTE_LENGTH,
   BLOCKED_TEXT,
   BLOCKED_TITLE,
@@ -142,8 +143,11 @@ export function BlockCustomer({
                 setBusy(true);
                 const done = await blockCustomerDb(orderNumber, reason, note, scope);
                 setBusy(false);
-                if (!done) {
-                  notify("Não deu para bloquear", BLOCK_FAILED);
+                if (done !== "ok") {
+                  notify(
+                    "Não deu para bloquear",
+                    done === "sem-celular" ? BLOCK_NO_PHONE : BLOCK_FAILED,
+                  );
                   return;
                 }
                 close(false);
