@@ -82,8 +82,8 @@ function SwitchLine({
   );
 }
 
-const trialName = (months: TrialMonths) =>
-  months === 0 ? "Nenhum" : months === 1 ? "1 mês" : `${months} meses`;
+const trialName = (months: TrialMonths, noneName: string) =>
+  months === 0 ? noneName : months === 1 ? "1 mês" : `${months} meses`;
 
 /** Teste grátis: Nenhum, 1, 2 ou 3 meses; the ones that cannot be chosen are left out. */
 export function TrialSelect({
@@ -92,12 +92,15 @@ export function TrialSelect({
   choices = [...TRIAL_CHOICES],
   onChange,
   hint,
+  noneName = "Nenhum",
 }: {
   label: string;
   value: TrialMonths;
   choices?: TrialMonths[];
   onChange: (months: TrialMonths) => void;
   hint?: string;
+  /** Correção do teste grátis: "Nenhum (tirar a partir de hoje)" while a teste is running. */
+  noneName?: string;
 }) {
   const id = useId();
   return (
@@ -113,7 +116,7 @@ export function TrialSelect({
       >
         {choices.map((months) => (
           <option key={months} value={months}>
-            {trialName(months)}
+            {trialName(months, noneName)}
           </option>
         ))}
       </select>

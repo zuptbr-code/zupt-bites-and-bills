@@ -8,7 +8,8 @@
  * - Mensalidade: a fixed value per month. A change counts from the next month, so the rule
  *   keeps its history (`RuleChange`, by month).
  * - Teste grátis: 0 to 3 months from the day the Zupt approves the store; nothing is charged
- *   while it lasts.
+ *   while it lasts. Since the correção do teste grátis (27/12/2026), the owner can take it out on
+ *   any day: it ends the day before, and the orders made in it stay free.
  *
  * The regra geral (Configurações do dono) is what a store follows until the owner gives it a
  * regra própria (tela 67, Cobrança da loja).
@@ -45,6 +46,12 @@ export type StoreBilling = {
   approvedDay?: string;
   /** Unset until the store is approved: it then gets the regra geral's teste grátis. */
   trialMonths?: TrialMonths;
+  /**
+   * Correção do teste grátis (27/12/2026): the day the owner took the teste grátis out ("Nenhum"
+   * after the day of the approval). The teste ended the day before; `trialMonths` stays, so the
+   * months already charged stay as they were.
+   */
+  trialStopped?: string;
   /** Oldest first; `null` is "Usar a regra geral". Empty: always the regra geral. */
   changes: RuleChange<BillingRule | null>[];
   /** The days the store was approved: from approval or reactivation to suspension. */
@@ -147,11 +154,45 @@ export function withChange<R>(changes: RuleChange<R>[], rule: R, now: Date): Rul
 
 // ---- teste grátis ----
 
-/** The last day of the store's teste grátis; null when it has none (or is not approved yet). */
+/**
+ * The last day of the store's teste grátis; null when it has none (or is not approved yet).
+ * Taken out on a day (`trialStopped`), it ended the day before, if that comes first.
+ */
 export function trialUntil(store: Pick<Store, "billing">) {
   const billing = store.billing;
   if (!billing?.approvedDay || !billing.trialMonths) return null;
-  return trialEnd(billing.approvedDay, billing.trialMonths);
+  const end = trialEnd(billing.approvedDay, billing.trialMonths);
+  if (!billing.trialStopped) return end;
+  const before = dayKey(addDays(new Date(`${billing.trialStopped}T12:00`), -1));
+  return before < end ? before : end;
+}
+
+/**
+ * Correção do teste grátis: whether choosing "Nenhum" today takes a running teste grátis out
+ * (after the day of the approval; on that day "Nenhum" is no teste at all, as before).
+ */
+export function trialStopsToday(store: Pick<Store, "billing">, now: Date) {
+  const today = dayKey(now);
+  const billing = store.billing;
+  return (
+    !!billing?.approvedDay &&
+    billing.approvedDay !== today &&
+    !billing.trialStopped &&
+    inTrial(store, today)
+  );
+}
+
+/** "Teste grátis tirado em 27/12/2026", once the owner took it out. */
+export function trialStoppedText(store: Pick<Store, "billing">) {
+  const day = store.billing?.trialStopped;
+  if (!day) return null;
+  const [year, month, date] = day.split("-");
+  return `Teste grátis tirado em ${date}/${month}/${year}`;
+}
+
+/** The teste grátis the screens show for the store: "Nenhum" (0) once it was taken out. */
+export function trialShown(store: Pick<Store, "billing">): TrialMonths {
+  return store.billing?.trialStopped ? 0 : (store.billing?.trialMonths ?? 0);
 }
 
 export function inTrial(store: Pick<Store, "billing">, day: string) {
@@ -169,19 +210,22 @@ export function waitingApproval(store: Pick<Store, "billing" | "status">) {
 
 /**
  * The teste grátis the owner can still choose for a store: any, before the approval; after
- * it, only one that has not ended before today, so what was charged stays charged ("Nenhum"
- * only on the day of the approval). A store approved before Etapa 42 has no teste grátis.
+ * it, only one that has not ended before today, so what was charged stays charged. "Nenhum":
+ * on the day of the approval, or (correção do teste grátis, 27/12/2026) while the teste lasts,
+ * to take it out from today. A store approved before Etapa 42 has no teste grátis.
  */
 export function trialChoices(store: Pick<Store, "billing" | "status">, now: Date): TrialMonths[] {
   if (waitingApproval(store)) return [...TRIAL_CHOICES];
   const approved = store.billing?.approvedDay;
-  const current = store.billing?.trialMonths ?? 0;
+  const current = trialShown(store);
   if (!approved) return [current];
   const today = dayKey(now);
   return TRIAL_CHOICES.filter(
     (months) =>
       months === current ||
-      (months === 0 ? approved === today : trialEnd(approved, months) >= today),
+      (months === 0
+        ? approved === today || inTrial(store, today)
+        : trialEnd(approved, months) >= today),
   );
 }
 
@@ -222,7 +266,8 @@ export function rateField(rate: number) {
 export function firstChargeMonth(store: Pick<Store, "billing">) {
   const approved = store.billing?.approvedDay;
   if (!approved) return START;
-  const end = trialEnd(approved, store.billing?.trialMonths ?? 0);
+  // Correção do teste grátis: a teste taken out ends the day before.
+  const end = trialUntil(store) ?? trialEnd(approved, 0);
   const first = dayKey(addDays(new Date(`${end}T12:00`), 1));
   const month = first.slice(0, 7);
   return first.endsWith("-01") ? month : nextMonths(month, 1);
@@ -379,8 +424,31 @@ export function storeBillingFormOf(store: Store, general: GeneralBilling): Store
   return {
     own: !usesGeneral(store),
     rule: ruleFormOf(currentRule(store, general)),
-    trialMonths: store.billing?.trialMonths ?? (waitingApproval(store) ? general.trialMonths : 0),
+    trialMonths: store.billing?.trialStopped
+      ? 0
+      : (store.billing?.trialMonths ?? (waitingApproval(store) ? general.trialMonths : 0)),
   };
+}
+
+/**
+ * Correção do teste grátis (27/12/2026): the teste grátis saved for a choice. "Nenhum" after the
+ * day of the approval, while the teste lasts, takes it out from today (the months stay, so what
+ * was charged stays charged); a teste already taken out stays out. Any other choice is the
+ * months, as before (and a teste taken out comes back).
+ */
+function trialOf(
+  before: StoreBilling,
+  months: TrialMonths,
+  today: string,
+): Pick<StoreBilling, "trialMonths" | "trialStopped"> {
+  const had = before.trialMonths ?? 0;
+  if (months === 0 && before.trialStopped) {
+    return { trialMonths: had, trialStopped: before.trialStopped };
+  }
+  if (months === 0 && had > 0 && before.approvedDay && before.approvedDay !== today) {
+    return { trialMonths: had, trialStopped: today };
+  }
+  return { trialMonths: months };
 }
 
 /** Salvar a cobrança da loja; null when a field is wrong or the teste grátis cannot be chosen. */
@@ -398,9 +466,10 @@ export function saveStoreBilling(
   };
   const rule = form.own ? ruleOf(form.rule, currentRule(store, general)) : null;
   const was = latest(before.changes) ?? null;
+  const { trialMonths: _months, trialStopped: _stopped, ...rest } = before;
   return {
-    ...before,
-    trialMonths: form.trialMonths,
+    ...rest,
+    ...trialOf(before, form.trialMonths, dayKey(now)),
     changes: sameRule(rule, was) ? before.changes : withChange(before.changes, rule, now),
   };
 }
@@ -433,6 +502,16 @@ export function trialText(
     return `Teste grátis de ${months === 1 ? "1 mês" : `${months} meses`}, a partir da aprovação`;
   }
   return null;
+}
+
+/**
+ * Correção do teste grátis: "janeiro de 2027", the first mensalidade of a teste taken out today
+ * (the first whole month after it; on the 1st, that month).
+ */
+export function stopChargeMonthText(now: Date) {
+  const today = dayKey(now);
+  const month = today.slice(0, 7);
+  return monthLabel(today.endsWith("-01") ? month : nextMonths(month, 1));
 }
 
 /** "janeiro de 2027": the month a new mensalidade starts. */
@@ -510,6 +589,7 @@ export function readStoreBilling(value: unknown): StoreBilling | undefined {
   return {
     ...(isDay(raw.approvedDay) ? { approvedDay: raw.approvedDay } : {}),
     ...(isTrial(raw.trialMonths) ? { trialMonths: raw.trialMonths } : {}),
+    ...(isDay(raw.trialStopped) ? { trialStopped: raw.trialStopped } : {}),
     changes: readChanges(raw.changes, (rule) =>
       rule === null ? null : (readRule(rule) ?? undefined),
     ),

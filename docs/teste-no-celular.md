@@ -89,13 +89,14 @@ Comece em https://zupt-bites-and-bills.lovable.app/entregador/entrar
 
 Comece em https://zupt-bites-and-bills.lovable.app/admin
 
-| Nº  | O que fazer                                                                | O que tem que acontecer                                                      | Ok  |
-| --- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | --- |
-| Z1  | Abra a Visão geral                                                         | Mostra os números do dia e o cartão "Códigos do celular"                     | [ ] |
-| Z2  | Abra Pedidos e um pedido                                                   | Mostra as etapas com os horários; num pedido de retirada, "Retirada na loja" | [ ] |
-| Z3  | No pedido, veja "Bloquear em todas as lojas" e volte sem bloquear          | Pede o motivo (Fraude primeiro); sem confirmar, nada muda (Polimento 65)     | [ ] |
-| Z4  | Abra Bloqueados: https://zupt-bites-and-bills.lovable.app/admin/bloqueados | Mostra a lista dos bloqueados pela Zupt, com Desbloquear                     | [ ] |
-| Z5  | Abra Lojas                                                                 | A Curto Burguer aparece como aprovada                                        | [ ] |
+| Nº  | O que fazer                                                                                                   | O que tem que acontecer                                                                                                               | Ok  |
+| --- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| Z1  | Abra a Visão geral                                                                                            | Mostra os números do dia e o cartão "Códigos do celular"                                                                              | [ ] |
+| Z2  | Abra Pedidos e um pedido                                                                                      | Mostra as etapas com os horários; num pedido de retirada, "Retirada na loja"                                                          | [ ] |
+| Z3  | No pedido, veja "Bloquear em todas as lojas" e volte sem bloquear                                             | Pede o motivo (Fraude primeiro); sem confirmar, nada muda (Polimento 65)                                                              | [ ] |
+| Z4  | Abra Bloqueados: https://zupt-bites-and-bills.lovable.app/admin/bloqueados                                    | Mostra a lista dos bloqueados pela Zupt, com Desbloquear                                                                              | [ ] |
+| Z5  | Abra Lojas                                                                                                    | A Curto Burguer aparece como aprovada                                                                                                 | [ ] |
+| Z6  | Abra a Cobrança da Curto Burguer: https://zupt-bites-and-bills.lovable.app/admin/lojas/curto-burguer/cobranca | Em "Teste grátis", aparece "Nenhum (tirar a partir de hoje)". Só salve se quiser mesmo tirar o teste: os pedidos novos passam a pagar | [ ] |
 
 ## Quando terminar
 

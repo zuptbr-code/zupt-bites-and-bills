@@ -13,8 +13,11 @@ import {
   checkRuleForm,
   generalRule,
   ruleText,
+  stopChargeMonthText,
   storeBillingFormOf,
   trialChoices,
+  trialStoppedText,
+  trialStopsToday,
   trialText,
   waitingApproval,
   type StoreBillingForm,
@@ -91,6 +94,10 @@ function BillingForm({ store }: { store: Store }) {
   const choices = trialChoices(store, now);
   const trial = trialText(store, billing, now);
   const waiting = waitingApproval(store);
+  // Correção do teste grátis: "Nenhum" takes a running teste out from today.
+  const stops = trialStopsToday(store, now);
+  const stopped = trialStoppedText(store);
+  const willStop = stops && form.trialMonths === 0;
 
   return (
     <main>
@@ -104,7 +111,9 @@ function BillingForm({ store }: { store: Store }) {
             if (saveStoreBilling(store.slug, form)) {
               notify(
                 "Cobrança salva",
-                `A porcentagem vale para os pedidos novos. A mensalidade vale a partir de ${changeMonthText(now)}.`,
+                willStop
+                  ? `O teste grátis acabou hoje: os pedidos novos já pagam. A mensalidade vale a partir de ${stopChargeMonthText(now)}.`
+                  : `A porcentagem vale para os pedidos novos. A mensalidade vale a partir de ${changeMonthText(now)}.`,
               );
               void navigate({ to: "/admin/lojas/$loja", params: { loja: store.slug } });
             }
@@ -135,16 +144,23 @@ function BillingForm({ store }: { store: Store }) {
               value={form.trialMonths}
               choices={choices}
               onChange={(trialMonths) => setForm({ ...form, trialMonths })}
+              {...(stops ? { noneName: "Nenhum (tirar a partir de hoje)" } : {})}
               hint={
                 waiting
                   ? "Conta do dia em que você aprovar a loja. No teste, a loja não paga nada."
-                  : "Conta do dia da aprovação. No teste, a loja não paga nada."
+                  : willStop
+                    ? "O teste acaba hoje: os pedidos novos já pagam. Os pedidos feitos no teste continuam sem cobrança."
+                    : stopped
+                      ? `${stopped}. Conta do dia da aprovação. No teste, a loja não paga nada.`
+                      : "Conta do dia da aprovação. No teste, a loja não paga nada."
               }
             />
           ) : (
             <div>
               <p className="text-[15px] font-bold">Teste grátis</p>
-              <p className="mt-1 text-base text-muted-foreground">{trial ?? "Sem teste grátis."}</p>
+              <p className="mt-1 text-base text-muted-foreground">
+                {trial ?? (stopped ? `${stopped}.` : "Sem teste grátis.")}
+              </p>
             </div>
           )}
 

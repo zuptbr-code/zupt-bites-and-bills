@@ -21,8 +21,11 @@ import {
   saveGeneral,
   saveStoreBilling,
   setCurrentGeneral,
+  stopChargeMonthText,
   storeBillingFormOf,
   trialChoices,
+  trialStoppedText,
+  trialStopsToday,
   trialEnd,
   trialText,
   usesGeneral,
@@ -37,6 +40,7 @@ import { sampleOwnerSettings, type Store } from "@/lib/sample-data";
 
 // Etapa 42 (seção 16.16): porcentagem, mensalidade e teste grátis.
 const brasa = getStore("brasa-do-bairro")!;
+const now0 = new Date("2026-12-27T12:00");
 const at = (day: string) => new Date(`${day}T12:00`);
 const form = (change: Partial<RuleForm> = {}): RuleForm => ({
   percentOn: true,
@@ -255,7 +259,10 @@ describe("teste grátis", () => {
     expect(trialChoices(waiting, at("2026-12-21"))).toEqual([0, 1, 2, 3]);
     const store = approve(waiting, "2026-12-21", withTrial(2));
     expect(trialChoices(store, at("2026-12-21"))).toEqual([0, 1, 2, 3]);
-    expect(trialChoices(store, at("2027-01-25"))).toEqual([2, 3]);
+    // Correção do teste grátis (27/12/2026): while it lasts, "Nenhum" takes it out from today.
+    expect(trialChoices(store, at("2027-01-25"))).toEqual([0, 2, 3]);
+    // After it ended, "Nenhum" is not offered (there is nothing to take out).
+    expect(trialChoices(store, at("2027-02-21"))).toEqual([2, 3]);
     // A loja aprovada antes da Etapa 42 não tem teste grátis.
     expect(trialChoices(brasa, at("2026-12-21"))).toEqual([0]);
   });
@@ -269,6 +276,141 @@ describe("teste grátis", () => {
       trialMonths: 1,
       active: [{ from: "2026-12-21" }],
     });
+  });
+});
+
+describe("tirar o teste grátis a qualquer momento (correção do teste grátis)", () => {
+  // Como a Curto Burguer: aprovada em 22/12, com 1 mês de teste (até 21/01), 4% + R$ 79,90.
+  const general = saveGeneral(defaultGeneral, form({ percent: "4" }), 1, at("2026-11-10"))!;
+  const approved = approve(waiting, "2026-12-22", general);
+  const own = saveStoreBilling(
+    approved,
+    general,
+    { own: true, rule: form({ percent: "4", monthlyOn: true, monthly: "7990" }), trialMonths: 1 },
+    at("2026-12-22"),
+  )!;
+  const store = { ...approved, billing: own };
+  const takeOut = (day: string) => ({
+    ...store,
+    billing: saveStoreBilling(
+      store,
+      general,
+      { ...storeBillingFormOf(store, general), trialMonths: 0 },
+      at(day),
+    )!,
+  });
+
+  it("sem tirar, nada muda", () => {
+    expect(trialText(store, general, at("2026-12-27"))).toBe("Teste grátis até 21/01/2027");
+    expect(rateFor(store, general, at("2026-12-27"))).toBe(0);
+    expect(rateFor(store, general, at("2027-01-22"))).toBe(400);
+    expect(firstChargeMonth(store)).toBe("2027-02");
+    expect(storeBillingFormOf(store, general).trialMonths).toBe(1);
+  });
+
+  it("Nenhum aparece enquanto o teste dura", () => {
+    expect(trialChoices(store, at("2026-12-27"))).toEqual([0, 1, 2, 3]);
+    expect(trialChoices(store, at("2027-01-21"))).toEqual([0, 1, 2, 3]);
+    expect(trialChoices(store, at("2027-01-22"))).toEqual([1, 2, 3]);
+  });
+
+  it("tirado hoje: os pedidos novos pagam, a mensalidade começa no mês seguinte", () => {
+    const out = takeOut("2026-12-27");
+    expect(out.billing).toMatchObject({
+      approvedDay: "2026-12-22",
+      trialMonths: 1,
+      trialStopped: "2026-12-27",
+    });
+    expect(inTrial(out, "2026-12-26")).toBe(true);
+    expect(inTrial(out, "2026-12-27")).toBe(false);
+    expect(rateFor(out, general, at("2026-12-27"))).toBe(400);
+    expect(trialText(out, general, at("2026-12-27"))).toBeNull();
+    expect(firstChargeMonth(out)).toBe("2027-01");
+    expect(monthlyFor(out, general, "2026-12", at("2027-01-05"))).toBe(0);
+    expect(monthlyFor(out, general, "2027-01", at("2027-01-05"))).toBe(7990);
+    // A regra própria e o resto da cobrança ficam como estavam.
+    expect(out.billing.changes).toEqual(store.billing.changes);
+    expect(out.billing.active).toEqual(store.billing.active);
+    // A tela mostra "Nenhum", e salvar de novo não muda nada.
+    const form0 = storeBillingFormOf(out, general);
+    expect(form0.trialMonths).toBe(0);
+    expect(trialChoices(out, at("2026-12-28"))).toEqual([0, 1, 2, 3]);
+    expect(saveStoreBilling(out, general, form0, at("2026-12-30"))).toEqual(out.billing);
+  });
+
+  it("os pedidos feitos no teste continuam sem cobrança", () => {
+    setCurrentCatalog({ ...sampleCatalog, stores: [...sampleCatalog.stores, store] });
+    const before = { itemsCents: 5000, zuptRate: rateFor(store, general, at("2026-12-26")) };
+    const out = takeOut("2026-12-27");
+    expect(orderCommission(before)).toBe(0);
+    const after = { itemsCents: 5000, zuptRate: rateFor(out, general, at("2026-12-27")) };
+    expect(orderCommission(after)).toBe(200);
+  });
+
+  it("tirado no primeiro dia do mês, já paga aquele mês", () => {
+    expect(firstChargeMonth(takeOut("2027-01-01"))).toBe("2027-01");
+    expect(firstChargeMonth(takeOut("2027-01-02"))).toBe("2027-02");
+    // O aviso ao salvar diz o mesmo mês.
+    expect(stopChargeMonthText(at("2026-12-27"))).toBe("janeiro de 2027");
+    expect(stopChargeMonthText(at("2027-01-01"))).toBe("janeiro de 2027");
+    expect(stopChargeMonthText(at("2027-01-02"))).toBe("fevereiro de 2027");
+  });
+
+  it("Nenhum tira o teste só enquanto ele dura, depois do dia da aprovação", () => {
+    expect(trialStopsToday(store, at("2026-12-22"))).toBe(false);
+    expect(trialStopsToday(store, at("2026-12-27"))).toBe(true);
+    expect(trialStopsToday(store, at("2027-01-22"))).toBe(false);
+    const out = takeOut("2026-12-27");
+    expect(trialStopsToday(out, at("2026-12-28"))).toBe(false);
+    expect(trialStoppedText(out)).toBe("Teste grátis tirado em 27/12/2026");
+    expect(trialStoppedText(store)).toBeNull();
+  });
+
+  it("pode dar o teste de novo, contando da aprovação", () => {
+    const out = takeOut("2026-12-27");
+    const back = saveStoreBilling(
+      out,
+      general,
+      { ...storeBillingFormOf(out, general), trialMonths: 2 },
+      at("2026-12-28"),
+    )!;
+    expect(back.trialStopped).toBeUndefined();
+    expect(back.trialMonths).toBe(2);
+    expect(trialText({ ...out, billing: back }, general, at("2026-12-28"))).toBe(
+      "Teste grátis até 21/02/2027",
+    );
+  });
+
+  it("no dia da aprovação, Nenhum continua sendo sem teste (como antes)", () => {
+    const today = approve(waiting, "2026-12-22", withTrial(1));
+    const none = saveStoreBilling(
+      today,
+      defaultGeneral,
+      { ...storeBillingFormOf(today, defaultGeneral), trialMonths: 0 },
+      at("2026-12-22"),
+    )!;
+    expect(none.trialMonths).toBe(0);
+    expect(none.trialStopped).toBeUndefined();
+  });
+
+  it("antes da aprovação e na loja antiga, nada muda", () => {
+    const chosen = saveStoreBilling(
+      waiting,
+      defaultGeneral,
+      { own: false, rule: form(), trialMonths: 0 },
+      at("2026-12-27"),
+    )!;
+    expect(chosen.trialStopped).toBeUndefined();
+    expect(trialChoices(brasa, at("2026-12-27"))).toEqual([0]);
+    expect(
+      saveStoreBilling(brasa, defaultGeneral, { own: false, rule: form(), trialMonths: 1 }, now0),
+    ).toBeNull();
+  });
+
+  it("o dia guardado é lido do banco; um dia estragado fica de fora", () => {
+    const out = takeOut("2026-12-27");
+    expect(readStoreBilling(JSON.parse(JSON.stringify(out.billing)))).toEqual(out.billing);
+    expect(readStoreBilling({ ...out.billing, trialStopped: "ontem" })).toEqual(store.billing);
   });
 });
 
