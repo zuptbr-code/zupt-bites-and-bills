@@ -1128,7 +1128,7 @@ export function testTicket(storeName: string, now: Date): Ticket {
     storeName,
     number: "TESTE",
     when: `${dayKey(now).split("-").reverse().join("/")} ${addMinutes("00:00", now.getHours() * 60 + now.getMinutes())}`,
-    customer: { name: "Cliente de teste", phone: "(35) 99999-0000" },
+    customer: { name: "Maria Teste", phone: "(35) 99999-0000" },
     // Polimento 73: how a returning customer shows on the comanda.
     history: "8º pedido. O último foi há 25 dias",
     address: "Rua de Exemplo, 100 - Centro, Pouso Alegre",

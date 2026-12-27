@@ -316,6 +316,9 @@ export function kitchenLines(ticket: Ticket, paper: PaperWidth, noAccents = fals
   out.push(rule);
   centered(`Pedido ${ticket.number}`, { big: true, bold: true });
   centered(ticket.when);
+  // Polimento 74: the customer's first name, to call the order (no phone, no address).
+  const first = firstNameOf(ticket.customer.name);
+  if (first) centered(`Cliente: ${first}`, { bold: true });
   // Polimento 68: the kitchen also knows the customer comes to fetch it.
   if (ticket.pickup) centered("RETIRADA NA LOJA", { bold: true });
   // Polimento 73: whether the customer is new or how long since the last purchase.
@@ -336,6 +339,13 @@ export function kitchenLines(ticket: Ticket, paper: PaperWidth, noAccents = fals
   }
   out.push(rule);
   return finish(out, noAccents);
+}
+
+/** Polimento 74: "Marina Souza" is "Marina"; the "Cliente" of an unknown customer is none. */
+export function firstNameOf(name: string): string | null {
+  const first = name.trim().split(/\s+/)[0] ?? "";
+  if (!first || name.trim() === "Cliente") return null;
+  return first;
 }
 
 /** The pages to print, one per via, as the store chose on tela 55. */

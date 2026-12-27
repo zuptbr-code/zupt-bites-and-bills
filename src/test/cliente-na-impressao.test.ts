@@ -54,11 +54,10 @@ describe("Polimento 73: a conta dos pedidos do cliente", () => {
   });
 
   it("sem a conta, pelo celular; conta apagada, sem a linha", () => {
-    const byPhone = (number: string, day: string) =>
-      order(number, day, {
-        customerId: undefined,
-        customer: { name: "M", phone: "(35) 99999-0000" },
-      });
+    const byPhone = (number: string, day: string): Part => {
+      const { customerId: _, ...rest } = order(number, day);
+      return { ...rest, customer: { name: "M", phone: "(35) 99999-0000" } };
+    };
     const now = byPhone("10", "2026-12-27");
     expect(customerKeyOf(now)).toBe("celular:35999990000");
     expect(historyText(now, [byPhone("9", "2026-12-20"), now])).toBe(
