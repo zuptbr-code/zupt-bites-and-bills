@@ -96,15 +96,15 @@
 
 ## 5. Situação
 
-| Etapa | Nome                                                | Situação                     |
-| ----- | --------------------------------------------------- | ---------------------------- |
-| C1    | Lojas de exemplo de Farmácia e Pet (banco de teste) | feita em 27/12/2026 (7.130)  |
-| C2    | As palavras de cada categoria (app do cliente)      | feita em 27/12/2026 (7.131)  |
-| C3    | Início: categoria sem loja e os detalhes            | feita em 27/12/2026 (7.132)  |
-| C4    | Buscar: a frase certa                               | feita em 27/12/2026 (7.133)  |
-| C5    | O Painel e a impressão de cada categoria            | feita em 27/12/2026 (7.134)  |
-| C6    | Início no celular pequeno (320 px)                  | feita em 27/12/2026 (7.135)  |
-| C7    | Conferência final e o relatório                     | espera o dono mandar começar |
+| Etapa | Nome                                                | Situação                    |
+| ----- | --------------------------------------------------- | --------------------------- |
+| C1    | Lojas de exemplo de Farmácia e Pet (banco de teste) | feita em 27/12/2026 (7.130) |
+| C2    | As palavras de cada categoria (app do cliente)      | feita em 27/12/2026 (7.131) |
+| C3    | Início: categoria sem loja e os detalhes            | feita em 27/12/2026 (7.132) |
+| C4    | Buscar: a frase certa                               | feita em 27/12/2026 (7.133) |
+| C5    | O Painel e a impressão de cada categoria            | feita em 27/12/2026 (7.134) |
+| C6    | Início no celular pequeno (320 px)                  | feita em 27/12/2026 (7.135) |
+| C7    | Conferência final e o relatório                     | feita em 27/12/2026 (7.136) |
 
 ## 6. As etapas
 
@@ -192,11 +192,11 @@
 
 ### Etapa C7 — Conferência final e o relatório
 
-- [ ] Todas as telas do cliente nas quatro categorias, em 390 e 320 px, sem conta e com conta, no banco de teste: cada botão do Início, da Buscar, da loja, de Sobre a loja, do item, da sacola, do pedido e da avaliação.
-- [ ] Um pedido do começo ao fim em cada categoria, no banco de teste (entrega e retirada).
-- [ ] As conferências de sempre (a seção 2) e a acessibilidade.
-- [ ] As linhas novas na lista do teste no celular (`docs/teste-no-celular.md`).
-- [ ] O relatório para o dono, em português simples, com o link para publicar e os links de cada tela. Depois que o dono publicar, a conferência no endereço publicado (só olhando, sem pedido).
+- [x] Todas as telas do cliente nas quatro categorias, em 390 e 320 px, sem conta e com conta, no banco de teste: cada botão do Início, da Buscar, da loja, de Sobre a loja, do item, da sacola, do pedido e da avaliação.
+- [x] Um pedido do começo ao fim em cada categoria, no banco de teste (entrega e retirada).
+- [x] As conferências de sempre (a seção 2) e a acessibilidade.
+- [x] As linhas novas na lista do teste no celular (`docs/teste-no-celular.md`).
+- [x] O relatório para o dono, em português simples, com o link para publicar e os links de cada tela. Depois que o dono publicar, a conferência no endereço publicado (só olhando, sem pedido).
 
 ## 7. O que não pode quebrar (conferido em toda etapa)
 
@@ -219,3 +219,4 @@
 - 27/12/2026 — Etapa C4 feita (branch `cliente-4`, fonte da verdade 7.133): a Buscar com a frase certa só com a categoria. Um achado fora do plano ("Ver todas" numa cidade sem lojas) foi para a seção 12 da fonte da verdade.
 - 27/12/2026 — Etapa C5 feita (branch `cliente-5`, fonte da verdade 7.134): o Painel e a impressão de cada categoria. A comida continua igual, letra por letra. Três achados fora do plano foram para a seção 12 da fonte da verdade.
 - 27/12/2026 — Etapa C6 feita (branch `cliente-6`, fonte da verdade 7.135): o Início no celular pequeno (320 px). Um achado fora do plano (os quadrados da Buscar em 320 px) foi para a seção 12 da fonte da verdade.
+- 27/12/2026 — Etapa C7 feita (branch `cliente-7`, fonte da verdade 7.136): a conferência final. O plano das telas do cliente terminou: as etapas C1 a C7 estão feitas. D3, D4 e D5 continuam esperando o dono.
