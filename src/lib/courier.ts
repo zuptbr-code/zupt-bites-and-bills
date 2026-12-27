@@ -333,6 +333,14 @@ export function requestStore(
 export const INVITED_LABEL = "Esta loja já te convidou";
 
 /**
+ * Polimento 62: the short notice on a store's invite, in the courier's app (seção 12, item 62):
+ * he delivers for the store that invited him, not for the Zupt.
+ */
+export function inviteNotice(storeName: string) {
+  return `Você entrega para a loja ${storeName}, que te convidou, e não para a Zupt.`;
+}
+
+/**
  * "Você já trabalha aqui", "Esta loja já te convidou" (Etapa 37), "Pedido enviado", or null
  * when the request can be sent.
  */

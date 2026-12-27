@@ -29,7 +29,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { invitesOf, linkedStoresOf, requestsSentOf, unpaidCents } from "@/lib/courier";
+import {
+  inviteNotice,
+  invitesOf,
+  linkedStoresOf,
+  requestsSentOf,
+  unpaidCents,
+} from "@/lib/courier";
 import { formatBRL } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
 import type { Store } from "@/lib/sample-data";
@@ -118,10 +124,13 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function StoreCard({
   store,
   note,
+  notice,
   children,
 }: {
   store: Store;
   note?: string;
+  /** Polimento 62: a short notice between the store and its buttons. */
+  notice?: { id: string; text: string };
   children: ReactNode;
 }) {
   const place = placeOf(store);
@@ -142,6 +151,15 @@ function StoreCard({
           {note && <p className="text-[15px] font-semibold text-secondary-foreground">{note}</p>}
         </div>
       </div>
+      {notice && (
+        <p
+          id={notice.id}
+          data-aviso-convite=""
+          className="mt-3 rounded-2xl bg-tint-cream px-3.5 py-2.5 text-[15px] leading-snug"
+        >
+          {notice.text}
+        </p>
+      )}
       <div className="mt-3.5 flex flex-wrap gap-2">{children}</div>
     </li>
   );
@@ -149,10 +167,12 @@ function StoreCard({
 
 function InviteCard({ store }: { store: Store }) {
   const { acceptInvite, refuseInvite } = useApp();
+  const noticeId = `aviso-do-convite-${store.slug}`;
   return (
-    <StoreCard store={store}>
+    <StoreCard store={store} notice={{ id: noticeId, text: inviteNotice(store.name) }}>
       <button
         type="button"
+        aria-describedby={noticeId}
         onClick={() => acceptInvite(store.slug)}
         className="flex h-12 flex-1 items-center justify-center rounded-full bg-primary px-5 text-base font-bold text-primary-foreground"
       >
