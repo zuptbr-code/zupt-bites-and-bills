@@ -53,6 +53,7 @@ import {
   type OrderStatus,
 } from "@/lib/orders";
 import { getStore, storeAddressLine } from "@/lib/catalog";
+import { wordsOf } from "@/lib/palavras";
 import { mapLink, storeMapAddress } from "@/lib/maps";
 import { RATE_TIME_OVER, rateTimeOver } from "@/lib/ratings";
 
@@ -165,6 +166,8 @@ function OrderPage() {
   const store = getStore(order.storeSlug);
   const storeMap = pickup ? storeMapAddress(store?.address ?? null) : null;
   const storeName = store?.name ?? "A loja";
+  // Etapa C2 (plano das telas do cliente): "Bom apetite!" only for comida.
+  const thanks = wordsOf(store?.category).thanks;
   const courier = order.courier?.name;
   const arrival = order.arrival ?? "";
   // Pedido parado (Etapa 35): 10 minutes or more waiting for the store.
@@ -198,14 +201,14 @@ function OrderPage() {
       : "Você cancelou este pedido.",
     // The example orders only keep the day they arrived.
     entregue: order.times.entregue
-      ? `Chegou às ${order.times.entregue}. Bom apetite!`
-      : `Chegou em ${order.date}. Bom apetite!`,
+      ? `Chegou às ${order.times.entregue}. ${thanks}`
+      : `Chegou em ${order.date}. ${thanks}`,
   };
   if (pickup) {
     messages.pronto = "Seu pedido está pronto. Pode buscar na loja.";
     messages.entregue = order.times.entregue
-      ? `Retirado às ${order.times.entregue}. Bom apetite!`
-      : `Retirado em ${order.date}. Bom apetite!`;
+      ? `Retirado às ${order.times.entregue}. ${thanks}`
+      : `Retirado em ${order.date}. ${thanks}`;
   }
   // Polimento 40: the new step's title and line come in smoothly (the live line stays the same
   // element, so the screen reader still reads it).

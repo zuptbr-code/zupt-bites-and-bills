@@ -6,6 +6,7 @@ import { z } from "zod";
 import { useApp } from "@/components/AppProvider";
 import { BottomNav } from "@/components/BottomNav";
 import { categories } from "@/components/categories";
+import { searchHint } from "@/lib/palavras";
 import { StoreRow } from "@/components/StoreRow";
 import { ZuptLogo } from "@/components/ZuptLogo";
 import { addressLine } from "@/lib/addresses";
@@ -70,6 +71,8 @@ function Index() {
   };
 
   const category = categories.find((item) => item.id === categoria);
+  // Etapa C2 (plano das telas do cliente): the words of the category chosen, or of every one.
+  const searchText = searchHint(category?.id);
   const term = plain(text.trim());
   const searching = term.length > 0;
 
@@ -153,8 +156,8 @@ function Index() {
               type="text"
               inputMode="search"
               enterKeyHint="search"
-              aria-label="Buscar prato ou loja"
-              placeholder="Buscar prato ou loja"
+              aria-label={searchText}
+              placeholder={searchText}
               value={text}
               onChange={(event) => changeText(event.target.value)}
               className="h-full min-w-0 flex-1 bg-transparent text-base outline-hidden placeholder:text-muted-foreground"
@@ -180,7 +183,7 @@ function Index() {
             >
               <Search className="size-5 shrink-0" strokeWidth={2} />
               <span className={`min-w-0 truncate ${text ? "" : "text-muted-foreground"}`}>
-                {text || "Buscar prato ou loja"}
+                {text || searchText}
               </span>
             </button>
             <Link

@@ -10,6 +10,7 @@ import { categories } from "@/components/categories";
 import { StoreRow } from "@/components/StoreRow";
 import { addButton, itemCount, menuPrice } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
+import { searchHint } from "@/lib/palavras";
 import { canOrderItem, getStore } from "@/lib/catalog";
 import { searchCatalog, storeFilters } from "@/lib/search";
 import { Picture } from "@/components/Picture";
@@ -93,8 +94,8 @@ function SearchPage() {
             type="text"
             inputMode="search"
             enterKeyHint="search"
-            aria-label="Buscar prato ou loja"
-            placeholder="Buscar prato ou loja"
+            aria-label={searchHint(category?.id)}
+            placeholder={searchHint(category?.id)}
             value={text}
             onChange={(event) => changeText(event.target.value)}
             className="h-full min-w-0 flex-1 bg-transparent text-base font-semibold outline-hidden placeholder:font-normal placeholder:text-muted-foreground"

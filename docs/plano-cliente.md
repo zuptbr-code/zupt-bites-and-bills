@@ -99,7 +99,7 @@
 | Etapa | Nome                                                | Situação                     |
 | ----- | --------------------------------------------------- | ---------------------------- |
 | C1    | Lojas de exemplo de Farmácia e Pet (banco de teste) | feita em 27/12/2026 (7.130)  |
-| C2    | As palavras de cada categoria (app do cliente)      | espera o dono mandar começar |
+| C2    | As palavras de cada categoria (app do cliente)      | feita em 27/12/2026 (7.131)  |
 | C3    | Início: categoria sem loja e os detalhes            | espera o dono mandar começar |
 | C4    | Buscar: a frase certa                               | espera o dono mandar começar |
 | C5    | O Painel e a impressão de cada categoria            | espera o dono mandar começar |
@@ -122,8 +122,8 @@
 
 ### Etapa C2 — As palavras de cada categoria (achados 1, 2, 3 e 4; decisão D2)
 
-- [ ] Um lugar só para as palavras de cada categoria (`src/lib`), como o exemplo da observação do item (Polimento 27). Uma categoria que o app não conhece usa as palavras de comida.
-- [ ] As palavras (recomendado):
+- [x] Um lugar só para as palavras de cada categoria (`src/lib`), como o exemplo da observação do item (Polimento 27). Uma categoria que o app não conhece usa as palavras de comida.
+- [x] As palavras (recomendado):
 
 | Onde                                               | Comida (igual a hoje)                            | Mercado                                           | Farmácia           | Pet                                  |
 | -------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------- | ------------------ | ------------------------------------ |
@@ -138,9 +138,9 @@
 | Pedido retirado                                    | Retirado às 19:40. Bom apetite!                  | Retirado às 19:40. Obrigado por pedir pelo Zupt!  | igual ao Mercado   | Retirado às 19:40. Seu pet agradece! |
 | Avaliar: o campo                                   | O que você achou da comida e da entrega          | O que você achou dos produtos e da entrega        | igual ao Mercado   | igual ao Mercado                     |
 
-- [ ] A única mudança para quem pede comida: a busca **sem categoria** passa de "Buscar prato ou loja" para "Buscar item ou loja", porque ali o cliente busca em todas as categorias. Com Comida escolhida, continua "Buscar prato ou loja".
-- [ ] Cada frase cabe no celular de 320 px sem cortar (o campo da busca tem cerca de 167 px ali).
-- [ ] Testes para cada palavra, nas quatro categorias.
+- [x] A única mudança para quem pede comida: a busca **sem categoria** passa de "Buscar prato ou loja" para "Buscar item ou loja", porque ali o cliente busca em todas as categorias. Com Comida escolhida, continua "Buscar prato ou loja".
+- [x] Cada frase cabe no celular de 320 px sem cortar (o campo da busca tem cerca de 167 px ali).
+- [x] Testes para cada palavra, nas quatro categorias.
 - **Não pode quebrar:** os textos de comida (a não ser a busca sem categoria); a busca continua achando as mesmas lojas e itens.
 
 ### Etapa C3 — Início: categoria sem loja e os detalhes (achados 5, 6, 8 e 9)
@@ -214,3 +214,4 @@
 - 27/12/2026 — Plano criado a pedido do dono, depois da análise da seção 3. Nada feito ainda: começa quando o dono mandar, depois da finalização.
 - 27/12/2026 — O dono mandou começar agora, no automático, antes do piloto: "Pode começar agora no automático". As decisões D1 e D2 seguem o recomendado (o dono não pediu outra coisa); D3, D4 e D5 continuam esperando o dono.
 - 27/12/2026 — Etapa C1 feita (branch `cliente-1`, fonte da verdade 7.130): a Farmácia Saúde (Higiene, Cuidados e Bem-estar, só produtos sem receita) e o Pet Amigo (Cachorro, Gato e Brinquedos, com uma ração por peso), só no banco de teste, sem fotos e sem pedidos de exemplo. Um pedido de teste do começo ao fim em cada uma, no banco de teste. O banco de verdade não mudou.
+- 27/12/2026 — Etapa C2 feita (branch `cliente-2`, fonte da verdade 7.131): as palavras de cada categoria, num lugar só (`src/lib/palavras.ts`). Comida continua igual, a não ser a busca sem categoria ("Buscar item ou loja"). Dois achados fora do plano foram para a seção 12 da fonte da verdade.

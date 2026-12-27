@@ -22,6 +22,7 @@ import {
 } from "@/lib/options";
 import type { MenuItem, Store } from "@/lib/sample-data";
 import { noteExample } from "@/lib/observacao";
+import { wordsOf } from "@/lib/palavras";
 import { BUZZ_MS, jumpBagOnReturn } from "@/lib/por-na-sacola";
 import { returnFrom } from "@/lib/vitrine";
 import { MAX_STEPS, gramsOf, stepText, weightText } from "@/lib/weight";
@@ -45,7 +46,7 @@ export const Route = createFileRoute("/loja/$slug_/$itemId")({
       : pageHead("Item | Zupt", "Este item não está no Zupt.", true),
   component: ItemPage,
   notFoundComponent: () => (
-    <ScreenNotFound title="Item não encontrado" text="Este item não está no cardápio da loja." />
+    <ScreenNotFound title="Item não encontrado" text={wordsOf(null).itemGone} />
   ),
   errorComponent: ScreenError,
 });
@@ -68,7 +69,8 @@ function ItemPage() {
     item.storeSlug !== store.slug
   ) {
     return ready ? (
-      <ScreenNotFound title="Item não encontrado" text="Este item não está no cardápio da loja." />
+      // Etapa C2: the words of the store's category (comida when the store is not there).
+      <ScreenNotFound title="Item não encontrado" text={wordsOf(store?.category).itemGone} />
     ) : (
       // Polimento 24: the drawing of the page, already with the photo and the name of the item.
       <ItemSkeleton item={link?.item} />

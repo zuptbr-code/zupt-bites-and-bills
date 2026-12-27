@@ -183,7 +183,11 @@ function StoreAbout({ store, from }: { store: Store; from: PreviewFrom | null })
         {/* Polimento 18: the photos the store chose in the Perfil da loja. */}
         <StoreGallery name={store.name} photos={store.gallery ?? []} />
 
-        <MenuPhotos items={menuPhotos(store.slug, catalog)} preview={from !== null} />
+        <MenuPhotos
+          items={menuPhotos(store.slug, catalog)}
+          preview={from !== null}
+          category={store.category}
+        />
 
         {address && (
           <section aria-labelledby="endereco">
@@ -245,7 +249,7 @@ function StoreAbout({ store, from }: { store: Store; from: PreviewFrom | null })
       </main>
 
       {/* Polimento 16: drawn once the saved bag was read, so it does not change under the finger. */}
-      {ready && <AboutOrderBar slug={store.slug} from={from} bar={bar} />}
+      {ready && <AboutOrderBar slug={store.slug} from={from} bar={bar} category={store.category} />}
 
       {store.phone && (
         <CallDialog

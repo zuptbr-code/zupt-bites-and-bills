@@ -3,6 +3,7 @@ import type { MouseEvent, ReactNode } from "react";
 
 import { Picture } from "@/components/Picture";
 import { menuPrice } from "@/lib/cart";
+import { wordsOf } from "@/lib/palavras";
 import type { MenuItem } from "@/lib/sample-data";
 import { ITEM_PHOTO } from "@/lib/vitrine";
 
@@ -22,14 +23,24 @@ function nameOpeningPhoto(event: MouseEvent<HTMLElement>) {
  * Polimento 14 (pedido do dono, 23/12/2026): Fotos do cardápio on Sobre a loja. A strip of the
  * items' photos that moves sideways (the next photo peeks at the edge); a touch opens the item,
  * and its photo grows into the big photo of the item page, as in the store (Polimento 4). In the
- * prévia the items do not open, as in the store (seção 8).
+ * prévia the items do not open, as in the store (seção 8). Etapa C2 (plano das telas do cliente):
+ * a store of Mercado, Farmácia or Pet calls it "Fotos dos produtos".
  */
-export function MenuPhotos({ items, preview }: { items: MenuItem[]; preview: boolean }) {
+export function MenuPhotos({
+  items,
+  preview,
+  category,
+}: {
+  items: MenuItem[];
+  preview: boolean;
+  /** The store's category; without it, the words of comida. */
+  category?: string;
+}) {
   if (items.length === 0) return null;
   return (
     <section aria-labelledby="fotos-do-cardapio">
       <h2 id="fotos-do-cardapio" className="text-xl font-bold">
-        Fotos do cardápio
+        {wordsOf(category).menuPhotos}
       </h2>
       <ul className="-mx-5 mt-3 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
         {items.map((item) => {

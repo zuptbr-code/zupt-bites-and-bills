@@ -11,6 +11,7 @@ import { useMyOrder } from "@/components/useOrder";
 import { rateSearch } from "@/lib/avaliar-com-um-toque";
 import { pageHead } from "@/lib/head";
 import { getStore } from "@/lib/catalog";
+import { wordsOf } from "@/lib/palavras";
 import {
   RATE_TIME_OVER,
   buttonsFor,
@@ -154,7 +155,7 @@ function RateOrderPage() {
                 id="comentario"
                 rows={3}
                 maxLength={300}
-                placeholder="O que você achou da comida e da entrega"
+                placeholder={wordsOf(store?.category).ratingHint}
                 value={comment}
                 onChange={(event) => setComment(event.target.value)}
                 className={`mt-2.5 block h-[110px] w-full resize-none px-[18px] py-4 ${boxClass}`}

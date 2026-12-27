@@ -4,6 +4,7 @@ import { ChevronRight, UtensilsCrossed } from "lucide-react";
 import { MinimumLine } from "@/components/MinimumLine";
 import type { AboutBar } from "@/lib/about-bar";
 import { formatBRL } from "@/lib/cart";
+import { wordsOf } from "@/lib/palavras";
 import type { PreviewFrom } from "@/lib/preview";
 
 // The pink bar of "Ver sacola", as on the store page (Polimento 5).
@@ -16,16 +17,20 @@ const circle =
  * Polimento 16 (pedido do dono, 23/12/2026): the button fixed at the bottom of Sobre a loja.
  * "Ver cardápio" goes to the store page (in the prévia, to the prévia); while the bag has items of
  * this store it is "Ver sacola" with the count and the value, like the bar of the store page, with
- * the line of the minimum order under the minimum.
+ * the line of the minimum order under the minimum. Etapa C2 (plano das telas do cliente): a store
+ * of Mercado, Farmácia or Pet says "Ver produtos".
  */
 export function AboutOrderBar({
   slug,
   from,
   bar,
+  category,
 }: {
   slug: string;
   from: PreviewFrom | null;
   bar: AboutBar;
+  /** The store's category; without it, the words of comida. */
+  category?: string;
 }) {
   return (
     <div
@@ -53,7 +58,7 @@ export function AboutOrderBar({
           <span aria-hidden className={circle}>
             <UtensilsCrossed className="size-5" strokeWidth={2.25} />
           </span>
-          <span className="flex-1">Ver cardápio</span>
+          <span className="flex-1">{wordsOf(category).seeMenu}</span>
           <ChevronRight aria-hidden className="size-5" strokeWidth={2.5} />
         </Link>
       )}

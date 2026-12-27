@@ -30,6 +30,7 @@ import {
   storeShows,
 } from "@/lib/catalog";
 import { searchStore } from "@/lib/search";
+import { wordsOf } from "@/lib/palavras";
 import { MIN_RATINGS, newStoreText, reviewsText } from "@/lib/sales";
 import { MinimumLine } from "@/components/MinimumLine";
 import { Picture } from "@/components/Picture";
@@ -300,11 +301,14 @@ function StoreTabs({
   active,
   onOpen,
   navRef,
+  label,
 }: {
   tabs: string[];
   active: number;
   onOpen: (index: number) => void;
   navRef: RefObject<HTMLElement | null>;
+  /** Etapa C2: the name of the tabs for the screen reader, by the store's category. */
+  label: string;
 }) {
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const activeNow = useRef(active);
@@ -381,7 +385,7 @@ function StoreTabs({
   return (
     <nav
       ref={navRef}
-      aria-label="Categorias do cardápio"
+      aria-label={label}
       className={`sticky top-[calc(env(safe-area-inset-top)+56px)] z-10 -mx-5 flex gap-6 overflow-x-auto border-b border-border bg-card px-5 transition-shadow duration-200 motion-reduce:transition-none ${stuck ? "shadow-[0_6px_12px_-8px_rgb(0_0_0/0.25)]" : ""}`}
     >
       {tabs.map((tab, index) => (
@@ -780,7 +784,7 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
                 {opensText(opensAt, now)}
               </span>
             )}
-            A loja está fechada agora. Dá para olhar o cardápio, mas não dá para pedir.
+            A loja está fechada agora. {wordsOf(store.category).closedLine}
           </p>
         )}
 
@@ -854,7 +858,13 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
           </section>
         ) : (
           <>
-            <StoreTabs tabs={tabs} active={active} onOpen={openTab} navRef={tabsBar} />
+            <StoreTabs
+              tabs={tabs}
+              active={active}
+              onOpen={openTab}
+              navRef={tabsBar}
+              label={wordsOf(store.category).sectionsLabel}
+            />
 
             {groups.map((group, index) => (
               <section
