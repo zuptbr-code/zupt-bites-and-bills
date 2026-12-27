@@ -245,6 +245,20 @@ export function checkCourierPay(form: Pick<StoreForm, "delivery" | "courier">) {
   return errors;
 }
 
+/**
+ * Polimento 61: to add (invite) a courier, the store marks that it knows him and answers for him
+ * (seção 12, item 61). Without the mark, the invite does not go.
+ */
+export const KNOWS_COURIER_LABEL = "Conheço este entregador e me responsabilizo por ele.";
+export const KNOWS_COURIER_ERROR =
+  "Marque que você conhece este entregador e se responsabiliza por ele.";
+
+export function checkCourierInvite(courier: Courier, knows: boolean) {
+  const errors: Partial<Record<keyof Courier | "knows", string>> = checkCourier(courier);
+  if (!knows) errors.knows = KNOWS_COURIER_ERROR;
+  return errors;
+}
+
 export function checkCourier(courier: Courier) {
   const errors: Partial<Record<keyof Courier, string>> = {};
   if (!courier.name.trim()) errors.name = "Digite o nome do entregador.";

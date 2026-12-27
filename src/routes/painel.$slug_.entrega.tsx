@@ -28,7 +28,8 @@ import {
   MAX_DISTRICT_FEES,
   MAX_MINUTES,
   MIN_MINUTES,
-  checkCourier,
+  KNOWS_COURIER_LABEL,
+  checkCourierInvite,
   checkCourierPay,
   checkStoreDelivery,
   couriersOf,
@@ -98,6 +99,8 @@ function DeliveryForm({ store, couriers: startCouriers }: { store: Store; courie
   const [adding, setAdding] = useState(false);
   const [courier, setCourier] = useState<Courier>({ name: "", phone: "" });
   const [courierTried, setCourierTried] = useState(false);
+  // Polimento 61: "Conheço este entregador e me responsabilizo por ele.", marked for each invite.
+  const [knowsCourier, setKnowsCourier] = useState(false);
   const errors = tried ? { ...checkStoreDelivery(form), ...checkCourierPay(form) } : {};
   // Valor por entrega (Etapa 29): only asked with free delivery.
   const freeDelivery = centsFromDigits(form.delivery) === 0;
@@ -106,18 +109,19 @@ function DeliveryForm({ store, couriers: startCouriers }: { store: Store; courie
   const owed = removingCourier
     ? unpaidCents(orders, courierApp.payments, catalog, store.slug, removingCourier.phone)
     : 0;
-  const courierErrors = courierTried ? checkCourier(courier) : {};
+  const courierErrors = courierTried ? checkCourierInvite(courier, knowsCourier) : {};
   const set = <K extends keyof StoreForm>(field: K, value: StoreForm[K]) =>
     setForm((current) => ({ ...current, [field]: value }));
 
   const addCourier = () => {
     setCourierTried(true);
-    if (Object.keys(checkCourier(courier)).length > 0) return;
+    if (Object.keys(checkCourierInvite(courier, knowsCourier)).length > 0) return;
     setCouriers((current) => [
       ...current,
       { name: courier.name.trim(), phone: formatPhone(courier.phone) },
     ]);
     setCourier({ name: "", phone: "" });
+    setKnowsCourier(false);
     setCourierTried(false);
     setAdding(false);
   };
@@ -368,6 +372,31 @@ function DeliveryForm({ store, couriers: startCouriers }: { store: Store; courie
                 onChange={(event) => setCourier((c) => ({ ...c, phone: event.target.value }))}
                 error={courierErrors.phone}
               />
+              <div>
+                <div className="flex items-start gap-3">
+                  <input
+                    id="conheco-o-entregador"
+                    type="checkbox"
+                    checked={knowsCourier}
+                    aria-invalid={courierErrors.knows ? true : undefined}
+                    aria-describedby={courierErrors.knows ? "conheco-o-entregador-erro" : undefined}
+                    onChange={(event) => setKnowsCourier(event.target.checked)}
+                    className="mt-0.5 size-6 shrink-0 accent-brand"
+                  />
+                  <label htmlFor="conheco-o-entregador" className="text-[15px] leading-snug">
+                    {KNOWS_COURIER_LABEL}
+                  </label>
+                </div>
+                {courierErrors.knows && (
+                  <p
+                    id="conheco-o-entregador-erro"
+                    role="alert"
+                    className="mt-1.5 text-sm font-semibold text-secondary-foreground"
+                  >
+                    {courierErrors.knows}
+                  </p>
+                )}
+              </div>
               <div className="flex gap-2">
                 <button
                   type="button"
@@ -380,6 +409,7 @@ function DeliveryForm({ store, couriers: startCouriers }: { store: Store; courie
                   type="button"
                   onClick={() => {
                     setAdding(false);
+                    setKnowsCourier(false);
                     setCourierTried(false);
                   }}
                   className="h-12 flex-1 rounded-full border border-border bg-card text-base font-bold"
