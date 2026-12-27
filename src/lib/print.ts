@@ -1,6 +1,6 @@
 // Impressora térmica (Etapa 24, seção 14.8): the comanda, its width, without accents and the
 // commands of the thermal printers (ESC/POS). Pure functions: the screens only send the result.
-import { changeCents, formatBRL, formatFee, paymentLabel, type Payment } from "./cart";
+import { changeCents, formatBRL, formatFee, paymentLabelOf, type Payment } from "./cart";
 import { getItem } from "./catalog";
 import { orderDateTime } from "./finance";
 import { chargeAtDelivery, type Order, type Place } from "./orders";
@@ -295,7 +295,8 @@ export function ticketLines(
   for (const text of sides("Total", money(ticket.totalCents), width))
     out.push({ text, bold: true });
   out.push(rule);
-  add(`Pagamento: ${paymentLabel[ticket.payment.method]}`);
+  // Polimento 78: on a pickup, "Pix na retirada" (as the bag says, Polimento 70).
+  add(`Pagamento: ${paymentLabelOf(ticket.payment.method, pickup)}`);
   if (ticket.payment.method === "dinheiro" && ticket.payment.cashCents) {
     const change = changeCents(ticket.chargeCents, ticket.payment.cashCents);
     if (change) add(`Troco para ${money(ticket.payment.cashCents)}: levar ${money(change)}`);
