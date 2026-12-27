@@ -100,7 +100,7 @@
 | ----- | --------------------------------------------------- | ---------------------------- |
 | C1    | Lojas de exemplo de Farmácia e Pet (banco de teste) | feita em 27/12/2026 (7.130)  |
 | C2    | As palavras de cada categoria (app do cliente)      | feita em 27/12/2026 (7.131)  |
-| C3    | Início: categoria sem loja e os detalhes            | espera o dono mandar começar |
+| C3    | Início: categoria sem loja e os detalhes            | feita em 27/12/2026 (7.132)  |
 | C4    | Buscar: a frase certa                               | espera o dono mandar começar |
 | C5    | O Painel e a impressão de cada categoria            | espera o dono mandar começar |
 | C6    | Início no celular pequeno (320 px)                  | espera o dono mandar começar |
@@ -145,7 +145,7 @@
 
 ### Etapa C3 — Início: categoria sem loja e os detalhes (achados 5, 6, 8 e 9)
 
-- [ ] **Categoria sem loja**, no mesmo jeito da Buscar: o desenho da categoria, o título e uma frase, e o botão "Ver todas as lojas" (tira a categoria):
+- [x] **Categoria sem loja**, no mesmo jeito da Buscar: o desenho da categoria, o título e uma frase, e o botão "Ver todas as lojas" (tira a categoria):
 
 | Categoria | Título                                      | Frase                                                                 |
 | --------- | ------------------------------------------- | --------------------------------------------------------------------- |
@@ -154,10 +154,10 @@
 | Farmácia  | Ainda não há farmácias perto de você.       | Quando uma farmácia da sua região entrar no Zupt, ela aparece aqui.   |
 | Pet       | Ainda não há pet shops perto de você.       | Quando um pet shop da sua região entrar no Zupt, ele aparece aqui.    |
 
-- [ ] **Sem categoria e sem nenhuma loja:** "Ainda não há lojas perto de você." (sem "de comida").
-- [ ] **O botão dos filtros** leva para a Buscar o que a pessoa digitou e a categoria escolhida.
-- [ ] **O sininho:** "1 aviso não lido" e "3 avisos não lidos" para o leitor de tela.
-- [ ] Testes e a conferência no navegador: as quatro categorias com loja e sem loja, a busca, "Limpar", "Ver todas", "Repetir" e "Convidar amigos".
+- [x] **Sem categoria e sem nenhuma loja:** "Ainda não há lojas perto de você." (sem "de comida").
+- [x] **O botão dos filtros** leva para a Buscar o que a pessoa digitou e a categoria escolhida.
+- [x] **O sininho:** "1 aviso não lido" e "3 avisos não lidos" para o leitor de tela.
+- [x] Testes e a conferência no navegador: as quatro categorias com loja e sem loja, a busca, "Limpar", "Ver todas", "Repetir" e "Convidar amigos".
 - **Não pode quebrar:** a faixa da busca ao rolar, o "Seu último pedido", o "Rache a conta" e a lista "Perto de você".
 
 ### Etapa C4 — Buscar: a frase certa (achado 7)
@@ -215,3 +215,4 @@
 - 27/12/2026 — O dono mandou começar agora, no automático, antes do piloto: "Pode começar agora no automático". As decisões D1 e D2 seguem o recomendado (o dono não pediu outra coisa); D3, D4 e D5 continuam esperando o dono.
 - 27/12/2026 — Etapa C1 feita (branch `cliente-1`, fonte da verdade 7.130): a Farmácia Saúde (Higiene, Cuidados e Bem-estar, só produtos sem receita) e o Pet Amigo (Cachorro, Gato e Brinquedos, com uma ração por peso), só no banco de teste, sem fotos e sem pedidos de exemplo. Um pedido de teste do começo ao fim em cada uma, no banco de teste. O banco de verdade não mudou.
 - 27/12/2026 — Etapa C2 feita (branch `cliente-2`, fonte da verdade 7.131): as palavras de cada categoria, num lugar só (`src/lib/palavras.ts`). Comida continua igual, a não ser a busca sem categoria ("Buscar item ou loja"). Dois achados fora do plano foram para a seção 12 da fonte da verdade.
+- 27/12/2026 — Etapa C3 feita (branch `cliente-3`, fonte da verdade 7.132): o Início com a categoria sem loja, a frase sem "de comida", o botão dos filtros e o sininho.

@@ -46,6 +46,8 @@ describe("Etapa C2: as palavras de cada categoria", () => {
       sectionsLabel: "Categorias do cardápio",
       thanks: "Bom apetite!",
       ratingHint: "O que você achou da comida e da entrega",
+      noStores: "Ainda não há lojas de comida perto de você.",
+      noStoresLine: "Quando um restaurante da sua região entrar no Zupt, ele aparece aqui.",
     });
   });
 

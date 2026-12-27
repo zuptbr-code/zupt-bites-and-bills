@@ -6,7 +6,7 @@ import { z } from "zod";
 import { useApp } from "@/components/AppProvider";
 import { BottomNav } from "@/components/BottomNav";
 import { categories } from "@/components/categories";
-import { searchHint } from "@/lib/palavras";
+import { NO_STORES_ALL, noticesLabel, searchHint, wordsOf } from "@/lib/palavras";
 import { StoreRow } from "@/components/StoreRow";
 import { ZuptLogo } from "@/components/ZuptLogo";
 import { addressLine } from "@/lib/addresses";
@@ -73,6 +73,11 @@ function Index() {
   const category = categories.find((item) => item.id === categoria);
   // Etapa C2 (plano das telas do cliente): the words of the category chosen, or of every one.
   const searchText = searchHint(category?.id);
+  // Etapa C3: the button of the filters takes to Buscar what was typed and the category chosen.
+  const toFilters = {
+    ...(text.trim() ? { q: text.trim() } : {}),
+    ...(category ? { categoria: category.id } : {}),
+  };
   const term = plain(text.trim());
   const searching = term.length > 0;
 
@@ -122,7 +127,7 @@ function Index() {
             <ZuptLogo className="-ml-1 h-[46px] w-auto" />
             <Link
               to="/avisos"
-              aria-label={unread.length > 0 ? `Avisos, ${unread.length} não lido` : "Avisos"}
+              aria-label={noticesLabel(unread.length)}
               className="relative flex size-11 items-center justify-center rounded-full bg-brand-mid"
             >
               <Bell className="size-5" strokeWidth={2} />
@@ -164,6 +169,7 @@ function Index() {
             />
             <Link
               to="/buscar"
+              search={toFilters}
               aria-label="Filtros"
               className="flex size-11 shrink-0 items-center justify-center rounded-full bg-tint-mint text-brand"
             >
@@ -188,6 +194,7 @@ function Index() {
             </button>
             <Link
               to="/buscar"
+              search={toFilters}
               aria-label="Filtros"
               className="flex size-10 shrink-0 items-center justify-center rounded-full bg-tint-mint text-brand"
             >
@@ -311,11 +318,11 @@ function Index() {
                 </li>
               ))}
             </ul>
+          ) : !searching && category ? (
+            <NoStoresHere category={category} />
           ) : (
             <p className="mt-3 text-base text-muted-foreground">
-              {searching
-                ? "Nenhuma loja com esse nome."
-                : `Ainda não há lojas de ${category?.name ?? "comida"} perto de você.`}
+              {searching ? "Nenhuma loja com esse nome." : NO_STORES_ALL}
             </p>
           )}
         </section>
@@ -360,6 +367,36 @@ function Index() {
       </main>
 
       <BottomNav active="inicio" onHome={() => setText("")} />
+    </div>
+  );
+}
+
+/**
+ * Etapa C3 do plano das telas do cliente: a category with no store near, like "Nada por aqui" of
+ * Buscar: the drawing of the category, the title and a line, and "Ver todas as lojas" (it takes the
+ * category off).
+ */
+function NoStoresHere({ category }: { category: (typeof categories)[number] }) {
+  const words = wordsOf(category.id);
+  const Icon = category.icon;
+  return (
+    <div className="mt-6 flex flex-col items-center text-center">
+      <span
+        aria-hidden
+        className={`flex size-20 items-center justify-center rounded-full text-brand ${category.tint}`}
+      >
+        <Icon size={34} strokeWidth={1.5} />
+      </span>
+      <div role="status">
+        <h3 className="mt-5 text-[19px] leading-snug font-bold">{words.noStores}</h3>
+        <p className="mt-1.5 text-base text-muted-foreground">{words.noStoresLine}</p>
+      </div>
+      <Link
+        to="/"
+        className="mt-6 flex h-12 items-center rounded-full bg-primary px-6 text-base font-bold text-primary-foreground"
+      >
+        Ver todas as lojas
+      </Link>
     </div>
   );
 }

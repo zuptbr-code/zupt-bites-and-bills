@@ -23,6 +23,10 @@ export type CategoryWords = {
   thanks: string;
   /** Avaliar: the hint in the comment field. */
   ratingHint: string;
+  /** Etapa C3: Início with this category and no store near (the title). */
+  noStores: string;
+  /** Etapa C3: the line under it. */
+  noStoresLine: string;
 };
 
 /** The words of a store that sells products (Mercado, Farmácia and Pet). */
@@ -45,14 +49,30 @@ export const CATEGORY_WORDS: Record<CategoryId, CategoryWords> = {
     sectionsLabel: "Categorias do cardápio",
     thanks: "Bom apetite!",
     ratingHint: "O que você achou da comida e da entrega",
+    noStores: "Ainda não há lojas de comida perto de você.",
+    noStoresLine: "Quando um restaurante da sua região entrar no Zupt, ele aparece aqui.",
   },
-  mercado: { ...products, search: "Buscar no mercado", thanks: "Obrigado por pedir pelo Zupt!" },
+  mercado: {
+    ...products,
+    search: "Buscar no mercado",
+    thanks: "Obrigado por pedir pelo Zupt!",
+    noStores: "Ainda não há mercados perto de você.",
+    noStoresLine: "Quando um mercado da sua região entrar no Zupt, ele aparece aqui.",
+  },
   farmacia: {
     ...products,
     search: "Buscar na farmácia",
     thanks: "Obrigado por pedir pelo Zupt!",
+    noStores: "Ainda não há farmácias perto de você.",
+    noStoresLine: "Quando uma farmácia da sua região entrar no Zupt, ela aparece aqui.",
   },
-  pet: { ...products, search: "Buscar no pet shop", thanks: "Seu pet agradece!" },
+  pet: {
+    ...products,
+    search: "Buscar no pet shop",
+    thanks: "Seu pet agradece!",
+    noStores: "Ainda não há pet shops perto de você.",
+    noStoresLine: "Quando um pet shop da sua região entrar no Zupt, ele aparece aqui.",
+  },
 };
 
 /** The search with no category chosen: it looks in every category, so no word of food. */
@@ -66,4 +86,13 @@ export function wordsOf(category: string | null | undefined): CategoryWords {
 /** The search field: the words of the category chosen, or of every category. */
 export function searchHint(category: string | null | undefined) {
   return category ? wordsOf(category).search : SEARCH_ALL;
+}
+
+/** Etapa C3: Início with no category and no store near (a city with no store yet). */
+export const NO_STORES_ALL = "Ainda não há lojas perto de você.";
+
+/** Etapa C3: the bell of Início for the screen reader, with the plural ("3 avisos não lidos"). */
+export function noticesLabel(unread: number) {
+  if (unread <= 0) return "Avisos";
+  return unread === 1 ? "Avisos, 1 aviso não lido" : `Avisos, ${unread} avisos não lidos`;
 }
