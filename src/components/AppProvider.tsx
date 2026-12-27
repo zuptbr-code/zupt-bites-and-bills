@@ -423,6 +423,9 @@ type AppValue = {
   storeProfile: Profile;
   storeSignedIn: boolean;
   storeSignIn: (email: string, password: string, robot?: RobotToken) => Promise<string | null>;
+  /** Acerto A5: Entrar com Google in the Painel da loja, and the way back (as the cliente's). */
+  storeSignInWithGoogle: (back: string) => Promise<string | null>;
+  finishStoreGoogleSignIn: (hash: string) => Promise<string | null>;
   storeSignUp: (profile: Profile, password: string, robot?: RobotToken) => Promise<string | null>;
   storeSignOut: () => void;
   /** Minha conta (loja): changing the e-mail takes the stores along. */
@@ -2162,6 +2165,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       enterWith("loja", await signInArea("loja", email, password, robot)),
     [enterWith],
   );
+  const storeSignInWithGoogle = useCallback((back: string) => startGoogle(back, "loja"), []);
+  const finishStoreGoogleSignIn = useCallback(
+    async (hash: string) =>
+      enterWith("loja", await finishGoogle(hash, currentBanco().ownerEmail, "loja")),
+    [enterWith],
+  );
   const storeSignUp = useCallback(
     async (next: Profile, password: string, robot?: RobotToken) =>
       enterWith(
@@ -2705,6 +2714,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       storeProfile,
       storeSignedIn,
       storeSignIn,
+      storeSignInWithGoogle,
+      finishStoreGoogleSignIn,
       storeSignUp,
       storeSignOut,
       saveStoreAccount,
@@ -2830,6 +2841,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       storeProfile,
       storeSignedIn,
       storeSignIn,
+      storeSignInWithGoogle,
+      finishStoreGoogleSignIn,
       storeSignUp,
       storeSignOut,
       saveStoreAccount,

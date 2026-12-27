@@ -9,6 +9,7 @@ export const legalSearch = z.object({
     .enum([
       "criar-conta",
       "entrar",
+      "entrar-loja",
       "ajuda",
       "criar-conta-loja",
       "criar-conta-entregador",
@@ -23,6 +24,7 @@ export type LegalFrom = z.infer<typeof legalSearch>["de"];
 const backTo = {
   "criar-conta": "/criar-conta",
   entrar: "/entrar",
+  "entrar-loja": "/painel/entrar",
   ajuda: "/ajuda",
   "criar-conta-loja": "/painel/criar-conta",
   "criar-conta-entregador": "/entregador/criar-conta",

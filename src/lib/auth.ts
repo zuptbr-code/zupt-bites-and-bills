@@ -50,9 +50,15 @@ export async function googleReady(): Promise<boolean> {
   }
 }
 
-/** Goes to the Google screen; it comes back to `back` with the entrada in the address. */
-export async function startGoogle(back: string): Promise<string | null> {
-  const { error } = await client("cliente").auth.signInWithOAuth({
+/**
+ * Goes to the Google screen; it comes back to `back` with the entrada in the address. Acerto A5:
+ * also for the Painel da loja (area "loja").
+ */
+export async function startGoogle(
+  back: string,
+  area: "cliente" | "loja" = "cliente",
+): Promise<string | null> {
+  const { error } = await client(area).auth.signInWithOAuth({
     provider: "google",
     options: { redirectTo: back, queryParams: { prompt: "select_account" } },
   });
@@ -70,28 +76,33 @@ export const GOOGLE_FAILED = "Não deu para entrar com o Google. Tente de novo."
 /**
  * Back from Google: keeps the entrada of the cliente, gives the account the cliente area,
  * records the acceptance of the terms (the phrase under the button) and loads the account.
+ * Acerto A5: the same for the Painel da loja (area "loja").
  */
-export async function finishGoogle(hash: string, ownerEmail: string): Promise<AuthResult> {
+export async function finishGoogle(
+  hash: string,
+  ownerEmail: string,
+  area: "cliente" | "loja" = "cliente",
+): Promise<AuthResult> {
   const values = new URLSearchParams(hash.replace(/^#/, ""));
   const access_token = values.get("access_token");
   const refresh_token = values.get("refresh_token");
   if (!access_token || !refresh_token) return { error: GOOGLE_FAILED };
-  const db = client("cliente");
+  const db = client(area);
   const session = await db.auth.setSession({ access_token, refresh_token }).catch(() => null);
   const user = session?.data.user;
   if (!session || session.error || !user) return { error: GOOGLE_FAILED };
   // The owner's e-mail belongs only to the Painel da Zupt (Etapa 16).
   if ((user.email ?? "").toLowerCase() === ownerEmail.toLowerCase()) {
-    await signOutArea("cliente");
+    await signOutArea(area);
     return { error: OWNER_EMAIL_TAKEN };
   }
-  const role = await db.rpc("add_my_role", { area: "cliente" });
+  const role = await db.rpc("add_my_role", { area });
   const accepted = await db.rpc("accept_terms", { p_version: TERMS_VERSION });
   if (role.error || accepted.error) {
-    await signOutArea("cliente");
+    await signOutArea(area);
     return { error: NO_CONNECTION };
   }
-  return load("cliente");
+  return load(area);
 }
 
 /** A conta com os dados que estão no banco. */

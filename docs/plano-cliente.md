@@ -225,6 +225,7 @@
 - 27/12/2026 — Acerto A2 feito (branch `acerto-2`, fonte da verdade 7.138): o aviso "Outro entregador já pegou este pedido." para quem perde o "Peguei o pedido".
 - 27/12/2026 — Acerto A3 feito (branch `acerto-3`, fonte da verdade 7.139): o desenho da categoria no "Ver produtos".
 - 27/12/2026 — Acerto A4 feito (branch `acerto-4`, fonte da verdade 7.140): os itens do "Imprimir teste" de cada categoria.
+- 27/12/2026 — Acerto A5 feito (branch `acerto-5`, fonte da verdade 7.141): o "Entrar com Google" no Painel da loja.
 
 ## 9. Os cinco acertos (pedido do dono, 27/12/2026)
 
@@ -236,7 +237,7 @@ Depois do plano, o dono mandou fazer cinco acertos da lista de achados (seção 
 | A2     | "Outro entregador já pegou" quando dois tocam  | feito em 27/12/2026 (7.138) |
 | A3     | O desenho do "Ver produtos"                    | feito em 27/12/2026 (7.139) |
 | A4     | Os itens do "Imprimir teste" de cada categoria | feito em 27/12/2026 (7.140) |
-| A5     | "Entrar com Google" no Painel da loja          | a fazer                     |
+| A5     | "Entrar com Google" no Painel da loja          | feito em 27/12/2026 (7.141) |
 
 ### Acerto A1 — Buscar no celular pequeno (achado da Etapa C6)
 
@@ -258,6 +259,6 @@ Depois do plano, o dono mandou fazer cinco acertos da lista de achados (seção 
 
 ### Acerto A5 — "Entrar com Google" no Painel da loja (anotado em 22/12/2026)
 
-- [ ] Na tela de entrar do Painel da loja, o botão "Entrar com Google", como no app do cliente: só aparece quando o banco tem o Google ligado (o de verdade tem; o de teste não), com a frase "Ao entrar com o Google, você aceita os Termos de uso e a Política de privacidade". Volta para o Painel já dentro da conta da loja. O e-mail do dono do Zupt continua só para o Painel da Zupt.
-- [ ] Entrar com e-mail e senha continua igual. O "Entrar com Google" do cliente continua igual.
-- [ ] Conferência no navegador: o botão, a ida para o Google com a volta certa, e a volta entrando na conta da loja (no banco de teste, sem passar pelo Google).
+- [x] Na tela de entrar do Painel da loja, o botão "Entrar com Google", como no app do cliente: só aparece quando o banco tem o Google ligado (o de verdade tem; o de teste não), com a frase "Ao entrar com o Google, você aceita os Termos de uso e a Política de privacidade". Volta para o Painel já dentro da conta da loja. O e-mail do dono do Zupt continua só para o Painel da Zupt.
+- [x] Entrar com e-mail e senha continua igual. O "Entrar com Google" do cliente continua igual.
+- [x] Conferência no navegador: o botão, a ida para o Google com a volta certa, e a volta entrando na conta da loja (no banco de teste, sem passar pelo Google).
