@@ -2,6 +2,7 @@ import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
+import { linkText } from "@/lib/link-texto";
 
 import {
   appDialogClass,
@@ -28,7 +29,7 @@ import { pageHead } from "@/lib/head";
 import type { Address } from "@/lib/sample-data";
 
 export const Route = createFileRoute("/enderecos/$id")({
-  validateSearch: z.object({ de: z.string().optional() }),
+  validateSearch: z.object({ de: linkText }),
   head: () => pageHead("Endereço | Zupt", "Adicione ou edite um endereço de entrega.", true),
   component: AddressFormPage,
 });

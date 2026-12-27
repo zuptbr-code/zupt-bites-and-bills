@@ -2,6 +2,7 @@ import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Banknote, CreditCard, QrCode, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
+import { linkText } from "@/lib/link-texto";
 
 import { useApp } from "@/components/AppProvider";
 import { boxClass } from "@/components/Field";
@@ -12,7 +13,7 @@ import { acceptedMethods, getStore } from "@/lib/catalog";
 import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/pagamento")({
-  validateSearch: z.object({ de: z.string().optional() }),
+  validateSearch: z.object({ de: linkText }),
   head: () =>
     pageHead(
       "Como vai pagar? | Zupt",

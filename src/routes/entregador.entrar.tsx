@@ -2,6 +2,7 @@ import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
 import { Mail } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
+import { linkText } from "@/lib/link-texto";
 
 import { useApp } from "@/components/AppProvider";
 import {
@@ -21,7 +22,7 @@ import { COURIER_ACCOUNT_EMAIL } from "@/lib/sample-data";
 import { checkPassword } from "@/lib/validation";
 
 export const Route = createFileRoute("/entregador/entrar")({
-  validateSearch: z.object({ volta: z.string().optional() }),
+  validateSearch: z.object({ volta: linkText }),
   head: () =>
     pageHead("Entrar | App do entregador", "Entre na sua conta de entregador do Zupt.", true),
   component: CourierSignInPage,

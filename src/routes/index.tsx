@@ -2,6 +2,7 @@ import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Bell, ChevronDown, MapPin, Search, SlidersHorizontal } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
+import { linkText } from "@/lib/link-texto";
 
 import { useApp } from "@/components/AppProvider";
 import { BottomNav } from "@/components/BottomNav";
@@ -24,8 +25,8 @@ const description =
 
 export const Route = createFileRoute("/")({
   validateSearch: z.object({
-    q: z.string().optional(),
-    categoria: z.string().optional(),
+    q: linkText,
+    categoria: linkText,
   }),
   head: () => ({
     meta: [

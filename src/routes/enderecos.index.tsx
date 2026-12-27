@@ -2,6 +2,7 @@ import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Briefcase, House, MapPin, Pencil, Plus } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
+import { linkText } from "@/lib/link-texto";
 
 import { useApp } from "@/components/AppProvider";
 import { BackIcon, ChoiceDot, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
@@ -9,7 +10,7 @@ import { addressDetail, addressLine, returnPath } from "@/lib/addresses";
 import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/enderecos/")({
-  validateSearch: z.object({ de: z.string().optional() }),
+  validateSearch: z.object({ de: linkText }),
   head: () =>
     pageHead(
       "Onde entregar? | Zupt",

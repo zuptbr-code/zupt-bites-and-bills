@@ -2,6 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { Check, History, Plus, Search, X } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
+import { linkText } from "@/lib/link-texto";
 
 import { useApp } from "@/components/AppProvider";
 import { BagLink } from "@/components/BagLink";
@@ -17,10 +18,10 @@ import { Picture } from "@/components/Picture";
 
 export const Route = createFileRoute("/buscar")({
   validateSearch: z.object({
-    q: z.string().optional(),
-    filtros: z.string().optional(),
-    categoria: z.string().optional(),
-    todas: z.string().optional(),
+    q: linkText,
+    filtros: linkText,
+    categoria: linkText,
+    todas: linkText,
   }),
   head: () =>
     pageHead(

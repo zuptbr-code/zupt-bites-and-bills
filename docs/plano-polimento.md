@@ -126,7 +126,7 @@
 
 | Etapa | Nome                                                                      | Situação         |
 | ----- | ------------------------------------------------------------------------- | ---------------- |
-| F1    | Link com número sem a tela de erro                                        | espera o começar |
+| F1    | Link com número sem a tela de erro                                        | feita 27/12/2026 |
 | F2    | As 8 funções novas do banco no jeito seguro (banco de teste e de verdade) | espera o começar |
 | F3    | O teste da lei de dados volta a rodar                                     | espera o começar |
 | F4    | Os botões de letra vermelha fáceis de ler                                 | espera o começar |
@@ -146,13 +146,13 @@
 
 ### Etapa F1 — Link com número sem a tela de erro (achado 1)
 
-- [ ] Em `src/lib`, uma regra só para os campos de texto do link:
+- [x] Em `src/lib`, uma regra só para os campos de texto do link:
   - um número ou "true" vira o mesmo texto: `?q=123` busca "123";
   - um valor que não é texto nem número (vazio, lista ou outra coisa) é ignorado, como se não estivesse no link;
   - nunca a tela de erro.
-- [ ] As 13 telas usam essa regra: Início (busca e categoria), Buscar (busca, filtros, categoria e "todas"), Avisos, os dois de Endereços, Pagamento, Rachar a conta, as quatro telas de Entrar (a volta), o Painel da loja (a aba) e o app do entregador (a aba).
-- [ ] A volta depois de entrar continua aceitando só uma tela do próprio app, como hoje.
-- [ ] Testes: cada uma das 13 telas abre certo com `=123`, `=true`, `=null` e `={}` no link. Os links que o app escreve continuam iguais.
+- [x] As 13 telas usam essa regra: Início (busca e categoria), Buscar (busca, filtros, categoria e "todas"), Avisos, os dois de Endereços, Pagamento, Rachar a conta, as quatro telas de Entrar (a volta), o Painel da loja (a aba) e o app do entregador (a aba).
+- [x] A volta depois de entrar continua aceitando só uma tela do próprio app, como hoje.
+- [x] Testes: cada uma das 13 telas abre certo com `=123`, `=true`, `=null` e `={}` no link. Os links que o app escreve continuam iguais.
 - **Não pode quebrar:** a busca (também por números, como "123"), os filtros, as categorias, as buscas recentes, a volta depois de entrar, as abas do Painel e do entregador.
 
 ### Etapa F2 — As 8 funções novas do banco no jeito seguro (achado 2; decisão D1)
@@ -299,3 +299,4 @@
   - os roteiros de sempre: 17 roteiros e 253 conferências certas. Uma conferência falhou só pelo tempo do próprio teste: ele esperava 1 segundo pela foto do "Tive um problema" no Painel da Zupt, e a foto aparece em cerca de 1 segundo e meio (conferido três vezes);
   - os testes do banco: 223 certos em 9 arquivos; o da lei de dados parou no começo (achado 3);
   - os dados de teste foram recarregados no fim. O banco de verdade só foi lido.
+- 27/12/2026 — Etapa F1 feita (branch `funcao-1`, fonte da verdade 7.144): um link escrito à mão com número ou true/false (como `/buscar?q=123`) não abre mais a tela de erro: a regra `linkText` (`src/lib/link-texto.ts`) faz do número o mesmo texto e deixa de fora o que não é texto; as 13 telas que leem o link usam a regra. A volta depois de entrar continua aceitando só uma tela do app. Conferido: 21 links no navegador sem erro, 991 testes e os 17 roteiros de sempre (254 conferências) certos.

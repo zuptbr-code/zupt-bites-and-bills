@@ -2,6 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { Bell, Star } from "lucide-react";
 import type { ReactNode } from "react";
 import { z } from "zod";
+import { linkText } from "@/lib/link-texto";
 
 import { useApp } from "@/components/AppProvider";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
@@ -11,7 +12,7 @@ import { pageHead } from "@/lib/head";
 import type { Notice } from "@/lib/sample-data";
 
 export const Route = createFileRoute("/avisos")({
-  validateSearch: z.object({ de: z.string().optional() }),
+  validateSearch: z.object({ de: linkText }),
   head: () => pageHead("Avisos | Zupt", "Os avisos dos seus pedidos no Zupt.", true),
   component: NoticesPage,
 });

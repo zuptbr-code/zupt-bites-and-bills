@@ -2,6 +2,7 @@ import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
 import { Mail } from "lucide-react";
 import { useEffect, useState } from "react";
 import { z } from "zod";
+import { linkText } from "@/lib/link-texto";
 
 import { useApp } from "@/components/AppProvider";
 import {
@@ -24,7 +25,7 @@ import { STORE_ACCOUNT_EMAIL } from "@/lib/sample-data";
 import { checkPassword } from "@/lib/validation";
 
 export const Route = createFileRoute("/painel/entrar")({
-  validateSearch: z.object({ volta: z.string().optional() }),
+  validateSearch: z.object({ volta: linkText }),
   head: () =>
     pageHead("Entrar no Painel da loja | Zupt", "Entre na sua conta de loja do Zupt.", true),
   component: StoreSignInPage,

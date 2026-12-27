@@ -2,6 +2,7 @@ import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
 import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { useEffect, useState } from "react";
 import { z } from "zod";
+import { linkText } from "@/lib/link-texto";
 
 import { useApp } from "@/components/AppProvider";
 import { AuthScreen, FormError, TestHint, authLink, authMainButton } from "@/components/AuthScreen";
@@ -18,7 +19,7 @@ import { checkPassword, safeReturn } from "@/lib/validation";
 export const Route = createFileRoute("/entrar")({
   // "?conta=excluida": opened right after "Excluir minha conta" (seção 8).
   validateSearch: z.object({
-    volta: z.string().optional(),
+    volta: linkText,
     conta: z.enum(["excluida"]).optional().catch(undefined),
   }),
   head: () => pageHead("Entrar | Zupt", "Entre na sua conta do Zupt para pedir."),

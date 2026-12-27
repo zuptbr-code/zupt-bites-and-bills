@@ -1,6 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ChevronRight, Hand, MessageCircle, Volume2, VolumeX } from "lucide-react";
 import { z } from "zod";
+import { linkText } from "@/lib/link-texto";
 
 import { useApp } from "@/components/AppProvider";
 import { OpenSwitch, StatusBanner, StoreFrame, StoreNotFound } from "@/components/Panel";
@@ -27,7 +28,7 @@ import {
 } from "@/lib/orders";
 
 export const Route = createFileRoute("/painel/$slug")({
-  validateSearch: z.object({ aba: z.string().optional() }),
+  validateSearch: z.object({ aba: linkText }),
   // The store is looked up on the screen: stores made in this tab only exist there.
   loader: ({ params }) => ({ slug: params.slug, name: getStore(params.slug)?.name }),
   head: ({ loaderData }) =>

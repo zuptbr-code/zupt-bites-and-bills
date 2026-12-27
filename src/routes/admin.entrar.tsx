@@ -2,6 +2,7 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { Mail } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
+import { linkText } from "@/lib/link-texto";
 
 import { useApp } from "@/components/AppProvider";
 import {
@@ -20,7 +21,7 @@ import { ROBOT_NOT_CHECKED } from "@/lib/robots";
 import { checkPassword } from "@/lib/validation";
 
 export const Route = createFileRoute("/admin/entrar")({
-  validateSearch: z.object({ volta: z.string().optional() }),
+  validateSearch: z.object({ volta: linkText }),
   head: () => pageHead("Entrar | Painel da Zupt", "Área do dono da Zupt.", true),
   component: OwnerSignInPage,
 });

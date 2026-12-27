@@ -2,6 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { Check, Minus, Plus, Share2, UserPlus, X } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
+import { linkText } from "@/lib/link-texto";
 
 import {
   appDialogClass,
@@ -36,7 +37,7 @@ import { getStore } from "@/lib/catalog";
 import { gramsOf, weightText } from "@/lib/weight";
 
 export const Route = createFileRoute("/rachar")({
-  validateSearch: z.object({ de: z.string().optional() }),
+  validateSearch: z.object({ de: linkText }),
   head: () =>
     pageHead(
       "Rachar a conta | Zupt",

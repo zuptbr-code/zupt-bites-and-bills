@@ -3,6 +3,7 @@ import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Bike, MapPin, Package, PackageCheck, Store } from "lucide-react";
 import { useEffect, useState } from "react";
 import { z } from "zod";
+import { linkText } from "@/lib/link-texto";
 
 import { useApp } from "@/components/AppProvider";
 import {
@@ -31,7 +32,7 @@ import { storeMapAddress } from "@/lib/maps";
 import { districtOf, statusName, type Order } from "@/lib/orders";
 
 export const Route = createFileRoute("/entregador/")({
-  validateSearch: z.object({ aba: z.string().optional() }),
+  validateSearch: z.object({ aba: linkText }),
   head: () =>
     pageHead("Entregas | App do entregador", "As entregas das lojas onde você trabalha.", true),
   component: DeliveriesPage,
