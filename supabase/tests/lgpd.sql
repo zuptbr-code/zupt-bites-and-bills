@@ -153,7 +153,11 @@ set role anon;
 select pg_temp.responde('sem conta: não aceita', $q$select public.accept_terms('2026-12-22')$q$, 'erro');
 reset role;
 
--- Excluir a conta guardando só o que a lei manda (o pedido em andamento é entregue antes)
+-- Excluir a conta guardando só o que a lei manda (o pedido em andamento é entregue antes).
+-- Plano de polimento, Etapa F3 (27/12/2026): desde a retirada na loja (Polimento 68), o pedido de
+-- entrega não passa de "pronto" direto para "entregue": sai, chega e só então é entregue, como no app.
+update public.orders set status = 'saiu' where number = 99580;
+update public.orders set status = 'chegou' where number in (99580, 99581);
 update public.orders set status = 'entregue' where number in (99580, 99581);
 select pg_temp.entra('marina@exemplo.com');
 select pg_temp.passa('a cliente exclui a conta', $q$select public.delete_my_account('cliente')$q$);
