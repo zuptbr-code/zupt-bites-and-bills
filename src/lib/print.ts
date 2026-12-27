@@ -375,8 +375,16 @@ export function kitchenLines(ticket: Ticket, paper: PaperWidth, noAccents = fals
     }
     out.push({ text: "" });
   }
+  // Polimento 77: to check that nothing was left out.
+  centered(itemCountText(ticket.items), { bold: true });
   out.push(rule);
   return finish(out, noAccents);
+}
+
+/** Polimento 77: "Total: 3 itens"; an item sold by weight counts as one. */
+export function itemCountText(items: Pick<Ticket["items"][number], "qty" | "grams">[]) {
+  const count = items.reduce((sum, item) => sum + (item.grams ? 1 : Math.max(1, item.qty)), 0);
+  return `Total: ${count} ${count === 1 ? "item" : "itens"}`;
 }
 
 /** Polimento 74: "Marina Souza" is "Marina"; the "Cliente" of an unknown customer is none. */
