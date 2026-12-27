@@ -36,6 +36,7 @@ describe("Impressora (Etapa 24)", () => {
       printOnAccept: false,
       noAccents: false,
       ingredients: false,
+      message: "",
     });
     expect(readPrinter(undefined)).toBeNull();
     expect(readPrinter({ paper: 80, mode: "direto", copies: 2, printOnAccept: true })).toEqual({
@@ -45,6 +46,7 @@ describe("Impressora (Etapa 24)", () => {
       printOnAccept: true,
       noAccents: false,
       ingredients: false,
+      message: "",
     });
     expect(readPrinter({ paper: 70, mode: "fax", copies: 5 })).toEqual(defaultPrinter);
   });

@@ -11,6 +11,7 @@ import {
   ticketHtmlPages,
   ticketOf,
   ticketPages,
+  withStoreMessage,
   type PrinterSettings,
   type Ticket,
 } from "@/lib/print";
@@ -265,8 +266,10 @@ const closedList = (error: unknown) =>
 export function usePrint() {
   const { notify, orders } = useApp();
   const send = useCallback(
-    async (ticket: Ticket, settings: PrinterSettings | null) => {
+    async (plain: Ticket, settings: PrinterSettings | null) => {
       const printer = settings ?? defaultPrinter;
+      // Polimento 79: the store's frase at the end of the via do cliente.
+      const ticket = withStoreMessage(plain, printer);
       if (printer.mode !== "direto" || directKinds().length === 0) {
         printInWindow(ticket, printer);
         return true;

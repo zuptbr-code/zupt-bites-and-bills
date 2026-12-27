@@ -24,6 +24,7 @@ const printer: PrinterSettings = {
   printOnAccept: true,
   noAccents: false,
   ingredients: false,
+  message: "",
 };
 
 describe("Etapa 50: lojas e itens no banco", () => {

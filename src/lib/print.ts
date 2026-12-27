@@ -23,8 +23,12 @@ export type PrinterSettings = {
   printOnAccept: boolean;
   noAccents: boolean;
   /** Polimento 75: os ingredientes de cada item na via da cozinha (off at first). */
-  ingredients: boolean;
+  ingredients: boolean; /** Polimento 79: a frase da loja no fim da via do cliente ("" = none). */
+  message: string;
 };
+
+/** Polimento 79: the most letters of the store's frase. */
+export const MESSAGE_LENGTH = 120;
 
 /** Tela 55 starts at 58 mm, the print window, one copy and both switches off. */
 export const defaultPrinter: PrinterSettings = {
@@ -34,6 +38,7 @@ export const defaultPrinter: PrinterSettings = {
   printOnAccept: false,
   noAccents: false,
   ingredients: false,
+  message: "",
 };
 
 /** A saved printer, or null when the value is missing or damaged. */
@@ -47,6 +52,7 @@ export function readPrinter(value: unknown): PrinterSettings | null {
     printOnAccept: raw.printOnAccept === true,
     noAccents: raw.noAccents === true,
     ingredients: raw.ingredients === true,
+    message: typeof raw.message === "string" ? raw.message.trim().slice(0, MESSAGE_LENGTH) : "",
   };
 }
 
@@ -151,7 +157,8 @@ export type Ticket = {
   /** Polimento 73: "CLIENTE NOVO: 1º pedido na loja" or "8º pedido. O último foi há 25 dias". */
   history?: string;
   /** Polimento 76: the time the store promised ("19:40"), once it accepted the order. */
-  readyBy?: string;
+  readyBy?: string; /** Polimento 79: a frase da loja, at the end of the via do cliente (never the kitchen's). */
+  storeMessage?: string;
 };
 
 /** The comanda of an order. The delivery code never goes in it: only the customer knows it. */
@@ -309,6 +316,11 @@ export function ticketLines(
   });
   out.push({ text: "" });
   out.push(rule);
+  // Polimento 79: the store's own frase, above the Zupt's.
+  if (ticket.storeMessage?.trim()) {
+    centered(ticket.storeMessage.trim(), { bold: true });
+    out.push({ text: "" });
+  }
   centered("Pedido feito pelo Zupt");
 
   return finish(out, noAccents);
@@ -393,6 +405,15 @@ export function firstNameOf(name: string): string | null {
   const first = name.trim().split(/\s+/)[0] ?? "";
   if (!first || name.trim() === "Cliente") return null;
   return first;
+}
+
+/** Polimento 79: the comanda with the store's frase, when tela 55 has one. */
+export function withStoreMessage(
+  ticket: Ticket,
+  printer: Pick<PrinterSettings, "message">,
+): Ticket {
+  const message = (printer.message ?? "").trim();
+  return message ? { ...ticket, storeMessage: message } : ticket;
 }
 
 /** The pages to print, one per via, as the store chose on tela 55. */

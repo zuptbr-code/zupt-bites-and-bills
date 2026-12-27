@@ -4,6 +4,7 @@ import { Bluetooth, Printer, Usb } from "lucide-react";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 
 import { useApp } from "@/components/AppProvider";
+import { boxClass } from "@/components/Field";
 import { OnOff, StoreFrame, StoreNotFound, panelBarClass } from "@/components/Panel";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { PanelSignIn } from "@/components/SignInPrompt";
@@ -17,7 +18,7 @@ import {
   type DirectKind,
 } from "@/components/usePrinter";
 import { pageHead } from "@/lib/head";
-import { defaultPrinter, type PrinterSettings } from "@/lib/print";
+import { MESSAGE_LENGTH, defaultPrinter, type PrinterSettings } from "@/lib/print";
 import { testTicket, type Store } from "@/lib/sample-data";
 
 export const Route = createFileRoute("/painel/$slug_/impressora")({
@@ -289,6 +290,31 @@ function PrinterForm({ store }: { store: Store }) {
             />
           </SwitchRow>
         </ul>
+
+        {/* Polimento 79: a frase da loja, at the end of the via do cliente. */}
+        <div className="mt-5">
+          <label htmlFor="frase-da-loja" className="block text-[15px] font-bold">
+            Frase no fim da via do cliente
+          </label>
+          <p id="frase-da-loja-ajuda" className="mt-1 text-sm text-muted-foreground">
+            Sai no fim da comanda e da via da entrega (não na da cozinha). Deixe em branco para não
+            sair.
+          </p>
+          <textarea
+            id="frase-da-loja"
+            data-frase-da-loja
+            aria-describedby="frase-da-loja-ajuda"
+            rows={2}
+            maxLength={MESSAGE_LENGTH}
+            placeholder="Ex.: Obrigado pela preferência! Siga @suapizzaria"
+            value={printer.message}
+            onChange={(event) => change({ message: event.target.value })}
+            className={`mt-2 block h-[84px] w-full resize-none px-5 py-4 ${boxClass}`}
+          />
+          <p className="mt-1.5 text-sm text-muted-foreground">
+            {printer.message.length} de {MESSAGE_LENGTH} letras
+          </p>
+        </div>
 
         <button
           type="button"
