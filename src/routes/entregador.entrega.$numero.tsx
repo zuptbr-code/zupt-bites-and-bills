@@ -29,16 +29,12 @@ import {
 import { changeCents, formatBRL, paymentLabel } from "@/lib/cart";
 import { getStore, storeAddressLine } from "@/lib/catalog";
 import {
-  CANCELLED_BY_STORE,
-  TAKEN_BY_OTHER,
   WRONG_CODE,
   canPickUp,
-  cancelledForHim,
   customerView,
   earnCents,
-  samePhone,
+  goneText,
   seesDelivery,
-  wasCalled,
 } from "@/lib/courier";
 import { pageHead } from "@/lib/head";
 import { buttonsFor, canRate, ratingOf } from "@/lib/ratings";
@@ -76,6 +72,20 @@ function DeliveryPage() {
   const [dialog, setDialog] = useState<
     "mapa-loja" | "mapa-cliente" | "ligar-loja" | "ligar-cliente" | "codigo" | null
   >(null);
+  // Acerto A2: the number of the order that was on his screen to take. When it goes to another
+  // courier, the banco hides it from him, and the screen says "Outro entregador já pegou".
+  const [offered, setOffered] = useState<string | null>(null);
+  const shown = courierAccount ? orders.find((one) => one.number === numero) : undefined;
+  if (
+    ready &&
+    courierAccount &&
+    shown &&
+    offered !== numero &&
+    shown.status === "pronto" &&
+    seesDelivery(courierApp, catalog, shown, courierAccount)
+  ) {
+    setOffered(numero);
+  }
   if (!ready) return <CourierLoading />;
   if (!courierAccount) return <CourierSignIn back={`/entregador/entrega/${numero}`} />;
   const order = orders.find((one) => one.number === numero);
@@ -89,26 +99,12 @@ function DeliveryPage() {
   );
 
   if (!order || !seesDelivery(courierApp, catalog, order, courierAccount)) {
-    // He was called, but another courier took it first.
-    const takenByOther =
-      order !== undefined &&
-      order.courier !== null &&
-      !samePhone(order.courier.phone, courierAccount.phone) &&
-      wasCalled(order, courierAccount);
-    const cancelled = order !== undefined && cancelledForHim(order, courierAccount);
+    // He was called, but another courier took it first (Acerto A2: also when it was on his
+    // screen and the banco no longer shows it).
     return (
       <CourierFrame active="entregas">
         {top()}
-        <CourierEmpty
-          icon={Package}
-          text={
-            cancelled
-              ? CANCELLED_BY_STORE
-              : takenByOther
-                ? TAKEN_BY_OTHER
-                : "Entrega não encontrada"
-          }
-        >
+        <CourierEmpty icon={Package} text={goneText(order, courierAccount, offered === numero)}>
           <Link to="/entregador" className={`mt-7 ${courierMainButton}`}>
             Voltar para Entregas
           </Link>

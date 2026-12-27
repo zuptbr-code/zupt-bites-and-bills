@@ -12,6 +12,7 @@ import {
 } from "@/lib/catalog";
 import {
   CANCELLED_BY_STORE,
+  DELIVERY_NOT_FOUND,
   INVITED_LABEL,
   COURIER_PHONE_TAKEN,
   NO_COURIER_ACCOUNT,
@@ -38,6 +39,7 @@ import {
   approveRequest,
   cancelRequest,
   cancelledForHim,
+  goneText,
   catalogWithSampleCourier,
   courierAccountErrors,
   courierAccountOf,
@@ -442,6 +444,26 @@ describe("Entregas e Peguei o pedido (Etapa 27, seção 15.8)", () => {
     // The customer cancelled before the store accepted: no courier saw it.
     expect(cancelledForHim({ ...order("1082"), status: "cancelado" }, rafael())).toBe(false);
     expect(CANCELLED_BY_STORE).toBe("A loja cancelou este pedido.");
+  });
+
+  it("Acerto A2: o pedido que estava na tela para ele pegar e sumiu foi com outro entregador", () => {
+    const me = rafael();
+    // On his screen to take, then the banco hides it (another courier took it): no order at all.
+    expect(goneText(undefined, me, true)).toBe(TAKEN_BY_OTHER);
+    expect(TAKEN_BY_OTHER).toBe("Outro entregador já pegou este pedido.");
+    // A link of an order that was never on his screen stays "Entrega não encontrada".
+    expect(goneText(undefined, me, false)).toBe(DELIVERY_NOT_FOUND);
+    expect(DELIVERY_NOT_FOUND).toBe("Entrega não encontrada");
+    // Still seen (example data): with another courier, he was called.
+    const other = order("1090", { status: "saiu", courier: julia });
+    expect(goneText(other, me, false)).toBe(TAKEN_BY_OTHER);
+    expect(goneText({ ...other, called: julia }, me, false)).toBe(DELIVERY_NOT_FOUND);
+    // Cancelled by the store comes first, even when it was on his screen.
+    const cancelled = moveOrder(order("1091"), "cancelado", "loja", now, {
+      reason: "Acabou um item",
+    })!;
+    expect(goneText(cancelled, me, true)).toBe(CANCELLED_BY_STORE);
+    expect(goneText(cancelled, me, false)).toBe(CANCELLED_BY_STORE);
   });
 
   it("Peguei o pedido: quem pega primeiro leva", () => {

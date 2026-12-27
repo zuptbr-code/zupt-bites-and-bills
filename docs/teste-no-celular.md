@@ -75,11 +75,12 @@ Comece em https://zupt-bites-and-bills.lovable.app/painel/entrar e entre com a c
 
 Comece em https://zupt-bites-and-bills.lovable.app/entregador/entrar
 
-| Nº  | O que fazer                                                           | O que tem que acontecer                                                              | Ok  |
-| --- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | --- |
-| E1  | Entre com a conta de um entregador                                    | Abre as entregas do dia                                                              | [ ] |
-| E2  | Abra Lojas: https://zupt-bites-and-bills.lovable.app/entregador/lojas | Mostra as lojas dele, os convites e "Pedir para entrar numa loja"                    | [ ] |
-| E3  | Num convite de loja, leia o aviso                                     | Diz que ele entrega para essa loja, que o convidou, e não para a Zupt (Polimento 62) | [ ] |
+| Nº  | O que fazer                                                                                     | O que tem que acontecer                                                              | Ok  |
+| --- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | --- |
+| E1  | Entre com a conta de um entregador                                                              | Abre as entregas do dia                                                              | [ ] |
+| E2  | Abra Lojas: https://zupt-bites-and-bills.lovable.app/entregador/lojas                           | Mostra as lojas dele, os convites e "Pedir para entrar numa loja"                    | [ ] |
+| E3  | Num convite de loja, leia o aviso                                                               | Diz que ele entrega para essa loja, que o convidou, e não para a Zupt (Polimento 62) | [ ] |
+| E4  | Só com dois entregadores e um pedido chamado para todos: os dois tocam "Peguei o pedido" juntos | Só um leva; o outro vê "Outro entregador já pegou este pedido." (Acerto A2)          | [ ] |
 
 ## Z — Painel da Zupt (o seu painel)
 

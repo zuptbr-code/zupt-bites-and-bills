@@ -222,6 +222,7 @@
 - 27/12/2026 — Etapa C7 feita (branch `cliente-7`, fonte da verdade 7.136): a conferência final. O plano das telas do cliente terminou: as etapas C1 a C7 estão feitas. D3, D4 e D5 continuam esperando o dono.
 - 27/12/2026 — O dono mandou fazer os cinco acertos, no automático: "Pode fazer os cinco acertos no automático". Eles estão na seção 9.
 - 27/12/2026 — Acerto A1 feito (branch `acerto-1`, fonte da verdade 7.137): a Buscar em 320 px, com os quadrados das categorias separados como os do Início.
+- 27/12/2026 — Acerto A2 feito (branch `acerto-2`, fonte da verdade 7.138): o aviso "Outro entregador já pegou este pedido." para quem perde o "Peguei o pedido".
 
 ## 9. Os cinco acertos (pedido do dono, 27/12/2026)
 
@@ -230,7 +231,7 @@ Depois do plano, o dono mandou fazer cinco acertos da lista de achados (seção 
 | Acerto | Nome                                           | Situação                    |
 | ------ | ---------------------------------------------- | --------------------------- |
 | A1     | Buscar no celular pequeno (320 px)             | feito em 27/12/2026 (7.137) |
-| A2     | "Outro entregador já pegou" quando dois tocam  | a fazer                     |
+| A2     | "Outro entregador já pegou" quando dois tocam  | feito em 27/12/2026 (7.138) |
 | A3     | O desenho do "Ver produtos"                    | a fazer                     |
 | A4     | Os itens do "Imprimir teste" de cada categoria | a fazer                     |
 | A5     | "Entrar com Google" no Painel da loja          | a fazer                     |
@@ -242,8 +243,8 @@ Depois do plano, o dono mandou fazer cinco acertos da lista de achados (seção 
 
 ### Acerto A2 — "Outro entregador já pegou este pedido." (achado da Etapa C7)
 
-- [ ] No app do entregador, na tela da entrega: se o pedido estava na tela para ele pegar e some (outro entregador pegou, ou a loja mandou com outro), a tela diz "Outro entregador já pegou este pedido.", e não "Entrega não encontrada". Cancelado pela loja continua "A loja cancelou este pedido.". Um link de um pedido que nunca esteve na tela dele continua "Entrega não encontrada".
-- [ ] Conferência com dois entregadores tocando "Peguei o pedido" quase ao mesmo tempo, no banco de teste: só um leva; o outro vê o aviso certo.
+- [x] No app do entregador, na tela da entrega: se o pedido estava na tela para ele pegar e some (outro entregador pegou, ou a loja mandou com outro), a tela diz "Outro entregador já pegou este pedido.", e não "Entrega não encontrada". Cancelado pela loja continua "A loja cancelou este pedido.". Um link de um pedido que nunca esteve na tela dele continua "Entrega não encontrada".
+- [x] Conferência com dois entregadores tocando "Peguei o pedido" quase ao mesmo tempo, no banco de teste: só um leva; o outro vê o aviso certo.
 
 ### Acerto A3 — O desenho do "Ver produtos" (achado da Etapa C2)
 

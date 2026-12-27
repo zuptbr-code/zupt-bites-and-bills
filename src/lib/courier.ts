@@ -506,9 +506,31 @@ export function pickUp(
   return null;
 }
 
+export const DELIVERY_NOT_FOUND = "Entrega não encontrada";
+
+/**
+ * Acerto A2 (27/12/2026): the text of Entrega (tela 59) when he cannot see the order. One that
+ * was on his screen to take (`offered`) and is gone went to another courier: the banco hides an
+ * order of another courier at once, so the app never sees who took it.
+ */
+export function goneText(
+  order: Order | undefined,
+  account: CourierAccount,
+  offered: boolean,
+): string {
+  if (order && cancelledForHim(order, account)) return CANCELLED_BY_STORE;
+  if (offered) return TAKEN_BY_OTHER;
+  const takenByOther =
+    order !== undefined &&
+    order.courier !== null &&
+    !samePhone(order.courier.phone, account.phone) &&
+    wasCalled(order, account);
+  return takenByOther ? TAKEN_BY_OTHER : DELIVERY_NOT_FOUND;
+}
+
 /**
  * Entrega (tela 59): an order he can take now, or one that is (or was) with him. Any other
- * is "Entrega não encontrada".
+ * is "Entrega não encontrada" (or, since Acerto A2, the text of `goneText`).
  */
 export function seesDelivery(
   state: Couriers,
