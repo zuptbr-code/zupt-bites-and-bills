@@ -8,6 +8,7 @@ import {
   Sandwich,
   ShoppingBag,
   MapPin,
+  Navigation,
   Star,
   Store,
   X,
@@ -45,6 +46,7 @@ import { NEW_STEP_IN, buzzNewStep } from "@/lib/etapa-nova";
 import { newMessagesText } from "@/lib/chat";
 import { cancelledByStore, isStalled, type OrderStatus } from "@/lib/orders";
 import { getStore, storeAddressLine } from "@/lib/catalog";
+import { mapLink, storeMapAddress } from "@/lib/maps";
 import { RATE_TIME_OVER, rateTimeOver } from "@/lib/ratings";
 
 export const Route = createFileRoute("/pedido/$numero")({
@@ -154,6 +156,7 @@ function OrderPage() {
   // Avaliar até 7 dias depois do dia da entrega (Etapa 30).
   const timeOver = rateTimeOver(order, clockNow());
   const store = getStore(order.storeSlug);
+  const storeMap = pickup ? storeMapAddress(store?.address ?? null) : null;
   const storeName = store?.name ?? "A loja";
   const courier = order.courier?.name;
   const arrival = order.arrival ?? "";
@@ -447,6 +450,19 @@ function OrderPage() {
               <h2 className="text-[17px] font-bold">Buscar na loja</h2>
               <p className="text-[15px]">{storeAddressLine(store?.address ?? null) ?? storeName}</p>
             </div>
+            {/* Polimento 71: Como chegar opens the phone's map with the way to the store. */}
+            {storeMap && (
+              <a
+                data-como-chegar=""
+                href={mapLink("google", storeMap)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="col-span-2 flex h-12 items-center justify-center gap-2 rounded-full bg-primary text-base font-bold text-primary-foreground"
+              >
+                <Navigation aria-hidden className="size-5" strokeWidth={2.25} />
+                Como chegar
+              </a>
+            )}
           </section>
         )}
 
