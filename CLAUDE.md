@@ -8,6 +8,7 @@ Leia estes arquivos **antes de qualquer mudança**, nesta ordem:
 4. [`docs/contraprova-finalizacao.md`](docs/contraprova-finalizacao.md) — a finalização (piloto numa hamburgueria).
 5. [`AGENTS.md`](AGENTS.md) — regras técnicas do projeto e do Lovable (a do banco mudou: ver abaixo).
 6. [`docs/plano-cliente.md`](docs/plano-cliente.md) — o plano das telas do cliente (Início e as quatro categorias), pedido do dono em 27/12/2026. **Só começa quando o dono mandar**, depois da finalização; então segue no modo automático, como está nele. O dono mandou começar em 27/12/2026, antes do piloto: "Pode começar agora no automático". As etapas C1 a C7 foram feitas em 27/12/2026; as decisões D3, D4 e D5 continuam esperando o dono. Os cinco acertos (A1 a A5, seção 9 do plano) foram feitos em 27/12/2026, a pedido do dono: "Pode fazer os cinco acertos no automático". A correção do teste grátis (tirar o teste a qualquer momento, fonte da verdade 7.142) foi feita em 27/12/2026, a pedido do dono: "Sim, pode fazer no automático".
+7. [`docs/plano-polimento.md`](docs/plano-polimento.md) — o plano de polimento das telas e correção das funções, pedido do dono em 27/12/2026 ("Quero uma análise de polimento de tela e correção de funções."). **Só começa quando o dono mandar**; então segue no modo automático, como está nele.
 
 ## Regras que nunca mudam
 
