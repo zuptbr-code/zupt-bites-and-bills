@@ -96,3 +96,53 @@ export function noticesLabel(unread: number) {
   if (unread <= 0) return "Avisos";
   return unread === 1 ? "Avisos, 1 aviso não lido" : `Avisos, ${unread} avisos não lidos`;
 }
+
+/**
+ * Etapa C5 do plano das telas do cliente (27/12/2026): the words of the Painel and of the printer.
+ * A store of Mercado, Farmácia or Pet has no kitchen: its via is "SEPARAÇÃO" and it has no
+ * "Ingredientes para a cozinha". Comida stays the same, letter by letter.
+ */
+export type PanelWords = {
+  /** Whether the store makes food (a kitchen) or separates products. */
+  kitchen: boolean;
+  /** The title of the printed via. */
+  ticketTitle: string;
+  /** Impressora: the choice of the two vias, and its line. */
+  copiesName: string;
+  copiesText: string;
+  /** Imprimir pedido: only the first via. */
+  onlyFirst: string;
+  /** Impressora: the frase of the store does not go in this via. */
+  notInFirst: string;
+  /** Item: the example of the options "Escolhe 1". */
+  optionsExample: string;
+};
+
+const separation = {
+  kitchen: false,
+  ticketTitle: "SEPARAÇÃO",
+  copiesName: "Separação + entrega",
+  copiesText: "Uma para separar os produtos, sem preços, e uma completa para grampear no pedido.",
+  onlyFirst: "Só a da separação",
+  notInFirst: "(não na da separação)",
+};
+
+export const PANEL_WORDS: Record<CategoryId, PanelWords> = {
+  comida: {
+    kitchen: true,
+    ticketTitle: "COZINHA",
+    copiesName: "Cozinha + entrega",
+    copiesText: "Uma para a cozinha, sem preços, e uma completa para grampear no pedido.",
+    onlyFirst: "Só a da cozinha",
+    notInFirst: "(não na da cozinha)",
+    optionsExample: "Ex.: tamanho, ponto da carne",
+  },
+  mercado: { ...separation, optionsExample: "Ex.: tamanho, marca" },
+  farmacia: { ...separation, optionsExample: "Ex.: tamanho da caixa" },
+  pet: { ...separation, optionsExample: "Ex.: tamanho, sabor" },
+};
+
+/** The Painel's words of a store's category; one the app does not know gets the words of comida. */
+export function panelWordsOf(category: string | null | undefined): PanelWords {
+  return PANEL_WORDS[category as CategoryId] ?? PANEL_WORDS.comida;
+}

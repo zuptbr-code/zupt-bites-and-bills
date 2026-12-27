@@ -37,6 +37,7 @@ import {
   type ItemForm,
 } from "@/lib/catalog";
 import { pageHead } from "@/lib/head";
+import { panelWordsOf } from "@/lib/palavras";
 import { photoChoices } from "@/lib/photos";
 
 // Etapa 46: the chips of "Vendido por" and "De quanto em quanto", like the Seção ones.
@@ -105,6 +106,8 @@ function ItemFormScreen({
 }) {
   const { saveItem, removeItem, panelStore } = useApp();
   const store = panelStore(slug);
+  // Etapa C5 (plano das telas do cliente): the words of the store's category.
+  const words = panelWordsOf(store?.category);
   const navigate = useNavigate();
   const [form, setForm] = useState<ItemForm>(start);
   const [newSection, setNewSection] = useState(sections.length === 0);
@@ -233,32 +236,39 @@ function ItemFormScreen({
           </div>
         )}
 
-        <OptionsEditor groups={form.options ?? []} onChange={(groups) => set("options", groups)} />
+        <OptionsEditor
+          groups={form.options ?? []}
+          onChange={(groups) => set("options", groups)}
+          example={words.optionsExample}
+        />
 
-        {/* Polimento 75: only for the kitchen; the customer never sees it. */}
-        <div>
-          <label htmlFor="ingredientes-cozinha" className="block text-[15px] font-bold">
-            Ingredientes para a cozinha
-          </label>
-          <p id="ingredientes-cozinha-ajuda" className="mt-1 text-sm text-muted-foreground">
-            O cliente não vê. Sai na via da cozinha quando "Ingredientes na via da cozinha" está
-            ligado em Impressora.
-          </p>
-          <textarea
-            id="ingredientes-cozinha"
-            data-ingredientes-cozinha
-            aria-describedby="ingredientes-cozinha-ajuda"
-            rows={3}
-            maxLength={KITCHEN_LENGTH}
-            placeholder="Ex.: pão, 2 carnes de 90 g, queijo, alface, tomate, molho da casa"
-            value={form.kitchen ?? ""}
-            onChange={(event) => set("kitchen", event.target.value)}
-            className={`mt-2 block h-[108px] w-full resize-none px-5 py-4 ${boxClass}`}
-          />
-          <p className="mt-1.5 text-sm text-muted-foreground">
-            {(form.kitchen ?? "").length} de {KITCHEN_LENGTH} letras
-          </p>
-        </div>
+        {/* Polimento 75: only for the kitchen; the customer never sees it. Etapa C5: only in a store
+            of comida (Mercado, Farmácia and Pet have no kitchen). */}
+        {words.kitchen && (
+          <div>
+            <label htmlFor="ingredientes-cozinha" className="block text-[15px] font-bold">
+              Ingredientes para a cozinha
+            </label>
+            <p id="ingredientes-cozinha-ajuda" className="mt-1 text-sm text-muted-foreground">
+              O cliente não vê. Sai na via da cozinha quando "Ingredientes na via da cozinha" está
+              ligado em Impressora.
+            </p>
+            <textarea
+              id="ingredientes-cozinha"
+              data-ingredientes-cozinha
+              aria-describedby="ingredientes-cozinha-ajuda"
+              rows={3}
+              maxLength={KITCHEN_LENGTH}
+              placeholder="Ex.: pão, 2 carnes de 90 g, queijo, alface, tomate, molho da casa"
+              value={form.kitchen ?? ""}
+              onChange={(event) => set("kitchen", event.target.value)}
+              className={`mt-2 block h-[108px] w-full resize-none px-5 py-4 ${boxClass}`}
+            />
+            <p className="mt-1.5 text-sm text-muted-foreground">
+              {(form.kitchen ?? "").length} de {KITCHEN_LENGTH} letras
+            </p>
+          </div>
+        )}
 
         <div role="radiogroup" aria-label="Seção">
           <p className="text-[15px] font-bold">Seção</p>

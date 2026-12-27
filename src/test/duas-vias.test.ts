@@ -56,9 +56,13 @@ describe("Duas vias diferentes na impressora (Polimento 63)", () => {
     expect(readPrinter({ copies: "outra" })?.copies).toBe(1);
     expect(defaultPrinter.copies).toBe(1);
     const screen = readFileSync("src/routes/painel.$slug_.impressora.tsx", "utf8");
-    for (const name of ['name: "1 via"', 'name: "2 vias iguais"', 'name: "Cozinha + entrega"']) {
+    for (const name of ['name: "1 via"', 'name: "2 vias iguais"']) {
       expect(screen).toContain(name);
     }
+    // Etapa C5: the name of the two vias comes from the store's category ("Cozinha + entrega" in comida).
+    expect(screen).toContain(
+      '{ value: "cozinha", name: words.copiesName, text: words.copiesText }',
+    );
   });
 
   it("a via da cozinha: número grande, hora, itens grandes e a observação em destaque", () => {

@@ -18,6 +18,7 @@ import {
   type DirectKind,
 } from "@/components/usePrinter";
 import { pageHead } from "@/lib/head";
+import { panelWordsOf } from "@/lib/palavras";
 import { MESSAGE_LENGTH, defaultPrinter, type PrinterSettings } from "@/lib/print";
 import { testTicket, type Store } from "@/lib/sample-data";
 
@@ -131,6 +132,8 @@ function PrinterForm({ store }: { store: Store }) {
   const kinds = useDirectKinds();
   const device = usePrinterDevice();
   const [printer, setPrinter] = useState<PrinterSettings>(store.printer ?? defaultPrinter);
+  // Etapa C5 (plano das telas do cliente): the words of the store's category.
+  const words = panelWordsOf(store.category);
   const [searching, setSearching] = useState(false);
   const back = { to: "/painel/$slug/dados", params: { slug: store.slug } } as const;
   const change = (part: Partial<PrinterSettings>) =>
@@ -249,11 +252,8 @@ function PrinterForm({ store }: { store: Store }) {
             { value: 1, name: "1 via", text: "Uma comanda." },
             { value: 2, name: "2 vias iguais", text: "A mesma comanda duas vezes." },
             // Polimento 63: one for the kitchen, without prices, and one to staple to the order.
-            {
-              value: "cozinha",
-              name: "Cozinha + entrega",
-              text: "Uma para a cozinha, sem preços, e uma completa para grampear no pedido.",
-            },
+            // Etapa C5: "Separação + entrega" in Mercado, Farmácia and Pet (the same choice).
+            { value: "cozinha", name: words.copiesName, text: words.copiesText },
           ]}
           onChange={(copies) => change({ copies })}
         />
@@ -294,16 +294,19 @@ function PrinterForm({ store }: { store: Store }) {
               onChange={(noAccents) => change({ noAccents })}
             />
           </SwitchRow>
-          <SwitchRow
-            title="Ingredientes na via da cozinha"
-            text="Cada item sai com os ingredientes que a loja escreveu em Itens, para quem está aprendendo a montar."
-          >
-            <OnOff
-              on={printer.ingredients}
-              label="Ingredientes na via da cozinha"
-              onChange={(ingredients) => change({ ingredients })}
-            />
-          </SwitchRow>
+          {/* Etapa C5: only a store of comida has a kitchen. */}
+          {words.kitchen && (
+            <SwitchRow
+              title="Ingredientes na via da cozinha"
+              text="Cada item sai com os ingredientes que a loja escreveu em Itens, para quem está aprendendo a montar."
+            >
+              <OnOff
+                on={printer.ingredients}
+                label="Ingredientes na via da cozinha"
+                onChange={(ingredients) => change({ ingredients })}
+              />
+            </SwitchRow>
+          )}
         </ul>
 
         {/* Polimento 79: a frase da loja, at the end of the via do cliente. */}
@@ -312,7 +315,7 @@ function PrinterForm({ store }: { store: Store }) {
             Frase no fim da via do cliente
           </label>
           <p id="frase-da-loja-ajuda" className="mt-1 text-sm text-muted-foreground">
-            Sai no fim da comanda e da via da entrega (não na da cozinha). Deixe em branco para não
+            Sai no fim da comanda e da via da entrega {words.notInFirst}. Deixe em branco para não
             sair.
           </p>
           <textarea
@@ -334,7 +337,10 @@ function PrinterForm({ store }: { store: Store }) {
         <button
           type="button"
           onClick={() =>
-            void send(testTicket(store.name, clockNow(), printer.ingredients), printer)
+            void send(
+              testTicket(store.name, clockNow(), printer.ingredients, words.kitchen),
+              printer,
+            )
           }
           className="mt-5 flex h-[52px] w-full items-center justify-center gap-2 rounded-full border-2 border-border bg-card text-[17px] font-bold"
         >

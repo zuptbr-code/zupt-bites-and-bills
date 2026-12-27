@@ -13,6 +13,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { centsFromDigits, formatBRL } from "@/lib/cart";
+import { PANEL_WORDS } from "@/lib/palavras";
 import {
   CHOICE_NAME_LENGTH,
   GROUP_NAME_LENGTH,
@@ -29,8 +30,9 @@ import {
   type OptionKind,
 } from "@/lib/options";
 
-const kinds: { kind: OptionKind; title: string; text: string }[] = [
-  { kind: "um", title: "Escolhe 1", text: "Obrigatório. Ex.: tamanho, ponto da carne" },
+/** Etapa C5: the example of "Escolhe 1" comes from the store's category (comida's by default). */
+const kindsWith = (example: string): { kind: OptionKind; title: string; text: string }[] => [
+  { kind: "um", title: "Escolhe 1", text: `Obrigatório. ${example}` },
   { kind: "varios", title: "Escolhe vários", text: "Pode não escolher. Ex.: adicionais" },
   { kind: "sabores", title: "Meio a meio", text: "Escolhe os sabores e paga o mais caro" },
 ];
@@ -50,9 +52,12 @@ function choicesText(group: OptionGroup) {
 export function OptionsEditor({
   groups,
   onChange,
+  example = PANEL_WORDS.comida.optionsExample,
 }: {
   groups: OptionGroup[];
   onChange: (groups: OptionGroup[]) => void;
+  /** Etapa C5: "Ex.: tamanho, marca" in a store of Mercado, and so on. */
+  example?: string;
 }) {
   const [editing, setEditing] = useState<GroupForm | null>(null);
   const [isNew, setIsNew] = useState(false);
@@ -127,6 +132,7 @@ export function OptionsEditor({
         <AlertDialogContent className={`${appDialogClass} max-h-[90dvh] overflow-y-auto`}>
           {editing && (
             <GroupWindow
+              kinds={kindsWith(example)}
               start={editing}
               isNew={isNew}
               onCancel={() => setEditing(null)}
@@ -147,11 +153,13 @@ export function OptionsEditor({
 }
 
 function GroupWindow({
+  kinds,
   start,
   isNew,
   onCancel,
   onSave,
 }: {
+  kinds: ReturnType<typeof kindsWith>;
   start: GroupForm;
   isNew: boolean;
   onCancel: () => void;

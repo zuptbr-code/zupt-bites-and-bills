@@ -715,7 +715,7 @@ function StoreOrderPage() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
-            {printVias(pickup).map((choice) => (
+            {printVias(pickup, panelStore(slug)?.category).map((choice) => (
               <button
                 key={choice.via}
                 type="button"

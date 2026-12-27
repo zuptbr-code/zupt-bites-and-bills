@@ -302,6 +302,7 @@ export function usePrint() {
           store.name,
           historyText(order, orders),
           store.printer?.ingredients === true,
+          store.category,
         ),
         store.printer,
         via,

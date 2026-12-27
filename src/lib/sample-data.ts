@@ -1343,7 +1343,13 @@ export function sampleNoticesFor(today: Date): Notice[] {
 export const sampleSearches = ["Hambúrguer", "Lasanha", "Pão caseiro"];
 
 // EXEMPLO: the comanda of "Imprimir teste" (tela 55, Etapa 24): the store's name and today.
-export function testTicket(storeName: string, now: Date, ingredients = false): Ticket {
+// Etapa C5: a store of Mercado, Farmácia or Pet (kitchen false) prints "SEPARAÇÃO", no ingredients.
+export function testTicket(
+  storeName: string,
+  now: Date,
+  ingredients = false,
+  kitchen = true,
+): Ticket {
   return {
     storeName,
     number: "TESTE",
@@ -1370,7 +1376,9 @@ export function testTicket(storeName: string, now: Date, ingredients = false): T
         cents: 2890,
         note: "sem cebola",
         // Polimento 75: with "Ingredientes na via da cozinha" on.
-        ...(ingredients ? { ingredients: "pão, carne de 150 g, queijo, alface, tomate" } : {}),
+        ...(ingredients && kitchen
+          ? { ingredients: "pão, carne de 150 g, queijo, alface, tomate" }
+          : {}),
       },
       { qty: 2, name: "Refrigerante lata", cents: 1200 },
     ],
@@ -1379,5 +1387,6 @@ export function testTicket(storeName: string, now: Date, ingredients = false): T
     totalCents: 4580,
     payment: { method: "dinheiro", cashCents: 5000 },
     chargeCents: 4580,
+    ...(kitchen ? {} : { separation: true as const }),
   };
 }

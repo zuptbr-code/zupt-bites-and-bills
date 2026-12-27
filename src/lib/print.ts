@@ -3,6 +3,7 @@
 import { changeCents, formatBRL, formatFee, paymentLabelOf, type Payment } from "./cart";
 import { getItem } from "./catalog";
 import { orderDateTime } from "./finance";
+import { panelWordsOf } from "./palavras";
 import { chargeAtDelivery, type Order, type Place } from "./orders";
 import { weightText } from "./weight";
 
@@ -167,6 +168,8 @@ export type Ticket = {
   readyBy?: string;
   /** Polimento 79: a frase da loja, at the end of the via do cliente (never the kitchen's). */
   storeMessage?: string;
+  /** Etapa C5: a store of Mercado, Farmácia or Pet: the first via is "SEPARAÇÃO". */
+  separation?: true;
 };
 
 /** The comanda of an order. The delivery code never goes in it: only the customer knows it. */
@@ -176,7 +179,10 @@ export function ticketOf(
   history?: string | null,
   /** Polimento 75: "Ingredientes na via da cozinha" is on. */
   ingredients = false,
+  /** Etapa C5: the store's category (Mercado, Farmácia and Pet have no kitchen). */
+  category?: string,
 ): Ticket {
+  const kitchen = panelWordsOf(category).kitchen;
   return {
     storeName,
     number: order.number,
@@ -193,7 +199,7 @@ export function ticketOf(
         cents: (line.unitCents ?? item?.priceCents ?? 0) * line.qty,
         ...(line.options ? { options: line.options } : {}),
         ...(line.note ? { note: line.note } : {}),
-        ...(ingredients && item?.kitchen ? { ingredients: item.kitchen } : {}),
+        ...(ingredients && kitchen && item?.kitchen ? { ingredients: item.kitchen } : {}),
       };
     }),
     itemsCents: order.itemsCents,
@@ -204,6 +210,7 @@ export function ticketOf(
     ...(order.pickup ? { pickup: true as const } : {}),
     ...(history ? { history } : {}),
     ...(order.arrival ? { readyBy: order.arrival } : {}),
+    ...(kitchen ? {} : { separation: true as const }),
   };
 }
 
@@ -364,7 +371,8 @@ export function kitchenLines(ticket: Ticket, paper: PaperWidth, noAccents = fals
     const room = style.big ? half : width;
     for (const line of wrapText(text, room)) out.push({ text: center(line, room), ...style });
   };
-  centered("COZINHA", { bold: true });
+  // Etapa C5: a store of Mercado, Farmácia or Pet separates the products.
+  centered(ticket.separation ? "SEPARAÇÃO" : "COZINHA", { bold: true });
   out.push(rule);
   centered(`Pedido ${ticket.number}`, { big: true, bold: true });
   centered(ticket.when);
@@ -418,11 +426,14 @@ export function firstNameOf(name: string): string | null {
 /** Polimento 81: "Imprimir pedido" asks which via: both, only the kitchen's or only the other. */
 export type PrintVia = "duas" | "cozinha" | "entrega";
 
-/** Polimento 81: the vias of "Imprimir pedido"; a pickup has the via da retirada. */
-export function printVias(pickup: boolean): { via: PrintVia; name: string }[] {
+/**
+ * Polimento 81: the vias of "Imprimir pedido"; a pickup has the via da retirada. Etapa C5: a store
+ * of Mercado, Farmácia or Pet has "Só a da separação".
+ */
+export function printVias(pickup: boolean, category?: string): { via: PrintVia; name: string }[] {
   return [
     { via: "duas", name: "As duas vias" },
-    { via: "cozinha", name: "Só a da cozinha" },
+    { via: "cozinha", name: panelWordsOf(category).onlyFirst },
     { via: "entrega", name: pickup ? "Só a da retirada" : "Só a da entrega" },
   ];
 }
