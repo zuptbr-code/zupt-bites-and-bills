@@ -140,6 +140,7 @@
 | T8    | A página que não existe e a tela de erro                                  | espera o começar |
 | T9    | Os textos que esperam o dono                                              | espera o começar |
 | T10   | "Avisos pelo WhatsApp" enquanto o WhatsApp está desligado                 | espera o começar |
+| T12   | Os textos do app do cliente sem o "Copiar" (feita antes da T11)           | espera o começar |
 | T11   | Conferência final e o relatório                                           | espera o começar |
 
 ## 6. As etapas
@@ -272,6 +273,18 @@
 - [ ] Quando o WhatsApp for ligado (plano do WhatsApp), a frase some sozinha.
 - **Não pode quebrar:** o aceite guardado (Etapa 43) e o Perfil.
 
+### Etapa T12 — Os textos do app do cliente sem o "Copiar" (pedido do dono em 27/12/2026; feita antes da T11)
+
+O dono mandou uma foto da tela do item com a descrição marcada e o "Copiar / Selecionar tudo / Pesquisa na Web" aberto: "Isso que eu não queria". Depois: "Sim, pode colocar no plano e fazer no automático".
+
+- [ ] No app do cliente, segurar o dedo num texto (o nome e a descrição do item, os botões, o menu de baixo) não marca o texto nem abre o "Copiar".
+- [ ] Continua podendo copiar só onde ajuda o cliente: o número do pedido e o endereço.
+- [ ] Os campos de escrever (observação, busca, endereço, conversa, entrar) continuam normais: escrever, apagar, colar e o cursor.
+- [ ] O pinçar para aumentar continua igual (ajuda quem enxerga pouco).
+- [ ] O Painel da loja, o app do entregador e o Painel da Zupt não mudam: neles copiar o telefone e o endereço do cliente ajuda no trabalho.
+- [ ] Conferido no celular (Android e iPhone, pelo navegador do computador) e os testes.
+- **Não pode quebrar:** os campos de escrever, o "Copiar o link" do Rachar a conta e do compartilhar a loja, e o pinçar.
+
 ### Etapa T11 — Conferência final e o relatório
 
 - [ ] Todas as telas de novo, nas quatro áreas, como na análise (seção 3): as mesmas larguras, a acessibilidade e o banco demorando de propósito.
@@ -304,3 +317,4 @@
 - 27/12/2026 — Etapa F3 feita (branch `funcao-3`, fonte da verdade 7.146): o teste do banco da lei de dados (`supabase/tests/lgpd.sql`) voltou a rodar: o pedido de entrega passa por "saiu" e "chegou" antes de "entregue", como no app desde a retirada na loja (Polimento 68). Só o teste mudou; o app e o banco não mudaram. Os 10 testes do banco rodaram no banco de teste: 248 conferências certas, sem nada gravado.
 - 27/12/2026 — Etapa F4 feita (branch `funcao-4`, fonte da verdade 7.147): os botões de letra vermelha sobre o cinza claro ganharam o fundo branco e a borda, como o "Cancelar pedido": "Apagar" e "Tirar a opção" (opções do item) e "Tirar" (cada bairro, em Entrega). A cor das letras não mudou. Procurados os outros botões vermelhos do app: não há outro sobre o cinza. Conferido no computador e no celular: a acessibilidade sem erro, apagar a opção e tirar o bairro funcionando, e os 17 roteiros de sempre certos.
 - 27/12/2026 — Etapa T1 feita (branch `tela-1`, fonte da verdade 7.148): Etapa T1 do plano de polimento (branch tela-1): no celular pequeno nada fica cortado: o preço do Adicionar inteiro (mais justo abaixo de 360 px e, com preço de R$ 100 ou mais, até 389 px, porque em 360 px também cortava), o nome do item na sacola em até duas linhas, "Seu último pedido" e "Entregador da loja" sem cortar, e o campo "Nome do amigo" em cima do botão abaixo de 390 px (em 360 px também cortava). Conferido nas quatro categorias em 320, 360, 390 e 412 px, 999 testes e os 17 roteiros de sempre certos.
+- 27/12/2026 — Etapa T12 nova, pedido do dono: os textos do app do cliente sem o "Copiar" (foto da descrição do item marcada: "Isso que eu não queria"; depois "Sim, pode colocar no plano e fazer no automático"). Fica antes da T11, a conferência final (fonte da verdade 7.149).
