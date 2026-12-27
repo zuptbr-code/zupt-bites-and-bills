@@ -3,22 +3,33 @@
 // "pedido", supabase/functions/pedido) runs this same code again with the catalog of the banco
 // and the clock of the server, so the price never comes from the phone.
 import { addressLine } from "./addresses";
-import { cartLines, cartTotals, type Cart, type Payment, type Split } from "./cart";
+import {
+  cartLines,
+  cartTotals,
+  PICKUP,
+  picksUp,
+  type Cart,
+  type Payment,
+  type Split,
+} from "./cart";
 import { acceptedMethods, canOrderItem, getStore, withHours, type Catalog } from "./catalog";
-import { newOrder, type Order } from "./orders";
+import { newOrder, PICKUP_ADDRESS, type Order } from "./orders";
 import type { Address } from "./sample-data";
 
 /** What the phone sends to make an order: the bag and the choices, never a price. */
 export type PlaceInput = {
   cart: Cart;
   notes: Record<string, string>;
-  address: Address;
+  /** Null only when the customer picks up at the store (Polimento 67). */
+  address: Address | null;
   payment: Payment;
   split: Split;
+  /** Polimento 67: "Retirar na loja" chosen in the bag. */
+  pickup?: boolean;
 };
 
 /** What goes to the server: the address goes by its id, and the server reads it in the banco. */
-export type PlaceSent = Omit<PlaceInput, "address"> & { addressId: string };
+export type PlaceSent = Omit<PlaceInput, "address"> & { addressId?: string };
 
 /** Why an order cannot be made now. */
 export const placeProblems = [
@@ -31,6 +42,7 @@ export const placeProblems = [
   "endereco",
   "entre-na-conta",
   "celular",
+  "retirada",
 ] as const;
 export type PlaceProblem = (typeof placeProblems)[number];
 
@@ -45,6 +57,7 @@ export const placeProblemText: Record<PlaceProblem, string> = {
   endereco: "Não achamos o endereço de entrega. Escolha o endereço de novo.",
   "entre-na-conta": "Entre na sua conta para fazer o pedido.",
   celular: "Confirme o seu celular por código para fazer o pedido.",
+  retirada: "Esta loja não está aceitando retirada agora. Escolha a entrega.",
 };
 
 export type PlaceResult = { order: Order } | { problem: PlaceProblem };
@@ -63,9 +76,13 @@ export function placeCheck(
 ): PlaceResult {
   const shown = withHours(catalog, now);
   const { cart, address } = input;
-  const totals = cartTotals(cart, address.district);
+  const store = cart.storeSlug ? getStore(cart.storeSlug, shown) : undefined;
+  // Polimento 67: picking up needs the store to accept it, and no address; delivery needs one.
+  if (input.pickup && !picksUp(store, true)) return { problem: "retirada" };
+  const pickup = picksUp(store, input.pickup === true);
+  if (!pickup && !address) return { problem: "endereco" };
+  const totals = cartTotals(cart, pickup ? PICKUP : address?.district);
   if (!cart.storeSlug || totals.count === 0) return { problem: "sacola-vazia" };
-  const store = getStore(cart.storeSlug, shown);
   if (store?.status !== "aprovada") return { problem: "loja-nao-aprovada" };
   if (!store.open) return { problem: "loja-fechada" };
   if (totals.missingForMinimumCents > 0) return { problem: "pedido-minimo" };
@@ -80,16 +97,21 @@ export function placeCheck(
     number: "0",
     cart,
     notes: input.notes,
-    address: addressLine(address),
+    // Polimento 67: picking up, the order goes without the address of the customer.
+    address: pickup || !address ? PICKUP_ADDRESS : addressLine(address),
     // Etapa 28: the full address goes with the order, frozen.
-    place: {
-      street: address.street,
-      number: address.number,
-      complement: address.complement,
-      district: address.district,
-      city: address.city,
-      reference: address.reference,
-    },
+    ...(pickup || !address
+      ? { pickup: true }
+      : {
+          place: {
+            street: address.street,
+            number: address.number,
+            complement: address.complement,
+            district: address.district,
+            city: address.city,
+            reference: address.reference,
+          },
+        }),
     payment: input.payment,
     now,
     code: "",

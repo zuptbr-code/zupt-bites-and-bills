@@ -56,6 +56,8 @@ import {
   type Payment,
   type PaymentMethod,
   type Split,
+  PICKUP,
+  picksUp,
 } from "@/lib/cart";
 import { readGallery } from "@/lib/gallery";
 import { isPreview } from "@/lib/preview";
@@ -178,6 +180,7 @@ import {
   saveStoreWhatsapp as saveStoreWhatsappRule,
   setItemAvailable as setItemAvailableRule,
   setNewOrderSound as setNewOrderSoundRule,
+  setStorePickup as setStorePickupRule,
   setStoreOpen as setStoreOpenRule,
   withHours,
   type Catalog,
@@ -384,6 +387,14 @@ type AppValue = {
   removeAddress: (id: string) => void;
   payment: Payment;
   setPayment: (payment: Payment) => void;
+  /**
+   * Polimento 67: the customer picks the order up at the store. True only when the customer
+   * chose "Retirar na loja" and the store of the bag accepts it.
+   */
+  pickup: boolean;
+  /** The store of the bag accepts "Retirar na loja" (Aceito retirada). */
+  pickupOffered: boolean;
+  setPickup: (on: boolean) => void;
   notices: Notice[];
   unread: string[];
   markRead: (id: string) => void;
@@ -484,6 +495,8 @@ type AppValue = {
   saveStorePrinter: (slug: string, printer: PrinterSettings) => void;
   /** The "Som de pedido novo" switch of Configurações da loja. */
   setNewOrderSound: (slug: string, on: boolean) => void;
+  /** Polimento 67: Aceito retirada, in Dados da loja. */
+  setStorePickup: (slug: string, on: boolean) => void;
   /** Saves "Horário"; false when a day is wrong. */
   saveStoreHours: (slug: string, week: WeekHours) => boolean;
   /** Creates a store (closed, no items) and returns its address, or null. */
@@ -547,6 +560,8 @@ type Saved = {
   addresses: Address[];
   addressId: string | null;
   payment: Payment;
+  /** Polimento 67: "Retirar na loja" chosen in the bag (counts only where the store accepts). */
+  pickup: boolean;
   recentSearches: string[];
   profile: Profile;
   signedIn: boolean;
@@ -588,6 +603,7 @@ function initialState(): Saved {
     addresses: sampleAddresses,
     addressId: sampleAddresses[0]?.id ?? null,
     payment: { method: "pix", cashCents: null },
+    pickup: false,
     recentSearches: sampleSearches,
     profile: customer,
     // Etapa 49: only a real account enters; the session of each area is checked on opening.
@@ -624,6 +640,7 @@ function realStart(): Saved {
     addresses: [],
     addressId: null,
     payment: { method: "pix", cashCents: null },
+    pickup: false,
     recentSearches: [],
     profile: noProfile,
     signedIn: false,
@@ -1016,6 +1033,7 @@ function readState(text: string | null): Saved {
         ? addressId
         : (addresses[0]?.id ?? null),
       payment,
+      pickup: raw.pickup === true,
       recentSearches: strings(raw.recentSearches, start.recentSearches),
       profile: areas.profile,
       signedIn: areas.signedIn,
@@ -1158,6 +1176,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     addresses,
     addressId,
     payment,
+    pickup: chosePickup,
     recentSearches,
     profile,
     signedIn,
@@ -1567,6 +1586,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const address = addresses.find((item) => item.id === addressId);
+  // Polimento 67: "Retirar na loja" counts only where the store of the bag accepts it.
+  const bagStore = cart.storeSlug ? getStore(cart.storeSlug, catalog) : undefined;
+  const pickupOffered = bagStore?.pickup === true;
+  const pickup = picksUp(bagStore, chosePickup);
+  const district = pickup ? PICKUP : address?.district;
 
   const phoneJustConfirmed = useCallback(async (area: "cliente" | "entregador") => {
     const account = await loadAccount(area).catch(() => null);
@@ -1578,8 +1602,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const placeOrder = useCallback(async () => {
-    if (!signedIn || !address) return null;
-    const input = { cart, notes, address, payment, split };
+    if (!signedIn || (!address && !pickup)) return null;
+    const input = { cart, notes, address: address ?? null, payment, split, pickup };
     const customer = { name: profile.name, phone: profile.phone };
     // Etapa 56: the same rules the server runs again; the price that counts is the server's.
     const checked = placeCheck(input, catalog, customer, clockNow());
@@ -1590,7 +1614,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const placed = await placeOrderDb({
       cart,
       notes,
-      addressId: address.id,
+      ...(pickup || !address ? { pickup: true } : { addressId: address.id }),
       payment,
       split,
     }).catch(() => null);
@@ -1612,7 +1636,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       split: noSplit,
     }));
     return placed.number;
-  }, [signedIn, cart, notes, address, payment, split, catalog, profile, notify]);
+  }, [signedIn, cart, notes, address, pickup, payment, split, catalog, profile, notify]);
 
   const updateOrder = useCallback(
     (
@@ -1880,6 +1904,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     },
     [addresses, signedIn, persist],
   );
+  const setPickup = useCallback(
+    (on: boolean) => setState((current) => ({ ...current, pickup: on })),
+    [],
+  );
+
   const setPayment = useCallback(
     (next: Payment) => setState((current) => ({ ...current, payment: next })),
     [],
@@ -2042,7 +2071,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
         current.cart,
         friendId,
         paid,
-        current.addresses.find((one) => one.id === current.addressId)?.district,
+        // Polimento 67: picking up at the store, no delivery to divide.
+        picksUp(
+          current.cart.storeSlug ? getStore(current.cart.storeSlug) : undefined,
+          current.pickup,
+        )
+          ? PICKUP
+          : current.addresses.find((one) => one.id === current.addressId)?.district,
       ),
     }));
   }, []);
@@ -2431,6 +2466,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
       changeCatalog((current) => setNewOrderSoundRule(current, slug, on)),
     [changeCatalog],
   );
+  const setStorePickup = useCallback(
+    (slug: string, on: boolean) =>
+      changeCatalog((current) => setStorePickupRule(current, slug, on)),
+    [changeCatalog],
+  );
   const removeItem = useCallback(
     (itemId: string) => changeCatalog((current) => removeItemRule(current, itemId)),
     [changeCatalog],
@@ -2571,7 +2611,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       cart,
       lines: cartLines(cart),
       // Etapa 41: the delivery fee of the chosen address's bairro.
-      totals: cartTotals(cart, address?.district),
+      totals: cartTotals(cart, district),
       add,
       setQty,
       putBack,
@@ -2602,6 +2642,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       removeAddress,
       payment,
       setPayment,
+      pickup,
+      pickupOffered,
+      setPickup,
       notices,
       unread,
       markRead,
@@ -2663,8 +2706,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       saveStorePayments,
       saveStorePrinter,
       setNewOrderSound,
+      setStorePickup,
       split,
-      shares: splitShares(cart, split, address?.district),
+      shares: splitShares(cart, split, district),
       addFriend,
       removeFriend,
       setFriendUnits,
@@ -2690,6 +2734,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [
       ready,
       cart,
+      district,
       add,
       setQty,
       putBack,
@@ -2720,6 +2765,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       removeAddress,
       payment,
       setPayment,
+      pickup,
+      pickupOffered,
+      setPickup,
       notices,
       unread,
       markRead,
@@ -2781,6 +2829,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       saveStorePayments,
       saveStorePrinter,
       setNewOrderSound,
+      setStorePickup,
       split,
       addFriend,
       removeFriend,

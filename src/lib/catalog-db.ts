@@ -55,6 +55,8 @@ export type StoreRow = {
   whatsapp: StoreWhatsapp | null;
   /** Polimento 18: the gallery, up to 6 photos ({} when the store has none). */
   gallery: string[];
+  /** Polimento 67: Aceito retirada (false when the store did not turn it on). */
+  pickup: boolean;
 };
 
 export type ItemRow = {
@@ -74,7 +76,7 @@ export type ItemRow = {
 };
 
 export const STORE_COLUMNS =
-  "slug, owner_email, position, name, kind, category, rating, reviews, minutes, delivery_cents, min_order_cents, courier_cents, photo, cover, alt, sections, open, open_until, about, address, phone, hours, status, status_reason, payments, new_order_sound, district_fees, whatsapp, gallery";
+  "slug, owner_email, position, name, kind, category, rating, reviews, minutes, delivery_cents, min_order_cents, courier_cents, photo, cover, alt, sections, open, open_until, about, address, phone, hours, status, status_reason, payments, new_order_sound, district_fees, whatsapp, gallery, pickup";
 export const ITEM_COLUMNS =
   "id, store_slug, position, section, name, description, price_cents, photo, alt, available, removed, options, weight_step";
 
@@ -110,6 +112,7 @@ export function storeRow(store: Store, position: number): StoreRow {
     billing: store.billing ?? null,
     whatsapp: store.whatsapp ?? null,
     gallery: store.gallery ?? [],
+    pickup: store.pickup === true,
   };
 }
 
@@ -151,6 +154,7 @@ export function storeOfRow(row: StoreRow, printer: PrinterSettings | null = null
     ...(row.billing ? { billing: row.billing } : {}),
     ...(row.whatsapp ? { whatsapp: row.whatsapp } : {}),
     ...(gallery.length > 0 ? { gallery } : {}),
+    ...(row.pickup === true ? { pickup: true } : {}),
   };
 }
 

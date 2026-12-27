@@ -778,3 +778,8 @@ export function saveStorePrinter(catalog: Catalog, slug: string, printer: Printe
 export function setNewOrderSound(catalog: Catalog, slug: string, on: boolean) {
   return changeStore(catalog, slug, (store) => ({ ...store, newOrderSound: on }));
 }
+
+/** Polimento 67: Aceito retirada, in Dados da loja (the customer picks up at the store). */
+export function setStorePickup(catalog: Catalog, slug: string, on: boolean) {
+  return changeStore(catalog, slug, (store) => ({ ...store, pickup: on }));
+}

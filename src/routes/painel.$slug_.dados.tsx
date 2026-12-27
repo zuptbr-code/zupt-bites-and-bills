@@ -12,6 +12,7 @@ import {
   MessageCircle,
   Printer,
   Share2,
+  ShoppingBag,
   Store as StoreIcon,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -83,7 +84,7 @@ function MenuRow({
 
 function StoreDataPage() {
   const { slug } = Route.useParams();
-  const { ready, storeSignedIn, catalog, panelStore, setNewOrderSound } = useApp();
+  const { ready, storeSignedIn, catalog, panelStore, setNewOrderSound, setStorePickup } = useApp();
   const share = useShareStore();
   const store = panelStore(slug);
 
@@ -186,6 +187,23 @@ function StoreDataPage() {
               on={store.newOrderSound}
               label="Som de pedido novo"
               onChange={(on) => setNewOrderSound(slug, on)}
+            />
+          </li>
+          {/* Polimento 67: the customer can pick the order up at the store, with no delivery. */}
+          <li className={rowClass} data-aceito-retirada>
+            <span className="flex size-11 items-center justify-center rounded-[14px] bg-tint-mint text-brand">
+              <ShoppingBag className="size-[22px]" strokeWidth={1.75} />
+            </span>
+            <span className="min-w-0 leading-snug">
+              <span className="block truncate text-[17px] font-semibold">Aceito retirada</span>
+              <span className="block text-[15px] text-muted-foreground">
+                O cliente busca na loja, sem entrega
+              </span>
+            </span>
+            <OnOff
+              on={store.pickup === true}
+              label="Aceito retirada"
+              onChange={(on) => setStorePickup(slug, on)}
             />
           </li>
           {/* Etapa 24: the thermal printer (tela 55). */}

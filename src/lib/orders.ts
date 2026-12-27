@@ -4,6 +4,7 @@ import {
   cartLines,
   cartTotals,
   formatBRL,
+  PICKUP,
   splitActive,
   splitShares,
   type Cart,
@@ -125,8 +126,10 @@ export type Order = {
   deliveryCents: number;
   totalCents: number;
   address: string;
-  /** The full address (Etapa 28); missing on orders placed before. */
+  /** The full address (Etapa 28); missing on orders placed before, and on pickups. */
   place?: Place;
+  /** Polimento 67: the customer picks the order up at the store (no delivery). */
+  pickup?: true;
   payment: Payment;
   deliveryCode: string;
   courier: Courier | null;
@@ -247,6 +250,9 @@ export function newDeliveryCode(random: () => number = Math.random) {
 }
 
 /** A new order from the bag, waiting for the store. */
+/** Polimento 67: the address line of an order the customer picks up at the store. */
+export const PICKUP_ADDRESS = "Retirada na loja";
+
 export function newOrder(input: {
   number: string;
   cart: Cart;
@@ -258,9 +264,11 @@ export function newOrder(input: {
   code: string;
   split?: Split;
   customer?: { name: string; phone: string };
+  /** Polimento 67: the customer picks up at the store (no place, no delivery to pay). */
+  pickup?: boolean;
 }): Order | null {
-  // Etapa 41: the delivery fee of the address's bairro.
-  const district = input.place?.district;
+  // Etapa 41: the delivery fee of the address's bairro; Polimento 67: none, picking up.
+  const district = input.pickup ? PICKUP : input.place?.district;
   const totals = cartTotals(input.cart, district);
   if (!input.cart.storeSlug || totals.count === 0) return null;
   // Only a store approved by the Zupt takes orders (seção 8, Situação da loja).
@@ -296,7 +304,8 @@ export function newOrder(input: {
     deliveryCents: totals.deliveryCents,
     totalCents: totals.totalCents,
     address: input.address,
-    ...(input.place ? { place: { ...input.place } } : {}),
+    ...(input.place && !input.pickup ? { place: { ...input.place } } : {}),
+    ...(input.pickup ? { pickup: true as const } : {}),
     payment: input.payment,
     deliveryCode: input.code,
     courier: null,

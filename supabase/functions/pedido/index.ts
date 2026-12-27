@@ -52,6 +52,8 @@ type Sent = {
   addressId?: string;
   payment?: Payment;
   split?: Split;
+  /** Polimento 67: "Retirar na loja": no address is sent. */
+  pickup?: boolean;
 };
 
 const emptyCatalog: Catalog = { stores: [], items: [], couriers: {} };
@@ -75,7 +77,9 @@ Deno.serve(async (request) => {
   } catch {
     return answer({ problem: "pedido-errado" }, 400);
   }
-  if (!sent.cart || !sent.payment || !sent.addressId) {
+  // Polimento 67: picking up at the store, the order goes without an address.
+  const pickup = sent.pickup === true;
+  if (!sent.cart || !sent.payment || (!pickup && !sent.addressId)) {
     return answer({ problem: "pedido-errado" }, 400);
   }
 
@@ -84,18 +88,20 @@ Deno.serve(async (request) => {
     server.from("menu_items").select(ITEM_COLUMNS),
     server.from("store_billing").select("store_slug, billing"),
     server.from("owner_settings").select("billing").maybeSingle(),
-    server
-      .from("addresses")
-      .select("id, label, street, number, complement, district, city, reference")
-      .eq("user_id", customerId)
-      .eq("id", sent.addressId)
-      .maybeSingle(),
+    pickup
+      ? Promise.resolve({ data: null, error: null })
+      : server
+          .from("addresses")
+          .select("id, label, street, number, complement, district, city, reference")
+          .eq("user_id", customerId)
+          .eq("id", sent.addressId ?? "")
+          .maybeSingle(),
     server.from("profiles").select("name, phone").eq("id", customerId).maybeSingle(),
   ]);
   if (stores.error || items.error || billing.error || settings.error || address.error) {
     return answer({ problem: "sem-conexao" }, 503);
   }
-  if (!address.data) return answer({ problem: "endereco" }, 400);
+  if (!pickup && !address.data) return answer({ problem: "endereco" }, 400);
   // Etapa 57: the phone of the profile was confirmed by code in the account.
   if (!who.user || !isConfirmed(confirmedOf(who.user), profile.data?.phone ?? "")) {
     return answer({ problem: "celular" }, 409);
@@ -127,9 +133,10 @@ Deno.serve(async (request) => {
     {
       cart: sent.cart,
       notes: sent.notes ?? {},
-      address: address.data as Address,
+      address: pickup ? null : (address.data as Address),
       payment: sent.payment,
       split: sent.split ?? { friends: [], units: {} },
+      pickup,
     },
     catalog,
     { name: profile.data?.name ?? "", phone: profile.data?.phone ?? "" },

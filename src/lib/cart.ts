@@ -28,6 +28,18 @@ export type CartEntry = { itemId: string; qty: number };
 
 export const emptyCart: Cart = { storeSlug: null, items: {} };
 
+/**
+ * Polimento 67 (seção 12, item 67): "Retirar na loja". Where the district of the delivery goes,
+ * this word says the customer picks the order up at the store: no delivery to pay, when the
+ * store accepts it (Aceito retirada). A store that does not accept it charges the delivery.
+ */
+export const PICKUP = "retirada-na-loja";
+
+/** The customer picks up at this store (chose it, and the store accepts it). */
+export function picksUp(store: { pickup?: boolean } | undefined, chose: boolean) {
+  return chose && store?.pickup === true;
+}
+
 export function formatBRL(cents: number) {
   const reais = Math.floor(cents / 100)
     .toString()
@@ -188,7 +200,12 @@ export function cartTotals(cart: Cart, district?: string | null) {
   const count = lines.reduce((sum, line) => sum + lineCount(line.item, line.qty), 0);
   const itemsCents = lines.reduce((sum, line) => sum + line.totalCents, 0);
   const store = cart.storeSlug ? getStore(cart.storeSlug) : undefined;
-  const deliveryCents = count > 0 && store ? deliveryFor(store, district) : 0;
+  const deliveryCents =
+    count > 0 && store
+      ? district === PICKUP && store.pickup
+        ? 0
+        : deliveryFor(store, district === PICKUP ? null : district)
+      : 0;
   // Etapa 42: the percentage the store pays now (0 in the teste grátis).
   const zuptCents = store
     ? orderCommission({ itemsCents, zuptRate: rateFor(store, currentGeneral(), clockNow()) })

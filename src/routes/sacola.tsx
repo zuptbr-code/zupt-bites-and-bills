@@ -11,6 +11,7 @@ import {
   QrCode,
   Loader2,
   ShoppingBag,
+  Store as StoreIcon,
   Trash2,
 } from "lucide-react";
 
@@ -27,7 +28,13 @@ import {
   paymentNotAccepted,
   type RemovedLine,
 } from "@/lib/cart";
-import { acceptedMethods, canOrderItem, districtFeeFor, getStore } from "@/lib/catalog";
+import {
+  acceptedMethods,
+  canOrderItem,
+  districtFeeFor,
+  getStore,
+  storeAddressLine,
+} from "@/lib/catalog";
 import { Picture } from "@/components/Picture";
 import { ChangingValue } from "@/components/ChangingValue";
 import { MinimumLine } from "@/components/MinimumLine";
@@ -152,6 +159,9 @@ function BagPage() {
     shares: bill,
     profile,
     phoneConfirmed,
+    pickup,
+    pickupOffered,
+    setPickup,
   } = useApp();
   const navigate = useNavigate();
   const [placing, setPlacing] = useState(false);
@@ -300,7 +310,8 @@ function BagPage() {
   const atDelivery = bill.atDeliveryCents;
   const PaymentIcon = { pix: QrCode, cartao: CreditCard, dinheiro: Banknote }[payment.method];
   const paymentHints = {
-    pix: "Você paga quando chegar",
+    // Polimento 67: picking up, the customer pays at the store.
+    pix: pickup ? "Você paga ao buscar" : "Você paga quando chegar",
     cartao: "Débito ou crédito, na maquininha",
     dinheiro:
       payment.cashCents !== null && (changeCents(atDelivery, payment.cashCents) ?? 0) > 0
@@ -309,13 +320,20 @@ function BagPage() {
   };
   const shares = [
     { name: "Loja", cents: totals.storeCents, color: "bg-brand" },
-    { name: "Entregador", cents: totals.courierCents, color: "bg-sun-deep" },
+    // Polimento 67: picking up, no courier.
+    ...(pickup ? [] : [{ name: "Entregador", cents: totals.courierCents, color: "bg-sun-deep" }]),
     { name: "Zupt", cents: totals.zuptCents, color: "bg-primary" },
   ];
 
   // Polimento 57: with no address, the notice makes the bottom bar taller; the page leaves room.
   const needsAddress =
-    !closed && !refused && blocked.length === 0 && !notAccepted && !belowMinimum && !address;
+    !closed &&
+    !refused &&
+    blocked.length === 0 &&
+    !notAccepted &&
+    !belowMinimum &&
+    !address &&
+    !pickup;
 
   return (
     <div
@@ -480,38 +498,83 @@ function BagPage() {
           )}
         </section>
 
-        {/* Polimento 56: with no address yet, the line stands out in pink and the button says
-            "Adicionar endereço", so the customer sees what is missing to place the order. */}
-        <div
-          data-sem-endereco={address ? undefined : ""}
-          className={`mt-5 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 ${address ? "" : "-mx-3 rounded-[18px] bg-tint-pink p-3"}`}
-        >
-          <span
-            className={`flex size-11 items-center justify-center rounded-[12px] ${address ? "bg-tint-mint text-brand" : "bg-card text-secondary-foreground"}`}
+        {/* Polimento 67: where the store accepts it, Entrega or Retirar na loja. */}
+        {pickupOffered && (
+          <div
+            role="radiogroup"
+            aria-label="Como receber o pedido"
+            data-entrega-ou-retirada=""
+            className="mt-5 grid grid-cols-2 gap-1 rounded-full bg-muted p-1"
           >
-            <MapPin className="size-5" strokeWidth={2} />
-          </span>
-          <div className="min-w-0 leading-snug">
-            <p className="truncate text-base font-semibold">
-              {address ? addressLine(address) : "Escolha o endereço"}
-            </p>
-            <p className="truncate text-[15px] text-muted-foreground">
-              Chega em {store.minutes} a {store.minutes + 10} min
-            </p>
+            {[
+              { on: false, label: "Entrega" },
+              { on: true, label: "Retirar na loja" },
+            ].map((choice) => (
+              <button
+                key={choice.label}
+                type="button"
+                role="radio"
+                aria-checked={pickup === choice.on}
+                onClick={() => setPickup(choice.on)}
+                className={`h-11 rounded-full text-[15px] font-bold transition-colors motion-reduce:transition-none ${pickup === choice.on ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}
+              >
+                {choice.label}
+              </button>
+            ))}
           </div>
-          <Link
-            to="/enderecos"
-            search={{ de: "sacola" }}
-            aria-label={address ? "Trocar o endereço" : undefined}
-            className={
-              address
-                ? "flex h-11 items-center px-1 text-[15px] font-semibold text-secondary-foreground"
-                : "col-span-full flex h-11 items-center justify-center rounded-full bg-primary text-[15px] font-bold text-primary-foreground"
-            }
+        )}
+        {pickup ? (
+          // Polimento 67: picking up, the address of the store, and no delivery to pay.
+          <div
+            data-retirada-na-loja=""
+            className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3"
           >
-            {address ? "Trocar" : "Adicionar endereço"}
-          </Link>
-        </div>
+            <span className="flex size-11 items-center justify-center rounded-[12px] bg-tint-mint text-brand">
+              <StoreIcon className="size-5" strokeWidth={2} />
+            </span>
+            <div className="min-w-0 leading-snug">
+              <p className="text-base font-semibold">
+                {storeAddressLine(store.address) ?? "Retirar na loja"}
+              </p>
+              <p className="text-[15px] text-muted-foreground">
+                Fica pronto em {store.minutes} min. Avisamos quando puder buscar.
+              </p>
+            </div>
+          </div>
+        ) : (
+          /* Polimento 56: with no address yet, the line stands out in pink and the button says
+            "Adicionar endereço", so the customer sees what is missing to place the order. */
+          <div
+            data-sem-endereco={address ? undefined : ""}
+            className={`mt-5 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 ${address ? "" : "-mx-3 rounded-[18px] bg-tint-pink p-3"}`}
+          >
+            <span
+              className={`flex size-11 items-center justify-center rounded-[12px] ${address ? "bg-tint-mint text-brand" : "bg-card text-secondary-foreground"}`}
+            >
+              <MapPin className="size-5" strokeWidth={2} />
+            </span>
+            <div className="min-w-0 leading-snug">
+              <p className="truncate text-base font-semibold">
+                {address ? addressLine(address) : "Escolha o endereço"}
+              </p>
+              <p className="truncate text-[15px] text-muted-foreground">
+                Chega em {store.minutes} a {store.minutes + 10} min
+              </p>
+            </div>
+            <Link
+              to="/enderecos"
+              search={{ de: "sacola" }}
+              aria-label={address ? "Trocar o endereço" : undefined}
+              className={
+                address
+                  ? "flex h-11 items-center px-1 text-[15px] font-semibold text-secondary-foreground"
+                  : "col-span-full flex h-11 items-center justify-center rounded-full bg-primary text-[15px] font-bold text-primary-foreground"
+              }
+            >
+              {address ? "Trocar" : "Adicionar endereço"}
+            </Link>
+          </div>
+        )}
         <div className="mt-4 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
           <span className="flex size-11 items-center justify-center rounded-[12px] bg-tint-mint text-brand">
             <PaymentIcon className="size-5" strokeWidth={2} />
@@ -539,9 +602,9 @@ function BagPage() {
           </div>
           <div className="flex justify-between text-base text-muted-foreground">
             <dt>
-              Entrega
+              {pickup ? "Retirada na loja" : "Entrega"}
               {/* Etapa 41: the bairro with its own fee. */}
-              {store && districtFeeFor(store, address?.district) && (
+              {!pickup && store && districtFeeFor(store, address?.district) && (
                 <span> · {districtFeeFor(store, address?.district)?.district}</span>
               )}
             </dt>
@@ -674,7 +737,7 @@ function BagPage() {
           aria-disabled={needsAddress || undefined}
           data-pede-endereco={needsAddress ? "" : undefined}
           onClick={async () => {
-            if (!address) {
+            if (!address && !pickup) {
               notify(
                 "Falta o endereço de entrega",
                 "Escolha onde a loja vai entregar. Depois é só tocar em Fazer pedido.",
@@ -710,7 +773,9 @@ function BagPage() {
             buzzOrderSent();
             notify(
               "Pedido enviado",
-              `${store.name} recebeu o seu pedido. Acompanhe cada etapa até a sua casa.`,
+              pickup
+                ? `${store.name} recebeu o seu pedido. Avisamos quando puder buscar na loja.`
+                : `${store.name} recebeu o seu pedido. Acompanhe cada etapa até a sua casa.`,
             );
             void navigate({
               to: "/pedido/$numero",

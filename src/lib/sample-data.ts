@@ -90,6 +90,11 @@ export type Store = {
    * Sobre a loja. Without it (or empty), Sobre a loja has no "Fotos da loja".
    */
   gallery?: string[];
+  /**
+   * Polimento 67: the store lets the customer pick the order up at the store (Aceito
+   * retirada, in Dados da loja). Off unless the store turns it on.
+   */
+  pickup?: boolean;
 };
 
 export type DistrictFee = { district: string; cents: number };
