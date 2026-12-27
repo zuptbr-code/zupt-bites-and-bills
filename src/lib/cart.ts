@@ -269,6 +269,15 @@ export const paymentLabel: Record<PaymentMethod, string> = {
   cartao: "Cartão na entrega",
   dinheiro: "Dinheiro na entrega",
 };
+/** Polimento 70: retirando na loja, o pagamento é feito na retirada. */
+export const pickupPaymentLabel: Record<PaymentMethod, string> = {
+  pix: "Pix na retirada",
+  cartao: "Cartão na retirada",
+  dinheiro: "Dinheiro na retirada",
+};
+export function paymentLabelOf(method: PaymentMethod, pickup: boolean) {
+  return (pickup ? pickupPaymentLabel : paymentLabel)[method];
+}
 
 /**
  * Sacola (Etapa 22): the warning when the chosen way is one the bag's store does not take

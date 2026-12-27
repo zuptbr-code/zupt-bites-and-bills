@@ -24,7 +24,7 @@ import {
   changeCents,
   formatBRL,
   formatFee,
-  paymentLabel,
+  paymentLabelOf,
   paymentNotAccepted,
   type RemovedLine,
 } from "@/lib/cart";
@@ -493,7 +493,9 @@ function BagPage() {
             </dl>
           ) : (
             <p className="mt-2 max-w-[280px] text-[15px] leading-snug">
-              Cada um paga o que pediu. A entrega é dividida por igual.
+              {pickup
+                ? "Cada um paga o que pediu."
+                : "Cada um paga o que pediu. A entrega é dividida por igual."}
             </p>
           )}
         </section>
@@ -580,7 +582,9 @@ function BagPage() {
             <PaymentIcon className="size-5" strokeWidth={2} />
           </span>
           <div className="min-w-0 leading-snug">
-            <p className="truncate text-base font-semibold">{paymentLabel[payment.method]}</p>
+            <p className="truncate text-base font-semibold">
+              {paymentLabelOf(payment.method, pickup)}
+            </p>
             <p className="truncate text-[15px] text-muted-foreground">
               {paymentHints[payment.method]}
             </p>
@@ -623,7 +627,7 @@ function BagPage() {
                 <dd>{formatBRL(bill.paidCents)}</dd>
               </div>
               <div className="flex justify-between text-[19px] font-bold">
-                <dt>Você paga na entrega</dt>
+                <dt>{pickup ? "Você paga na retirada" : "Você paga na entrega"}</dt>
                 <dd>
                   <ChangingValue text={formatBRL(atDelivery)} />
                 </dd>
