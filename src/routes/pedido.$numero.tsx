@@ -3,6 +3,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import {
   ArrowLeft,
   ChevronRight,
+  Hand,
   MessageCircle,
   Phone,
   Sandwich,
@@ -44,7 +45,13 @@ import { QUICK_STARS, quickStarLabel } from "@/lib/avaliar-com-um-toque";
 import { formatBRL } from "@/lib/cart";
 import { NEW_STEP_IN, buzzNewStep } from "@/lib/etapa-nova";
 import { newMessagesText } from "@/lib/chat";
-import { cancelledByStore, isStalled, type OrderStatus } from "@/lib/orders";
+import {
+  arrivedNow,
+  canSayArrived,
+  cancelledByStore,
+  isStalled,
+  type OrderStatus,
+} from "@/lib/orders";
 import { getStore, storeAddressLine } from "@/lib/catalog";
 import { mapLink, storeMapAddress } from "@/lib/maps";
 import { RATE_TIME_OVER, rateTimeOver } from "@/lib/ratings";
@@ -116,7 +123,7 @@ const roundButton = "flex size-12 items-center justify-center rounded-full bg-ti
 
 function OrderPage() {
   const { numero } = Route.useLoaderData();
-  const { ready, cancelOrder, unseenMessages } = useApp();
+  const { ready, cancelOrder, sayArrived, unseenMessages } = useApp();
   const order = useMyOrder(numero);
   const unseen = unseenMessages(numero, "cliente");
   const [askCancel, setAskCancel] = useState(false);
@@ -462,6 +469,37 @@ function OrderPage() {
                 <Navigation aria-hidden className="size-5" strokeWidth={2.25} />
                 Como chegar
               </a>
+            )}
+            {/* Polimento 72: at the store, the customer tells it with Cheguei. */}
+            {canSayArrived(order) && (
+              <button
+                type="button"
+                data-cheguei=""
+                onClick={() => sayArrived(numero)}
+                className="col-span-2 flex h-12 items-center justify-center gap-2 rounded-full bg-card text-base font-bold text-brand"
+              >
+                <Hand aria-hidden className="size-5" strokeWidth={2.25} />
+                Cheguei
+              </button>
+            )}
+            {arrivedNow(order) && (
+              <p
+                data-avisou-que-chegou=""
+                role="status"
+                className="col-span-2 rounded-2xl bg-card px-4 py-3 text-[15px] leading-snug"
+              >
+                {order.arrivalSeenAt ? (
+                  <>
+                    <strong>A loja viu que você chegou.</strong> Aguarde na loja. Na hora de pegar,
+                    diga o código do pedido.
+                  </>
+                ) : (
+                  <>
+                    <strong>Você avisou a loja às {order.arrivedAt}.</strong> Aguarde, já vão te
+                    atender.
+                  </>
+                )}
+              </p>
             )}
           </section>
         )}

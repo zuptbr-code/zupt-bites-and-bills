@@ -270,6 +270,24 @@ export async function saveOrderDb(
   return data === "tentativas" ? "tries" : "changed";
 }
 
+/** Polimento 72: the customer says "Cheguei" at the store (the banco keeps the time). */
+export async function pickupArrivedDb(orderNumber: string): Promise<SaveResult> {
+  const { data, error } = await supabaseFor("cliente").rpc("pickup_arrived", {
+    p_number: Number(orderNumber),
+  });
+  if (error) return "failed";
+  return data === "ok" ? "ok" : "changed";
+}
+
+/** Polimento 72: the store saw it; the banco tells the customer "A loja viu que você chegou". */
+export async function pickupArrivalSeenDb(orderNumber: string): Promise<SaveResult> {
+  const { data, error } = await supabaseFor("loja").rpc("pickup_arrival_seen", {
+    p_number: Number(orderNumber),
+  });
+  if (error) return "failed";
+  return data === "ok" ? "ok" : "changed";
+}
+
 /** The notices of an order go to its customer. */
 export async function addNoticesDb(
   orderNumber: string,

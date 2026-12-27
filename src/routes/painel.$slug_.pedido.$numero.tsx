@@ -1,7 +1,7 @@
 import { clockNow } from "@/lib/clock";
 import { ProblemPhoto } from "@/components/ProblemPhoto";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { MessageCircle, Phone, Printer, Star } from "lucide-react";
+import { Hand, MessageCircle, Phone, Printer, Star } from "lucide-react";
 import { useState } from "react";
 
 import {
@@ -36,6 +36,7 @@ import { changeCents, formatBRL, formatFee, paymentLabel } from "@/lib/cart";
 import { newMessagesText } from "@/lib/chat";
 import { pageHead } from "@/lib/head";
 import {
+  arrivedNow,
   calledLabel,
   cancelReasons,
   cancelledByStore,
@@ -100,6 +101,7 @@ function StoreOrderPage() {
   const {
     ready,
     moveOrder,
+    seeArrival,
     callOrder,
     rate,
     storeSignedIn,
@@ -409,6 +411,32 @@ function StoreOrderPage() {
               >
                 {finalText[order.status]}
               </p>
+            )}
+            {/* Polimento 72: the customer said Cheguei; the store tells it saw. */}
+            {arrivedNow(order) && (
+              <section
+                data-cliente-chegou=""
+                className={`mt-4 rounded-3xl p-[18px] ${order.arrivalSeenAt ? "bg-background" : "bg-tint-pink"}`}
+              >
+                <h2 role="status" className="flex items-center gap-2 text-[19px] font-bold">
+                  <Hand aria-hidden className="size-5 text-brand" strokeWidth={2.25} />
+                  <span>O cliente chegou</span>
+                </h2>
+                <p className="mt-0.5 text-base">
+                  {order.arrivalSeenAt
+                    ? `Às ${order.arrivedAt}, esperando na loja. Você viu às ${order.arrivalSeenAt}.`
+                    : `Às ${order.arrivedAt}, esperando na loja.`}
+                </p>
+                {!order.arrivalSeenAt && (
+                  <button
+                    type="button"
+                    onClick={() => seeArrival(numero)}
+                    className="mt-3 flex h-12 w-full items-center justify-center rounded-full bg-primary text-base font-bold text-primary-foreground"
+                  >
+                    Vi, já vou entregar
+                  </button>
+                )}
+              </section>
             )}
             {order.status === "pronto" && pickup && (
               <p

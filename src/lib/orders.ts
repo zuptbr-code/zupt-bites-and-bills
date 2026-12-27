@@ -59,6 +59,33 @@ export function statusNameOf(order: Pick<Order, "status" | "pickup">) {
   return (order.pickup && pickupStatusName[order.status]) || statusName[order.status];
 }
 
+/** Polimento 72: the steps in which a pickup waits at the store (Cheguei counts there). */
+const WAITING_AT_STORE: OrderStatus[] = ["aceito", "preparando", "pronto"];
+
+/** Polimento 72: the customer can say "Cheguei" once, while the pickup is not done. */
+export function canSayArrived(order: Pick<Order, "pickup" | "status" | "arrivedAt">) {
+  return order.pickup === true && WAITING_AT_STORE.includes(order.status) && !order.arrivedAt;
+}
+
+/** Polimento 72: the customer is at the store and the store did not see it yet. */
+export function arrivalToSee(
+  order: Pick<Order, "pickup" | "status" | "arrivedAt" | "arrivalSeenAt">,
+) {
+  return (
+    order.pickup === true &&
+    WAITING_AT_STORE.includes(order.status) &&
+    Boolean(order.arrivedAt) &&
+    !order.arrivalSeenAt
+  );
+}
+
+/** Polimento 72: "Cheguei" was said and the pickup is still at the store. */
+export function arrivedNow(order: Pick<Order, "pickup" | "status" | "arrivedAt">) {
+  return (
+    order.pickup === true && WAITING_AT_STORE.includes(order.status) && Boolean(order.arrivedAt)
+  );
+}
+
 export type Courier = { name: string; phone: string };
 /**
  * The full address of the order (Etapa 28), frozen when it is placed: later changes to the
@@ -144,6 +171,10 @@ export type Order = {
   place?: Place;
   /** Polimento 67: the customer picks the order up at the store (no delivery). */
   pickup?: true;
+  /** Polimento 72: picking up, the time the customer said "Cheguei" (from the banco). */
+  arrivedAt?: string;
+  /** Polimento 72: the time the store tapped "Vi, já vou entregar" (from the banco). */
+  arrivalSeenAt?: string;
   payment: Payment;
   deliveryCode: string;
   courier: Courier | null;

@@ -1,5 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ChevronRight, MessageCircle, Volume2, VolumeX } from "lucide-react";
+import { ChevronRight, Hand, MessageCircle, Volume2, VolumeX } from "lucide-react";
 import { z } from "zod";
 
 import { useApp } from "@/components/AppProvider";
@@ -13,6 +13,7 @@ import { formatBRL, paymentLabel } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
 import { getItem, getStore } from "@/lib/catalog";
 import {
+  arrivedNow,
   ordersInTab,
   panelTabs,
   statusName,
@@ -106,10 +107,21 @@ function OrderCard({
               {waitingLabel(waiting)}
             </span>
           )}
-          {order.status === "pronto" && (
-            <span className="inline-flex h-7 items-center rounded-full bg-tint-cream px-3 text-sm font-semibold text-brand">
-              Esperando o entregador
+          {/* Polimento 72: picking up, the customer at the store comes first. */}
+          {arrivedNow(order) ? (
+            <span
+              data-cliente-chegou-na-lista=""
+              className={`inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-sm font-semibold ${order.arrivalSeenAt ? "bg-tint-cream text-brand" : "bg-tint-pink text-secondary-foreground"}`}
+            >
+              <Hand className="size-4" strokeWidth={2.25} />
+              {order.arrivalSeenAt ? "Cliente na loja" : "O cliente chegou"}
             </span>
+          ) : (
+            order.status === "pronto" && (
+              <span className="inline-flex h-7 items-center rounded-full bg-tint-cream px-3 text-sm font-semibold text-brand">
+                {order.pickup ? "Esperando o cliente" : "Esperando o entregador"}
+              </span>
+            )
           )}
           {unseen && (
             <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-tint-pink px-3 text-sm font-semibold text-secondary-foreground">

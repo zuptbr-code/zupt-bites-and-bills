@@ -64,7 +64,9 @@ import { isPreview } from "@/lib/preview";
 import { lineItemId, readGroups } from "@/lib/options";
 import { isWeightStep } from "@/lib/weight";
 import {
+  arrivalToSee,
   callAgain,
+  canSayArrived,
   clockTime,
   moveOrder as moveOrderRule,
   withFullDay,
@@ -245,6 +247,8 @@ import {
   placeOrderDb,
   saveChatSeenDb,
   saveOrderDb,
+  pickupArrivedDb,
+  pickupArrivalSeenDb,
   sendMessageDb,
   watchLiveDb,
   type SaveResult,
@@ -342,6 +346,10 @@ type AppValue = {
   phoneJustConfirmed: (area: "cliente" | "entregador") => Promise<void>;
   /** The customer cancels an order that is still waiting for the store. */
   cancelOrder: (orderNumber: string) => boolean;
+  /** Polimento 72: picking up, the customer says "Cheguei" at the store. */
+  sayArrived: (orderNumber: string) => boolean;
+  /** Polimento 72: the store saw the customer at the store ("Vi, já vou entregar"). */
+  seeArrival: (orderNumber: string) => boolean;
   /** The store moves an order one step (seção 8). */
   moveOrder: (
     orderNumber: string,
@@ -1674,6 +1682,36 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [updateOrder],
   );
 
+  // Polimento 72: Cheguei and Vi, já vou entregar. Each has its own function in the banco,
+  // which keeps the time; save_order does not change.
+  const markArrival = useCallback(
+    (orderNumber: string, key: "arrivedAt" | "arrivalSeenAt") => {
+      const order = orders.find((item) => item.number === orderNumber);
+      const allowed = order && (key === "arrivedAt" ? canSayArrived(order) : arrivalToSee(order));
+      if (!order || !allowed) return false;
+      const time = clockTime(clockNow());
+      setState((current) => ({
+        ...current,
+        orders: current.orders.map((item) =>
+          item.number === orderNumber ? { ...item, [key]: time } : item,
+        ),
+      }));
+      saveLive(() =>
+        key === "arrivedAt" ? pickupArrivedDb(orderNumber) : pickupArrivalSeenDb(orderNumber),
+      );
+      return true;
+    },
+    [orders, saveLive],
+  );
+  const sayArrived = useCallback(
+    (orderNumber: string) => markArrival(orderNumber, "arrivedAt"),
+    [markArrival],
+  );
+  const seeArrival = useCallback(
+    (orderNumber: string) => markArrival(orderNumber, "arrivalSeenAt"),
+    [markArrival],
+  );
+
   /**
    * The customer's notices for the step the order reached (Pronto creates none), on this
    * device; on the others they come from the banco (save_order keeps them, Etapa 56).
@@ -2623,6 +2661,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       phoneJustConfirmed,
       testBank,
       cancelOrder,
+      sayArrived,
+      seeArrival,
       moveOrder,
       callOrder,
       rate,
@@ -2746,6 +2786,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       phoneJustConfirmed,
       testBank,
       cancelOrder,
+      sayArrived,
+      seeArrival,
       moveOrder,
       callOrder,
       rate,

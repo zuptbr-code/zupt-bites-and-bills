@@ -1,6 +1,6 @@
 // Som de pedido novo (Etapa 22, seção 14.8). The rules only: the sound itself is made by the
 // screen (Web Audio, no music file), because the browser only lets it play after a touch.
-import type { Order } from "./orders";
+import { arrivalToSee, type Order } from "./orders";
 
 /** A short warning every 10 seconds while an order waits for the store. */
 export const RING_EVERY_MS = 10_000;
@@ -12,6 +12,19 @@ export function waitingNumbers(
 ) {
   return orders
     .filter((order) => order.storeSlug === slug && order.status === "aguardando")
+    .map((order) => order.number);
+}
+
+/** Polimento 72: the store's pickups whose customer said Cheguei and the store did not see. */
+export function arrivalNumbers(
+  orders: Pick<
+    Order,
+    "number" | "storeSlug" | "status" | "pickup" | "arrivedAt" | "arrivalSeenAt"
+  >[],
+  slug: string,
+) {
+  return orders
+    .filter((order) => order.storeSlug === slug && arrivalToSee(order))
     .map((order) => order.number);
 }
 

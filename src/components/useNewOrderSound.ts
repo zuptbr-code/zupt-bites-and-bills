@@ -3,6 +3,7 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import { useApp } from "@/components/AppProvider";
 import {
   RING_EVERY_MS,
+  arrivalNumbers,
   shouldRing,
   showSoundBanner,
   titleWithCount,
@@ -137,10 +138,14 @@ export function useSoundState(store: Store | undefined) {
   );
   const waiting = ready && store ? waitingNumbers(orders, store.slug) : [];
   const soundOn = Boolean(store?.newOrderSound);
+  const arrivals = ready && store ? arrivalNumbers(orders, store.slug) : [];
   return {
     waiting,
     unlocked,
-    ringing: shouldRing({ waiting, soundOn, unlocked, silenced }),
+    // Polimento 72: it also rings while a customer at the store waits for "Vi, já vou entregar".
+    ringing:
+      shouldRing({ waiting, soundOn, unlocked, silenced }) ||
+      (soundOn && unlocked && arrivals.length > 0),
     banner: ready && store ? showSoundBanner({ soundOn, unlocked }) : false,
     unlock: unlockSound,
     silence: () => change({ silenced: waiting }),
