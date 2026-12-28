@@ -21,6 +21,7 @@ import { StoreSkeleton } from "@/components/StoreSkeleton";
 import { HomeSkeleton } from "@/components/HomeSkeleton";
 import { SearchSkeleton } from "@/components/SearchSkeleton";
 import { ScreenSkeleton } from "@/components/ScreenSkeleton";
+import { AreaSkeleton } from "@/components/AreaSkeleton";
 import { sketchOf } from "@/lib/esboco";
 
 import {
@@ -3031,7 +3032,10 @@ function Loading() {
   if (ordersPage) return <OrdersSkeleton />;
   if (homePage) return <HomeSkeleton />;
   if (searchPage) return <SearchSkeleton />;
-  if (sketch) return <ScreenSkeleton sketch={sketch} />;
+  // Etapa T4: the Painel da loja, the Painel da Zupt and the courier app, with their drawing.
+  if (sketch?.kind === "tela" || sketch?.kind === "entrar")
+    return <ScreenSkeleton sketch={sketch} />;
+  if (sketch) return <AreaSkeleton sketch={sketch} />;
   if (aboutPage) {
     return (
       <AboutSkeleton

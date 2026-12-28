@@ -27,6 +27,7 @@ export function ScreenSkeleton({ sketch }: { sketch: Sketch }) {
       </div>
     );
   }
+  if (sketch.kind !== "tela") return null;
   return (
     <div
       role="status"

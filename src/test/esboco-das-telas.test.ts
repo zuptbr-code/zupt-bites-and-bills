@@ -59,7 +59,7 @@ describe("Etapa T3: o desenho das outras telas", () => {
     expect(sketch.match(/<span className="sr-only">Carregando…<\/span>/g)).toHaveLength(2);
     expect(sketch.match(/<div aria-hidden>/g)).toHaveLength(2);
     const provider = readFileSync("src/components/AppProvider.tsx", "utf8");
-    expect(provider).toContain("if (sketch) return <ScreenSkeleton sketch={sketch} />;");
+    expect(provider).toContain("return <ScreenSkeleton sketch={sketch} />;");
     expect(provider).toContain("<NoConnection onRetry={retry} />");
   });
 });
