@@ -176,7 +176,7 @@ O plano já está escrito com as três recomendações. Se o dono concordar, bas
   - o cliente vê a foto e o veículo durante a entrega, e eles somem depois;
   - outro cliente, outra loja e uma loja com o convite sem resposta não veem nada;
   - excluir a conta apaga a foto, o veículo e a chave.
-- [ ] **O banco de verdade** ganha as mudanças das Etapas 80 a 82. O Claude pede no chat a permissão do dono para o comando exato.
+- [x] **O banco de verdade** ganha as mudanças das Etapas 80 a 82. O Claude pede no chat a permissão do dono para o comando exato.
   - **A ordem:** primeiro o banco de verdade, depois o dono publica.
   - **Nada quebra em nenhuma ordem:**
     - o app publicado hoje não usa as partes novas;
@@ -186,7 +186,7 @@ O plano já está escrito com as três recomendações. Se o dono concordar, bas
   - pôr a foto com a câmera do celular;
   - a loja copiar a chave Pix;
   - o cliente ver a foto e a placa na porta.
-- [ ] **O relatório final**, em português simples, com o link para publicar e o que conferir no celular.
+- [x] **O relatório final**, em português simples, com o link para publicar e o que conferir no celular.
 
 ## 6. O que depende do dono (fora do código)
 
@@ -247,3 +247,4 @@ O plano já está escrito com as três recomendações. Se o dono concordar, bas
 | 28/12/2026 | Etapa 81 feita (branch `etapa-81`): a loja vê a foto e o veículo em Entrega e entregadores ("No app" e Pedidos para entregar) e no pedido, e a chave Pix com Copiar em Pagar entregadores. Nada muda no banco. (fonte da verdade 7.180)                                                                                                                                                                                                                       |
 | 28/12/2026 | Etapa 82 feita (branch `etapa-82`): no banco de teste, o cliente do pedido vê a foto e o veículo do entregador só em "Saiu para entrega" e "Chegou" (`20261228040000_entregador_para_o_cliente.sql`); no acompanhamento, a foto no lugar da letra (tocando, a foto maior) e o veículo com a placa; os Termos e a Política com os dados novos (versão 2026-12-28). (fonte da verdade 7.181)                                                                    |
 | 28/12/2026 | Etapa 83, a conferência: os 17 roteiros de sempre e os 4 do perfil (o novo, `check83`, cria um entregador, põe a foto, o carro, a placa e a chave, confere a loja sem convite e o convite sem resposta, e exclui a conta, que apaga tudo) passaram sem falha; os 13 arquivos de testes do banco também (328 testes). A lista do teste no celular ganhou C48, C49, L33, L34 e E7 a E9. O banco de verdade espera a permissão do dono. (fonte da verdade 7.182) |
+| 28/12/2026 | Etapa 83, o banco de verdade: com a permissão do dono ("Sim, pode mudar o banco de verdade"), o "zupt" recebeu `20261228030000_perfil_do_entregador.sql` e `20261228040000_entregador_para_o_cliente.sql`, só acréscimos; conferido (só leitura) igual ao banco de teste. Falta o dono publicar. O plano está feito. (fonte da verdade 7.183)                                                                                                                 |
