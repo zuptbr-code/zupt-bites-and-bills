@@ -58,6 +58,7 @@ Comece em https://zupt-bites-and-bills.lovable.app
 | C38 | Na tela do lanche, veja os adicionais                                                                 | Embaixo do nome aparece a frase que a loja escreveu (ideia 3 do cardápio)                                                                                     | [ ] |
 | C39 | Abra a loja que tem um lanche com selo                                                                | Em cima do nome do lanche aparece o selo em rosa, como "Mais pedido"; na tela do lanche também (ideia 4 do cardápio)                                          | [ ] |
 | C40 | Abra "Sobre a loja"                                                                                   | Aparece "Formas de pagamento" com Pix e o que a loja aceita (Cartão, Dinheiro) (ideia 5 do cardápio)                                                          | [ ] |
+| C41 | Na sacola, toque em "Trocar" no pagamento, escolha Cartão e depois Crédito                            | A sacola mostra "Cartão de crédito na entrega"; o pedido e o papel impresso também (ideia 6)                                                                  | [ ] |
 
 ## L — Loja (o Painel da loja)
 
@@ -92,6 +93,7 @@ Comece em https://zupt-bites-and-bills.lovable.app/painel/entrar e entre com a c
 | L25 | Em Itens, abra um lanche, toque em "Editar" nos adicionais, ligue "Pode repetir o mesmo" e escreva uma "Frase embaixo"; salve                                                                      | Em "Escolhe vários", "Até quantos" vai até 10; a lista mostra "Pode repetir."                                                                                                       | [ ] |
 | L26 | Receba o pedido da linha C37 e imprima                                                                                                                                                             | No pedido e na comanda aparece "2x Bacon"                                                                                                                                           | [ ] |
 | L27 | Em Itens, abra um lanche, toque em "Mais pedido" embaixo de "Selo (opcional)" e salve                                                                                                              | O lanche mostra o selo na loja; apagando o campo e salvando, o selo some                                                                                                            | [ ] |
+| L28 | Em Formas de pagamento, embaixo de Cartão, marque o que a sua maquininha aceita e salve                                                                                                            | O cliente só escolhe o que você marcou; "Sobre a loja" mostra cada um                                                                                                               | [ ] |
 
 ## E — Entregador (o app do entregador)
 
