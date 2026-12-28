@@ -24,6 +24,7 @@ import {
 } from "@/components/AppProvider";
 import { CallDialog } from "@/components/Chat";
 import { CountBadge } from "@/components/CountBadge";
+import { CustomerPushCard } from "@/components/CustomerPush";
 import { OrderSkeleton } from "@/components/OrderSkeleton";
 import { OrderTopBar } from "@/components/OrderTopBar";
 import { OrderTrack, type OrderStep } from "@/components/OrderTrack";
@@ -382,6 +383,10 @@ function OrderPage() {
             )}
           </div>
         </div>
+
+        {/* Etapa 73 (plano do fechamento final): the aviso of the order with the app closed
+            (Recusado and Cancelado have their own page above). */}
+        <CustomerPushCard numero={numero} active={situation !== "entregue"} />
 
         {situation === "entregue" ? (
           <section className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-3xl bg-tint-pink px-[18px] py-5">

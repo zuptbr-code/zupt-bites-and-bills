@@ -81,15 +81,16 @@
 
 ### Etapa 73 — O aviso do pedido no celular do cliente
 
-- [ ] **O que o cliente vê:**
+- [x] **O que o cliente vê:**
   - na tela do pedido (tela 9), enquanto o pedido não terminou, um cartão: "Quer saber quando o pedido mudar? Ligue o aviso neste celular", com o botão "Ligar aviso". O celular pergunta se deixa; com o sim, "Aviso ligado neste celular" e o cartão some;
   - no iPhone sem o Zupt na tela de início: "No iPhone, o aviso só chega com o Zupt instalado na tela de início", com o passo a passo que o "Baixe o app" já mostra;
   - se a pessoa já disse não: "O aviso está bloqueado nas configurações do celular";
   - os avisos: as mesmas etapas da tela do pedido (aceito, saiu para entrega ou pronto para retirar, entregue) e sempre o recusado e o cancelado. Tocar no aviso abre o pedido;
   - no Perfil, a linha "Avisos no celular", com Ligar e Desligar;
   - na Privacidade, uma frase: o endereço de aviso do celular fica guardado só para mandar as mudanças do pedido; desligando, ele é apagado.
-- [ ] **No banco (primeiro o de teste):** os avisos com o app fechado aceitam também o celular do cliente; quando o pedido muda de etapa, o banco pede à função de avisos que mande para o celular do cliente daquele pedido. Os dados de teste não avisam, como hoje.
-- [ ] **A função de avisos:** manda também para o cliente; o aviso da loja e o do entregador continuam iguais.
+- [x] **No banco (primeiro o de teste):** os avisos com o app fechado aceitam também o celular do cliente; quando o pedido muda de etapa, o banco pede à função de avisos que mande para o celular do cliente daquele pedido. Os dados de teste não avisam, como hoje.
+- [x] **A função de avisos:** manda também para o cliente; o aviso da loja e o do entregador continuam iguais.
+- **Feito em 28/12/2026 no banco de teste** (fonte da verdade 7.170). O banco de verdade fica para a Etapa 79. As frases ficaram: o cartão "Quer saber quando o pedido mudar?" com "Ligue o aviso neste celular. Ele chega mesmo com o app fechado.", o botão "Ligar aviso" e o "Agora não". Os avisos têm as mesmas frases dos Avisos do app. O pronto da entrega não avisa o cliente (a tela do pedido também não mostra essa etapa), e o cancelado só avisa quando foi a loja que cancelou.
 - **O que não muda:** os avisos da loja e do entregador, o pedido, os preços, a conversa e o WhatsApp (continua desligado).
 - **Teste:** o navegador de teste não recebe aviso de verdade (só o celular recebe). Confere-se que o banco chama a função, que a função acha o celular do cliente e que o app mostra o aviso que chega, como na Etapa 54. A lista do teste no celular ganha: ligar o aviso, fechar o app e a loja aceitar o pedido (Android e iPhone com o app instalado).
 
@@ -171,3 +172,5 @@
 | Data       | O que                                                                                                |
 | ---------- | ---------------------------------------------------------------------------------------------------- |
 | 28/12/2026 | Plano escrito a pedido do dono, com a análise ponta a ponta (seção 3). Espera o dono mandar começar. |
+| 28/12/2026 | O dono mandou começar: "Sim, pode começar as etapas 73 a 79 no automático".                          |
+| 28/12/2026 | Etapa 73 feita no banco de teste (fonte da verdade 7.170). O banco de verdade fica para a Etapa 79.  |

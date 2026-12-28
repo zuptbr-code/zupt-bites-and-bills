@@ -6,8 +6,11 @@ import { supabaseFor } from "./supabase";
 /** The public key of the banco de teste (each banco has its own: `src/lib/bancos.ts`). */
 export const PUSH_PUBLIC_KEY = BANCO_DE_TESTE.pushPublicKey;
 
-/** Who gets avisos with the app closed: the store (pedido novo) and the courier (chamado). */
-export type PushArea = "loja" | "entregador";
+/**
+ * Who gets avisos with the app closed: the store (pedido novo), the courier (chamado) and, since
+ * the Etapa 73 (plano do fechamento final), the customer (the steps of his order).
+ */
+export type PushArea = "loja" | "entregador" | "cliente";
 
 /** The key, as the browser wants it (the base64 of the web turned into bytes). */
 export function keyBytes(key: string) {
@@ -60,8 +63,72 @@ export async function turnOnPush(area: PushArea): Promise<boolean> {
     }));
   const row = subscriptionRow(subscription.toJSON(), area);
   if (!row) return false;
+  const table = supabaseFor(area).from("push_subscriptions");
+  // Etapa 73: one line per phone and area (the same phone can have the store's and the
+  // customer's). A banco not changed yet only knows one line per phone.
+  const { error } = await table.upsert(row, { onConflict: "endpoint,area" });
+  if (error?.code === OLD_BANCO && area !== "cliente") {
+    const again = await supabaseFor(area)
+      .from("push_subscriptions")
+      .upsert(row, { onConflict: "endpoint" });
+    return !again.error;
+  }
+  return !error;
+}
+
+/** The answer of a banco without the Etapa 73: "no line is one per phone and area". */
+const OLD_BANCO = "42P10";
+
+/**
+ * Etapa 73: how the customer's aviso is on this phone.
+ * - "ligado": this phone gets the steps of the orders;
+ * - "desligado": it can, with one touch;
+ * - "bloqueado": the person said no; only the phone's settings undo it;
+ * - "iphone": an iPhone (or iPad) with the Zupt not on the home screen;
+ * - "sem-aviso": a browser without avisos (nothing to show).
+ */
+export type PushState = "ligado" | "desligado" | "bloqueado" | "iphone" | "sem-aviso";
+
+/** An iPhone or iPad (the iPad says it is a Mac, but has touch). */
+export function isAppleMobile(userAgent: string, touchPoints = 0) {
+  return /iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && touchPoints > 1);
+}
+
+/** The aviso of this phone, when it has one. */
+async function currentSubscription() {
+  const worker = await navigator.serviceWorker.getRegistration("/sw.js");
+  return (await worker?.pushManager.getSubscription()) ?? null;
+}
+
+export async function pushStateOf(area: PushArea): Promise<PushState> {
+  if (!pushSupported()) {
+    return isAppleMobile(navigator.userAgent, navigator.maxTouchPoints) ? "iphone" : "sem-aviso";
+  }
+  if (Notification.permission === "denied") return "bloqueado";
+  if (Notification.permission !== "granted") return "desligado";
+  const subscription = await currentSubscription();
+  if (!subscription) return "desligado";
+  const { data } = await supabaseFor(area)
+    .from("push_subscriptions")
+    .select("endpoint")
+    .eq("endpoint", subscription.endpoint)
+    .eq("area", area)
+    .maybeSingle();
+  return data ? "ligado" : "desligado";
+}
+
+/**
+ * Etapa 73: Desligar. Only this area's line goes: the phone keeps the store's (or courier's)
+ * aviso when it has one.
+ */
+export async function turnOffPush(area: PushArea): Promise<boolean> {
+  if (!pushSupported()) return false;
+  const subscription = await currentSubscription();
+  if (!subscription) return true;
   const { error } = await supabaseFor(area)
     .from("push_subscriptions")
-    .upsert(row, { onConflict: "endpoint" });
+    .delete()
+    .eq("endpoint", subscription.endpoint)
+    .eq("area", area);
   return !error;
 }

@@ -30,6 +30,7 @@ const sections = [
     title: "Para que usamos",
     text: [
       "Para fazer o pedido chegar (a loja vê o seu nome, celular, endereço e o pedido), mostrar os seus pedidos, responder aos problemas e calcular as vendas.",
+      "Se você ligar o aviso no celular, guardamos o endereço de aviso deste celular só para mandar as mudanças do seu pedido. Desligando, ele é apagado.",
     ],
   },
   {

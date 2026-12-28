@@ -1,6 +1,7 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   Bell,
+  BellRing,
   Bike,
   ChevronRight,
   CircleHelp,
@@ -24,6 +25,7 @@ import {
   useApp,
 } from "@/components/AppProvider";
 import { BottomNav } from "@/components/BottomNav";
+import { useCustomerPush } from "@/components/useCustomerPush";
 import { OnOff } from "@/components/Panel";
 import { useInstallApp } from "@/hooks/use-install-app";
 import { SignInPrompt } from "@/components/SignInPrompt";
@@ -37,6 +39,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { CUSTOMER_PUSH_TEXT } from "@/lib/aviso-do-cliente";
 import { paymentText } from "@/lib/cart";
 import { WHATSAPP_ON } from "@/lib/whatsapp";
 import { getStore, storeShows } from "@/lib/catalog";
@@ -170,6 +173,7 @@ function ProfilePage() {
               <RowBody icon={Bell} title="Avisos" text={noticeText} />
             </Link>
           </Row>
+          <PushRow />
           {/* Etapa 43: the customer authorizes the notices of his orders on WhatsApp. */}
           <li className={rowClass}>
             <span className="flex size-11 items-center justify-center rounded-[14px] bg-tint-mint text-brand">
@@ -267,5 +271,40 @@ function ProfilePage() {
 
       <BottomNav active="perfil" />
     </div>
+  );
+}
+
+/** Etapa 73 (plano do fechamento final): the aviso of the orders on this phone, app closed. */
+function PushRow() {
+  const { state, busy, turnOn, turnOff } = useCustomerPush();
+  if (state === null || state === "sem-aviso") return null;
+  const text =
+    state === "ligado"
+      ? CUSTOMER_PUSH_TEXT.rowOn
+      : state === "desligado"
+        ? CUSTOMER_PUSH_TEXT.rowOff
+        : state === "bloqueado"
+          ? CUSTOMER_PUSH_TEXT.rowBlocked
+          : CUSTOMER_PUSH_TEXT.rowIphone;
+  return (
+    <li data-avisos-no-celular={state} className={rowClass}>
+      <span className="flex size-11 items-center justify-center rounded-[14px] bg-tint-mint text-brand">
+        <BellRing className="size-[22px]" strokeWidth={1.75} />
+      </span>
+      <span className="min-w-0 leading-snug">
+        <span className="block truncate text-[17px] font-semibold">
+          {CUSTOMER_PUSH_TEXT.rowTitle}
+        </span>
+        <span className="block text-[15px] text-muted-foreground">{text}</span>
+      </span>
+      {(state === "ligado" || state === "desligado") && (
+        <OnOff
+          on={state === "ligado"}
+          label={CUSTOMER_PUSH_TEXT.rowTitle}
+          disabled={busy}
+          onChange={(on) => void (on ? turnOn() : turnOff())}
+        />
+      )}
+    </li>
   );
 }

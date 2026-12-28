@@ -59,6 +59,9 @@ Comece em https://zupt-bites-and-bills.lovable.app
 | C39 | Abra a loja que tem um lanche com selo                                                                | Em cima do nome do lanche aparece o selo em rosa, como "Mais pedido"; na tela do lanche também (ideia 4 do cardápio)                                          | [ ] |
 | C40 | Abra "Sobre a loja"                                                                                   | Aparece "Formas de pagamento" com Pix e o que a loja aceita (Cartão, Dinheiro) (ideia 5 do cardápio)                                                          | [ ] |
 | C41 | Na sacola, toque em "Trocar" no pagamento, escolha Cartão e depois Crédito                            | A sacola mostra "Cartão de crédito na entrega"; o pedido e o papel impresso também (ideia 6)                                                                  | [ ] |
+| C42 | Faça um pedido e, na tela do pedido, toque em "Ligar aviso"                                           | O celular pergunta se deixa; com o sim, "Aviso ligado neste celular" e o cartão some (Etapa 73)                                                               | [ ] |
+| C43 | Feche o app e peça para a loja aceitar o pedido                                                       | Chega o aviso "Pedido aceito"; tocando nele, abre o pedido (Android; no iPhone, só com o app instalado)                                                       | [ ] |
+| C44 | No Perfil, veja a linha "Avisos no celular"                                                           | Mostra "Ligado neste celular"; desligando, os avisos com o app fechado param (Etapa 73)                                                                       | [ ] |
 
 ## L — Loja (o Painel da loja)
 

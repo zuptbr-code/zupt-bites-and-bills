@@ -10,6 +10,7 @@ self.addEventListener("fetch", (event) => {
 });
 
 // Etapa 54: os avisos com o app fechado (pedido novo para a loja, chamado para o entregador).
+// Etapa 73 (plano do fechamento final): também as etapas do pedido para o cliente.
 self.addEventListener("push", (event) => {
   let aviso = {};
   try {
