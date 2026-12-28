@@ -1,9 +1,21 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ChevronRight, Hand, MessageCircle, Volume2, VolumeX } from "lucide-react";
+import {
+  Bike,
+  BellRing,
+  ChevronRight,
+  CircleCheck,
+  Clock,
+  Hand,
+  MessageCircle,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { z } from "zod";
 import { linkText } from "@/lib/link-texto";
 
 import { useApp } from "@/components/AppProvider";
+import { CourierEmpty } from "@/components/Courier";
 import { OpenSwitch, StatusBanner, StoreFrame, StoreNotFound } from "@/components/Panel";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { PanelSignIn } from "@/components/SignInPrompt";
@@ -49,6 +61,21 @@ const emptyText: Record<PanelTabId, string> = {
   preparo: "Nenhum pedido em preparo agora.",
   rua: "Nenhum pedido na rua agora.",
   concluidos: "Nenhum pedido concluído hoje.",
+};
+
+/**
+ * Plano de polimento, Etapa T6 (27/12/2026): on the phone and the tablet, an empty tab shows in the
+ * middle, as in the app do entregador, a light green circle with the icon, the line of today and a
+ * second line. On the computer (the four columns), the same as before.
+ */
+const emptyLook: Record<PanelTabId, { icon: LucideIcon; line: string }> = {
+  novos: { icon: BellRing, line: "Os pedidos novos aparecem aqui na hora." },
+  preparo: { icon: Clock, line: "Os pedidos que você aceitar ficam aqui." },
+  rua: { icon: Bike, line: "Os pedidos a caminho do cliente ficam aqui." },
+  concluidos: {
+    icon: CircleCheck,
+    line: "Os pedidos entregues, recusados e cancelados de hoje ficam aqui.",
+  },
 };
 
 /** "2 Brasa Clássico, 1 Batata rústica": the items of the order, short. */
@@ -236,7 +263,11 @@ function StoreOrdersPage() {
 
       <main className="px-5 lg:hidden">
         {ready && list.length === 0 && (
-          <p className="mt-6 text-base text-muted-foreground">{emptyText[tab]}</p>
+          <CourierEmpty icon={emptyLook[tab].icon} text={emptyText[tab]}>
+            <p className="mt-1.5 text-base leading-snug text-balance text-muted-foreground">
+              {emptyLook[tab].line}
+            </p>
+          </CourierEmpty>
         )}
         {cards(list)}
       </main>
