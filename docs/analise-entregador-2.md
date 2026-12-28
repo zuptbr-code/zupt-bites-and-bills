@@ -166,6 +166,7 @@ Como sempre:
 
 ## 9. Registro
 
-| Data       | O que                                                                          |
-| ---------- | ------------------------------------------------------------------------------ |
-| 28/12/2026 | Análise escrita a pedido do dono. Nada foi feito no app; espera o dono mandar. |
+| Data       | O que                                                                                                                                    |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| 28/12/2026 | Análise escrita a pedido do dono. Nada foi feito no app; espera o dono mandar.                                                           |
+| 28/12/2026 | O dono pediu o plano do pacote 1. Ele está em [`plano-perfil-entregador.md`](plano-perfil-entregador.md) e espera o dono mandar começar. |
