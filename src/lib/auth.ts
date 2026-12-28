@@ -56,7 +56,7 @@ export async function googleReady(): Promise<boolean> {
  */
 export async function startGoogle(
   back: string,
-  area: "cliente" | "loja" = "cliente",
+  area: "cliente" | "loja" | "entregador" = "cliente",
 ): Promise<string | null> {
   const { error } = await client(area).auth.signInWithOAuth({
     provider: "google",
@@ -103,6 +103,63 @@ export async function finishGoogle(
     return { error: NO_CONNECTION };
   }
   return load(area);
+}
+
+/**
+ * Entrar com Google no app do entregador (pedido do dono, 28/12/2026). Back from Google: keeps the
+ * entrada of the entregador and records the acceptance of the terms. Whoever is already a courier
+ * enters; a new one stays signed in and gets `missing`, with the name of the Google account,
+ * to type the name and the celular (the stores find the courier by it) in Falta pouco.
+ */
+export type CourierGoogleResult = AuthResult | { missing: { name: string } };
+
+export async function finishCourierGoogle(
+  hash: string,
+  ownerEmail: string,
+): Promise<CourierGoogleResult> {
+  const values = new URLSearchParams(hash.replace(/^#/, ""));
+  const access_token = values.get("access_token");
+  const refresh_token = values.get("refresh_token");
+  if (!access_token || !refresh_token) return { error: GOOGLE_FAILED };
+  const db = client("entregador");
+  const session = await db.auth.setSession({ access_token, refresh_token }).catch(() => null);
+  const user = session?.data.user;
+  if (!session || session.error || !user) return { error: GOOGLE_FAILED };
+  // The owner's e-mail belongs only to the Painel da Zupt (Etapa 16).
+  if ((user.email ?? "").toLowerCase() === ownerEmail.toLowerCase()) {
+    await signOutArea("entregador");
+    return { error: OWNER_EMAIL_TAKEN };
+  }
+  const accepted = await db.rpc("accept_terms", { p_version: TERMS_VERSION });
+  if (accepted.error) {
+    await signOutArea("entregador");
+    return { error: NO_CONNECTION };
+  }
+  const result = await load("entregador");
+  if ("account" in result && !result.account.courier) {
+    const meta = (user.user_metadata ?? {}) as { full_name?: unknown; name?: unknown };
+    const name = typeof meta.full_name === "string" ? meta.full_name : meta.name;
+    return { missing: { name: typeof name === "string" ? name.trim() : "" } };
+  }
+  return result;
+}
+
+/**
+ * Falta pouco (Google do entregador): the name and the celular of the new courier. The celular
+ * of another courier is refused, as in Criar conta.
+ */
+export async function completeCourierGoogle(
+  form: Pick<Profile, "name" | "phone">,
+  messages: { phoneTaken: string },
+): Promise<AuthResult> {
+  const profile = cleanProfile({ ...form, email: "" });
+  const db = client("entregador");
+  const taken = await db.rpc("courier_phone_taken", { p_phone: profile.phone });
+  if (taken.error) return { error: NO_CONNECTION };
+  if (taken.data === true) return { error: messages.phoneTaken };
+  const added = await db.rpc("become_courier", { p_name: profile.name, p_phone: profile.phone });
+  if (added.error) return { error: NO_CONNECTION };
+  return load("entregador");
 }
 
 /** A conta com os dados que estão no banco. */

@@ -235,6 +235,8 @@ import {
   signInArea,
   startGoogle,
   finishGoogle,
+  finishCourierGoogle,
+  completeCourierGoogle,
   signInCourier as signInCourierDb,
   signInOwner,
   signOutArea,
@@ -442,6 +444,16 @@ type AppValue = {
   /** The conta de entregador in use, or null (outside the courier app). */
   courierAccount: CourierAccount | null;
   courierSignIn: (email: string, password: string, robot?: RobotToken) => Promise<string | null>;
+  /**
+   * Entrar com Google no app do entregador (28/12/2026): the way back gives null (entered), the
+   * message, or `{ missing }` when the Google account is not a courier yet (Falta pouco).
+   */
+  courierSignInWithGoogle: (back: string) => Promise<string | null>;
+  finishCourierGoogleSignIn: (
+    hash: string,
+  ) => Promise<string | null | { missing: { name: string } }>;
+  /** Falta pouco: the name and the celular of the new courier who came by Google. */
+  completeCourierGoogleSignIn: (form: { name: string; phone: string }) => Promise<string | null>;
   /** Criar conta de entregador: the message when it cannot be created. */
   courierSignUp: (profile: Profile, password: string, robot?: RobotToken) => Promise<string | null>;
   /** Sai só do app do entregador. */
@@ -2267,6 +2279,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
       enterWith("entregador", await signInCourierDb(email, password, NO_COURIER_ACCOUNT, robot)),
     [enterWith],
   );
+  const courierSignInWithGoogle = useCallback(
+    (back: string) => startGoogle(back, "entregador"),
+    [],
+  );
+  const finishCourierGoogleSignIn = useCallback(
+    async (hash: string) => {
+      const result = await finishCourierGoogle(hash, currentBanco().ownerEmail);
+      return "missing" in result ? { missing: result.missing } : enterWith("entregador", result);
+    },
+    [enterWith],
+  );
+  const completeCourierGoogleSignIn = useCallback(
+    async (form: { name: string; phone: string }) =>
+      enterWith(
+        "entregador",
+        await completeCourierGoogle(form, { phoneTaken: COURIER_PHONE_TAKEN }),
+      ),
+    [enterWith],
+  );
   const courierSignUp = useCallback(
     async (profile: Profile, password: string, robot?: RobotToken) =>
       enterWith(
@@ -2728,6 +2759,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       courierApp,
       courierAccount,
       courierSignIn,
+      courierSignInWithGoogle,
+      finishCourierGoogleSignIn,
+      completeCourierGoogleSignIn,
       courierSignUp,
       courierSignOut,
       saveCourierAccount,
@@ -2855,6 +2889,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       courierApp,
       courierAccount,
       courierSignIn,
+      courierSignInWithGoogle,
+      finishCourierGoogleSignIn,
+      completeCourierGoogleSignIn,
       courierSignUp,
       courierSignOut,
       saveCourierAccount,

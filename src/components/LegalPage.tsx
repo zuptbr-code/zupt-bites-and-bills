@@ -14,6 +14,7 @@ export const legalSearch = z.object({
       "criar-conta-loja",
       "criar-conta-entregador",
       "conta-entregador",
+      "entrar-entregador",
     ])
     .optional()
     .catch(undefined),
@@ -29,6 +30,7 @@ const backTo = {
   "criar-conta-loja": "/painel/criar-conta",
   "criar-conta-entregador": "/entregador/criar-conta",
   "conta-entregador": "/entregador/conta",
+  "entrar-entregador": "/entregador/entrar",
 } as const;
 
 export const PROVISIONAL =
