@@ -138,7 +138,7 @@
 | T6    | O Painel da loja sem pedido                                               | feita 27/12/2026 |
 | T7    | O Painel da loja no tablet em pé                                          | feita 27/12/2026 |
 | T8    | A página que não existe e a tela de erro                                  | feita 27/12/2026 |
-| T9    | Os textos que esperam o dono                                              | espera o começar |
+| T9    | Os textos que esperam o dono                                              | feita 27/12/2026 |
 | T10   | "Avisos pelo WhatsApp" enquanto o WhatsApp está desligado                 | espera o começar |
 | T12   | Os textos do app do cliente sem o "Copiar" (feita antes da T11)           | espera o começar |
 | T11   | Conferência final e o relatório                                           | espera o começar |
@@ -258,13 +258,13 @@
 
 ### Etapa T9 — Os textos que esperam o dono (achado 12; decisão D4)
 
-- [ ] Buscar, "Ver todas" sem nenhuma loja e sem filtro: "Ainda não há lojas perto de você." (a frase do Início, da Etapa C3). Com filtro, continua "Nenhuma loja combina com esses filtros.".
-- [ ] Perfil da loja, a dica das fotos: na comida, igual a hoje; no Mercado, na Farmácia e no Pet, "a fachada, os produtos, a equipe, o ambiente".
-- [ ] As mensagens do WhatsApp automático (ainda desligado) com as palavras de cada categoria (`src/lib/palavras.ts`):
+- [x] Buscar, "Ver todas" sem nenhuma loja e sem filtro: "Ainda não há lojas perto de você." (a frase do Início, da Etapa C3). Com filtro, continua "Nenhuma loja combina com esses filtros.".
+- [x] Perfil da loja, a dica das fotos: na comida, igual a hoje; no Mercado, na Farmácia e no Pet, "a fachada, os produtos, a equipe, o ambiente".
+- [x] As mensagens do WhatsApp automático (ainda desligado) com as palavras de cada categoria (`src/lib/palavras.ts`):
   - o fim do pedido entregue como no app: "Bom apetite!" na comida, "Obrigado por pedir pelo Zupt!" no Mercado e na Farmácia, "Seu pet agradece!" no Pet;
   - "Ver os produtos" fora da comida.
-- [ ] O achado da Etapa C5, item 3, fechado sem mudança, com a data, na seção 12.
-- [ ] Testes de cada frase nas quatro categorias. A comida igual, letra por letra.
+- [x] O achado da Etapa C5, item 3, fechado sem mudança, com a data, na seção 12.
+- [x] Testes de cada frase nas quatro categorias. A comida igual, letra por letra.
 - **Não pode quebrar:** as palavras da Etapa C2 e os textos da comida.
 
 ### Etapa T10 — "Avisos pelo WhatsApp" enquanto o WhatsApp está desligado (achado 5; decisão D2)
@@ -325,3 +325,4 @@ O dono mandou uma foto da tela do item com a descrição marcada e o "Copiar / S
 - 27/12/2026 — Etapa T6 feita (branch `tela-6`, fonte da verdade 7.155): Etapa T6 do plano de polimento (branch tela-6): no celular e no tablet, cada aba vazia do Painel da loja (Novos, Em preparo, Na rua e Concluídos) mostra no meio, como no app do entregador, o círculo verde-claro com o ícone, a frase de hoje e uma segunda frase (por exemplo, Os pedidos novos aparecem aqui na hora.). No computador, as quatro colunas iguais a antes. Conferido em 390, 820 e 1366 px em 3 lojas, 1023 testes e os 17 roteiros de sempre certos, com o pedido novo chegando na hora.
 - 27/12/2026 — Etapa T7 feita (branch `tela-7`, fonte da verdade 7.156): Etapa T7 do plano de polimento (branch tela-7; decisão D3, o recomendado): de 768 px em diante, o Painel da loja tem o menu verde do lado, como no computador, e no meio as telas do celular; o menu de baixo some. Os botões de baixo (por exemplo, Salvar) ficam no meio da parte ao lado do menu. As quatro colunas dos pedidos continuam começando em 1024 px. Conferido em 20 telas em 390, 768, 820, 1024 e 1366 px; no celular e no computador, as 40 fotos iguais às de antes, ponto por ponto. 1027 testes e os 17 roteiros de sempre certos.
 - 27/12/2026 — Etapa T8 feita (branch `tela-8`, fonte da verdade 7.157): Etapa T8 do plano de polimento (branch tela-8): a página que não existe ficou no jeito das outras telas de aviso, sem o 404: Página não encontrada, Esta página não existe ou mudou de lugar. e o botão grande Voltar para o início. A tela de erro geral ganhou os dois botões grandes, Tentar de novo e Voltar para o início. A volta continua indo para o começo certo de cada área (cliente, loja, entregador e Zupt). Conferido em 320, 390 e 1366 px nas quatro áreas, 1029 testes e os 17 roteiros de sempre certos.
+- 27/12/2026 — Etapa T9 feita (branch `tela-9`, fonte da verdade 7.158): Etapa T9 do plano de polimento (branch tela-9): os textos que esperavam o dono, com as palavras de cada categoria. Buscar, Ver todas sem nenhuma loja e sem filtro: Ainda não há lojas perto de você. (com filtro, continua Nenhuma loja combina com esses filtros.). Perfil da loja: no Mercado, na Farmácia e no Pet a dica das fotos diz a fachada, os produtos, a equipe, o ambiente. WhatsApp automático (ainda desligado): o pedido entregue termina como no app (Bom apetite!, Obrigado por pedir pelo Zupt! ou Seu pet agradece!) e o robô diz Ver os produtos fora da comida. A comida ficou igual, letra por letra. Achados C2 e C5 fechados. 1034 testes e os 17 roteiros certos.
