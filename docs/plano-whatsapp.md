@@ -60,10 +60,10 @@
 
 ## 4. Decisões do dono
 
-- [ ] **DW1. O robô de atendimento entra agora ou depois?**
+- [x] **DW1. O robô de atendimento entra agora ou depois?** **Decidido em 28/12/2026: agora** (dono: "Sim, pode começar pela W0 com o robô junto").
   - **Recomendado: agora, como a última etapa do Claude (W4).** A tela 68 já deixa a loja ligar o robô; se o WhatsApp for ligado sem ele, a loja liga uma coisa que não funciona.
   - A outra saída: deixar o robô para depois e, na Etapa W5, a opção dele fica com "Em breve" na tela 68.
-- [ ] **DW2. O texto do código.** A Meta não deixa escrever o texto do código: ele é o padrão dela, em português, como "**123456** é o seu código de verificação. Para sua segurança, não compartilhe este código.", com o botão "Copiar código". O nome que aparece no alto da conversa é o do número da Zupt. **Recomendado: aceitar o padrão** (é o único jeito permitido para código).
+- [x] **DW2. O texto do código.** **Decidido em 28/12/2026: o padrão da Meta** (o dono respondeu "Sim" à pergunta com o texto padrão). A Meta não deixa escrever o texto do código: ele é o padrão dela, em português, como "**123456** é o seu código de verificação. Para sua segurança, não compartilhe este código.", com o botão "Copiar código". O nome que aparece no alto da conversa é o do número da Zupt. **Recomendado: aceitar o padrão** (é o único jeito permitido para código).
 
 ## 5. As etapas
 
@@ -75,7 +75,8 @@ Cada etapa do Claude é feita numa branch própria (`whatsapp-N`), só vai para 
 - [ ] A Meta cria sozinha o **número de teste** e mostra o "ID do número de telefone".
 - [ ] O dono cadastra o celular dele (e até mais 4) como **destinatários do teste** e confirma cada um com o código que a Meta manda.
 - [ ] O dono cria a **chave que não vence** (um "usuário do sistema" nas configurações do negócio da Meta), com permissão para o WhatsApp. A chave de 24 horas da primeira tela não serve, porque para de funcionar no dia seguinte.
-- [ ] O dono cola a chave e o ID do número nos segredos do **banco de teste**: https://supabase.com/dashboard/project/ajgludnzgjplxvoaltom/functions/secrets, com os nomes que o Claude passar (`WHATSAPP_TOKEN` e `WHATSAPP_PHONE_ID`). **Nunca no chat.**
+- [ ] O dono também copia o "ID da conta do WhatsApp Business" (da mesma tela do número de teste), que o Claude usa para mandar os textos para aprovação.
+- [ ] O dono cola a chave e o ID do número nos segredos do **banco de teste**: https://supabase.com/dashboard/project/ajgludnzgjplxvoaltom/functions/secrets, com os nomes que o Claude passar (`WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID` e `WHATSAPP_ACCOUNT_ID`). **Nunca no chat.**
 - [ ] O Claude confere, sem ver a chave, que a função do banco de teste consegue falar com a Meta.
 
 ### Etapa W1 — O código do celular pelo WhatsApp (Claude, banco de teste)
@@ -148,6 +149,7 @@ Cada etapa do Claude é feita numa branch própria (`whatsapp-N`), só vai para 
 
 ## 7. Registro deste plano
 
-| Data       | O que mudou                                                                           |
-| ---------- | ------------------------------------------------------------------------------------- |
-| 28/12/2026 | Plano escrito a pedido do dono. Espera o dono mandar começar e as decisões DW1 e DW2. |
+| Data       | O que mudou                                                                                                                      |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 28/12/2026 | Plano escrito a pedido do dono. Espera o dono mandar começar e as decisões DW1 e DW2.                                            |
+| 28/12/2026 | O dono mandou começar: "Sim, pode começar pela W0 com o robô junto". DW1: agora; DW2: o padrão da Meta. A W0 começa, com o dono. |
