@@ -139,7 +139,7 @@
 | T7    | O Painel da loja no tablet em pé                                          | feita 27/12/2026 |
 | T8    | A página que não existe e a tela de erro                                  | feita 27/12/2026 |
 | T9    | Os textos que esperam o dono                                              | feita 27/12/2026 |
-| T10   | "Avisos pelo WhatsApp" enquanto o WhatsApp está desligado                 | espera o começar |
+| T10   | "Avisos pelo WhatsApp" enquanto o WhatsApp está desligado                 | feita 27/12/2026 |
 | T12   | Os textos do app do cliente sem o "Copiar" (feita antes da T11)           | espera o começar |
 | T11   | Conferência final e o relatório                                           | espera o começar |
 
@@ -269,8 +269,8 @@
 
 ### Etapa T10 — "Avisos pelo WhatsApp" enquanto o WhatsApp está desligado (achado 5; decisão D2)
 
-- [ ] Com o recomendado (b): enquanto o WhatsApp está desligado no app, a linha diz também "Os avisos pelo WhatsApp começam em breve." O interruptor continua e guarda a escolha.
-- [ ] Quando o WhatsApp for ligado (plano do WhatsApp), a frase some sozinha.
+- [x] Com o recomendado (b): enquanto o WhatsApp está desligado no app, a linha diz também "Os avisos pelo WhatsApp começam em breve." O interruptor continua e guarda a escolha.
+- [x] Quando o WhatsApp for ligado (plano do WhatsApp), a frase some sozinha.
 - **Não pode quebrar:** o aceite guardado (Etapa 43) e o Perfil.
 
 ### Etapa T12 — Os textos do app do cliente sem o "Copiar" (pedido do dono em 27/12/2026; feita antes da T11)
@@ -326,3 +326,4 @@ O dono mandou uma foto da tela do item com a descrição marcada e o "Copiar / S
 - 27/12/2026 — Etapa T7 feita (branch `tela-7`, fonte da verdade 7.156): Etapa T7 do plano de polimento (branch tela-7; decisão D3, o recomendado): de 768 px em diante, o Painel da loja tem o menu verde do lado, como no computador, e no meio as telas do celular; o menu de baixo some. Os botões de baixo (por exemplo, Salvar) ficam no meio da parte ao lado do menu. As quatro colunas dos pedidos continuam começando em 1024 px. Conferido em 20 telas em 390, 768, 820, 1024 e 1366 px; no celular e no computador, as 40 fotos iguais às de antes, ponto por ponto. 1027 testes e os 17 roteiros de sempre certos.
 - 27/12/2026 — Etapa T8 feita (branch `tela-8`, fonte da verdade 7.157): Etapa T8 do plano de polimento (branch tela-8): a página que não existe ficou no jeito das outras telas de aviso, sem o 404: Página não encontrada, Esta página não existe ou mudou de lugar. e o botão grande Voltar para o início. A tela de erro geral ganhou os dois botões grandes, Tentar de novo e Voltar para o início. A volta continua indo para o começo certo de cada área (cliente, loja, entregador e Zupt). Conferido em 320, 390 e 1366 px nas quatro áreas, 1029 testes e os 17 roteiros de sempre certos.
 - 27/12/2026 — Etapa T9 feita (branch `tela-9`, fonte da verdade 7.158): Etapa T9 do plano de polimento (branch tela-9): os textos que esperavam o dono, com as palavras de cada categoria. Buscar, Ver todas sem nenhuma loja e sem filtro: Ainda não há lojas perto de você. (com filtro, continua Nenhuma loja combina com esses filtros.). Perfil da loja: no Mercado, na Farmácia e no Pet a dica das fotos diz a fachada, os produtos, a equipe, o ambiente. WhatsApp automático (ainda desligado): o pedido entregue termina como no app (Bom apetite!, Obrigado por pedir pelo Zupt! ou Seu pet agradece!) e o robô diz Ver os produtos fora da comida. A comida ficou igual, letra por letra. Achados C2 e C5 fechados. 1034 testes e os 17 roteiros certos.
+- 27/12/2026 — Etapa T10 feita (branch `tela-10`, fonte da verdade 7.159): Etapa T10 do plano de polimento (branch tela-10; decisão D2, opção b): no Perfil do cliente, enquanto o WhatsApp está desligado no app, a linha Avisos pelo WhatsApp diz também Os avisos pelo WhatsApp começam em breve. O interruptor continua e guarda a escolha (conferido ligando, recarregando e desligando). Quando o WhatsApp for ligado, a frase some sozinha. Conferido em 320, 390 e 1366 px, sem rolagem de lado e sem aviso de acessibilidade. 1036 testes e os 17 roteiros certos.
