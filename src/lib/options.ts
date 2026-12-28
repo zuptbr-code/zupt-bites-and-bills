@@ -1,8 +1,12 @@
 // Opções do item (Etapa 40, seção 16.14): tamanho, sabores (meio a meio) and adicionais.
 // All amounts are integer cents.
 
-/** One choice of a group, with what it adds to the item price (0 is free). */
-export type OptionChoice = { id: string; name: string; priceCents: number };
+/**
+ * One choice of a group, with what it adds to the item price (0 is free). Ideia 3 do cardápio
+ * (pedido do dono, 28/12/2026): an optional short phrase under the name ("Hambúrguer artesanal
+ * 120 g").
+ */
+export type OptionChoice = { id: string; name: string; priceCents: number; note?: string };
 
 /**
  * How the customer picks:
@@ -18,20 +22,50 @@ export type OptionGroup = {
   kind: OptionKind;
   /** The most the customer picks (1 for "um"). */
   max: number;
+  /**
+   * Ideia 1 do cardápio (pedido do dono, 28/12/2026): in "Escolhe vários", the customer can take
+   * the same choice more than once (2 bacons), with − and +. The max counts each one.
+   */
+  repeat?: boolean;
   choices: OptionChoice[];
 };
 
-/** What the customer picked: group id → choice ids, in the order of the group. */
+/**
+ * What the customer picked: group id → choice ids, in the order of the group. In a group where
+ * the same can be taken more than once, the id comes once for each (["bacon", "bacon"]).
+ */
 export type Picks = Record<string, string[]>;
 
 type WithOptions = { id: string; priceCents: number; options?: OptionGroup[] };
 
 export const GROUP_NAME_LENGTH = 30;
 export const CHOICE_NAME_LENGTH = 30;
+/** Ideia 3 do cardápio: the short phrase under the name of a choice. */
+export const CHOICE_NOTE_LENGTH = 60;
 export const MAX_GROUPS = 5;
-export const MAX_CHOICES = 12;
-/** "Escolha até" goes up to this; meio a meio starts at 2 sabores. */
+/** Ideia 2 do cardápio (28/12/2026): up to 20 choices in a group (it was 12). */
+export const MAX_CHOICES = 20;
+/** "Até quantos sabores" goes up to this; meio a meio starts at 2 sabores. */
 export const MAX_PICKS = 4;
+/** Ideia 2 do cardápio (28/12/2026): "Escolhe vários" goes up to 10 (it was 4). */
+export const MAX_EXTRAS = 10;
+
+/** The most "Até quantos" can be: 4 sabores, 10 in "Escolhe vários". */
+export function picksLimit(kind: OptionKind) {
+  return kind === "varios" ? MAX_EXTRAS : MAX_PICKS;
+}
+
+/** The same choice can be taken more than once in this group. */
+export function repeats(group: Pick<OptionGroup, "kind" | "repeat">) {
+  return group.kind === "varios" && group.repeat === true;
+}
+
+/** How many times each choice was taken: choice id → count. */
+export function countsOf(ids: string[]) {
+  const counts: Record<string, number> = {};
+  for (const id of ids) counts[id] = (counts[id] ?? 0) + 1;
+  return counts;
+}
 
 export function optionsOf(item: WithOptions): OptionGroup[] {
   return item.options ?? [];
@@ -45,14 +79,20 @@ export function needsChoice(item: WithOptions) {
   return optionsOf(item).some((group) => group.kind !== "varios");
 }
 
-/** Keeps only choices that still exist, in the group order, up to its max. */
+/**
+ * Keeps only choices that still exist, in the group order, up to its max. A choice comes more
+ * than once only in a group where the same can be taken more than once.
+ */
 export function cleanPicks(item: WithOptions, picks: Picks): Picks {
   const clean: Picks = {};
   for (const group of optionsOf(item)) {
-    const wanted = picks[group.id] ?? [];
+    const counts = countsOf(picks[group.id] ?? []);
     const kept = group.choices
-      .filter((choice) => wanted.includes(choice.id))
-      .map((choice) => choice.id)
+      .flatMap((choice) =>
+        Array<string>(repeats(group) ? (counts[choice.id] ?? 0) : counts[choice.id] ? 1 : 0).fill(
+          choice.id,
+        ),
+      )
       .slice(0, group.kind === "um" ? 1 : group.max);
     if (kept.length > 0) clean[group.id] = kept;
   }
@@ -75,7 +115,8 @@ export function optionsCents(item: WithOptions, picks: Picks) {
   const clean = cleanPicks(item, picks);
   let cents = 0;
   for (const group of optionsOf(item)) {
-    const chosen = group.choices.filter((choice) => clean[group.id]?.includes(choice.id));
+    const ids = clean[group.id] ?? [];
+    const chosen = ids.flatMap((id) => group.choices.filter((choice) => choice.id === id));
     if (chosen.length === 0) continue;
     cents +=
       group.kind === "sabores"
@@ -106,14 +147,20 @@ export function priceVaries(item: WithOptions) {
   return optionsOf(item).some((group) => group.choices.some((choice) => choice.priceCents > 0));
 }
 
-/** "Tamanho: Grande · Sabores: Calabresa e Mussarela · Adicionais: Bacon, Cheddar". */
+/**
+ * "Tamanho: Grande · Sabores: Calabresa e Mussarela · Adicionais: Bacon, Cheddar"; the same
+ * taken more than once, "Adicionais: 2x Bacon, Cheddar" (ideia 1 do cardápio).
+ */
 export function picksText(item: WithOptions, picks: Picks) {
   const clean = cleanPicks(item, picks);
   const parts: string[] = [];
   for (const group of optionsOf(item)) {
+    const counts = countsOf(clean[group.id] ?? []);
     const names = group.choices
-      .filter((choice) => clean[group.id]?.includes(choice.id))
-      .map((choice) => choice.name);
+      .filter((choice) => counts[choice.id])
+      .map((choice) =>
+        (counts[choice.id] ?? 0) > 1 ? `${counts[choice.id]}x ${choice.name}` : choice.name,
+      );
     if (names.length === 0) continue;
     const joined =
       group.kind === "sabores"
@@ -132,7 +179,8 @@ export function groupHint(group: OptionGroup) {
   if (group.kind === "sabores") {
     return `Escolha até ${group.max} sabores. Você paga o mais caro.`;
   }
-  return `Escolha até ${group.max}`;
+  // Ideia 1 do cardápio: the customer knows the same can come more than once.
+  return repeats(group) ? `Escolha até ${group.max}. Pode repetir.` : `Escolha até ${group.max}`;
 }
 
 /**
@@ -184,7 +232,8 @@ export type GroupForm = {
   name: string;
   kind: OptionKind;
   max: number;
-  choices: { id: string; name: string; price: string }[];
+  repeat: boolean;
+  choices: { id: string; name: string; price: string; note: string }[];
 };
 
 export function groupFormOf(group: OptionGroup): GroupForm {
@@ -193,10 +242,12 @@ export function groupFormOf(group: OptionGroup): GroupForm {
     name: group.name,
     kind: group.kind,
     max: group.max,
+    repeat: group.repeat === true,
     choices: group.choices.map((choice) => ({
       id: choice.id,
       name: choice.name,
       price: choice.priceCents > 0 ? String(choice.priceCents) : "",
+      note: choice.note ?? "",
     })),
   };
 }
@@ -212,11 +263,22 @@ export function checkGroupForm(group: GroupForm): string | null {
   }
   if (group.kind !== "um") {
     const lowest = group.kind === "sabores" ? 2 : 1;
-    if (group.max < lowest || group.max > Math.min(MAX_PICKS, filled.length)) {
-      return `Escolha um número de ${lowest} a ${Math.min(MAX_PICKS, filled.length)}.`;
+    const highest = formHighest(group.kind, group.repeat, filled.length);
+    if (group.max < lowest || group.max > highest) {
+      return `Escolha um número de ${lowest} a ${highest}.`;
     }
   }
   return null;
+}
+
+/**
+ * The most "Até quantos" can be on the form: never more than the choices, except where the same
+ * can be taken more than once (1 Bacon, up to 3 of it).
+ */
+export function formHighest(kind: OptionKind, repeat: boolean, choices: number) {
+  const lowest = kind === "sabores" ? 2 : 1;
+  const limit = picksLimit(kind);
+  return Math.max(lowest, kind === "varios" && repeat ? limit : Math.min(limit, choices));
 }
 
 /** Turns a checked form into a group (prices in cents). */
@@ -226,11 +288,16 @@ export function groupOf(form: GroupForm, centsFromDigits: (text: string) => numb
     name: form.name.trim().slice(0, GROUP_NAME_LENGTH),
     kind: form.kind,
     max: form.kind === "um" ? 1 : form.max,
-    choices: form.choices.map((choice) => ({
-      id: choice.id,
-      name: choice.name.trim().slice(0, CHOICE_NAME_LENGTH),
-      priceCents: centsFromDigits(choice.price),
-    })),
+    ...(form.kind === "varios" && form.repeat ? { repeat: true } : {}),
+    choices: form.choices.map((choice) => {
+      const note = choice.note.trim().slice(0, CHOICE_NOTE_LENGTH);
+      return {
+        id: choice.id,
+        name: choice.name.trim().slice(0, CHOICE_NAME_LENGTH),
+        priceCents: centsFromDigits(choice.price),
+        ...(note ? { note } : {}),
+      };
+    }),
   };
 }
 
@@ -257,15 +324,22 @@ export function readGroups(value: unknown): OptionGroup[] | undefined {
     ) {
       continue;
     }
-    const choices = group.choices.filter(
-      (choice): choice is OptionChoice =>
-        !!choice &&
-        typeof choice.id === "string" &&
-        typeof choice.name === "string" &&
-        typeof choice.priceCents === "number" &&
-        choice.priceCents >= 0,
-    );
-    if (choices.length > 0) groups.push({ ...group, choices } as OptionGroup);
+    const choices = group.choices
+      .filter(
+        (choice): choice is OptionChoice =>
+          !!choice &&
+          typeof choice.id === "string" &&
+          typeof choice.name === "string" &&
+          typeof choice.priceCents === "number" &&
+          choice.priceCents >= 0,
+      )
+      .map(({ note, ...choice }) =>
+        typeof note === "string" && note ? { ...choice, note } : choice,
+      );
+    const { repeat, ...rest } = group as OptionGroup;
+    if (choices.length > 0) {
+      groups.push({ ...rest, ...(repeat === true ? { repeat } : {}), choices } as OptionGroup);
+    }
   }
   return groups.length > 0 ? groups : undefined;
 }

@@ -12,11 +12,13 @@ import { pageHead } from "@/lib/head";
 import { canOrderItem, getItem, getStore, storeShows } from "@/lib/catalog";
 import { readLinkOnServer } from "@/lib/link-da-loja";
 import {
+  countsOf,
   groupHint,
   lineKey,
   missingPick,
   optionsOf,
   pickedCount,
+  repeats,
   type OptionGroup,
   type Picks,
 } from "@/lib/options";
@@ -114,6 +116,21 @@ function ItemScreen({ store, item }: { store: Store; item: MenuItem }) {
       }
       if (now.length >= group.max) return current;
       return { ...current, [group.id]: [...now, choiceId] };
+    });
+
+  // Ideia 1 do cardápio (28/12/2026): one more, or one less, of the same choice (2 bacons).
+  const addOne = (group: OptionGroup, choiceId: string) =>
+    setPicks((current) => {
+      const now = current[group.id] ?? [];
+      if (now.length >= group.max) return current;
+      return { ...current, [group.id]: [...now, choiceId] };
+    });
+  const takeOne = (group: OptionGroup, choiceId: string) =>
+    setPicks((current) => {
+      const now = [...(current[group.id] ?? [])];
+      const at = now.lastIndexOf(choiceId);
+      if (at >= 0) now.splice(at, 1);
+      return { ...current, [group.id]: now };
     });
 
   const addToBag = () => {
@@ -245,6 +262,21 @@ function ItemScreen({ store, item }: { store: Store; item: MenuItem }) {
               >
                 {group.choices.map((choice) => {
                   const on = chosen.includes(choice.id);
+                  if (repeats(group)) {
+                    const many = countsOf(chosen)[choice.id] ?? 0;
+                    return (
+                      <RepeatRow
+                        key={choice.id}
+                        name={choice.name}
+                        note={choice.note}
+                        priceCents={choice.priceCents}
+                        count={many}
+                        full={full}
+                        onAdd={() => addOne(group, choice.id)}
+                        onTake={() => takeOne(group, choice.id)}
+                      />
+                    );
+                  }
                   return (
                     <button
                       key={choice.id}
@@ -256,8 +288,14 @@ function ItemScreen({ store, item }: { store: Store; item: MenuItem }) {
                       className={`relative isolate flex min-h-14 w-full items-center gap-3 py-3 text-left before:absolute before:inset-x-[-12px] before:inset-y-1 before:-z-10 before:rounded-2xl before:bg-tint-mint before:transition-opacity before:duration-200 motion-reduce:before:transition-none disabled:opacity-50 ${on ? "before:opacity-100" : "before:opacity-0"}`}
                     >
                       {/* Polimento 25: the chosen option stands out, with a light green and bold. */}
-                      <span className={`min-w-0 flex-1 text-base ${on ? "font-semibold" : ""}`}>
-                        {choice.name}
+                      <span className="min-w-0 flex-1">
+                        <span className={`block text-base ${on ? "font-semibold" : ""}`}>
+                          {choice.name}
+                        </span>
+                        {/* Ideia 3 do cardápio: the short phrase the store wrote. */}
+                        {choice.note && (
+                          <span className="block text-sm text-muted-foreground">{choice.note}</span>
+                        )}
                       </span>
                       {choice.priceCents > 0 && (
                         <span className="shrink-0 text-[15px] text-muted-foreground">
@@ -380,5 +418,74 @@ function ChangingPrice({ text }: { text: string }) {
     >
       {text}
     </span>
+  );
+}
+
+const rowStep =
+  "flex size-11 shrink-0 items-center justify-center rounded-full bg-tint-mint text-brand disabled:opacity-50";
+
+/**
+ * Ideia 1 do cardápio (pedido do dono, 28/12/2026): a choice the customer can take more than
+ * once, with − and + (2 bacons). Before the first, only the +.
+ */
+function RepeatRow({
+  name,
+  note,
+  priceCents,
+  count,
+  full,
+  onAdd,
+  onTake,
+}: {
+  name: string;
+  note: string | undefined;
+  priceCents: number;
+  count: number;
+  full: boolean;
+  onAdd: () => void;
+  onTake: () => void;
+}) {
+  const on = count > 0;
+  return (
+    <div
+      data-repetir=""
+      className={`relative isolate flex min-h-14 w-full items-center gap-3 py-2 before:absolute before:inset-x-[-12px] before:inset-y-1 before:-z-10 before:rounded-2xl before:bg-tint-mint before:transition-opacity before:duration-200 motion-reduce:before:transition-none ${on ? "before:opacity-100" : "before:opacity-0"}`}
+    >
+      <span className="min-w-0 flex-1">
+        <span className={`block text-base ${on ? "font-semibold" : ""}`}>{name}</span>
+        {note && <span className="block text-sm text-muted-foreground">{note}</span>}
+        {priceCents > 0 && (
+          <span className="block text-[15px] text-muted-foreground">+ {formatBRL(priceCents)}</span>
+        )}
+      </span>
+      {on && (
+        <>
+          <button
+            type="button"
+            aria-label={`Tirar um ${name}`}
+            onClick={onTake}
+            className={rowStep}
+          >
+            <Minus className="size-5" strokeWidth={2.5} />
+          </button>
+          <span
+            aria-live="polite"
+            aria-label={`${count} ${name}`}
+            className="w-6 text-center text-lg font-bold"
+          >
+            {count}
+          </span>
+        </>
+      )}
+      <button
+        type="button"
+        aria-label={on ? `Mais um ${name}` : `Adicionar ${name}`}
+        disabled={full}
+        onClick={onAdd}
+        className={rowStep}
+      >
+        <Plus className="size-5" strokeWidth={2.5} />
+      </button>
+    </div>
   );
 }

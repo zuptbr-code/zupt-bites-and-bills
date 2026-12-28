@@ -269,9 +269,10 @@ describe("opções do item: o formulário da loja", () => {
     name: "Tamanho",
     kind: "um",
     max: 1,
+    repeat: false,
     choices: [
-      { id: "c1", name: "Média", price: "" },
-      { id: "c2", name: "Grande", price: "1000" },
+      { id: "c1", name: "Média", price: "", note: "" },
+      { id: "c2", name: "Grande", price: "1000", note: "" },
     ],
     ...change,
   });
@@ -283,18 +284,22 @@ describe("opções do item: o formulário da loja", () => {
       checkGroupForm(
         form({
           choices: [
-            { id: "c1", name: "", price: "" },
-            { id: "c2", name: "G", price: "" },
+            { id: "c1", name: "", price: "", note: "" },
+            { id: "c2", name: "G", price: "", note: "" },
           ],
         }),
       ),
     ).toBe("Digite o nome de cada opção.");
-    expect(checkGroupForm(form({ choices: [{ id: "c1", name: "Única", price: "" }] }))).toBe(
-      "Adicione pelo menos 2 opções.",
-    );
+    expect(
+      checkGroupForm(form({ choices: [{ id: "c1", name: "Única", price: "", note: "" }] })),
+    ).toBe("Adicione pelo menos 2 opções.");
     expect(
       checkGroupForm(
-        form({ kind: "varios", max: 1, choices: [{ id: "c1", name: "Bacon", price: "400" }] }),
+        form({
+          kind: "varios",
+          max: 1,
+          choices: [{ id: "c1", name: "Bacon", price: "400", note: "" }],
+        }),
       ),
     ).toBeNull();
     expect(checkGroupForm(form({ kind: "sabores", max: 1 }))).toBe("Escolha um número de 2 a 2.");

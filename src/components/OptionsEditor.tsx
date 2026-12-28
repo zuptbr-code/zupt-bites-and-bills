@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { appDialogClass, appMainButtonClass, appQuietButtonClass } from "@/components/AppProvider";
 import { MoneyField, TextField } from "@/components/Field";
+import { OnOff } from "@/components/Panel";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -16,11 +17,12 @@ import { centsFromDigits, formatBRL } from "@/lib/cart";
 import { PANEL_WORDS } from "@/lib/palavras";
 import {
   CHOICE_NAME_LENGTH,
+  CHOICE_NOTE_LENGTH,
   GROUP_NAME_LENGTH,
   MAX_CHOICES,
   MAX_GROUPS,
-  MAX_PICKS,
   checkGroupForm,
+  formHighest,
   freshId,
   groupFormOf,
   groupHint,
@@ -40,7 +42,7 @@ const kindsWith = (example: string): { kind: OptionKind; title: string; text: st
 const stepButton =
   "flex size-11 shrink-0 items-center justify-center rounded-full bg-tint-mint text-brand disabled:opacity-50";
 
-/** "Pequena, Média + R$ 10,00, Grande + R$ 20,00". */
+/** "Pequena, Média + R$ 10,00, Grande + R$ 20,00" (the phrase of each choice is not here). */
 function choicesText(group: OptionGroup) {
   return group.choices
     .map((choice) =>
@@ -72,9 +74,10 @@ export function OptionsEditor({
       name: "",
       kind: "um",
       max: 2,
+      repeat: false,
       choices: [
-        { id: "c1", name: "", price: "" },
-        { id: "c2", name: "", price: "" },
+        { id: "c1", name: "", price: "", note: "" },
+        { id: "c2", name: "", price: "", note: "" },
       ],
     });
   };
@@ -168,8 +171,8 @@ function GroupWindow({
   const [form, setForm] = useState<GroupForm>(start);
   const [error, setError] = useState("");
   const lowest = form.kind === "sabores" ? 2 : 1;
-  const highest = Math.max(lowest, Math.min(MAX_PICKS, form.choices.length));
-  const setChoice = (id: string, field: "name" | "price", value: string) =>
+  const highest = formHighest(form.kind, form.repeat, form.choices.length);
+  const setChoice = (id: string, field: "name" | "price" | "note", value: string) =>
     setForm((current) => ({
       ...current,
       choices: current.choices.map((choice) =>
@@ -209,13 +212,15 @@ function GroupWindow({
                 type="button"
                 role="radio"
                 aria-checked={on}
-                onClick={() =>
+                onClick={() => {
+                  // Ideia 2 do cardápio: "Até quantos" stays inside what the new way allows.
+                  const top = formHighest(kind, form.repeat, form.choices.length);
                   setForm({
                     ...form,
                     kind,
-                    max: kind === "sabores" ? Math.max(2, form.max) : form.max,
-                  })
-                }
+                    max: Math.min(top, kind === "sabores" ? Math.max(2, form.max) : form.max),
+                  });
+                }}
                 className={`block w-full rounded-2xl border-2 px-4 py-3 text-left ${on ? "border-primary bg-tint-pink" : "border-border bg-card"}`}
               >
                 <span className="block text-base font-bold">{title}</span>
@@ -225,6 +230,32 @@ function GroupWindow({
           })}
         </div>
       </div>
+
+      {/* Ideia 1 do cardápio (pedido do dono, 28/12/2026): the same adicional more than once. */}
+      {form.kind === "varios" && (
+        <div className="flex items-center justify-between gap-3 rounded-2xl bg-background p-4">
+          <span className="min-w-0 leading-snug">
+            <span className="block text-base font-bold">Pode repetir o mesmo</span>
+            <span className="block text-sm text-muted-foreground">
+              O cliente usa − e + em cada opção. Ex.: 2 bacons
+            </span>
+          </span>
+          <OnOff
+            on={form.repeat}
+            label="Pode repetir o mesmo"
+            onChange={(repeat) =>
+              setForm((current) => ({
+                ...current,
+                repeat,
+                max: Math.min(
+                  current.max,
+                  formHighest(current.kind, repeat, current.choices.length),
+                ),
+              }))
+            }
+          />
+        </div>
+      )}
 
       {form.kind !== "um" && (
         <div>
@@ -280,6 +311,16 @@ function GroupWindow({
                 hint="Deixe vazio se não muda o preço"
                 maxDigits={6}
               />
+              {/* Ideia 3 do cardápio: a short phrase under the name, for the customer. */}
+              <TextField
+                label="Frase embaixo (opcional)"
+                type="text"
+                autoComplete="off"
+                maxLength={CHOICE_NOTE_LENGTH}
+                placeholder="Ex.: Hambúrguer artesanal 120 g"
+                value={choice.note}
+                onChange={(event) => setChoice(choice.id, "note", event.target.value)}
+              />
               {form.choices.length > 1 && (
                 <button
                   type="button"
@@ -287,10 +328,7 @@ function GroupWindow({
                   onClick={() =>
                     setForm((current) => {
                       const choices = current.choices.filter((one) => one.id !== choice.id);
-                      const top = Math.max(
-                        current.kind === "sabores" ? 2 : 1,
-                        Math.min(MAX_PICKS, choices.length),
-                      );
+                      const top = formHighest(current.kind, current.repeat, choices.length);
                       return { ...current, choices, max: Math.min(current.max, top) };
                     })
                   }
@@ -318,6 +356,7 @@ function GroupWindow({
                     ),
                     name: "",
                     price: "",
+                    note: "",
                   },
                 ],
               }))
