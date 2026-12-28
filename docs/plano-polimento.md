@@ -135,7 +135,7 @@
 | T3    | As outras telas do cliente e as de Entrar abrem com o desenho             | feita 27/12/2026 |
 | T4    | Painel da loja, app do entregador e Painel da Zupt abrem com o desenho    | feita 27/12/2026 |
 | T5    | Toques maiores no Início                                                  | feita 27/12/2026 |
-| T6    | O Painel da loja sem pedido                                               | espera o começar |
+| T6    | O Painel da loja sem pedido                                               | feita 27/12/2026 |
 | T7    | O Painel da loja no tablet em pé                                          | espera o começar |
 | T8    | A página que não existe e a tela de erro                                  | espera o começar |
 | T9    | Os textos que esperam o dono                                              | espera o começar |
@@ -233,11 +233,11 @@
 
 ### Etapa T6 — O Painel da loja sem pedido (achado 10)
 
-- [ ] No celular e no tablet, cada uma das quatro abas vazias (Novos, Em preparo, Na rua e Concluídos) mostra no meio, como no app do entregador:
+- [x] No celular e no tablet, cada uma das quatro abas vazias (Novos, Em preparo, Na rua e Concluídos) mostra no meio, como no app do entregador:
   - o desenho: um círculo verde-claro com o ícone;
   - a frase de hoje, por exemplo "Nenhum pedido novo agora.";
   - uma segunda frase, por exemplo "Os pedidos novos aparecem aqui na hora.".
-- [ ] No computador (as quatro colunas), igual a hoje.
+- [x] No computador (as quatro colunas), igual a hoje.
 - **Não pode quebrar:** o pedido novo aparecendo na hora, o som e o número de cada aba.
 
 ### Etapa T7 — O Painel da loja no tablet em pé (achado 9; decisão D3)
@@ -322,3 +322,4 @@ O dono mandou uma foto da tela do item com a descrição marcada e o "Copiar / S
 - 27/12/2026 — Etapa T3 feita (branch `tela-3`, fonte da verdade 7.152): Etapa T3 do plano de polimento (branch tela-3): as outras telas do cliente (Como vai pagar?, Onde entregar?, os endereços, Perfil, Editar perfil, Avisos, Lojas favoritas, Ajuda, Termos, Privacidade, Rachar a conta, Avaliar, Tive um problema, o resumo e a conversa do pedido) abrem com o título, o voltar ou o menu de baixo e blocos cinza; as de Entrar e Criar conta das quatro áreas com o topo verde, o logo e o título. Conferido com o banco demorando nas 23 telas em 390 px, o Sem internet igual, 1010 testes e os 17 roteiros de sempre certos.
 - 27/12/2026 — Etapa T4 feita (branch `tela-4`, fonte da verdade 7.153): Etapa T4 do plano de polimento (branch tela-4): o Painel da loja abre com o desenho do menu verde do lado no computador e, no celular, com o título e o menu de baixo (Pedidos, Itens, Financeiro, Configurações) ou o voltar; o Painel da Zupt igual, com o botão Menu no celular; o app do entregador com o título e o menu de baixo (Entregas, Ganhos, Lojas, Conta). O desenho não toca som, não aceita pedido e não liga o Disponível. Conferido com o banco demorando em 10 telas em 390 e 1366 px, 1015 testes e os 17 roteiros de sempre certos.
 - 27/12/2026 — Etapa T5 feita (branch `tela-5`, fonte da verdade 7.154): Etapa T5 do plano de polimento (branch tela-5): o Ver todas e o Limpar do Início, o Limpar da Buscar e os links de baixo de Entrar, Criar conta e Esqueci a senha ganharam 44 px de toque para o dedo, sem mudar o desenho nem empurrar nada. A procura no app do cliente achou só esses toques pequenos. O Termos de uso e a Política de privacidade, no meio da frase, ficam como estão, para não cobrir a caixinha. Conferido em 320 e 390 px, 1019 testes e os 17 roteiros de sempre certos.
+- 27/12/2026 — Etapa T6 feita (branch `tela-6`, fonte da verdade 7.155): Etapa T6 do plano de polimento (branch tela-6): no celular e no tablet, cada aba vazia do Painel da loja (Novos, Em preparo, Na rua e Concluídos) mostra no meio, como no app do entregador, o círculo verde-claro com o ícone, a frase de hoje e uma segunda frase (por exemplo, Os pedidos novos aparecem aqui na hora.). No computador, as quatro colunas iguais a antes. Conferido em 390, 820 e 1366 px em 3 lojas, 1023 testes e os 17 roteiros de sempre certos, com o pedido novo chegando na hora.
