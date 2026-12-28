@@ -554,3 +554,20 @@
     animation: none;
   }
 }
+
+/* Plano de polimento, Etapa T5 (27/12/2026): a small text button ("Ver todas", "Limpar") gets a
+   touch area of 44 px for the finger. The area grows outwards, invisible: the drawing and the
+   place of everything around stay the same. */
+@utility toque-maior {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: calc(100% + 16px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}

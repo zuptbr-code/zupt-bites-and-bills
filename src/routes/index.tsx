@@ -299,7 +299,7 @@ function Index() {
               <Link
                 to="/"
                 onClick={() => setText("")}
-                className="text-[15px] font-semibold text-secondary-foreground"
+                className="toque-maior text-[15px] font-semibold text-secondary-foreground"
               >
                 Limpar
               </Link>
@@ -307,7 +307,7 @@ function Index() {
               <Link
                 to="/buscar"
                 search={{ todas: "sim" }}
-                className="text-[15px] font-semibold text-secondary-foreground"
+                className="toque-maior text-[15px] font-semibold text-secondary-foreground"
               >
                 Ver todas
               </Link>

@@ -76,7 +76,7 @@ function SignInPage() {
       footer={
         <>
           Ainda não tem conta?{" "}
-          <Link to="/criar-conta" className={authLink}>
+          <Link to="/criar-conta" className={`toque-maior ${authLink}`}>
             Criar conta
           </Link>
         </>

@@ -220,7 +220,7 @@ function SearchPage() {
                 <button
                   type="button"
                   onClick={clearAll}
-                  className="text-[15px] font-semibold text-secondary-foreground"
+                  className="toque-maior text-[15px] font-semibold text-secondary-foreground"
                 >
                   Limpar
                 </button>

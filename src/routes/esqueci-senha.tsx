@@ -48,7 +48,7 @@ function ForgotPage() {
       footer={
         <>
           Lembrou a senha?{" "}
-          <Link to={signInPage} className={authLink}>
+          <Link to={signInPage} className={`toque-maior ${authLink}`}>
             Entrar
           </Link>
         </>
@@ -132,7 +132,7 @@ function NewPassword({
       footer={
         <>
           Lembrou a senha?{" "}
-          <Link to={signInPage} className={authLink}>
+          <Link to={signInPage} className={`toque-maior ${authLink}`}>
             Entrar
           </Link>
         </>
