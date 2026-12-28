@@ -537,7 +537,7 @@ function BagPage() {
               <StoreIcon className="size-5" strokeWidth={2} />
             </span>
             <div className="min-w-0 leading-snug">
-              <p className="text-base font-semibold">
+              <p data-pode-copiar="" className="text-base font-semibold">
                 {storeAddressLine(store.address) ?? "Retirar na loja"}
               </p>
               <p className="text-[15px] text-muted-foreground">

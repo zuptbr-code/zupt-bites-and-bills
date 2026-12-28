@@ -248,7 +248,9 @@ function OrderPage() {
             >
               <ArrowLeft className="size-5" strokeWidth={2.25} />
             </Link>
-            <p className="text-[17px] font-semibold">Pedido {numero}</p>
+            <p className="text-[17px] font-semibold">
+              Pedido <span data-pode-copiar="">{numero}</span>
+            </p>
           </div>
           <h1 ref={bigTitle} className="mt-5 text-[38px] leading-tight font-bold">
             {title}
@@ -312,7 +314,9 @@ function OrderPage() {
           >
             <ArrowLeft className="size-5" strokeWidth={2.25} />
           </Link>
-          <p className="text-[17px] font-semibold">Pedido {numero}</p>
+          <p className="text-[17px] font-semibold">
+            Pedido <span data-pode-copiar="">{numero}</span>
+          </p>
         </div>
         <h1 ref={bigTitle} className="mt-5 text-[38px] leading-tight font-bold">
           {title}
@@ -458,7 +462,9 @@ function OrderPage() {
             </span>
             <div className="min-w-0 leading-snug">
               <h2 className="text-[17px] font-bold">Buscar na loja</h2>
-              <p className="text-[15px]">{storeAddressLine(store?.address ?? null) ?? storeName}</p>
+              <p data-pode-copiar="" className="text-[15px]">
+                {storeAddressLine(store?.address ?? null) ?? storeName}
+              </p>
             </div>
             {/* Polimento 71: Como chegar opens the phone's map with the way to the store. */}
             {storeMap && (

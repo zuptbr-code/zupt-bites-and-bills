@@ -571,3 +571,23 @@
     transform: translate(-50%, -50%);
   }
 }
+
+/*
+ * Etapa T12 do plano de polimento (pedido do dono, 27/12/2026): in the app do cliente, holding a
+ * finger on a text does not mark it nor open the "Copiar". The fields to write and what helps the
+ * customer to copy (data-pode-copiar: the number of the order and the address) stay as always.
+ * The pinch to zoom does not change. The Painel da loja, the app do entregador and the Painel da
+ * Zupt do not get it (<html data-sem-copiar> only in the app do cliente, __root.tsx).
+ */
+[data-sem-copiar] body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+[data-sem-copiar] :is(input, textarea, select, [contenteditable]:not([contenteditable="false"])),
+[data-sem-copiar] [data-pode-copiar],
+[data-sem-copiar] [data-pode-copiar] * {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}

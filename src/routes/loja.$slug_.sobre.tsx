@@ -196,7 +196,7 @@ function StoreAbout({ store, from }: { store: Store; from: PreviewFrom | null })
             </h2>
             <p className="mt-2 flex items-start gap-2 text-base">
               <MapPin className="mt-0.5 size-5 shrink-0 text-brand" strokeWidth={2} />
-              {address}
+              <span data-pode-copiar="">{address}</span>
             </p>
             <OpenMapLink address={store.address} />
           </section>

@@ -139,8 +139,29 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+/** Etapa T12: where the app do cliente still lets a text be marked (styles.css says the same). */
+const CAN_COPY =
+  'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [data-pode-copiar]';
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  // Etapa T12 do plano de polimento: the app do cliente without the "Copiar" (styles.css).
+  const customerArea = useRouterState({
+    select: (state) => areaHome(state.location.pathname) === "/",
+  });
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-sem-copiar", customerArea);
+    if (!customerArea) return;
+    // Without this, a double tap on a text that cannot be copied jumps to the nearest one that
+    // can (the address, the number of the order): a selection only starts where copying is ok.
+    const onSelectStart = (event: Event) => {
+      const node = event.target instanceof Node ? event.target : null;
+      const element = node instanceof Element ? node : (node?.parentElement ?? null);
+      if (!element?.closest(CAN_COPY)) event.preventDefault();
+    };
+    document.addEventListener("selectstart", onSelectStart);
+    return () => document.removeEventListener("selectstart", onSelectStart);
+  }, [customerArea]);
 
   return (
     <QueryClientProvider client={queryClient}>
