@@ -9,7 +9,7 @@ import { ItemBadge } from "@/components/ItemBadge";
 import { ItemTop } from "@/components/ItemTop";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { formatBRL, menuPrice, stepPrice } from "@/lib/cart";
-import { pageHead } from "@/lib/head";
+import { linkImage, pageHead } from "@/lib/head";
 import { canOrderItem, getItem, getStore, storeShows } from "@/lib/catalog";
 import { readLinkOnServer } from "@/lib/link-da-loja";
 import {
@@ -45,6 +45,12 @@ export const Route = createFileRoute("/loja/$slug_/$itemId")({
       ? pageHead(
           `${loaderData.item.name} | ${loaderData.store.name} | Zupt`,
           `${loaderData.item.name}: ${loaderData.item.description}. Peça em ${loaderData.store.name} pelo Zupt.`,
+          false,
+          // Etapa 74: the link of an item shows its photo (without one, the store's).
+          linkImage(
+            [loaderData.item.photo, loaderData.store.cover, loaderData.store.photo],
+            loaderData.item.name,
+          ),
         )
       : pageHead("Item | Zupt", "Este item não está no Zupt.", true),
   component: ItemPage,

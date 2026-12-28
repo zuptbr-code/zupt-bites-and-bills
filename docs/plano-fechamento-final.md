@@ -96,9 +96,10 @@
 
 ### Etapa 74 — A foto da loja no link
 
-- [ ] **O link da loja:** a capa da loja (ou o logo, se não tiver capa), com o nome e "Peça em … pelo Zupt".
-- [ ] **O link de um item:** a foto do item.
-- [ ] **Os outros links (Início e o resto):** uma imagem da Zupt, com o logo de sempre no verde da Zupt e "Delivery de comida, mercado, farmácia e pet", no lugar da imagem antiga com as lojas de exemplo.
+- [x] **O link da loja:** a capa da loja (ou o logo, se não tiver capa), com o nome e "Peça em … pelo Zupt".
+- [x] **O link de um item:** a foto do item.
+- [x] **Os outros links (Início e o resto):** uma imagem da Zupt, com o logo de sempre no verde da Zupt e "Delivery de comida, mercado, farmácia e pet", no lugar da imagem antiga com as lojas de exemplo.
+- **Feito em 28/12/2026** (fonte da verdade 7.171). Sem capa nem logo, o link da loja mostra a imagem da Zupt; o item sem foto mostra a capa da loja. O "Sobre a loja" mostra a mesma foto da loja. A conferência no endereço publicado fica para depois que o dono publicar (Etapa 79).
 - **O que não muda:** nada nas telas; só o que o WhatsApp, o Instagram e o Facebook mostram ao receber o link. O WhatsApp guarda por um tempo a foto de um link que já foi mandado.
 - **No banco:** nada muda.
 - **Teste:** ler o link como o WhatsApp lê, em todas as telas, no banco de teste; depois que o dono publicar, conferir no endereço publicado.

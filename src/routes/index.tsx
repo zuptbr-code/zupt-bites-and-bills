@@ -19,6 +19,7 @@ import type { CategoryId } from "@/lib/sample-data";
 import { getItem, getStore, itemsOfStore, visibleStores } from "@/lib/catalog";
 import { plain } from "@/lib/search";
 import { Picture } from "@/components/Picture";
+import { imageMeta } from "@/lib/head";
 
 const description =
   "Peça comida, mercado, farmácia e itens para pet perto de você, e rache a conta com os amigos no Pix.";
@@ -36,6 +37,8 @@ export const Route = createFileRoute("/")({
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      // Etapa 74: the Zupt picture in the link.
+      ...imageMeta(),
     ],
   }),
   component: Index,

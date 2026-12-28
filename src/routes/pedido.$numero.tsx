@@ -57,6 +57,7 @@ import { getStore, storeAddressLine } from "@/lib/catalog";
 import { wordsOf } from "@/lib/palavras";
 import { mapLink, storeMapAddress } from "@/lib/maps";
 import { RATE_TIME_OVER, rateTimeOver } from "@/lib/ratings";
+import { imageMeta } from "@/lib/head";
 
 export const Route = createFileRoute("/pedido/$numero")({
   loader: ({ params }) => ({ numero: params.numero }),
@@ -72,6 +73,8 @@ export const Route = createFileRoute("/pedido/$numero")({
         { property: "og:description", content: text },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary_large_image" },
+        // Etapa 74: the Zupt picture in the link.
+        ...imageMeta(),
       ],
     };
   },

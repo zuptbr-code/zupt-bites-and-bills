@@ -39,6 +39,7 @@ import {
   type StoreComment,
 } from "@/lib/sales";
 import type { Store } from "@/lib/sample-data";
+import { imageMeta, linkImage } from "@/lib/head";
 
 export const Route = createFileRoute("/loja/$slug_/sobre")({
   validateSearch: z.object({ previa: z.string().optional().catch(undefined) }),
@@ -55,6 +56,8 @@ export const Route = createFileRoute("/loja/$slug_/sobre")({
       meta: [
         { title: `Sobre a ${store.name} | Zupt` },
         { name: "description", content: `Endereço, horário e avaliações de ${store.name}.` },
+        // Etapa 74: the same picture as the link of the store.
+        ...imageMeta(linkImage([store.cover, store.photo], store.name)),
       ],
     };
   },

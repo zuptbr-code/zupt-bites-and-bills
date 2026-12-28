@@ -50,6 +50,7 @@ import {
   minimumFill,
   takeBagJump,
 } from "@/lib/por-na-sacola";
+import { imageMeta, linkImage } from "@/lib/head";
 
 export const Route = createFileRoute("/loja/$slug")({
   // "?previa=painel" (store panel, tela 3) or "?previa=zupt" (Painel da Zupt, tela 42): the store
@@ -76,6 +77,8 @@ export const Route = createFileRoute("/loja/$slug")({
         { property: "og:description", content: text },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary_large_image" },
+        // Etapa 74: the link of the store shows its capa (or its logo).
+        ...imageMeta(linkImage([store.cover, store.photo], store.name)),
       ],
     };
   },

@@ -44,6 +44,7 @@ import { BagSkeleton } from "@/components/BagSkeleton";
 import { minimumFill } from "@/lib/por-na-sacola";
 import { buzzOrderSent } from "@/lib/pedido-enviado";
 import { MAX_STEPS, weightText } from "@/lib/weight";
+import { imageMeta } from "@/lib/head";
 
 export const Route = createFileRoute("/sacola")({
   head: () => ({
@@ -60,6 +61,8 @@ export const Route = createFileRoute("/sacola")({
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      // Etapa 74: the Zupt picture in the link.
+      ...imageMeta(),
     ],
   }),
   component: BagPage,

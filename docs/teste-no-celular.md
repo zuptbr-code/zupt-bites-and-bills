@@ -62,6 +62,8 @@ Comece em https://zupt-bites-and-bills.lovable.app
 | C42 | Faça um pedido e, na tela do pedido, toque em "Ligar aviso"                                           | O celular pergunta se deixa; com o sim, "Aviso ligado neste celular" e o cartão some (Etapa 73)                                                               | [ ] |
 | C43 | Feche o app e peça para a loja aceitar o pedido                                                       | Chega o aviso "Pedido aceito"; tocando nele, abre o pedido (Android; no iPhone, só com o app instalado)                                                       | [ ] |
 | C44 | No Perfil, veja a linha "Avisos no celular"                                                           | Mostra "Ligado neste celular"; desligando, os avisos com o app fechado param (Etapa 73)                                                                       | [ ] |
+| C45 | Mande no WhatsApp o link https://zupt-bites-and-bills.lovable.app/loja/curto-burguer                  | Aparece a capa da Curto Burguer, com o nome (Etapa 74)                                                                                                        | [ ] |
+| C46 | Mande no WhatsApp o link https://zupt-bites-and-bills.lovable.app                                     | Aparece a imagem verde da Zupt, com o logo (Etapa 74)                                                                                                         | [ ] |
 
 ## L — Loja (o Painel da loja)
 
