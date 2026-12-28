@@ -106,9 +106,10 @@
 
 ### Etapa 75 — O cartaz com o QR code
 
-- [ ] **No Painel da loja, em Dados da loja**, ao lado do "Compartilhar": "Cartaz com QR code". Abre a prévia do cartaz: o logo e o nome da loja, "Peça pelo Zupt", o QR code grande, o link escrito e "Aponte a câmera do celular".
-- [ ] **Os botões:** "Imprimir" (folha A4) e "Baixar o QR code" (uma imagem, para o Instagram ou o status do WhatsApp).
-- [ ] **No Painel da Zupt**, na página da loja, o mesmo cartaz, para o dono imprimir para a loja.
+- [x] **No Painel da loja, em Dados da loja**, ao lado do "Compartilhar": "Cartaz com QR code". Abre a prévia do cartaz: o logo e o nome da loja, "Peça pelo Zupt", o QR code grande, o link escrito e "Aponte a câmera do celular".
+- [x] **Os botões:** "Imprimir" (folha A4) e "Baixar o QR code" (uma imagem, para o Instagram ou o status do WhatsApp).
+- [x] **No Painel da Zupt**, na página da loja, o mesmo cartaz, para o dono imprimir para a loja.
+- **Feito em 28/12/2026** (fonte da verdade 7.172). O botão ficou embaixo do "Ver minha loja" e do "Compartilhar", na largura toda. A imagem baixada tem 1080 × 1080, com o QR code, o nome da loja e "Peça pelo Zupt".
 - **O QR code é feito no próprio app**, sem site de fora, e abre o link da loja de sempre.
 - **No banco:** nada muda.
 - **Teste:** o QR code lido por um leitor no teste abre o link certo; a prévia da impressão em A4; o Painel no celular, no tablet em pé e no computador.

@@ -15,6 +15,7 @@ import {
   ShoppingBag,
   Store as StoreIcon,
   Zap,
+  QrCode,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -143,6 +144,15 @@ function StoreDataPage() {
             <Share2 className="size-5" strokeWidth={2} />
             Compartilhar
           </button>
+          {/* Etapa 75 (plano do fechamento final): the cartaz with the QR code, to print. */}
+          <Link
+            to="/painel/$slug/cartaz"
+            params={{ slug }}
+            className="col-span-2 flex h-12 items-center justify-center gap-2 rounded-full border border-border bg-card text-base font-bold"
+          >
+            <QrCode className="size-5 text-brand" strokeWidth={2} />
+            Cartaz com QR code
+          </Link>
         </div>
 
         <ul className="mt-2 divide-y divide-border">

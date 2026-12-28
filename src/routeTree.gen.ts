@@ -60,6 +60,7 @@ import { Route as EntregadorLojasProcurarRouteImport } from './routes/entregador
 import { Route as LojaSlugItemIdRouteImport } from './routes/loja.$slug_.$itemId'
 import { Route as LojaSlugSobreRouteImport } from './routes/loja.$slug_.sobre'
 import { Route as PainelSlugBloqueadosRouteImport } from './routes/painel.$slug_.bloqueados'
+import { Route as PainelSlugCartazRouteImport } from './routes/painel.$slug_.cartaz'
 import { Route as PainelSlugDadosRouteImport } from './routes/painel.$slug_.dados'
 import { Route as PainelSlugEnderecoRouteImport } from './routes/painel.$slug_.endereco'
 import { Route as PainelSlugEntregaRouteImport } from './routes/painel.$slug_.entrega'
@@ -75,6 +76,7 @@ import { Route as PedidoNumeroAvaliarRouteImport } from './routes/pedido.$numero
 import { Route as PedidoNumeroConversaRouteImport } from './routes/pedido.$numero_.conversa'
 import { Route as PedidoNumeroProblemaRouteImport } from './routes/pedido.$numero_.problema'
 import { Route as PedidoNumeroResumoRouteImport } from './routes/pedido.$numero_.resumo'
+import { Route as AdminLojasLojaCartazRouteImport } from './routes/admin.lojas_.$loja_.cartaz'
 import { Route as AdminLojasLojaCobrancaRouteImport } from './routes/admin.lojas_.$loja_.cobranca'
 import { Route as PainelSlugItensItemRouteImport } from './routes/painel.$slug_.itens_.$item'
 import { Route as PainelSlugPedidoNumeroRouteImport } from './routes/painel.$slug_.pedido.$numero'
@@ -337,6 +339,11 @@ const PainelSlugBloqueadosRoute = PainelSlugBloqueadosRouteImport.update({
   path: '/painel/$slug/bloqueados',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PainelSlugCartazRoute = PainelSlugCartazRouteImport.update({
+  id: '/painel/$slug_/cartaz',
+  path: '/painel/$slug/cartaz',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PainelSlugDadosRoute = PainelSlugDadosRouteImport.update({
   id: '/painel/$slug_/dados',
   path: '/painel/$slug/dados',
@@ -410,6 +417,11 @@ const PedidoNumeroProblemaRoute = PedidoNumeroProblemaRouteImport.update({
 const PedidoNumeroResumoRoute = PedidoNumeroResumoRouteImport.update({
   id: '/pedido/$numero_/resumo',
   path: '/pedido/$numero/resumo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminLojasLojaCartazRoute = AdminLojasLojaCartazRouteImport.update({
+  id: '/admin/lojas_/$loja_/cartaz',
+  path: '/admin/lojas/$loja/cartaz',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminLojasLojaCobrancaRoute = AdminLojasLojaCobrancaRouteImport.update({
@@ -486,6 +498,7 @@ export interface FileRoutesByFullPath {
   '/loja/$slug/$itemId': typeof LojaSlugItemIdRoute
   '/loja/$slug/sobre': typeof LojaSlugSobreRoute
   '/painel/$slug/bloqueados': typeof PainelSlugBloqueadosRoute
+  '/painel/$slug/cartaz': typeof PainelSlugCartazRoute
   '/painel/$slug/dados': typeof PainelSlugDadosRoute
   '/painel/$slug/endereco': typeof PainelSlugEnderecoRoute
   '/painel/$slug/entrega': typeof PainelSlugEntregaRoute
@@ -501,6 +514,7 @@ export interface FileRoutesByFullPath {
   '/pedido/$numero/conversa': typeof PedidoNumeroConversaRoute
   '/pedido/$numero/problema': typeof PedidoNumeroProblemaRoute
   '/pedido/$numero/resumo': typeof PedidoNumeroResumoRoute
+  '/admin/lojas/$loja/cartaz': typeof AdminLojasLojaCartazRoute
   '/admin/lojas/$loja/cobranca': typeof AdminLojasLojaCobrancaRoute
   '/painel/$slug/itens/$item': typeof PainelSlugItensItemRoute
   '/painel/$slug/pedido/$numero': typeof PainelSlugPedidoNumeroRoute
@@ -558,6 +572,7 @@ export interface FileRoutesByTo {
   '/loja/$slug/$itemId': typeof LojaSlugItemIdRoute
   '/loja/$slug/sobre': typeof LojaSlugSobreRoute
   '/painel/$slug/bloqueados': typeof PainelSlugBloqueadosRoute
+  '/painel/$slug/cartaz': typeof PainelSlugCartazRoute
   '/painel/$slug/dados': typeof PainelSlugDadosRoute
   '/painel/$slug/endereco': typeof PainelSlugEnderecoRoute
   '/painel/$slug/entrega': typeof PainelSlugEntregaRoute
@@ -573,6 +588,7 @@ export interface FileRoutesByTo {
   '/pedido/$numero/conversa': typeof PedidoNumeroConversaRoute
   '/pedido/$numero/problema': typeof PedidoNumeroProblemaRoute
   '/pedido/$numero/resumo': typeof PedidoNumeroResumoRoute
+  '/admin/lojas/$loja/cartaz': typeof AdminLojasLojaCartazRoute
   '/admin/lojas/$loja/cobranca': typeof AdminLojasLojaCobrancaRoute
   '/painel/$slug/itens/$item': typeof PainelSlugItensItemRoute
   '/painel/$slug/pedido/$numero': typeof PainelSlugPedidoNumeroRoute
@@ -631,6 +647,7 @@ export interface FileRoutesById {
   '/loja/$slug_/$itemId': typeof LojaSlugItemIdRoute
   '/loja/$slug_/sobre': typeof LojaSlugSobreRoute
   '/painel/$slug_/bloqueados': typeof PainelSlugBloqueadosRoute
+  '/painel/$slug_/cartaz': typeof PainelSlugCartazRoute
   '/painel/$slug_/dados': typeof PainelSlugDadosRoute
   '/painel/$slug_/endereco': typeof PainelSlugEnderecoRoute
   '/painel/$slug_/entrega': typeof PainelSlugEntregaRoute
@@ -646,6 +663,7 @@ export interface FileRoutesById {
   '/pedido/$numero_/conversa': typeof PedidoNumeroConversaRoute
   '/pedido/$numero_/problema': typeof PedidoNumeroProblemaRoute
   '/pedido/$numero_/resumo': typeof PedidoNumeroResumoRoute
+  '/admin/lojas_/$loja_/cartaz': typeof AdminLojasLojaCartazRoute
   '/admin/lojas_/$loja_/cobranca': typeof AdminLojasLojaCobrancaRoute
   '/painel/$slug_/itens_/$item': typeof PainelSlugItensItemRoute
   '/painel/$slug_/pedido/$numero': typeof PainelSlugPedidoNumeroRoute
@@ -705,6 +723,7 @@ export interface FileRouteTypes {
     | '/loja/$slug/$itemId'
     | '/loja/$slug/sobre'
     | '/painel/$slug/bloqueados'
+    | '/painel/$slug/cartaz'
     | '/painel/$slug/dados'
     | '/painel/$slug/endereco'
     | '/painel/$slug/entrega'
@@ -720,6 +739,7 @@ export interface FileRouteTypes {
     | '/pedido/$numero/conversa'
     | '/pedido/$numero/problema'
     | '/pedido/$numero/resumo'
+    | '/admin/lojas/$loja/cartaz'
     | '/admin/lojas/$loja/cobranca'
     | '/painel/$slug/itens/$item'
     | '/painel/$slug/pedido/$numero'
@@ -777,6 +797,7 @@ export interface FileRouteTypes {
     | '/loja/$slug/$itemId'
     | '/loja/$slug/sobre'
     | '/painel/$slug/bloqueados'
+    | '/painel/$slug/cartaz'
     | '/painel/$slug/dados'
     | '/painel/$slug/endereco'
     | '/painel/$slug/entrega'
@@ -792,6 +813,7 @@ export interface FileRouteTypes {
     | '/pedido/$numero/conversa'
     | '/pedido/$numero/problema'
     | '/pedido/$numero/resumo'
+    | '/admin/lojas/$loja/cartaz'
     | '/admin/lojas/$loja/cobranca'
     | '/painel/$slug/itens/$item'
     | '/painel/$slug/pedido/$numero'
@@ -849,6 +871,7 @@ export interface FileRouteTypes {
     | '/loja/$slug_/$itemId'
     | '/loja/$slug_/sobre'
     | '/painel/$slug_/bloqueados'
+    | '/painel/$slug_/cartaz'
     | '/painel/$slug_/dados'
     | '/painel/$slug_/endereco'
     | '/painel/$slug_/entrega'
@@ -864,6 +887,7 @@ export interface FileRouteTypes {
     | '/pedido/$numero_/conversa'
     | '/pedido/$numero_/problema'
     | '/pedido/$numero_/resumo'
+    | '/admin/lojas_/$loja_/cartaz'
     | '/admin/lojas_/$loja_/cobranca'
     | '/painel/$slug_/itens_/$item'
     | '/painel/$slug_/pedido/$numero'
@@ -922,6 +946,7 @@ export interface RootRouteChildren {
   LojaSlugItemIdRoute: typeof LojaSlugItemIdRoute
   LojaSlugSobreRoute: typeof LojaSlugSobreRoute
   PainelSlugBloqueadosRoute: typeof PainelSlugBloqueadosRoute
+  PainelSlugCartazRoute: typeof PainelSlugCartazRoute
   PainelSlugDadosRoute: typeof PainelSlugDadosRoute
   PainelSlugEnderecoRoute: typeof PainelSlugEnderecoRoute
   PainelSlugEntregaRoute: typeof PainelSlugEntregaRoute
@@ -937,6 +962,7 @@ export interface RootRouteChildren {
   PedidoNumeroConversaRoute: typeof PedidoNumeroConversaRoute
   PedidoNumeroProblemaRoute: typeof PedidoNumeroProblemaRoute
   PedidoNumeroResumoRoute: typeof PedidoNumeroResumoRoute
+  AdminLojasLojaCartazRoute: typeof AdminLojasLojaCartazRoute
   AdminLojasLojaCobrancaRoute: typeof AdminLojasLojaCobrancaRoute
   PainelSlugItensItemRoute: typeof PainelSlugItensItemRoute
   PainelSlugPedidoNumeroRoute: typeof PainelSlugPedidoNumeroRoute
@@ -1302,6 +1328,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PainelSlugBloqueadosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/painel/$slug_/cartaz': {
+      id: '/painel/$slug_/cartaz'
+      path: '/painel/$slug/cartaz'
+      fullPath: '/painel/$slug/cartaz'
+      preLoaderRoute: typeof PainelSlugCartazRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/painel/$slug_/dados': {
       id: '/painel/$slug_/dados'
       path: '/painel/$slug/dados'
@@ -1407,6 +1440,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PedidoNumeroResumoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/lojas_/$loja_/cartaz': {
+      id: '/admin/lojas_/$loja_/cartaz'
+      path: '/admin/lojas/$loja/cartaz'
+      fullPath: '/admin/lojas/$loja/cartaz'
+      preLoaderRoute: typeof AdminLojasLojaCartazRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/lojas_/$loja_/cobranca': {
       id: '/admin/lojas_/$loja_/cobranca'
       path: '/admin/lojas/$loja/cobranca'
@@ -1490,6 +1530,7 @@ const rootRouteChildren: RootRouteChildren = {
   LojaSlugItemIdRoute: LojaSlugItemIdRoute,
   LojaSlugSobreRoute: LojaSlugSobreRoute,
   PainelSlugBloqueadosRoute: PainelSlugBloqueadosRoute,
+  PainelSlugCartazRoute: PainelSlugCartazRoute,
   PainelSlugDadosRoute: PainelSlugDadosRoute,
   PainelSlugEnderecoRoute: PainelSlugEnderecoRoute,
   PainelSlugEntregaRoute: PainelSlugEntregaRoute,
@@ -1505,6 +1546,7 @@ const rootRouteChildren: RootRouteChildren = {
   PedidoNumeroConversaRoute: PedidoNumeroConversaRoute,
   PedidoNumeroProblemaRoute: PedidoNumeroProblemaRoute,
   PedidoNumeroResumoRoute: PedidoNumeroResumoRoute,
+  AdminLojasLojaCartazRoute: AdminLojasLojaCartazRoute,
   AdminLojasLojaCobrancaRoute: AdminLojasLojaCobrancaRoute,
   PainelSlugItensItemRoute: PainelSlugItensItemRoute,
   PainelSlugPedidoNumeroRoute: PainelSlugPedidoNumeroRoute,

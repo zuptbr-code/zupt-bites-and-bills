@@ -1,6 +1,14 @@
 import { clockNow } from "@/lib/clock";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ChevronRight, ClipboardList, Eye, Phone, Store as StoreIcon, Wallet } from "lucide-react";
+import {
+  ChevronRight,
+  ClipboardList,
+  Eye,
+  Phone,
+  QrCode,
+  Store as StoreIcon,
+  Wallet,
+} from "lucide-react";
 import { useState } from "react";
 
 import {
@@ -228,6 +236,15 @@ function AdminStore({ slug }: { slug: string }) {
             >
               <Eye className="size-5" strokeWidth={2.25} />
               Ver a loja
+            </Link>
+            {/* Etapa 75 (plano do fechamento final): the same cartaz as in the Painel da loja. */}
+            <Link
+              to="/admin/lojas/$loja/cartaz"
+              params={{ loja: slug }}
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-full border-2 border-border text-base font-bold"
+            >
+              <QrCode className="size-5" strokeWidth={2.25} />
+              Cartaz com QR code
             </Link>
             {store.phone && (
               <button
