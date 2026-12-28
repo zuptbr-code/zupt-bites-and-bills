@@ -130,6 +130,11 @@ export type MenuItem = {
    * reads them, from public.item_kitchen; the customer never sees them.
    */
   kitchen?: string;
+  /**
+   * Ideia 4 do cardápio (pedido do dono, 28/12/2026): the selo the store chose ("Mais pedido",
+   * "Especial"), shown above the name. Up to 20 letters.
+   */
+  badge?: string;
 };
 
 const from = (open: string, close: string) => ({ open: true, from: open, to: close });

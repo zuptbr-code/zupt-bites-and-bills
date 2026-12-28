@@ -1,6 +1,6 @@
 import { clockNow } from "@/lib/clock";
 import { createFileRoute } from "@tanstack/react-router";
-import { Clock, MapPin, Star } from "lucide-react";
+import { Banknote, Clock, CreditCard, MapPin, QrCode, Star, Wallet } from "lucide-react";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
@@ -18,7 +18,7 @@ import { StoreSummary } from "@/components/StoreSummary";
 import { NoReviews, ReviewCards, ReviewsSummary, ReviewsWaiting } from "@/components/StoreReviews";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { useShareStore } from "@/components/useShareStore";
-import { getStore, storeAddressLine, storeShows } from "@/lib/catalog";
+import { acceptedMethods, getStore, storeAddressLine, storeShows } from "@/lib/catalog";
 import { readLinkOnServer } from "@/lib/link-da-loja";
 import { dayIndex, dayNames, dayText } from "@/lib/hours";
 import { previewFrom, type PreviewFrom } from "@/lib/preview";
@@ -204,6 +204,8 @@ function StoreAbout({ store, from }: { store: Store; from: PreviewFrom | null })
 
         <StoreContactButtons store={store} onCall={() => setCalling(true)} />
 
+        <StorePayments store={store} />
+
         <section aria-labelledby="horario">
           <h2 id="horario" className="flex items-center gap-2 text-xl font-bold">
             <Clock className="size-5 text-brand" strokeWidth={2} />
@@ -261,5 +263,43 @@ function StoreAbout({ store, from }: { store: Store; from: PreviewFrom | null })
         />
       )}
     </div>
+  );
+}
+
+const methodNames = {
+  pix: { name: "Pix", icon: QrCode },
+  cartao: { name: "Cartão", icon: CreditCard },
+  dinheiro: { name: "Dinheiro", icon: Banknote },
+} as const;
+
+/**
+ * Ideia 5 do cardápio (pedido do dono, 28/12/2026): the ways the store takes, before ordering.
+ * The payment is made at delivery (or when picking up, in a store that lets pick up).
+ */
+function StorePayments({ store }: { store: Store }) {
+  return (
+    <section aria-labelledby="pagamento">
+      <h2 id="pagamento" className="flex items-center gap-2 text-xl font-bold">
+        <Wallet className="size-5 text-brand" strokeWidth={2} />
+        Formas de pagamento
+      </h2>
+      <p className="mt-1 text-[15px] text-muted-foreground">
+        {store.pickup ? "Você paga na entrega ou na retirada." : "Você paga na entrega."}
+      </p>
+      <ul className="mt-3 flex flex-wrap gap-2">
+        {acceptedMethods(store).map((method) => {
+          const { name, icon: Icon } = methodNames[method];
+          return (
+            <li
+              key={method}
+              className="flex h-11 items-center gap-2 rounded-full bg-tint-mint px-4 text-base font-semibold text-brand"
+            >
+              <Icon aria-hidden className="size-5" strokeWidth={2} />
+              {name}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }

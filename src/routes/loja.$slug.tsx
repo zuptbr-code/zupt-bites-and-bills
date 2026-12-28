@@ -33,6 +33,7 @@ import { searchStore } from "@/lib/search";
 import { wordsOf } from "@/lib/palavras";
 import { MIN_RATINGS, newStoreText, reviewsText } from "@/lib/sales";
 import { MinimumLine } from "@/components/MinimumLine";
+import { ItemBadge } from "@/components/ItemBadge";
 import { Picture } from "@/components/Picture";
 import { useShareStore } from "@/components/useShareStore";
 import { opensText, todayText } from "@/lib/hours";
@@ -554,6 +555,8 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
     const body = (
       <>
         <span className="block min-w-0">
+          {/* Ideia 4 do cardápio (28/12/2026): the selo the store chose, above the name. */}
+          {item.badge && <ItemBadge badge={item.badge} className="mb-1" />}
           {/* Polimento 4: up to two lines, closer together. */}
           <span className="line-clamp-2 text-lg leading-snug font-bold">{item.name}</span>
           {/* The whole description is on the item's page; the list shows up to 3 lines. */}

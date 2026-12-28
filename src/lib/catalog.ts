@@ -130,10 +130,22 @@ export type ItemForm = {
   weightStep?: WeightStep;
   /** Polimento 75: os ingredientes para a via da cozinha (the customer never sees them). */
   kitchen?: string;
+  /** Ideia 4 do cardápio: the selo of the item ("" without one). */
+  badge?: string;
 };
 
 /** Polimento 75: the most letters of the ingredients for the kitchen. */
 export const KITCHEN_LENGTH = 300;
+
+/** Ideia 4 do cardápio (28/12/2026): the most letters of the selo, and the ready ones. */
+export const BADGE_LENGTH = 20;
+export const BADGE_SUGGESTIONS = ["Mais pedido", "Especial", "Novo", "Promoção"] as const;
+
+/** The selo trimmed and cut at 20 letters; left out when empty. */
+export function badgeOf(text: string | null | undefined): { badge?: string } {
+  const badge = (text ?? "").trim().replace(/\s+/g, " ").slice(0, BADGE_LENGTH);
+  return badge ? { badge } : {};
+}
 
 export function checkItemForm(form: ItemForm) {
   const errors: Partial<Record<keyof ItemForm, string>> = {};
@@ -413,6 +425,7 @@ export function itemFormOf(item: MenuItem): ItemForm {
     options: item.options ?? [],
     ...(item.weightStep ? { weightStep: item.weightStep } : {}),
     kitchen: item.kitchen ?? "",
+    badge: item.badge ?? "",
   };
 }
 
@@ -717,6 +730,7 @@ export function saveItem(
     ...(form.options && form.options.length > 0 ? { options: form.options } : {}),
     ...(isWeightStep(form.weightStep) ? { weightStep: form.weightStep } : {}),
     ...kitchenOf(form.kitchen),
+    ...badgeOf(form.badge),
   };
   return {
     catalog: {

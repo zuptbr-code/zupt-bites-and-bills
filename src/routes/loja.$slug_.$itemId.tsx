@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { NOTE_LENGTH, useApp } from "@/components/AppProvider";
 import { boxClass } from "@/components/Field";
 import { ItemSkeleton } from "@/components/ItemSkeleton";
+import { ItemBadge } from "@/components/ItemBadge";
 import { ItemTop } from "@/components/ItemTop";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { formatBRL, menuPrice, stepPrice } from "@/lib/cart";
@@ -165,6 +166,8 @@ function ItemScreen({ store, item }: { store: Store; item: MenuItem }) {
       <ItemTop slug={store.slug} item={item} />
 
       <main className="relative -mt-7 flex-1 rounded-t-[28px] bg-card px-5 pt-6">
+        {/* Ideia 4 do cardápio (28/12/2026): the selo the store chose, above the name. */}
+        {item.badge && <ItemBadge badge={item.badge} className="mb-2" />}
         <h1 className="text-[28px] leading-tight font-bold">{item.name}</h1>
         <p className="mt-1.5 text-xl font-bold">{menuPrice(item)}</p>
         <p className="mt-2.5 text-base leading-relaxed text-muted-foreground">{item.description}</p>

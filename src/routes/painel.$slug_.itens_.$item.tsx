@@ -28,6 +28,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import {
+  BADGE_LENGTH,
+  BADGE_SUGGESTIONS,
   DESCRIPTION_LENGTH,
   KITCHEN_LENGTH,
   checkItemForm,
@@ -80,6 +82,7 @@ function StoreItemPage() {
         photo: "",
         available: true,
         options: [],
+        badge: "",
       };
 
   return (
@@ -174,6 +177,36 @@ function ItemFormScreen({
           <p className="mt-1.5 text-sm text-muted-foreground">
             {form.description.length} de {DESCRIPTION_LENGTH} letras
           </p>
+        </div>
+
+        {/* Ideia 4 do cardápio (pedido do dono, 28/12/2026): the selo above the name. */}
+        <div>
+          <TextField
+            label="Selo (opcional)"
+            type="text"
+            autoComplete="off"
+            maxLength={BADGE_LENGTH}
+            placeholder="Ex.: Mais pedido"
+            hint="Aparece em cima do nome, para o cliente. Deixe vazio para não ter selo."
+            value={form.badge ?? ""}
+            onChange={(event) => set("badge", event.target.value)}
+          />
+          <div role="group" aria-label="Selos prontos" className="mt-2 flex flex-wrap gap-2">
+            {BADGE_SUGGESTIONS.map((badge) => {
+              const on = (form.badge ?? "").trim() === badge;
+              return (
+                <button
+                  key={badge}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => set("badge", on ? "" : badge)}
+                  className={`${chipClass} ${on ? chipOn : chipOff}`}
+                >
+                  {badge}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div role="radiogroup" aria-label="Vendido por">

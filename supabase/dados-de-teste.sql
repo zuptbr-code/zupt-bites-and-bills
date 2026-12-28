@@ -532,7 +532,8 @@ values ('catalogo', '{
           ]
         }
       ],
-      "weight_step": null
+      "weight_step": null,
+      "badge": null
     },
     {
       "id": "brasa-duplo",
@@ -571,7 +572,8 @@ values ('catalogo', '{
           ]
         }
       ],
-      "weight_step": null
+      "weight_step": null,
+      "badge": null
     },
     {
       "id": "batata-rustica",
@@ -586,7 +588,8 @@ values ('catalogo', '{
       "available": true,
       "removed": false,
       "options": null,
-      "weight_step": null
+      "weight_step": null,
+      "badge": null
     },
     {
       "id": "guarana-lata",
@@ -601,7 +604,8 @@ values ('catalogo', '{
       "available": true,
       "removed": false,
       "options": null,
-      "weight_step": null
+      "weight_step": null,
+      "badge": null
     },
     {
       "id": "espaguete-ao-sugo",
@@ -635,7 +639,8 @@ values ('catalogo', '{
           ]
         }
       ],
-      "weight_step": null
+      "weight_step": null,
+      "badge": null
     },
     {
       "id": "lasanha-da-casa",
@@ -650,7 +655,8 @@ values ('catalogo', '{
       "available": true,
       "removed": false,
       "options": null,
-      "weight_step": null
+      "weight_step": null,
+      "badge": null
     },
     {
       "id": "nhoque-ao-pesto",
@@ -665,7 +671,8 @@ values ('catalogo', '{
       "available": true,
       "removed": false,
       "options": null,
-      "weight_step": null
+      "weight_step": null,
+      "badge": null
     },
     {
       "id": "tiramisu",
@@ -680,7 +687,8 @@ values ('catalogo', '{
       "available": true,
       "removed": false,
       "options": null,
-      "weight_step": null
+      "weight_step": null,
+      "badge": null
     },
     {
       "id": "cesta-da-semana",
@@ -695,7 +703,8 @@ values ('catalogo', '{
       "available": true,
       "removed": false,
       "options": null,
-      "weight_step": null
+      "weight_step": null,
+      "badge": null
     },
     {
       "id": "pao-caseiro",
@@ -710,7 +719,8 @@ values ('catalogo', '{
       "available": true,
       "removed": false,
       "options": null,
-      "weight_step": null
+      "weight_step": null,
+      "badge": null
     },
     {
       "id": "queijo-minas",
@@ -725,7 +735,8 @@ values ('catalogo', '{
       "available": true,
       "removed": false,
       "options": null,
-      "weight_step": null
+      "weight_step": null,
+      "badge": null
     },
     {
       "id": "mucarela-fatiada",
@@ -740,7 +751,8 @@ values ('catalogo', '{
       "available": true,
       "removed": false,
       "options": null,
-      "weight_step": 100
+      "weight_step": 100,
+      "badge": null
     },
     {
       "id": "banana-prata",
@@ -755,7 +767,8 @@ values ('catalogo', '{
       "available": true,
       "removed": false,
       "options": null,
-      "weight_step": 500
+      "weight_step": 500,
+      "badge": null
     },
     {
       "id": "leite-integral",
@@ -770,7 +783,8 @@ values ('catalogo', '{
       "available": true,
       "removed": false,
       "options": null,
-      "weight_step": null
+      "weight_step": null,
+      "badge": null
     },
     {
       "id": "escova-de-dentes",
@@ -785,7 +799,8 @@ values ('catalogo', '{
       "available": true,
       "removed": false,
       "options": null,
-      "weight_step": null
+      "weight_step": null,
+      "badge": null
     },
     {
       "id": "alcool-em-gel",
@@ -800,7 +815,8 @@ values ('catalogo', '{
       "available": true,
       "removed": false,
       "options": null,
-      "weight_step": null
+      "weight_step": null,
+      "badge": null
     },
     {
       "id": "protetor-solar",
@@ -815,7 +831,8 @@ values ('catalogo', '{
       "available": true,
       "removed": false,
       "options": null,
-      "weight_step": null
+      "weight_step": null,
+      "badge": null
     },
     {
       "id": "curativos",
@@ -830,7 +847,8 @@ values ('catalogo', '{
       "available": true,
       "removed": false,
       "options": null,
-      "weight_step": null
+      "weight_step": null,
+      "badge": null
     },
     {
       "id": "termometro-digital",
@@ -845,7 +863,8 @@ values ('catalogo', '{
       "available": true,
       "removed": false,
       "options": null,
-      "weight_step": null
+      "weight_step": null,
+      "badge": null
     },
     {
       "id": "bolsa-termica",
@@ -860,7 +879,8 @@ values ('catalogo', '{
       "available": true,
       "removed": false,
       "options": null,
-      "weight_step": null
+      "weight_step": null,
+      "badge": null
     },
     {
       "id": "racao-para-cachorro",
@@ -875,7 +895,8 @@ values ('catalogo', '{
       "available": true,
       "removed": false,
       "options": null,
-      "weight_step": 500
+      "weight_step": 500,
+      "badge": null
     },
     {
       "id": "petisco-de-frango",
@@ -890,7 +911,8 @@ values ('catalogo', '{
       "available": true,
       "removed": false,
       "options": null,
-      "weight_step": null
+      "weight_step": null,
+      "badge": null
     },
     {
       "id": "racao-para-gato",
@@ -905,7 +927,8 @@ values ('catalogo', '{
       "available": true,
       "removed": false,
       "options": null,
-      "weight_step": null
+      "weight_step": null,
+      "badge": null
     },
     {
       "id": "areia-higienica",
@@ -920,7 +943,8 @@ values ('catalogo', '{
       "available": true,
       "removed": false,
       "options": null,
-      "weight_step": null
+      "weight_step": null,
+      "badge": null
     },
     {
       "id": "bolinha-de-borracha",
@@ -935,7 +959,8 @@ values ('catalogo', '{
       "available": true,
       "removed": false,
       "options": null,
-      "weight_step": null
+      "weight_step": null,
+      "badge": null
     },
     {
       "id": "arranhador",
@@ -950,7 +975,8 @@ values ('catalogo', '{
       "available": true,
       "removed": false,
       "options": null,
-      "weight_step": null
+      "weight_step": null,
+      "badge": null
     }
   ]
 }'::jsonb)

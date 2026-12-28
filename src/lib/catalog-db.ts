@@ -3,7 +3,7 @@
 // rows of public.stores and public.menu_items and back, and finds what changed to save.
 // What stays on the device: the store's printer (plano do banco, seção 8) and the couriers of
 // each store (Etapa 52).
-import type { Catalog } from "./catalog";
+import { badgeOf, type Catalog } from "./catalog";
 import type { WeekHours } from "./hours";
 import type { OptionGroup } from "./options";
 import type { PrinterSettings } from "./print";
@@ -73,12 +73,14 @@ export type ItemRow = {
   removed: boolean;
   options: OptionGroup[] | null;
   weight_step: number | null;
+  /** Ideia 4 do cardápio: the selo of the item. */
+  badge: string | null;
 };
 
 export const STORE_COLUMNS =
   "slug, owner_email, position, name, kind, category, rating, reviews, minutes, delivery_cents, min_order_cents, courier_cents, photo, cover, alt, sections, open, open_until, about, address, phone, hours, status, status_reason, payments, new_order_sound, district_fees, whatsapp, gallery, pickup";
 export const ITEM_COLUMNS =
-  "id, store_slug, position, section, name, description, price_cents, photo, alt, available, removed, options, weight_step";
+  "id, store_slug, position, section, name, description, price_cents, photo, alt, available, removed, options, weight_step, badge";
 
 export function storeRow(store: Store, position: number): StoreRow {
   return {
@@ -173,6 +175,7 @@ export function itemRow(item: MenuItem, position: number): ItemRow {
     removed: item.removed === true,
     options: item.options ?? null,
     weight_step: item.weightStep ?? null,
+    badge: item.badge ?? null,
   };
 }
 
@@ -191,6 +194,7 @@ export function itemOfRow(row: ItemRow): MenuItem {
     ...(row.removed ? { removed: true } : {}),
     ...(row.options && row.options.length > 0 ? { options: row.options } : {}),
     ...(isWeightStep(step) ? { weightStep: step } : {}),
+    ...badgeOf(row.badge),
   };
 }
 
