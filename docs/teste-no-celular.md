@@ -11,6 +11,8 @@ Esta lista é para você testar o Zupt no seu celular, tela por tela, depois de 
 - Publique primeiro. Entre em https://lovable.dev/projects/3e2a9957-8bb6-4791-bab4-4de98fc86736, toque em **Publish** e depois em **Update**.
 - O endereço publicado usa o **banco de verdade**. Um pedido feito lá vai de verdade para a Curto Burguer. Para não confundir a loja, avise a loja antes ou cancele o pedido logo depois (o cliente cancela enquanto a loja não aceitou).
 - Use o celular em pé, com a internet ligada.
+- As linhas C42 a C44 (o aviso do pedido no celular do cliente) só funcionam depois que o banco de verdade receber a mudança da Etapa 73. O Claude faz essa mudança com a sua permissão, logo depois que você publicar (Etapa 79).
+- As linhas C45 e C46 (a foto no link do WhatsApp) podem mostrar a foto antiga por alguns dias: o WhatsApp guarda a foto de um link já mandado. Teste com um link novo, como https://zupt-bites-and-bills.lovable.app/loja/curto-burguer/sobre.
 
 ## C — Cliente (o app de quem pede)
 
