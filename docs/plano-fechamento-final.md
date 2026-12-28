@@ -146,10 +146,10 @@
 ### Etapa 79 — A conferência final e o banco de verdade
 
 - [x] **As conferências de sempre** em tudo, com os 17 roteiros.
-- [ ] **O banco de verdade** ganha a mudança da Etapa 73 e a função de avisos nova. O Claude pede no chat a permissão do dono para o comando exato; sem a permissão, o aviso do cliente fica só no banco de teste e o resto segue.
+- [x] **O banco de verdade** ganha a mudança da Etapa 73 e a função de avisos nova. O Claude pede no chat a permissão do dono para o comando exato; sem a permissão, o aviso do cliente fica só no banco de teste e o resto segue.
 - [x] **A lista do teste no celular**, atualizada, pronta para o teste final do dono.
 - [x] **O relatório final**, em português simples, com o link para publicar e o que conferir no celular.
-- **Feito em 28/12/2026** (fonte da verdade 7.176): os 17 roteiros certos com as Etapas 73 a 78 juntas. Dois deles caíram na primeira rodada e passaram ao rodar de novo: o do "Cheguei", que caiu por demora do banco de teste, e o do Guaraná, que passou a rolar até o item, porque desde a Etapa 77 a foto vem quando o item chega perto da tela. A lista do teste no celular ganhou C47, L29 a L32 e Z7, e um aviso sobre C42 a C46. O relatório foi mandado no chat. **O banco de verdade espera a permissão do dono**, pedida no relatório, para depois que ele publicar: assim as lojas e os entregadores nunca ficam sem poder ligar o aviso.
+- **Feito em 28/12/2026** (fonte da verdade 7.176): os 17 roteiros certos com as Etapas 73 a 78 juntas. Dois deles caíram na primeira rodada e passaram ao rodar de novo: o do "Cheguei", que caiu por demora do banco de teste, e o do Guaraná, que passou a rolar até o item, porque desde a Etapa 77 a foto vem quando o item chega perto da tela. A lista do teste no celular ganhou C47, L29 a L32 e Z7, e um aviso sobre C42 a C46. O relatório foi mandado no chat. O banco de verdade recebeu a mudança em 28/12/2026, depois que o dono publicou e deu a permissão ("publiquei, pode mudar o banco de verdade"), fonte da verdade 7.177: nenhum pedido, loja ou aviso já ligado se perdeu.
 
 ## 6. O que depende do dono (fora do código)
 
