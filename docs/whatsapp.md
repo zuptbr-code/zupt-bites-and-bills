@@ -37,6 +37,8 @@ As etapas do meio (Preparando, Pronto para retirar, Entregador chegou) não mand
 
 ## 4. O caminho depois do banco de dados
 
+> **Desde 28/12/2026, o caminho certo está no [`plano-whatsapp.md`](plano-whatsapp.md)** (direto na Meta, etapas W0 a W7). Esta seção fica como o estudo de antes.
+
 1. **Banco de dados** (quando o dono mandar): as escolhas da loja e a autorização do cliente passam a ficar no banco.
 2. **O que o dono vai precisar:** um número de celular só para a Zupt (que não esteja em uso no WhatsApp comum), a empresa verificada na Meta (Meta Business) e um cartão para pagar as mensagens.
 3. **Ligar o envio:** quando um pedido muda de etapa, o banco avisa o servidor; o servidor usa `messagesFor` (de `src/lib/whatsapp.ts`) e manda as mensagens pela API oficial. A ferramenta (o n8n ou a parte de servidor do próprio app) é escolhida nesse momento; as regras não mudam.
