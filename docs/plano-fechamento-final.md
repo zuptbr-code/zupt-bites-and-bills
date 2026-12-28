@@ -135,9 +135,10 @@
 
 ### Etapa 78 — A cópia de segurança no Painel da Zupt
 
-- [ ] **No Painel da Zupt, em Configurações**, "Cópia de segurança", com o botão "Baixar cópia agora": um arquivo com as lojas, o cardápio, os pedidos, os entregadores, as avaliações e o dinheiro (comissões, mensalidades e lançamentos).
-- [ ] **Fora do arquivo:** o celular, o e-mail e o endereço dos clientes (pela lei de dados) e as fotos (continuam no Supabase).
-- [ ] **Na Visão geral**, em "Precisa da sua atenção": "Faz mais de 7 dias da última cópia" (a data fica guardada no computador onde a cópia foi baixada).
+- [x] **No Painel da Zupt, em Configurações**, "Cópia de segurança", com o botão "Baixar cópia agora": um arquivo com as lojas, o cardápio, os pedidos, os entregadores, as avaliações e o dinheiro (comissões, mensalidades e lançamentos).
+- [x] **Fora do arquivo:** o celular, o e-mail e o endereço dos clientes (pela lei de dados) e as fotos (continuam no Supabase).
+- [x] **Na Visão geral**, em "Precisa da sua atenção": "Faz mais de 7 dias da última cópia" (a data fica guardada no computador onde a cópia foi baixada).
+- **Feito em 28/12/2026** (fonte da verdade 7.175). O arquivo se chama `zupt-copia-` com o dia (por exemplo `zupt-copia-2026-12-28.json`). As avaliações vão junto com cada pedido. Sem nenhuma cópia neste computador, o cartão da Visão geral diz "Nenhuma cópia baixada neste computador". Conferido no banco de teste: as 11 listas vieram completas (5 lojas, 26 itens, 140 pedidos, 52 entregadores, 39 pagamentos aos entregadores e o resto), sem endereço nem celular de cliente.
 - **Para o dono:** guardar o arquivo no computador ou no Google Drive, sem mandar para ninguém. Se um dia precisar voltar algo, o Claude usa o arquivo.
 - **No banco:** nada muda (o dono já lê tudo isso no Painel da Zupt). Se faltar alguma leitura, a etapa para e espera o dono.
 - **Teste:** baixar a cópia no banco de teste e conferir que todas as listas vieram completas.

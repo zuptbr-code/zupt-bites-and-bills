@@ -5,6 +5,7 @@ import {
   ChevronRight,
   ClipboardList,
   Clock,
+  DatabaseBackup,
   HandCoins,
   MessageCircleWarning,
 } from "lucide-react";
@@ -23,8 +24,10 @@ import {
 import { useApp } from "@/components/AppProvider";
 import { OwnerCodes } from "@/components/OwnerCodes";
 import { Picture } from "@/components/Picture";
+import { useLastBackup } from "@/components/useLastBackup";
 import { ownerSummary, unansweredCount } from "@/lib/admin";
 import { formatBRL } from "@/lib/cart";
+import { backupLate, backupLateText } from "@/lib/copia";
 import { getStore } from "@/lib/catalog";
 import {
   dailySales,
@@ -77,6 +80,8 @@ function AdminHome() {
   const informedFilter: ClosingFilterId =
     informedFilters.size === 1 ? [...informedFilters][0]! : "todas";
 
+  // Etapa 78 (plano do fechamento final): the day of the last cópia, on this computer.
+  const backup = useLastBackup();
   const attention = [
     summary.waiting > 0 && (
       <AttentionCard
@@ -129,6 +134,15 @@ function AdminHome() {
         title="Pagamentos informados"
         count={informed.length}
         text={count(informed.length, "pagamento esperando", "pagamentos esperando")}
+      />
+    ),
+    backup.read && backupLate(backup.last, now) && (
+      <AttentionCard
+        key="copia"
+        to="/admin/configuracoes"
+        icon={<DatabaseBackup className="size-6" strokeWidth={2} />}
+        title="Cópia de segurança"
+        text={backupLateText(backup.last)}
       />
     ),
   ].filter(Boolean);
@@ -286,11 +300,17 @@ function AttentionCard({
   count,
   text,
 }: {
-  to: "/admin/lojas" | "/admin/problemas" | "/admin/pedidos" | "/admin/financeiro/comissoes";
+  to:
+    | "/admin/lojas"
+    | "/admin/problemas"
+    | "/admin/pedidos"
+    | "/admin/financeiro/comissoes"
+    | "/admin/configuracoes";
   search?: { filtro: "aguardando" } | { filtro: ClosingFilterId };
   icon: ReactNode;
   title: string;
-  count: number;
+  /** Etapa 78: the card of the cópia has no number. */
+  count?: number;
   text: string;
 }) {
   return (
@@ -307,12 +327,14 @@ function AttentionCard({
         <span className="block text-[15px] text-muted-foreground">{text}</span>
       </span>
       <span className="flex items-center gap-2">
-        <span
-          aria-hidden
-          className="flex size-7 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground"
-        >
-          {count}
-        </span>
+        {count !== undefined && (
+          <span
+            aria-hidden
+            className="flex size-7 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground"
+          >
+            {count}
+          </span>
+        )}
         <ChevronRight className="size-5 text-muted-foreground" strokeWidth={2.25} />
       </span>
     </Link>

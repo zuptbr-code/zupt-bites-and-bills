@@ -20,6 +20,7 @@ import {
   appQuietButtonClass,
   useApp,
 } from "@/components/AppProvider";
+import { BackupCard } from "@/components/BackupCard";
 import { RuleFields, TrialSelect } from "@/components/BillingFields";
 import { TextField, boxClass } from "@/components/Field";
 import {
@@ -44,7 +45,11 @@ import { sampleOwnerSettings } from "@/lib/sample-data";
 
 export const Route = createFileRoute("/admin/configuracoes")({
   head: () =>
-    pageHead("Configurações | Painel da Zupt", "Chave Pix, vencimento e cobrança das lojas.", true),
+    pageHead(
+      "Configurações | Painel da Zupt",
+      "Chave Pix, vencimento, cobrança das lojas e cópia de segurança.",
+      true,
+    ),
   component: AdminSettingsPage,
 });
 
@@ -201,6 +206,9 @@ function AdminSettings() {
         </PanelCard>
 
         <BillingCard />
+
+        {/* Etapa 78 (plano do fechamento final): the cópia de segurança. */}
+        <BackupCard />
 
         {/* Etapa 59: only on the banco de teste (the banco refuses it anywhere else). */}
         {testBank && (
