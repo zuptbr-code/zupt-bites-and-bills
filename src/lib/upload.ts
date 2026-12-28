@@ -16,7 +16,15 @@ export const NOT_A_PHOTO = `Escolha uma foto ${PHOTO_FORMATS}.`;
 export const LOGO_HINT = `Foto quadrada, de pelo menos 256 × 256. ${PHOTO_FORMATS}. Depois de escolher, você enquadra.`;
 export const COVER_HINT = `Foto deitada, no formato 16 por 9 (como 1920 × 1080). ${PHOTO_FORMATS}. Depois de escolher, você enquadra.`;
 /** Polimento 18: under "Fotos da loja" in the Perfil da loja. */
-export const GALLERY_HINT = `Até 6 fotos deitadas, no formato 4 por 3: a fachada, a cozinha, a equipe, o ambiente. ${PHOTO_FORMATS}. Depois de escolher, você enquadra.`;
+export const GALLERY_HINT = galleryHintFor("a fachada, a cozinha, a equipe, o ambiente");
+
+/**
+ * Etapa T9 do polimento (27/12/2026): the hint of the photos with the words of the store's
+ * category (in Mercado, Farmácia and Pet, "os produtos" in place of "a cozinha").
+ */
+export function galleryHintFor(what: string) {
+  return `Até 6 fotos deitadas, no formato 4 por 3: ${what}. ${PHOTO_FORMATS}. Depois de escolher, você enquadra.`;
+}
 export const NO_ROOM = "Não deu para guardar a foto. Tente outra foto.";
 export const PHOTO_NOT_SENT = "Não deu para enviar a foto. Confira a internet e tente de novo.";
 

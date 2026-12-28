@@ -116,6 +116,10 @@ export type PanelWords = {
   notInFirst: string;
   /** Item: the example of the options "Escolhe 1". */
   optionsExample: string;
+  /** Perfil da loja: what the photos of the store show (Etapa T9 do polimento). */
+  galleryWhat: string;
+  /** WhatsApp automático: the robot's option to see what the store sells (Etapa T9). */
+  botSeeItems: string;
 };
 
 const separation = {
@@ -125,6 +129,8 @@ const separation = {
   copiesText: "Uma para separar os produtos, sem preços, e uma completa para grampear no pedido.",
   onlyFirst: "Só a da separação",
   notInFirst: "(não na da separação)",
+  galleryWhat: "a fachada, os produtos, a equipe, o ambiente",
+  botSeeItems: "Ver os produtos",
 };
 
 export const PANEL_WORDS: Record<CategoryId, PanelWords> = {
@@ -136,6 +142,8 @@ export const PANEL_WORDS: Record<CategoryId, PanelWords> = {
     onlyFirst: "Só a da cozinha",
     notInFirst: "(não na da cozinha)",
     optionsExample: "Ex.: tamanho, ponto da carne",
+    galleryWhat: "a fachada, a cozinha, a equipe, o ambiente",
+    botSeeItems: "Ver o cardápio",
   },
   mercado: { ...separation, optionsExample: "Ex.: tamanho, marca" },
   farmacia: { ...separation, optionsExample: "Ex.: tamanho da caixa" },

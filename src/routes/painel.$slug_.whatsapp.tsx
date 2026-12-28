@@ -114,7 +114,7 @@ function WhatsappForm({ store }: { store: Store }) {
               <SwitchRow
                 key={kind}
                 title={customerNoticeName[kind]}
-                text={customerMessage(kind, example, store.name)}
+                text={customerMessage(kind, example, store.name, store.category)}
               >
                 <OnOff
                   on={form.customer[kind]}
@@ -210,7 +210,7 @@ function WhatsappForm({ store }: { store: Store }) {
               <div>
                 <p className="text-[15px] font-bold">Como o cliente vê</p>
                 <p className="mt-2 rounded-2xl bg-background px-4 py-3 text-[15px] leading-snug whitespace-pre-line">
-                  {botMenu(form, store.name)}
+                  {botMenu(form, store.name, store.category)}
                 </p>
               </div>
             </div>

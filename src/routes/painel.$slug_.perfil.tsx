@@ -20,7 +20,8 @@ import {
 import { pageHead } from "@/lib/head";
 import type { CategoryId, Store } from "@/lib/sample-data";
 import { addToGallery, GALLERY_MAX, removeFromGallery } from "@/lib/gallery";
-import { COVER_HINT, GALLERY_HINT, LOGO_HINT } from "@/lib/upload";
+import { COVER_HINT, LOGO_HINT, galleryHintFor } from "@/lib/upload";
+import { panelWordsOf } from "@/lib/palavras";
 
 export const Route = createFileRoute("/painel/$slug_/perfil")({
   head: () => pageHead("Perfil da loja | Zupt", "Logo, capa, nome e o texto sobre a loja.", true),
@@ -147,7 +148,9 @@ function ProfileFormScreen({ store }: { store: Store }) {
         {/* Polimento 18 (pedido do dono, 23/12/2026): up to 6 photos, shown in Sobre a loja. */}
         <section aria-label="Fotos da loja">
           <p className="text-[15px] font-bold">Fotos da loja</p>
-          <p className="mt-0.5 text-sm text-muted-foreground">{GALLERY_HINT}</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            {galleryHintFor(panelWordsOf(store.category).galleryWhat)}
+          </p>
           {form.gallery.length > 0 && (
             <ul className="mt-2 grid grid-cols-3 gap-2">
               {form.gallery.map((photo, index) => (

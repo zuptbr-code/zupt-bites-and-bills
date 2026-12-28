@@ -1,5 +1,6 @@
 import { formatBRL } from "./cart";
 import type { Order } from "./orders";
+import { panelWordsOf, wordsOf } from "./palavras";
 import type { Store } from "./sample-data";
 import { checkPhone, formatPhone, phoneDigits } from "./validation";
 
@@ -102,6 +103,8 @@ export function customerMessage(
   kind: CustomerNotice | "recusado" | "cancelado",
   order: OrderPart,
   storeName: string,
+  // Etapa T9 do polimento (27/12/2026): the words of the store's category; comida stays the same.
+  category?: string | null,
 ) {
   switch (kind) {
     case "aceito":
@@ -109,7 +112,7 @@ export function customerMessage(
     case "saiu":
       return `${storeName}: seu pedido ${order.number} saiu para entrega${order.arrival ? ` e chega às ${order.arrival}` : ""}. O código de entrega está no app.`;
     case "entregue":
-      return `${storeName}: seu pedido ${order.number} foi entregue (${formatBRL(order.totalCents)}). Bom apetite! Avalie o pedido no app.`;
+      return `${storeName}: seu pedido ${order.number} foi entregue (${formatBRL(order.totalCents)}). ${wordsOf(category).thanks} Avalie o pedido no app.`;
     case "recusado":
       return `${storeName} não pôde aceitar o seu pedido ${order.number}${order.refusalReason ? `: ${order.refusalReason}` : "."}`;
     case "cancelado":
@@ -130,10 +133,22 @@ export const BOT_OPTIONS = [
   "Falar com a loja",
 ] as const;
 
+/** The options of the robot's menu with the words of the store's category (Etapa T9). */
+export function botOptionsOf(category?: string | null) {
+  const seeItems = panelWordsOf(category).botSeeItems;
+  return BOT_OPTIONS.map((option) => (option === "Ver o cardápio" ? seeItems : option));
+}
+
 /** The robot's first answer: the welcome and the numbered menu. */
-export function botMenu(settings: Pick<StoreWhatsapp, "welcome">, storeName: string) {
+export function botMenu(
+  settings: Pick<StoreWhatsapp, "welcome">,
+  storeName: string,
+  category?: string | null,
+) {
   const welcome = settings.welcome.trim() || standardWelcome(storeName);
-  const options = BOT_OPTIONS.map((option, index) => `${index + 1}. ${option}`).join("\n");
+  const options = botOptionsOf(category)
+    .map((option, index) => `${index + 1}. ${option}`)
+    .join("\n");
   return `${welcome}\nResponda com o número:\n${options}`;
 }
 
@@ -154,7 +169,7 @@ export function whatsappNumber(phone: string) {
  */
 export function messagesFor(
   order: OrderPart & Pick<Order, "status">,
-  store: Pick<Store, "name" | "phone" | "whatsapp">,
+  store: Pick<Store, "name" | "phone" | "whatsapp"> & { category?: string | null },
   customer: { phone: string; whatsapp: boolean },
 ): WhatsappMessage[] {
   const settings = whatsappOf(store);
@@ -173,6 +188,7 @@ export function messagesFor(
           status as CustomerNotice | "recusado" | "cancelado",
           order,
           store.name,
+          store.category,
         ),
       });
     }

@@ -24,14 +24,14 @@ Enquanto `WHATSAPP_ON` for `false`, nada é enviado, e a tela da loja diz isso.
 
 ## 3. Quem recebe o quê (já nas regras)
 
-| Quando                                  | Para quem                                     | Mensagem                                                                                                          |
-| --------------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Pedido aceito                           | Cliente (se autorizou e a loja deixou ligado) | "[Loja]: seu pedido [número] foi aceito e já vai ser preparado."                                                  |
-| Saiu para entrega                       | Cliente (idem)                                | "[Loja]: seu pedido [número] saiu para entrega e chega às [hora]. O código de entrega está no app."               |
-| Pedido entregue                         | Cliente (idem)                                | "[Loja]: seu pedido [número] foi entregue ([valor]). Bom apetite! Avalie o pedido no app."                        |
-| Pedido recusado, ou cancelado pela loja | Cliente (se autorizou; sempre, com o motivo)  | "[Loja] não pôde aceitar o seu pedido…" / "[Loja] cancelou o seu pedido…"                                         |
-| Pedido novo                             | Celular da loja (se a loja ligou)             | "Pedido novo no Zupt: [número], [valor]. Abra o painel para aceitar."                                             |
-| O cliente escreve                       | Cliente (se a loja ligou o robô)              | A boas-vindas da loja e o menu: 1. Onde está meu pedido? 2. Ver o cardápio 3. Horário da loja 4. Falar com a loja |
+| Quando                                  | Para quem                                     | Mensagem                                                                                                                                                                                                        |
+| --------------------------------------- | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pedido aceito                           | Cliente (se autorizou e a loja deixou ligado) | "[Loja]: seu pedido [número] foi aceito e já vai ser preparado."                                                                                                                                                |
+| Saiu para entrega                       | Cliente (idem)                                | "[Loja]: seu pedido [número] saiu para entrega e chega às [hora]. O código de entrega está no app."                                                                                                             |
+| Pedido entregue                         | Cliente (idem)                                | "[Loja]: seu pedido [número] foi entregue ([valor]). Bom apetite! Avalie o pedido no app." (fora da comida, o fim do app: "Obrigado por pedir pelo Zupt!" no Mercado e na Farmácia, "Seu pet agradece!" no Pet) |
+| Pedido recusado, ou cancelado pela loja | Cliente (se autorizou; sempre, com o motivo)  | "[Loja] não pôde aceitar o seu pedido…" / "[Loja] cancelou o seu pedido…"                                                                                                                                       |
+| Pedido novo                             | Celular da loja (se a loja ligou)             | "Pedido novo no Zupt: [número], [valor]. Abra o painel para aceitar."                                                                                                                                           |
+| O cliente escreve                       | Cliente (se a loja ligou o robô)              | A boas-vindas da loja e o menu: 1. Onde está meu pedido? 2. Ver o cardápio ("Ver os produtos" fora da comida) 3. Horário da loja 4. Falar com a loja                                                            |
 
 As etapas do meio (Preparando, Pronto para retirar, Entregador chegou) não mandam WhatsApp: o app já avisa.
 

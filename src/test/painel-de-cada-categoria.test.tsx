@@ -28,6 +28,9 @@ describe("Etapa C5: o Painel e a impressão de cada categoria", () => {
       onlyFirst: "Só a da cozinha",
       notInFirst: "(não na da cozinha)",
       optionsExample: "Ex.: tamanho, ponto da carne",
+      // Etapa T9 do plano de polimento: the photos of the store and the robot of the WhatsApp.
+      galleryWhat: "a fachada, a cozinha, a equipe, o ambiente",
+      botSeeItems: "Ver o cardápio",
     });
     for (const id of ["mercado", "farmacia", "pet"] as const) {
       expect(PANEL_WORDS[id]).toMatchObject({

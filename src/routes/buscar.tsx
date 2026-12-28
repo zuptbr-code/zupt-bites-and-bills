@@ -11,7 +11,7 @@ import { categories } from "@/components/categories";
 import { StoreRow } from "@/components/StoreRow";
 import { addButton, itemCount, menuPrice } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
-import { searchHint, wordsOf } from "@/lib/palavras";
+import { NO_STORES_ALL, searchHint, wordsOf } from "@/lib/palavras";
 import { canOrderItem, getStore } from "@/lib/catalog";
 import { searchCatalog, storeFilters } from "@/lib/search";
 import { Picture } from "@/components/Picture";
@@ -200,7 +200,10 @@ function SearchPage() {
                     ? `Ainda não há lojas de ${category.name} com esses filtros.`
                     : // Etapa C4 (plano das telas do cliente): only the category, the line of Início.
                       wordsOf(category.id).noStores
-                  : "Nenhuma loja combina com esses filtros."}
+                  : filters.length > 0
+                    ? "Nenhuma loja combina com esses filtros."
+                    : // Etapa T9 do polimento (27/12/2026): no store at all, the line of Início.
+                      NO_STORES_ALL}
             </p>
             <button
               type="button"
