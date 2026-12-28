@@ -1,7 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
-  Link,
   createRootRouteWithContext,
   useRouter,
   useRouterState,
@@ -17,28 +16,19 @@ import { InstallProvider } from "../components/InstallApp";
 import { StoreApproved } from "../components/StoreApproved";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { areaHome } from "../lib/areas";
+import { ScreenNotFound } from "../components/ScreenMessage";
 
+/**
+ * Plano de polimento, Etapa T8 (27/12/2026): the page that does not exist and the error screen in
+ * the look of the other screens of aviso, with the big buttons. "Voltar para o início" goes to the
+ * start of the area of the address, as before (Etapa 44).
+ */
 function NotFoundComponent() {
-  // "Voltar ao início" goes to the start of the area of the address (Etapa 44).
-  const home = useRouterState({ select: (state) => areaHome(state.location.pathname) });
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Página não encontrada</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Esta página não existe ou mudou de lugar.
-        </p>
-        <div className="mt-6">
-          <Link
-            to={home}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Voltar ao início
-          </Link>
-        </div>
-      </div>
-    </div>
+    <ScreenNotFound
+      title="Página não encontrada"
+      text="Esta página não existe ou mudou de lugar."
+    />
   );
 }
 
@@ -51,31 +41,28 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   }, [error]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          Não foi possível abrir esta página
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Algo deu errado por aqui. Tente de novo ou volte ao início.
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button
-            onClick={() => {
-              router.invalidate();
-              reset();
-            }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Tentar de novo
-          </button>
-          <a
-            href={home}
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
-            Voltar ao início
-          </a>
-        </div>
+    <div className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col items-center justify-center bg-background px-8 text-center">
+      <h1 className="text-2xl font-bold">Não foi possível abrir esta página</h1>
+      <p className="mt-2 text-base text-muted-foreground">
+        Algo deu errado por aqui. Tente de novo ou volte ao início.
+      </p>
+      <div className="mt-6 flex w-full max-w-[320px] flex-col gap-3">
+        <button
+          type="button"
+          onClick={() => {
+            router.invalidate();
+            reset();
+          }}
+          className="flex h-12 items-center justify-center rounded-full bg-primary px-6 text-base font-bold text-primary-foreground"
+        >
+          Tentar de novo
+        </button>
+        <a
+          href={home}
+          className="flex h-12 items-center justify-center rounded-full border border-border bg-card px-6 text-base font-bold"
+        >
+          Voltar para o início
+        </a>
       </div>
     </div>
   );
