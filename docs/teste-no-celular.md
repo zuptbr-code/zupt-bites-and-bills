@@ -66,6 +66,8 @@ Comece em https://zupt-bites-and-bills.lovable.app
 | C45 | Mande no WhatsApp o link https://zupt-bites-and-bills.lovable.app/loja/curto-burguer                  | Aparece a capa da Curto Burguer, com o nome (Etapa 74)                                                                                                        | [ ] |
 | C46 | Mande no WhatsApp o link https://zupt-bites-and-bills.lovable.app                                     | Aparece a imagem verde da Zupt, com o logo (Etapa 74)                                                                                                         | [ ] |
 | C47 | Abra a Curto Burguer no 4G e role o cardápio até o fim                                                | A capa aparece logo; as fotos dos itens vão aparecendo enquanto você rola, sem buraco no fim (Etapa 77)                                                       | [ ] |
+| C48 | Faça um pedido com entrega e espere o entregador sair ("Saiu para entrega")                           | No lugar da letra aparece a foto do entregador; embaixo do nome, o veículo com a placa, como "Moto · Honda CG preta · ABC1D23" (Etapa 82)                     | [ ] |
+| C49 | Toque na foto do entregador; depois, espere o pedido ser entregue                                     | Abre a foto maior com o nome e o veículo; depois de entregue, a foto e a placa somem (Etapa 82)                                                               | [ ] |
 
 ## L — Loja (o Painel da loja)
 
@@ -105,19 +107,24 @@ Comece em https://zupt-bites-and-bills.lovable.app/painel/entrar e entre com a c
 | L30 | No cartaz, toque em "Imprimir" e depois em "Baixar o QR code"                                                                                                                                      | A impressão mostra só o cartaz, numa folha A4; a imagem do QR code vai para a galeria (Etapa 75)                                                                                    | [ ] |
 | L31 | Em Itens, toque em "Seções", suba a última seção para o começo e salve                                                                                                                             | A página da loja mostra essa seção primeiro, também nas abas (Etapa 76)                                                                                                             | [ ] |
 | L32 | Em Seções, toque em "Renomear" numa seção, mude o nome e salve                                                                                                                                     | Os itens dela aparecem com o nome novo, no Painel e na página da loja (Etapa 76)                                                                                                    | [ ] |
+| L33 | Em Entrega, veja a lista dos seus entregadores e os pedidos para entrar                                                                                                                            | Cada entregador do app aparece com a foto e o veículo (Etapa 81)                                                                                                                    | [ ] |
+| L34 | Em Financeiro → Pagar entregadores, com um valor para pagar, toque em "Copiar" ao lado da chave Pix                                                                                                | Aparece "Chave copiada"; colando no app do banco, a chave do entregador está certa (Etapa 81)                                                                                       | [ ] |
 
 ## E — Entregador (o app do entregador)
 
 Comece em https://zupt-bites-and-bills.lovable.app/entregador/entrar
 
-| Nº  | O que fazer                                                                                     | O que tem que acontecer                                                                           | Ok  |
-| --- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | --- |
-| E1  | Entre com a conta de um entregador                                                              | Abre as entregas do dia                                                                           | [ ] |
-| E2  | Abra Lojas: https://zupt-bites-and-bills.lovable.app/entregador/lojas                           | Mostra as lojas dele, os convites e "Pedir para entrar numa loja"                                 | [ ] |
-| E3  | Num convite de loja, leia o aviso                                                               | Diz que ele entrega para essa loja, que o convidou, e não para a Zupt (Polimento 62)              | [ ] |
-| E4  | Só com dois entregadores e um pedido chamado para todos: os dois tocam "Peguei o pedido" juntos | Só um leva; o outro vê "Outro entregador já pegou este pedido." (Acerto A2)                       | [ ] |
-| E5  | Toque em "Entrar com Google" e escolha a conta do Google de um entregador                       | Entra direto no app do entregador                                                                 | [ ] |
-| E6  | Toque em "Entrar com Google" com uma conta do Google que ainda não é de entregador              | Abre "Falta pouco": ponha o nome e o celular e toque em "Criar conta de entregador"; entra no app | [ ] |
+| Nº  | O que fazer                                                                                       | O que tem que acontecer                                                                                                               | Ok  |
+| --- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| E1  | Entre com a conta de um entregador                                                                | Abre as entregas do dia                                                                                                               | [ ] |
+| E2  | Abra Lojas: https://zupt-bites-and-bills.lovable.app/entregador/lojas                             | Mostra as lojas dele, os convites e "Pedir para entrar numa loja"                                                                     | [ ] |
+| E3  | Num convite de loja, leia o aviso                                                                 | Diz que ele entrega para essa loja, que o convidou, e não para a Zupt (Polimento 62)                                                  | [ ] |
+| E4  | Só com dois entregadores e um pedido chamado para todos: os dois tocam "Peguei o pedido" juntos   | Só um leva; o outro vê "Outro entregador já pegou este pedido." (Acerto A2)                                                           | [ ] |
+| E5  | Toque em "Entrar com Google" e escolha a conta do Google de um entregador                         | Entra direto no app do entregador                                                                                                     | [ ] |
+| E6  | Toque em "Entrar com Google" com uma conta do Google que ainda não é de entregador                | Abre "Falta pouco": ponha o nome e o celular e toque em "Criar conta de entregador"; entra no app                                     | [ ] |
+| E7  | Abra Conta: https://zupt-bites-and-bills.lovable.app/entregador/conta e toque em "Usar a câmera"  | Abre a câmera da frente; depois de tirar, mostra a foto redonda e "Usar esta foto"; a foto aparece na Conta e nas Entregas (Etapa 80) | [ ] |
+| E8  | Em "Meus dados", escolha Moto, escreva o modelo e a cor, a placa e a chave Pix, e toque em Salvar | Aparece "Dados salvos"; fechando e abrindo o app, continua tudo (Etapa 80)                                                            | [ ] |
+| E9  | Escolha Bicicleta ou A pé                                                                         | A placa some; Salvar funciona sem placa (Etapa 80)                                                                                    | [ ] |
 
 ## Z — Painel da Zupt (o seu painel)
 
