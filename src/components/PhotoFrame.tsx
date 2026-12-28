@@ -48,7 +48,8 @@ export function PhotoFrame({
 
   const box = frameBox(kind, width, height, framing);
   // Polimento 18: a photo of the gallery is "a foto".
-  const name = kind === "galeria" ? "foto" : kind;
+  // Etapa 80: the photo of the courier is "a foto" too, in a circle (as the app shows it).
+  const name = kind === "galeria" || kind === "rosto" ? "foto" : kind;
 
   const moveTo = (next: Framing) => setFraming(keepInside(kind, width, height, next));
 
@@ -66,7 +67,7 @@ export function PhotoFrame({
           ref={frame}
           role="img"
           aria-label={`Como a ${name} vai ficar`}
-          className={`relative w-full cursor-grab touch-none overflow-hidden bg-muted select-none active:cursor-grabbing ${kind === "logo" ? "mx-auto max-w-[240px] rounded-[22px]" : "rounded-xl"}`}
+          className={`relative w-full cursor-grab touch-none overflow-hidden bg-muted select-none active:cursor-grabbing ${kind === "logo" ? "mx-auto max-w-[240px] rounded-[22px]" : kind === "rosto" ? "mx-auto max-w-[240px] rounded-full" : "rounded-xl"}`}
           style={{ aspectRatio: String(frameShape(kind)) }}
           onPointerDown={(event) => {
             event.currentTarget.setPointerCapture(event.pointerId);

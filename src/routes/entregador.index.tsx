@@ -1,6 +1,6 @@
 import { clockNow } from "@/lib/clock";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Bike, MapPin, Package, PackageCheck, Store } from "lucide-react";
+import { Bike, Camera, MapPin, Package, PackageCheck, Store } from "lucide-react";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { linkText } from "@/lib/link-texto";
@@ -16,7 +16,9 @@ import {
   courierMainButton,
 } from "@/components/Courier";
 import { OnOff } from "@/components/Panel";
+import { CourierAvatar } from "@/components/CourierAvatar";
 import { ScreenHeader } from "@/components/ScreenHeader";
+import { useMyCourierProfile } from "@/components/useMyCourierProfile";
 import { formatBRL } from "@/lib/cart";
 import { getStore } from "@/lib/catalog";
 import {
@@ -44,6 +46,34 @@ const tabs = [
 ] as const;
 
 /**
+ * Etapa 80 (plano do perfil do entregador): "Olá, Rafael" with his photo in a circle. Without a
+ * photo, a camera with "Pôr foto" opens the Conta. Without the Etapa 80 parts in the banco, the
+ * top is as before.
+ */
+function DeliveriesHeader({ name, email }: { name: string; email: string }) {
+  const { state } = useMyCourierProfile(email);
+  const firstName = name.split(" ")[0] ?? name;
+  return (
+    <ScreenHeader title={`Olá, ${firstName}`} subtitle="Entregas">
+      {state.status === "ready" &&
+        (state.photoUrl ? (
+          <Link to="/entregador/conta" aria-label="Sua conta" className="shrink-0">
+            <CourierAvatar name={name} photoUrl={state.photoUrl} className="size-12" />
+          </Link>
+        ) : (
+          <Link
+            to="/entregador/conta"
+            className="flex size-12 shrink-0 flex-col items-center justify-center rounded-full border-2 border-dashed border-border text-brand"
+          >
+            <Camera aria-hidden className="size-5" strokeWidth={2} />
+            <span className="text-[10px] leading-none font-bold">Pôr foto</span>
+          </Link>
+        ))}
+    </ScreenHeader>
+  );
+}
+
+/**
  * Tela 58 — Entregas (Etapas 26 and 27): Disponível, Para pegar and Comigo. Without a linked
  * store (and nothing with him), the way to Lojas.
  */
@@ -54,7 +84,6 @@ function DeliveriesPage() {
   const now = useNow();
   if (!ready) return <CourierLoading />;
   if (!courierAccount) return <CourierSignIn back="/entregador" />;
-  const firstName = courierAccount.name.split(" ")[0] ?? courierAccount.name;
   const linked = linkedStoresOf(courierApp, catalog, courierAccount);
   const toPick = toPickUp(courierApp, catalog, orders, courierAccount);
   const mine = withMe(orders, courierAccount);
@@ -64,7 +93,7 @@ function DeliveriesPage() {
   if (linked.length === 0 && mine.length === 0) {
     return (
       <CourierFrame active="entregas">
-        <ScreenHeader title={`Olá, ${firstName}`} subtitle="Entregas" />
+        <DeliveriesHeader name={courierAccount.name} email={courierAccount.email} />
         <CourierEmpty icon={Store} text="Você ainda não trabalha com nenhuma loja pelo app.">
           <Link to="/entregador/lojas" className={`mt-7 ${courierMainButton}`}>
             Ver lojas
@@ -78,7 +107,7 @@ function DeliveriesPage() {
 
   return (
     <CourierFrame active="entregas">
-      <ScreenHeader title={`Olá, ${firstName}`} subtitle="Entregas" />
+      <DeliveriesHeader name={courierAccount.name} email={courierAccount.email} />
       <CourierAlerts />
       <div className="px-5">
         <div

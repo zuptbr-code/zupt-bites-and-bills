@@ -248,6 +248,7 @@ import {
   type AccountData,
   type AuthResult,
 } from "@/lib/auth";
+import { removeAllMyCourierPhotos } from "@/lib/courier-profile-db";
 import type { RobotToken } from "@/lib/robots";
 import { supabaseFor, type SupabaseArea } from "@/lib/supabase";
 import {
@@ -2352,6 +2353,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [courierApp, savedCatalog, saveLive],
   );
   const deleteCourierAccount = useCallback(async () => {
+    // Etapa 80: the photos go first (the folder is his; the account goes after).
+    if (!(await removeAllMyCourierPhotos())) return false;
     if (!(await deleteAccountDb("entregador"))) return false;
     setState((current) => ({ ...current, courierApp: deleteCourier(current.courierApp) }));
     return true;

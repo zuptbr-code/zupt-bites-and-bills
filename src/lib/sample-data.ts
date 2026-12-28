@@ -708,6 +708,16 @@ export const COURIER_ACCOUNT_EMAIL = "entregador@exemplo.com";
 
 export const sampleCourierStores = ["brasa-do-bairro", "cantina-da-nona", "mercado-sol"];
 
+// EXEMPLO (Etapa 80, plano do perfil do entregador): how Rafael delivers and his chave Pix, with
+// no photo (he puts it in the app). "Recarregar dados de teste" puts them back.
+export const sampleCourierDetails = {
+  email: COURIER_ACCOUNT_EMAIL,
+  vehicle: "moto",
+  vehicleModel: "Honda CG preta",
+  plate: "ABC1D23",
+  pixKey: COURIER_ACCOUNT_EMAIL,
+} as const;
+
 export const sampleCourierAccount: CourierAccount = {
   ...sampleCourier,
   email: COURIER_ACCOUNT_EMAIL,

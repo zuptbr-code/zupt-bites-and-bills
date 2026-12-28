@@ -1,13 +1,18 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
+  Bike,
+  Camera,
+  Car,
   ChevronRight,
   Download,
+  KeyRound,
   FileText,
   LogOut,
   Mail,
   Phone,
   Shield,
   Star,
+  Trash2,
   User,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
@@ -20,8 +25,10 @@ import {
   CourierSignIn,
   courierMainButton,
 } from "@/components/Courier";
-import { TextField } from "@/components/Field";
+import { CourierAvatar } from "@/components/CourierAvatar";
+import { ChoiceChips, TextField } from "@/components/Field";
 import { OnOff } from "@/components/Panel";
+import { PhotoError, SendPhotoButton } from "@/components/PhotoUpload";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import {
   AlertDialog,
@@ -33,6 +40,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { canKeepScreenOn } from "@/components/useCourierAlert";
+import { useMyCourierProfile } from "@/components/useMyCourierProfile";
 import { useInstallApp } from "@/hooks/use-install-app";
 import { formatBRL } from "@/lib/cart";
 import { courierRating, courierTagCounts } from "@/lib/ratings";
@@ -42,6 +50,23 @@ import {
   toReceiveByStore,
   type CourierAccount,
 } from "@/lib/courier";
+import {
+  ADD_PHOTO_NUDGE,
+  MODEL_PLACEHOLDER,
+  NO_DETAILS,
+  PHOTO_HINT,
+  PIX_HINT,
+  VEHICLES,
+  cleanPlate,
+  courierSince,
+  deliveriesDone,
+  deliveriesText,
+  detailsErrors,
+  hasModel,
+  needsPlate,
+  type CourierDetails,
+} from "@/lib/courier-profile";
+import { PIX_KEY_LENGTH } from "@/lib/finance";
 import { NO_CONNECTION } from "@/lib/auth";
 import { pageHead } from "@/lib/head";
 import type { Profile } from "@/lib/validation";
@@ -51,7 +76,11 @@ export const Route = createFileRoute("/entregador/conta")({
   component: CourierAccountPage,
 });
 
-/** Tela 64 — Conta (entregador), Etapas 26 and 27. Sua nota comes in Etapa 30. */
+/**
+ * Tela 64 — Conta (entregador), Etapas 26 and 27. Sua nota comes in Etapa 30. Etapa 80 (plano do
+ * perfil do entregador): the perfil on top (foto, nome, nota, entregas, desde quando) and, in
+ * Meus dados, como ele entrega, o modelo e a cor, a placa e a chave Pix.
+ */
 function CourierAccountPage() {
   const { ready, courierAccount } = useApp();
   if (!ready) return <CourierLoading />;
@@ -100,7 +129,22 @@ function AccountForm({ start }: { start: CourierAccount }) {
   // Sua nota (Etapa 30): the rating and how many times each button was chosen, not who gave it.
   const myPhone = courierAccount?.phone ?? start.phone;
   const score = courierRating(orders, myPhone);
-  const tagCounts = courierTagCounts(orders, myPhone);
+  // Etapa 80: only the buttons that were chosen, without the zeros.
+  const tagCounts = courierTagCounts(orders, myPhone).filter((one) => one.count > 0);
+  const done = deliveriesDone(orders, myPhone);
+  const perfil = useMyCourierProfile(start.email);
+  const ready = perfil.state.status === "ready" ? perfil.state : null;
+  const [details, setDetails] = useState<CourierDetails>(NO_DETAILS);
+  const [pixKey, setPixKey] = useState("");
+  const [photoError, setPhotoError] = useState("");
+  // What the banco has goes into the form once, when it arrives.
+  const loaded = ready?.profile.userId ?? "";
+  useEffect(() => {
+    if (!ready) return;
+    setDetails(ready.profile.details);
+    setPixKey(ready.profile.pixKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded]);
   // Manter a tela ligada only shows where the phone allows it (read after the page opens).
   const [screenOnWorks, setScreenOnWorks] = useState(false);
   useEffect(() => setScreenOnWorks(canKeepScreenOn()), []);
@@ -113,6 +157,7 @@ function AccountForm({ start }: { start: CourierAccount }) {
   const [tried, setTried] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const errors = tried ? courierAccountErrors(form, courierApp, courierAccount) : {};
+  const extraErrors = tried && ready ? detailsErrors(details, pixKey) : {};
   const change = (field: keyof Profile) => (event: { target: { value: string } }) =>
     setForm((value) => ({ ...value, [field]: event.target.value }));
 
@@ -120,17 +165,109 @@ function AccountForm({ start }: { start: CourierAccount }) {
     <CourierFrame active="conta">
       <ScreenHeader title="Conta" subtitle="App do entregador" />
       <CourierAlerts />
+      <section aria-label="Seu perfil" className="px-5 pt-1">
+        <div className="flex items-center gap-4 rounded-3xl bg-background p-4">
+          <CourierAvatar
+            name={courierAccount?.name ?? start.name}
+            photoUrl={ready?.photoUrl}
+            alt={ready?.photoUrl ? "Sua foto" : undefined}
+            className="size-20 text-3xl"
+          />
+          <div className="min-w-0 leading-snug">
+            <p className="truncate text-xl font-bold">{courierAccount?.name ?? start.name}</p>
+            <p className="flex flex-wrap items-center gap-x-1.5 text-[15px] text-muted-foreground">
+              {score.rating && (
+                <>
+                  <Star aria-hidden className="size-4 fill-rating text-rating" />
+                  <span className="font-bold text-foreground">{score.rating}</span>
+                  <span aria-hidden>·</span>
+                </>
+              )}
+              {deliveriesText(done)}
+            </p>
+            {ready && courierSince(ready.profile.since) && (
+              <p className="text-[15px] text-muted-foreground">
+                {courierSince(ready.profile.since)}
+              </p>
+            )}
+          </div>
+        </div>
+        {ready && (
+          <div className="mt-3">
+            {!ready.photoUrl && (
+              <p className="text-[15px] font-bold text-secondary-foreground">{ADD_PHOTO_NUDGE}</p>
+            )}
+            <p className="mt-0.5 text-sm text-muted-foreground">{PHOTO_HINT}</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {ready.photoUrl ? (
+                <>
+                  <SendPhotoButton
+                    kind="rosto"
+                    label="Trocar a foto"
+                    text="Trocar a foto"
+                    upload={perfil.setPhoto}
+                    onPhoto={() => setPhotoError("")}
+                    onError={setPhotoError}
+                  />
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      setPhotoError("");
+                      if (!(await perfil.removePhoto())) setPhotoError(NO_CONNECTION);
+                    }}
+                    className="inline-flex h-11 w-fit items-center gap-2 rounded-full border-2 border-border bg-card px-4 text-base font-semibold text-foreground"
+                  >
+                    <Trash2 className="size-5 text-muted-foreground" strokeWidth={2} />
+                    Tirar a foto
+                  </button>
+                </>
+              ) : (
+                <>
+                  <SendPhotoButton
+                    kind="rosto"
+                    label="Usar a câmera"
+                    text="Usar a câmera"
+                    icon={Camera}
+                    capture="user"
+                    upload={perfil.setPhoto}
+                    onPhoto={() => setPhotoError("")}
+                    onError={setPhotoError}
+                  />
+                  <SendPhotoButton
+                    kind="rosto"
+                    label="Escolher da galeria"
+                    text="Escolher da galeria"
+                    upload={perfil.setPhoto}
+                    onPhoto={() => setPhotoError("")}
+                    onError={setPhotoError}
+                  />
+                </>
+              )}
+            </div>
+            <PhotoError message={photoError} />
+          </div>
+        )}
+      </section>
       <form
         noValidate
-        onSubmit={(event) => {
+        onSubmit={async (event) => {
           event.preventDefault();
           setTried(true);
+          if (ready && Object.keys(detailsErrors(details, pixKey)).length > 0) return;
           if (!saveCourierAccount(form)) return;
+          if (ready && !(await perfil.save(details, pixKey))) {
+            notify("Não deu para salvar como você entrega e a chave Pix", NO_CONNECTION);
+            return;
+          }
           setTried(false);
           notify("Dados salvos", "As lojas onde você trabalha já veem o que mudou.");
         }}
-        className="space-y-5 px-5 pt-3"
+        aria-labelledby="meus-dados"
+        className="space-y-5 px-5 pt-5"
       >
+        <h2 id="meus-dados" className="text-[17px] font-semibold">
+          Meus dados
+        </h2>
         <TextField
           label="Nome"
           icon={User}
@@ -163,6 +300,57 @@ function AccountForm({ start }: { start: CourierAccount }) {
           onChange={change("email")}
           error={errors.email}
         />
+        {ready && (
+          <>
+            <ChoiceChips
+              label="Como você entrega"
+              options={VEHICLES}
+              value={details.vehicle ?? ""}
+              onChange={(vehicle) => setDetails((now) => ({ ...now, vehicle }))}
+            />
+            {hasModel(details.vehicle) && (
+              <TextField
+                label="Modelo e cor"
+                icon={details.vehicle === "carro" ? Car : Bike}
+                type="text"
+                autoComplete="off"
+                maxLength={60}
+                placeholder={MODEL_PLACEHOLDER}
+                value={details.vehicleModel}
+                onChange={(event) =>
+                  setDetails((now) => ({ ...now, vehicleModel: event.target.value }))
+                }
+                error={extraErrors.vehicleModel}
+              />
+            )}
+            {needsPlate(details.vehicle) && (
+              <TextField
+                label="Placa"
+                type="text"
+                autoComplete="off"
+                autoCapitalize="characters"
+                placeholder="ABC1D23"
+                value={details.plate}
+                onChange={(event) =>
+                  setDetails((now) => ({ ...now, plate: cleanPlate(event.target.value) }))
+                }
+                error={extraErrors.plate}
+              />
+            )}
+            <TextField
+              label="Chave Pix"
+              icon={KeyRound}
+              type="text"
+              autoComplete="off"
+              maxLength={PIX_KEY_LENGTH + 10}
+              placeholder="CPF, celular, e-mail ou chave aleatória"
+              value={pixKey}
+              onChange={(event) => setPixKey(event.target.value)}
+              error={extraErrors.pixKey}
+              hint={PIX_HINT}
+            />
+          </>
+        )}
         <button type="submit" className={courierMainButton}>
           Salvar
         </button>
@@ -202,16 +390,18 @@ function AccountForm({ start }: { start: CourierAccount }) {
                 Sua nota aparece depois de 5 avaliações.
               </p>
             )}
-            <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Botões escolhidos">
-              {tagCounts.map((one) => (
-                <li
-                  key={one.tag}
-                  className="rounded-full bg-background px-3 py-1 text-[14px] font-semibold"
-                >
-                  {one.tag}: {one.count}
-                </li>
-              ))}
-            </ul>
+            {tagCounts.length > 0 && (
+              <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Botões escolhidos">
+                {tagCounts.map((one) => (
+                  <li
+                    key={one.tag}
+                    className="rounded-full bg-background px-3 py-1 text-[14px] font-semibold"
+                  >
+                    {one.tag}: {one.count}
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
         </Row>
         {!installed && (
@@ -282,8 +472,9 @@ function AccountForm({ start }: { start: CourierAccount }) {
               Excluir sua conta?
             </AlertDialogTitle>
             <AlertDialogDescription className="text-base text-muted-foreground">
-              Sua conta de entregador, suas lojas, convites e pedidos para entregar serão apagados.
-              As entregas que você já fez continuam com as lojas. Isso não tem volta.
+              Sua conta de entregador, sua foto, como você entrega, a chave Pix, suas lojas,
+              convites e pedidos para entregar serão apagados. As entregas que você já fez continuam
+              com as lojas. Isso não tem volta.
               {toReceive.map((one) => (
                 <span key={one.slug} className="mt-2 block font-semibold text-foreground">
                   Você ainda tem {formatBRL(one.cents)} a receber de {one.name}. Combine com a loja

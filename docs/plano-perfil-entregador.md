@@ -79,6 +79,8 @@
 
 O plano já está escrito com as três recomendações. Se o dono concordar, basta dizer junto com o começo: **"pode começar o plano do perfil do entregador com as recomendações"**.
 
+**O dono aprovou as três recomendações em 28/12/2026**, junto com o começo: "Sim, pode começar o plano do perfil do entregador com as recomendações".
+
 - **D1 — A foto é obrigatória?**
   - **Recomendo:** pedida, mas sem travar. Ele trabalha sem foto, e o app lembra:
     - no topo das Entregas, o círculo da foto mostra uma câmera e "Pôr foto";
@@ -95,7 +97,7 @@ O plano já está escrito com as três recomendações. Se o dono concordar, bas
 
 ### Etapa 80 — Os dados novos e a Conta do entregador
 
-- [ ] **No banco (primeiro o de teste):**
+- [x] **No banco (primeiro o de teste):**
   - as duas partes novas (o perfil e a chave Pix) e o lugar fechado das fotos;
   - cada entregador só põe, troca e tira a própria foto;
   - quem vê cada dado, como na seção 3;
@@ -103,19 +105,19 @@ O plano já está escrito com as três recomendações. Se o dono concordar, bas
     - a placa só com moto ou carro, no formato do Brasil (ABC1234 ou ABC1D23);
     - o modelo e a cor com até 40 letras;
     - a chave Pix com até 77 letras (a mesma regra da chave Pix da Zupt).
-- [ ] **A Conta vira perfil:**
+- [x] **A Conta vira perfil:**
   - no topo:
-    - a foto, ou o círculo com a letra e "Adicionar foto";
+    - a foto, ou o círculo com a letra (sem foto, embaixo do perfil ficam os botões Usar a câmera e Escolher da galeria);
     - o nome e a nota com a estrela;
     - quantas entregas ele fez;
     - "Entregador desde dezembro de 2026";
   - sem foto: "Adicione sua foto: o cliente confia mais" (D1).
-- [ ] **A foto:**
+- [x] **A foto:**
   - Usar a câmera ou Escolher da galeria;
   - ele enquadra a foto quadrada, como o logo da loja, e o app diminui a foto antes de mandar;
   - Trocar a foto e Tirar a foto;
   - a dica: "Foto do rosto, de frente, sem capacete e sem óculos escuros, para o cliente reconhecer você."
-- [ ] **"Meus dados"**, embaixo do perfil:
+- [x] **"Meus dados"**, embaixo do perfil:
   - nome, celular e e-mail, como hoje;
   - **Como você entrega**: Moto, Bicicleta, Carro ou A pé;
   - **Modelo e cor** (por exemplo, "Honda CG preta"), para moto, carro e bicicleta;
@@ -123,13 +125,13 @@ O plano já está escrito com as três recomendações. Se o dono concordar, bas
   - **Chave Pix**, com a frase "As lojas onde você trabalha usam esta chave para pagar você.";
   - o botão Salvar, como hoje;
   - tudo isso é opcional, como a foto: ele trabalha sem. Só a placa é pedida quando ele escolhe moto ou carro.
-- [ ] **Sua nota sem zeros:** só os botões que já foram escolhidos, com quantas vezes. Sem nenhum, só a frase de hoje: "Sua nota aparece depois de 5 avaliações."
-- [ ] **No topo das Entregas:**
+- [x] **Sua nota sem zeros:** só os botões que já foram escolhidos, com quantas vezes. Sem nenhum, só a frase de hoje: "Sua nota aparece depois de 5 avaliações."
+- [x] **No topo das Entregas:**
   - o círculo da foto, ao lado do "Olá, Rafael";
   - sem foto, uma câmera pequena e "Pôr foto". Tocar abre a Conta;
   - nenhuma faixa nova no topo.
-- [ ] **Excluir minha conta** apaga também a foto, o veículo e a chave Pix.
-- [ ] **Os dados de teste:**
+- [x] **Excluir minha conta** apaga também a foto, o veículo e a chave Pix.
+- [x] **Os dados de teste:**
   - o Rafael de exemplo ganha "Moto · Honda CG preta · ABC1D23" e uma chave Pix de exemplo;
   - ele começa sem foto, para testar o "Pôr foto".
 - **O que não muda:** o Criar conta, o Entrar com Google, o código do celular, as lojas, as entregas e os ganhos.
@@ -237,6 +239,8 @@ O plano já está escrito com as três recomendações. Se o dono concordar, bas
 
 ## 8. Registro
 
-| Data       | O que                                                                                                    |
-| ---------- | -------------------------------------------------------------------------------------------------------- |
-| 28/12/2026 | Plano escrito a pedido do dono ("Sim, pode escrever o plano do pacote 1"). Espera o dono mandar começar. |
+| Data       | O que                                                                                                                                                                                                                    |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 28/12/2026 | Plano escrito a pedido do dono ("Sim, pode escrever o plano do pacote 1"). Espera o dono mandar começar.                                                                                                                 |
+| 28/12/2026 | O dono mandou começar, com as três recomendações: "Sim, pode começar o plano do perfil do entregador com as recomendações".                                                                                              |
+| 28/12/2026 | Etapa 80 feita (branch `etapa-80`): o perfil e a chave Pix no banco de teste, a Conta com o perfil e Meus dados, a foto, a nota sem zeros, a foto no topo das Entregas e o Excluir minha conta. (fonte da verdade 7.179) |

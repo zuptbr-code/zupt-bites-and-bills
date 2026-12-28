@@ -9,7 +9,13 @@ import { bancoUrl, currentBanco } from "./bancos";
 import { exampleCouriersPayload } from "./couriers-db";
 import { exampleMoneyPayload } from "./money-db";
 import { exampleOrdersPayload } from "./orders-db";
-import { customer, sampleNoticesFor, sampleOrdersFor, type Address } from "./sample-data";
+import {
+  customer,
+  sampleCourierDetails,
+  sampleNoticesFor,
+  sampleOrdersFor,
+  type Address,
+} from "./sample-data";
 import { ROBOT_FAILED, isRobotError, type RobotToken } from "./robots";
 import { recoveryClient, supabaseFor, type SupabaseArea } from "./supabase";
 import { cleanProfile, type Profile } from "./validation";
@@ -562,7 +568,13 @@ export async function reloadTestDataDb(today: Date = clockNow()) {
     p_couriers: exampleCouriersPayload(today),
     p_money: exampleMoneyPayload(today),
   });
-  return !reloaded.error;
+  if (reloaded.error) return false;
+  // Etapa 80: Rafael's vehicle and chave Pix, without the photo. The banco without the Etapa 80
+  // parts (the function is missing there) still reloads the rest.
+  const details = await client("dono").rpc("seed_test_courier_details", {
+    p_details: [sampleCourierDetails],
+  });
+  return !details.error || details.error.code === "PGRST202";
 }
 
 /**

@@ -1,4 +1,4 @@
-import { ImagePlus, ImageOff } from "lucide-react";
+import { ImagePlus, ImageOff, type LucideIcon } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 
 import { PhotoFrame } from "@/components/PhotoFrame";
@@ -34,12 +34,23 @@ export function SendPhotoButton({
   label,
   onPhoto,
   onError,
+  upload,
+  text = "Enviar do celular",
+  capture,
+  icon: Icon = ImagePlus,
 }: {
   kind: PhotoKind;
   /** Read by screen readers, e.g. "Enviar logo do celular". */
   label: string;
   onPhoto: (url: string) => void;
   onError: (message: string) => void;
+  /** Etapa 80: where the photo goes (the courier's own folder), instead of the store photos. */
+  upload?: (dataUrl: string) => Promise<string | null>;
+  /** What the button says. */
+  text?: string;
+  /** Etapa 80: "user" opens the front camera of the phone (Usar a câmera). */
+  capture?: "user";
+  icon?: LucideIcon;
 }) {
   const id = useId();
   const [busy, setBusy] = useState(false);
@@ -61,8 +72,9 @@ export function SendPhotoButton({
     if (!result.ok) return onError(result.error);
     // Etapa 50: the store photos go to the Supabase, without the limit of the phone.
     // Polimento 21: an item goes with its big photo, when there is one.
-    const address =
-      kind === "item"
+    const address = upload
+      ? await upload(result.url)
+      : kind === "item"
         ? await uploadItemPhotos(result.url, big?.ok ? big.url : null)
         : await uploadStorePhoto(result.url);
     return address ? onPhoto(address) : onError(PHOTO_NOT_SENT);
@@ -74,6 +86,7 @@ export function SendPhotoButton({
         id={id}
         type="file"
         accept={ACCEPTED_PHOTOS}
+        capture={capture}
         aria-label={label}
         disabled={busy}
         className="peer sr-only"
@@ -122,8 +135,8 @@ export function SendPhotoButton({
         aria-hidden
         className={`${pillClass} cursor-pointer peer-focus-visible:ring-2 peer-focus-visible:ring-brand peer-disabled:opacity-50`}
       >
-        <ImagePlus className="size-5 text-brand" strokeWidth={2} />
-        Enviar do celular
+        <Icon className="size-5 text-brand" strokeWidth={2} />
+        {text}
       </label>
     </>
   );

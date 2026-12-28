@@ -3,7 +3,8 @@
 // capa and items) go to the Supabase (src/lib/catalog-db.ts); Etapa 51: the photo of a problem
 // too.
 
-export type PhotoKind = "logo" | "capa" | "item" | "relato" | "galeria";
+// Etapa 80 (plano do perfil do entregador): "rosto" is the photo of the courier, square.
+export type PhotoKind = "logo" | "capa" | "item" | "relato" | "galeria" | "rosto";
 
 /** The kinds of photo the app opens on every phone (pedido do dono, 23/12/2026). */
 export const PHOTO_FORMATS = "JPG, PNG ou WEBP";
@@ -29,6 +30,8 @@ export const NO_ROOM = "Não deu para guardar a foto. Tente outra foto.";
 export const PHOTO_NOT_SENT = "Não deu para enviar a foto. Confira a internet e tente de novo.";
 
 export const LOGO_SIZE = 256;
+/** Etapa 80: the photo of the courier, square, sharp enough to be seen bigger by the customer. */
+export const FACE_SIZE = 512;
 /**
  * The capa is always 16 × 9, the same shape everywhere it shows. Polimento 8 (7.42): kept at
  * 1440 × 810 (it was 960 × 540), three times the 480 the page is wide at most, so it stays sharp
@@ -61,15 +64,16 @@ export type PhotoCut = {
 };
 
 /** The photos the store frames before they are kept (pedido do dono, 23/12/2026). */
-export type FramedKind = "logo" | "capa" | "galeria";
+export type FramedKind = "logo" | "capa" | "galeria" | "rosto";
 
 export function isFramed(kind: PhotoKind): kind is FramedKind {
-  return kind === "logo" || kind === "capa" || kind === "galeria";
+  return kind === "logo" || kind === "capa" || kind === "galeria" || kind === "rosto";
 }
 
 /** The size a framed photo is kept at: logo 256 × 256, capa 1440 × 810, galeria 1200 × 900. */
 function framedSize(kind: FramedKind) {
   if (kind === "logo") return { width: LOGO_SIZE, height: LOGO_SIZE };
+  if (kind === "rosto") return { width: FACE_SIZE, height: FACE_SIZE };
   if (kind === "capa") return { width: COVER_WIDTH, height: COVER_HEIGHT };
   return { width: GALLERY_WIDTH, height: GALLERY_HEIGHT };
 }
