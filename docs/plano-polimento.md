@@ -131,7 +131,7 @@
 | F3    | O teste da lei de dados volta a rodar                                     | feita 27/12/2026 |
 | F4    | Os botões de letra vermelha fáceis de ler                                 | feita 27/12/2026 |
 | T1    | Celular pequeno (320 px)                                                  | feita 27/12/2026 |
-| T2    | Início e Buscar abrem com o desenho da tela                               | espera o começar |
+| T2    | Início e Buscar abrem com o desenho da tela                               | feita 27/12/2026 |
 | T3    | As outras telas do cliente e as de Entrar abrem com o desenho             | espera o começar |
 | T4    | Painel da loja, app do entregador e Painel da Zupt abrem com o desenho    | espera o começar |
 | T5    | Toques maiores no Início                                                  | espera o começar |
@@ -200,14 +200,14 @@
 
 ### Etapa T2 — Início e Buscar abrem com o desenho da tela (achado 6)
 
-- [ ] Como na loja e na sacola (Polimentos 1 e 32): ao abrir o app do zero ou por um link, o Início mostra, em cinza, até o banco responder:
+- [x] Como na loja e na sacola (Polimentos 1 e 32): ao abrir o app do zero ou por um link, o Início mostra, em cinza, até o banco responder:
   - o topo verde com o logo;
   - o lugar do endereço e da busca;
   - os quatro quadrados das categorias;
   - o lugar das lojas.
-- [ ] A Buscar, do mesmo jeito: o campo da busca, as categorias e o lugar da lista.
-- [ ] O menu de baixo já no lugar.
-- [ ] Conferido com o banco demorando de propósito, em 320 e 390 px. Quem usa leitor de tela ouve "Carregando".
+- [x] A Buscar, do mesmo jeito: o campo da busca, as categorias e o lugar da lista.
+- [x] O menu de baixo já no lugar.
+- [x] Conferido com o banco demorando de propósito, em 320 e 390 px. Quem usa leitor de tela ouve "Carregando".
 - **Não pode quebrar:** o Início e a Buscar depois de abrir, e o "Sem internet".
 
 ### Etapa T3 — As outras telas do cliente e as de Entrar abrem com o desenho (achado 6)
@@ -318,3 +318,4 @@ O dono mandou uma foto da tela do item com a descrição marcada e o "Copiar / S
 - 27/12/2026 — Etapa F4 feita (branch `funcao-4`, fonte da verdade 7.147): os botões de letra vermelha sobre o cinza claro ganharam o fundo branco e a borda, como o "Cancelar pedido": "Apagar" e "Tirar a opção" (opções do item) e "Tirar" (cada bairro, em Entrega). A cor das letras não mudou. Procurados os outros botões vermelhos do app: não há outro sobre o cinza. Conferido no computador e no celular: a acessibilidade sem erro, apagar a opção e tirar o bairro funcionando, e os 17 roteiros de sempre certos.
 - 27/12/2026 — Etapa T1 feita (branch `tela-1`, fonte da verdade 7.148): Etapa T1 do plano de polimento (branch tela-1): no celular pequeno nada fica cortado: o preço do Adicionar inteiro (mais justo abaixo de 360 px e, com preço de R$ 100 ou mais, até 389 px, porque em 360 px também cortava), o nome do item na sacola em até duas linhas, "Seu último pedido" e "Entregador da loja" sem cortar, e o campo "Nome do amigo" em cima do botão abaixo de 390 px (em 360 px também cortava). Conferido nas quatro categorias em 320, 360, 390 e 412 px, 999 testes e os 17 roteiros de sempre certos.
 - 27/12/2026 — Etapa T12 nova, pedido do dono: os textos do app do cliente sem o "Copiar" (foto da descrição do item marcada: "Isso que eu não queria"; depois "Sim, pode colocar no plano e fazer no automático"). Fica antes da T11, a conferência final (fonte da verdade 7.149).
+- 27/12/2026 — Etapa T2 feita (branch `tela-2`, fonte da verdade 7.151): Etapa T2 do plano de polimento (branch tela-2): o Início e a Buscar abrem com o desenho da tela enquanto o banco responde, e não com "Carregando…" sozinho. O Início: o topo verde com o logo, o lugar do endereço e da busca, os quatro quadrados das categorias e o lugar das lojas. A Buscar: a busca, os filtros, as categorias e o lugar da lista. O menu de baixo já no lugar, e quem não enxerga ouve "Carregando". Conferido com o banco demorando de propósito em 320 e 390 px (acessibilidade sem erro, nada de lado), 1005 testes e os 17 roteiros de sempre certos.
