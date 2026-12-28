@@ -136,7 +136,7 @@
 | T4    | Painel da loja, app do entregador e Painel da Zupt abrem com o desenho    | feita 27/12/2026 |
 | T5    | Toques maiores no Início                                                  | feita 27/12/2026 |
 | T6    | O Painel da loja sem pedido                                               | feita 27/12/2026 |
-| T7    | O Painel da loja no tablet em pé                                          | espera o começar |
+| T7    | O Painel da loja no tablet em pé                                          | feita 27/12/2026 |
 | T8    | A página que não existe e a tela de erro                                  | espera o começar |
 | T9    | Os textos que esperam o dono                                              | espera o começar |
 | T10   | "Avisos pelo WhatsApp" enquanto o WhatsApp está desligado                 | espera o começar |
@@ -242,9 +242,9 @@
 
 ### Etapa T7 — O Painel da loja no tablet em pé (achado 9; decisão D3)
 
-- [ ] De 768 px em diante: o menu verde do lado, como no computador, e o meio da tela como hoje (as telas do celular). As quatro colunas dos pedidos continuam começando em 1024 px.
-- [ ] Os botões de baixo de cada tela (por exemplo, "Salvar") ficam no meio da parte da tela ao lado do menu.
-- [ ] Conferência em 390, 768, 820, 1024 e 1366 px, em todas as telas do Painel.
+- [x] De 768 px em diante: o menu verde do lado, como no computador, e o meio da tela como hoje (as telas do celular). As quatro colunas dos pedidos continuam começando em 1024 px.
+- [x] Os botões de baixo de cada tela (por exemplo, "Salvar") ficam no meio da parte da tela ao lado do menu.
+- [x] Conferência em 390, 768, 820, 1024 e 1366 px, em todas as telas do Painel.
 - **Não pode quebrar:** o Painel no celular e no computador, iguais a hoje.
 
 ### Etapa T8 — A página que não existe e a tela de erro (achado 11)
@@ -323,3 +323,4 @@ O dono mandou uma foto da tela do item com a descrição marcada e o "Copiar / S
 - 27/12/2026 — Etapa T4 feita (branch `tela-4`, fonte da verdade 7.153): Etapa T4 do plano de polimento (branch tela-4): o Painel da loja abre com o desenho do menu verde do lado no computador e, no celular, com o título e o menu de baixo (Pedidos, Itens, Financeiro, Configurações) ou o voltar; o Painel da Zupt igual, com o botão Menu no celular; o app do entregador com o título e o menu de baixo (Entregas, Ganhos, Lojas, Conta). O desenho não toca som, não aceita pedido e não liga o Disponível. Conferido com o banco demorando em 10 telas em 390 e 1366 px, 1015 testes e os 17 roteiros de sempre certos.
 - 27/12/2026 — Etapa T5 feita (branch `tela-5`, fonte da verdade 7.154): Etapa T5 do plano de polimento (branch tela-5): o Ver todas e o Limpar do Início, o Limpar da Buscar e os links de baixo de Entrar, Criar conta e Esqueci a senha ganharam 44 px de toque para o dedo, sem mudar o desenho nem empurrar nada. A procura no app do cliente achou só esses toques pequenos. O Termos de uso e a Política de privacidade, no meio da frase, ficam como estão, para não cobrir a caixinha. Conferido em 320 e 390 px, 1019 testes e os 17 roteiros de sempre certos.
 - 27/12/2026 — Etapa T6 feita (branch `tela-6`, fonte da verdade 7.155): Etapa T6 do plano de polimento (branch tela-6): no celular e no tablet, cada aba vazia do Painel da loja (Novos, Em preparo, Na rua e Concluídos) mostra no meio, como no app do entregador, o círculo verde-claro com o ícone, a frase de hoje e uma segunda frase (por exemplo, Os pedidos novos aparecem aqui na hora.). No computador, as quatro colunas iguais a antes. Conferido em 390, 820 e 1366 px em 3 lojas, 1023 testes e os 17 roteiros de sempre certos, com o pedido novo chegando na hora.
+- 27/12/2026 — Etapa T7 feita (branch `tela-7`, fonte da verdade 7.156): Etapa T7 do plano de polimento (branch tela-7; decisão D3, o recomendado): de 768 px em diante, o Painel da loja tem o menu verde do lado, como no computador, e no meio as telas do celular; o menu de baixo some. Os botões de baixo (por exemplo, Salvar) ficam no meio da parte ao lado do menu. As quatro colunas dos pedidos continuam começando em 1024 px. Conferido em 20 telas em 390, 768, 820, 1024 e 1366 px; no celular e no computador, as 40 fotos iguais às de antes, ponto por ponto. 1027 testes e os 17 roteiros de sempre certos.
