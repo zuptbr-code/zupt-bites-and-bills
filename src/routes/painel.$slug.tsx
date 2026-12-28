@@ -131,8 +131,10 @@ function OrderCard({
           <span className="inline-flex h-7 items-center rounded-full bg-tint-mint px-3 text-sm font-semibold text-brand">
             {statusNameOf(order)}
           </span>
+          {/* Acerto da Etapa T11 (pedido do dono, 28/12/2026): the pink of the other pink notices, easy
+              to read (the red on the pink was too light). */}
           {stalled && (
-            <span className="inline-flex h-7 items-center rounded-full bg-tint-pink px-3 text-sm font-semibold text-destructive">
+            <span className="inline-flex h-7 items-center rounded-full bg-tint-pink px-3 text-sm font-semibold text-secondary-foreground">
               {waitingLabel(waiting)}
             </span>
           )}

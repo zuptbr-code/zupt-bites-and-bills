@@ -178,7 +178,8 @@ function ProfilePage() {
             <span className="min-w-0 leading-snug">
               <span className="block truncate text-[17px] font-semibold">Avisos pelo WhatsApp</span>
               <span className="block text-[15px] text-muted-foreground">
-                Dos seus pedidos, no {profile.phone}
+                {/* Acerto da Etapa T11: the number of the phone always whole on one line. */}
+                Dos seus pedidos, no <span className="whitespace-nowrap">{profile.phone}</span>
               </span>
               {/* Etapa T10 do polimento (27/12/2026; decisão D2): while the WhatsApp is off in the
                   app, the customer knows the notices do not come yet. The switch keeps the choice. */}

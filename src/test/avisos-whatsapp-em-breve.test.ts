@@ -16,7 +16,9 @@ describe("Etapa T10: Avisos pelo WhatsApp enquanto o WhatsApp está desligado", 
   });
 
   it("o interruptor continua e guarda a escolha, com a linha do celular", () => {
-    expect(profile).toContain("Dos seus pedidos, no {profile.phone}");
+    expect(profile).toContain(
+      'Dos seus pedidos, no <span className="whitespace-nowrap">{profile.phone}</span>',
+    );
     expect(profile).toMatch(
       /<OnOff\s+on=\{customerWhatsapp\}\s+label="Avisos pelo WhatsApp"\s+onChange=\{setCustomerWhatsapp\}/,
     );
