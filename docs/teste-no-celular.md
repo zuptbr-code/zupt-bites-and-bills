@@ -56,6 +56,8 @@ Comece em https://zupt-bites-and-bills.lovable.app
 | C36 | Na tela de um lanche com adicionais que podem repetir, toque no + do Bacon duas vezes                 | Aparece "2" entre o − e o +; o preço do botão Adicionar soma os dois (ideia 1 do cardápio)                                                                    | [ ] |
 | C37 | Ponha esse lanche na sacola e faça o pedido                                                           | Na sacola e no pedido aparece "2x Bacon" e o total é o mesmo da sacola                                                                                        | [ ] |
 | C38 | Na tela do lanche, veja os adicionais                                                                 | Embaixo do nome aparece a frase que a loja escreveu (ideia 3 do cardápio)                                                                                     | [ ] |
+| C39 | Abra a loja que tem um lanche com selo                                                                | Em cima do nome do lanche aparece o selo em rosa, como "Mais pedido"; na tela do lanche também (ideia 4 do cardápio)                                          | [ ] |
+| C40 | Abra "Sobre a loja"                                                                                   | Aparece "Formas de pagamento" com Pix e o que a loja aceita (Cartão, Dinheiro) (ideia 5 do cardápio)                                                          | [ ] |
 
 ## L — Loja (o Painel da loja)
 
@@ -89,6 +91,7 @@ Comece em https://zupt-bites-and-bills.lovable.app/painel/entrar e entre com a c
 | L24 | Quando um pedido novo ficar mais de 10 minutos sem aceitar, veja o cartão dele em Pedidos                                                                                                          | Aparece "Cliente esperando há…" em rosa, fácil de ler (acerto da Etapa T11)                                                                                                         | [ ] |
 | L25 | Em Itens, abra um lanche, toque em "Editar" nos adicionais, ligue "Pode repetir o mesmo" e escreva uma "Frase embaixo"; salve                                                                      | Em "Escolhe vários", "Até quantos" vai até 10; a lista mostra "Pode repetir."                                                                                                       | [ ] |
 | L26 | Receba o pedido da linha C37 e imprima                                                                                                                                                             | No pedido e na comanda aparece "2x Bacon"                                                                                                                                           | [ ] |
+| L27 | Em Itens, abra um lanche, toque em "Mais pedido" embaixo de "Selo (opcional)" e salve                                                                                                              | O lanche mostra o selo na loja; apagando o campo e salvando, o selo some                                                                                                            | [ ] |
 
 ## E — Entregador (o app do entregador)
 
