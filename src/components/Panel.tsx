@@ -37,10 +37,11 @@ const panelTabs = [
 
 /**
  * The bar of a form screen: fixed at the bottom on the phone; on the computer it sits at the
- * end of the card (Etapa 22).
+ * end of the card (Etapa 22). On the tablet (Etapa T7 do polimento), in the middle of the part
+ * of the screen beside the menu.
  */
 export const panelBarClass =
-  "fixed bottom-0 left-1/2 z-20 w-full max-w-[480px] -translate-x-1/2 border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:static lg:max-w-none lg:translate-x-0 lg:pb-5";
+  "fixed bottom-0 left-1/2 z-20 w-full max-w-[480px] -translate-x-1/2 md:left-[calc(50%+8rem)] md:max-w-[min(480px,calc(100%-16rem))] border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:static lg:max-w-none lg:translate-x-0 lg:pb-5";
 
 /** Read out after the tab's name, which is the text on the screen (Etapa 44). */
 function waitingText(waiting: number) {
@@ -55,7 +56,7 @@ export function PanelNav({ slug, active }: { slug: string; active: PanelTab }) {
   return (
     <nav
       aria-label="Menu da loja"
-      className="fixed bottom-0 left-1/2 z-20 grid w-full max-w-[480px] -translate-x-1/2 grid-cols-4 border-t border-border bg-card px-2 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] lg:hidden"
+      className="fixed bottom-0 left-1/2 z-20 grid w-full max-w-[480px] -translate-x-1/2 grid-cols-4 border-t border-border bg-card px-2 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] md:hidden"
     >
       {panelTabs.map(({ id, to, name, icon: Icon }) => {
         const current = id === active;
@@ -224,10 +225,11 @@ export function StoreFrame({
   usePushAlerts("loja", storeSignedIn);
   return (
     <div className="min-h-screen bg-card lg:bg-background">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 lg:block">
+      {/* Etapa T7 do polimento: the menu on the side from 768 px (the tablet standing up too). */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 md:block">
         <StoreMenu {...(store ? { store } : {})} {...(active ? { active } : {})} />
       </aside>
-      <div className="lg:pl-64">
+      <div className="md:pl-64">
         <div className="lg:px-8 lg:py-8">
           <div
             className={`mx-auto min-h-screen w-full max-w-[480px] bg-card ${className} lg:min-h-0 ${cards ? "lg:bg-transparent lg:pb-0" : "lg:rounded-3xl lg:border lg:border-border lg:pb-2"} ${wide || cards ? "lg:max-w-[1280px]" : "lg:max-w-[720px]"}`}

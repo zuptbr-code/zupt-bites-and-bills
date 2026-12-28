@@ -479,7 +479,7 @@ function StoreOrderPage() {
           </div>
           <div className="order-10">
             {action && (
-              <div className="fixed bottom-0 left-1/2 z-20 w-full max-w-[480px] -translate-x-1/2 space-y-2 border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:static lg:mt-4 lg:max-w-none lg:translate-x-0 lg:border-t-0 lg:bg-transparent lg:px-0 lg:pt-0 lg:pb-0">
+              <div className="fixed bottom-0 left-1/2 z-20 w-full max-w-[480px] -translate-x-1/2 space-y-2 md:left-[calc(50%+8rem)] md:max-w-[min(480px,calc(100%-16rem))] border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:static lg:mt-4 lg:max-w-none lg:translate-x-0 lg:border-t-0 lg:bg-transparent lg:px-0 lg:pt-0 lg:pb-0">
                 <button
                   type="button"
                   onClick={openAction}

@@ -64,7 +64,9 @@ export function AreaSkeleton({ sketch }: { sketch: Sketch }) {
     >
       <span className="sr-only">Carregando…</span>
       <div aria-hidden>
-        <div className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col bg-brand text-brand-foreground lg:flex">
+        <div
+          className={`fixed inset-y-0 left-0 z-20 hidden w-64 flex-col bg-brand text-brand-foreground ${panel ? "md:flex" : "lg:flex"}`}
+        >
           <div className="flex items-center gap-3 px-6 pt-7 pb-5">
             <ZuptLogo className="h-8 w-auto" />
             <span className="text-[15px] leading-tight font-semibold">
@@ -89,7 +91,7 @@ export function AreaSkeleton({ sketch }: { sketch: Sketch }) {
             ))}
           </div>
         </div>
-        <div className="lg:pl-64">
+        <div className={panel ? "md:pl-64" : "lg:pl-64"}>
           <div className="mx-auto w-full max-w-[480px] pb-32 lg:max-w-[1280px] lg:px-8 lg:py-8">
             <div className="flex items-center gap-3 px-5 pt-[18px] pb-3 lg:px-0 lg:pt-0 lg:pb-6">
               {panel && !sketch.tab && (
@@ -128,7 +130,7 @@ export function AreaSkeleton({ sketch }: { sketch: Sketch }) {
           </div>
         </div>
         {panel && sketch.tab && (
-          <div className="fixed bottom-0 left-1/2 z-20 grid w-full max-w-[480px] -translate-x-1/2 grid-cols-4 border-t border-border bg-card px-2 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] lg:hidden">
+          <div className="fixed bottom-0 left-1/2 z-20 grid w-full max-w-[480px] -translate-x-1/2 grid-cols-4 border-t border-border bg-card px-2 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] md:hidden">
             {panelTabs.map(({ id, name, icon: Icon }) => (
               <TabDrawing key={id} name={name} icon={Icon} current={id === sketch.tab} />
             ))}
