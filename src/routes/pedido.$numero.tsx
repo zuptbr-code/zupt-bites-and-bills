@@ -31,6 +31,7 @@ import { OrderTrack, type OrderStep } from "@/components/OrderTrack";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { useNow } from "@/components/useNow";
 import { useMyOrder } from "@/components/useOrder";
+import { useOrderCourier } from "@/components/useOrderCourier";
 import { ZuptAnswer } from "@/components/ZuptAnswer";
 import {
   AlertDialog,
@@ -44,6 +45,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { QUICK_STARS, quickStarLabel } from "@/lib/avaliar-com-um-toque";
 import { formatBRL } from "@/lib/cart";
+import { vehicleText } from "@/lib/courier-profile";
 import { NEW_STEP_IN, buzzNewStep } from "@/lib/etapa-nova";
 import { newMessagesText } from "@/lib/chat";
 import {
@@ -134,6 +136,11 @@ function OrderPage() {
   const [askCancel, setAskCancel] = useState(false);
   const [askCall, setAskCall] = useState(false);
   const [askCallStore, setAskCallStore] = useState(false);
+  // Etapa 82 (plano do perfil do entregador): during the delivery, the photo and the vehicle.
+  const delivering =
+    (order?.status === "saiu" || order?.status === "chegou") && !!order.courier && !order.pickup;
+  const courierSeen = useOrderCourier(numero, delivering, order?.status);
+  const [bigPhoto, setBigPhoto] = useState(false);
   const now = useNow();
   // Polimento 45: the thin bar at the top once the big title left the screen.
   const bigTitle = useRef<HTMLHeadingElement>(null);
@@ -343,7 +350,16 @@ function OrderPage() {
       <main className="flex-1 rounded-t-[32px] bg-card px-5 pt-5 pb-8">
         {/* Before a courier is chosen, the store's row opens the conversation. */}
         <div className="mb-5 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
-          {courier ? (
+          {courier && courierSeen?.photoUrl ? (
+            <button
+              type="button"
+              onClick={() => setBigPhoto(true)}
+              aria-label={`Ver a foto de ${courier}`}
+              className="size-[54px] shrink-0 overflow-hidden rounded-full"
+            >
+              <img src={courierSeen.photoUrl} alt="" className="size-full bg-muted object-cover" />
+            </button>
+          ) : courier ? (
             <span
               aria-hidden
               className="flex size-[54px] items-center justify-center rounded-full bg-sun text-xl font-bold"
@@ -361,7 +377,9 @@ function OrderPage() {
           <div className="min-w-0 leading-snug">
             <h2 className="truncate text-lg font-bold">{courier ?? storeName}</h2>
             <p className="text-[15px] text-muted-foreground">
-              {courier ? "Entregador da loja" : "Loja do seu pedido"}
+              {courier
+                ? vehicleText(courierSeen?.details ?? null) || "Entregador da loja"
+                : "Loja do seu pedido"}
             </p>
           </div>
           <div className="flex gap-3">
@@ -588,6 +606,30 @@ function OrderPage() {
           name={order.courier.name}
           phone={order.courier.phone}
         />
+      )}
+
+      {/* Etapa 82: the photo bigger, with the name and the vehicle, to know who is at the door. */}
+      {order.courier && courierSeen?.photoUrl && (
+        <AlertDialog open={bigPhoto} onOpenChange={setBigPhoto}>
+          <AlertDialogContent className={appDialogClass}>
+            <AlertDialogHeader className="space-y-2 text-center">
+              <img
+                src={courierSeen.photoUrl}
+                alt={`Foto de ${order.courier.name}`}
+                className="mx-auto aspect-square w-full max-w-[260px] rounded-full bg-muted object-cover"
+              />
+              <AlertDialogTitle className="pt-2 text-center text-[22px] font-bold">
+                {order.courier.name}
+              </AlertDialogTitle>
+              <AlertDialogDescription className="text-center text-base text-muted-foreground">
+                {vehicleText(courierSeen.details) || "Entregador da loja"}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
+              <AlertDialogCancel className={appMainButtonClass}>Fechar</AlertDialogCancel>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       )}
 
       {store?.phone && (

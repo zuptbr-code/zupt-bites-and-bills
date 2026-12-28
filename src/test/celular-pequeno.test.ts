@@ -27,7 +27,8 @@ describe("Etapa T1: o celular pequeno", () => {
       '<p className="text-sm text-muted-foreground">Seu último pedido</p>',
     );
     expect(read("src/routes/pedido.$numero.tsx")).toMatch(
-      /<p className="text-\[15px\] text-muted-foreground">\s*\{courier \? "Entregador da loja"/,
+      // Etapa 82: the vehicle with the plate can take the place of "Entregador da loja".
+      /<p className="text-\[15px\] text-muted-foreground">\s*\{courier\s*\?\s*vehicleText\(courierSeen\?\.details \?\? null\) \|\| "Entregador da loja"/,
     );
   });
 

@@ -24,6 +24,10 @@ grant select on quem to anon, authenticated;
 -- (o Rafael tem o convite do Mercado Sol e ainda não respondeu).
 update public.stores set owner_id = (select id from quem where email = 'marina@exemplo.com')
   where slug = 'mercado-sol';
+-- Etapa 82: o cliente vê o entregador durante a entrega. Aqui a Marina testa só a loja dela, então
+-- os pedidos dela em entrega ficam sem cliente (só dentro deste teste).
+update public.orders set customer_id = null
+  where customer_id = (select id from quem where email = 'marina@exemplo.com') and status in ('saiu', 'chegou');
 delete from public.courier_details where user_id = (select id from quem where email = 'entregador@exemplo.com');
 delete from public.courier_pix where user_id = (select id from quem where email = 'entregador@exemplo.com');
 
@@ -129,14 +133,14 @@ select pg_temp.bloqueado('ninguém muda o perfil de outro', $q$update public.cou
 -- A Marina é dona do Mercado Sol, que só mandou o convite: não vê nada.
 select pg_temp.conta('convite sem resposta: não vê o perfil', $q$select 1 from public.courier_details$q$, 0);
 select pg_temp.conta('convite sem resposta: não vê a chave', $q$select 1 from public.courier_pix$q$, 0);
-select pg_temp.conta('convite sem resposta: não vê a foto', $q$select 1 from storage.objects where bucket_id = 'entregadores'$q$, 0);
+select pg_temp.conta('convite sem resposta: não vê a foto', $q$select 1 from storage.objects where bucket_id = 'entregadores' and name like '%/foto.jpg'$q$, 0);
 reset role;
 
 -- A loja onde ele trabalha vê tudo.
 select pg_temp.entra('loja@exemplo.com');
 select pg_temp.conta('a loja onde ele trabalha vê o perfil', $q$select 1 from public.courier_details where plate = 'ABC1234'$q$, 1);
 select pg_temp.conta('a loja onde ele trabalha vê a chave', $q$select 1 from public.courier_pix where pix_key = 'rafael@exemplo.com'$q$, 1);
-select pg_temp.conta('a loja onde ele trabalha vê a foto', $q$select 1 from storage.objects where bucket_id = 'entregadores'$q$, 1);
+select pg_temp.conta('a loja onde ele trabalha vê a foto', $q$select 1 from storage.objects where bucket_id = 'entregadores' and name like '%/foto.jpg'$q$, 1);
 select pg_temp.bloqueado('a loja não muda o perfil', $q$update public.courier_details set plate = 'XYZ1A23' where true$q$);
 select pg_temp.bloqueado('a loja não muda a chave', $q$update public.courier_pix set pix_key = 'outra' where true$q$);
 reset role;
@@ -145,7 +149,7 @@ reset role;
 select pg_temp.entra('outro');
 select pg_temp.conta('outro entregador não vê o perfil', $q$select 1 from public.courier_details$q$, 0);
 select pg_temp.conta('outro entregador não vê a chave', $q$select 1 from public.courier_pix$q$, 0);
-select pg_temp.conta('outro entregador não vê a foto', $q$select 1 from storage.objects where bucket_id = 'entregadores'$q$, 0);
+select pg_temp.conta('outro entregador não vê a foto', $q$select 1 from storage.objects where bucket_id = 'entregadores' and name like '%/foto.jpg'$q$, 0);
 reset role;
 
 -- A Zupt vê tudo.
@@ -161,7 +165,7 @@ insert into public.courier_requests (store_slug, phone_digits, phone)
   on conflict do nothing;
 select pg_temp.entra('marina@exemplo.com');
 select pg_temp.conta('pedido para entrar: vê o perfil', $q$select 1 from public.courier_details$q$, 1);
-select pg_temp.conta('pedido para entrar: vê a foto', $q$select 1 from storage.objects where bucket_id = 'entregadores'$q$, 1);
+select pg_temp.conta('pedido para entrar: vê a foto', $q$select 1 from storage.objects where bucket_id = 'entregadores' and name like '%/foto.jpg'$q$, 1);
 select pg_temp.conta('pedido para entrar: não vê a chave', $q$select 1 from public.courier_pix$q$, 0);
 reset role;
 

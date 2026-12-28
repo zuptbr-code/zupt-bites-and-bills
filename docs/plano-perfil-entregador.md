@@ -152,16 +152,16 @@ O plano já está escrito com as três recomendações. Se o dono concordar, bas
 
 ### Etapa 82 — O que o cliente vê, e os Termos
 
-- [ ] **Acompanhar o pedido**, em "Saiu para entrega" e em "Chegou":
+- [x] **Acompanhar o pedido**, em "Saiu para entrega" e em "Chegou":
   - a foto do entregador no lugar da letra;
   - embaixo do nome, o veículo e a placa ("Moto · Honda CG preta · ABC1D23"), no lugar de "Entregador da loja";
   - tocar na foto abre a foto maior, com o nome e o veículo, para reconhecer na porta;
   - sem foto: a letra, como hoje. Sem veículo: "Entregador da loja", como hoje;
   - entregador "Sem app": como hoje.
-- [ ] **Só durante a entrega:**
+- [x] **Só durante a entrega:**
   - o banco só dá a foto e o veículo ao cliente daquele pedido, e só em "Saiu para entrega" e em "Chegou";
   - depois de entregue, ou se o pedido for cancelado, voltam a letra e o "Entregador da loja", como hoje.
-- [ ] **Os Termos de uso e a Política de privacidade:**
+- [x] **Os Termos de uso e a Política de privacidade:**
   - a foto, o veículo, a placa e a chave Pix entram nos dados do entregador;
   - quem vê cada um (seção 3);
   - a Zupt não guarda documentos;
@@ -239,9 +239,10 @@ O plano já está escrito com as três recomendações. Se o dono concordar, bas
 
 ## 8. Registro
 
-| Data       | O que                                                                                                                                                                                                                                   |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 28/12/2026 | Plano escrito a pedido do dono ("Sim, pode escrever o plano do pacote 1"). Espera o dono mandar começar.                                                                                                                                |
-| 28/12/2026 | O dono mandou começar, com as três recomendações: "Sim, pode começar o plano do perfil do entregador com as recomendações".                                                                                                             |
-| 28/12/2026 | Etapa 80 feita (branch `etapa-80`): o perfil e a chave Pix no banco de teste, a Conta com o perfil e Meus dados, a foto, a nota sem zeros, a foto no topo das Entregas e o Excluir minha conta. (fonte da verdade 7.179)                |
-| 28/12/2026 | Etapa 81 feita (branch `etapa-81`): a loja vê a foto e o veículo em Entrega e entregadores ("No app" e Pedidos para entregar) e no pedido, e a chave Pix com Copiar em Pagar entregadores. Nada muda no banco. (fonte da verdade 7.180) |
+| Data       | O que                                                                                                                                                                                                                                                                                                                                                                                      |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 28/12/2026 | Plano escrito a pedido do dono ("Sim, pode escrever o plano do pacote 1"). Espera o dono mandar começar.                                                                                                                                                                                                                                                                                   |
+| 28/12/2026 | O dono mandou começar, com as três recomendações: "Sim, pode começar o plano do perfil do entregador com as recomendações".                                                                                                                                                                                                                                                                |
+| 28/12/2026 | Etapa 80 feita (branch `etapa-80`): o perfil e a chave Pix no banco de teste, a Conta com o perfil e Meus dados, a foto, a nota sem zeros, a foto no topo das Entregas e o Excluir minha conta. (fonte da verdade 7.179)                                                                                                                                                                   |
+| 28/12/2026 | Etapa 81 feita (branch `etapa-81`): a loja vê a foto e o veículo em Entrega e entregadores ("No app" e Pedidos para entregar) e no pedido, e a chave Pix com Copiar em Pagar entregadores. Nada muda no banco. (fonte da verdade 7.180)                                                                                                                                                    |
+| 28/12/2026 | Etapa 82 feita (branch `etapa-82`): no banco de teste, o cliente do pedido vê a foto e o veículo do entregador só em "Saiu para entrega" e "Chegou" (`20261228040000_entregador_para_o_cliente.sql`); no acompanhamento, a foto no lugar da letra (tocando, a foto maior) e o veículo com a placa; os Termos e a Política com os dados novos (versão 2026-12-28). (fonte da verdade 7.181) |

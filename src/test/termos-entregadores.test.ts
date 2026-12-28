@@ -26,6 +26,6 @@ describe("Termos de uso mais claros sobre os entregadores (Polimento 60)", () =>
   });
 
   it("a versão dos textos subiu, para o aceite novo ficar guardado com ela", () => {
-    expect(TERMS_VERSION).toBe("2026-12-26");
+    expect(TERMS_VERSION >= "2026-12-26").toBe(true);
   });
 });

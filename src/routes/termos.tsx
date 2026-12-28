@@ -24,7 +24,7 @@ const sections = [
     text: [
       "Use dados verdadeiros. A senha é sua: não passe para ninguém.",
       "Você pode excluir a sua conta quando quiser, em Editar perfil.",
-      "A conta de entregador também pode ser excluída quando você quiser, em Conta.",
+      "A conta de entregador também pode ser excluída quando você quiser, em Conta, com a foto, o veículo e a chave Pix.",
     ],
   },
   {
@@ -56,6 +56,8 @@ const sections = [
       "O entregador combina o trabalho e o pagamento direto com cada loja. A Zupt não contrata nem paga o entregador e não fica com parte da taxa de entrega: o app só organiza os chamados, as entregas e os valores.",
       // Polimento 60: who answers for the courier, with all the letters (seção 12, item 60).
       "A loja escolhe e convida os seus entregadores e é a única responsável por conhecê-los e conferir quem são. A Zupt não confere documentos nem responde pelos entregadores.",
+      // Etapa 82 (plano do perfil do entregador).
+      "A foto, o veículo e a chave Pix que o entregador põe no app aparecem para as lojas onde ele trabalha; a foto e o veículo, também para o cliente, só durante a entrega. A Zupt não guarda documentos do entregador.",
     ],
   },
   {

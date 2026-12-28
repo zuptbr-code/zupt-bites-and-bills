@@ -231,3 +231,26 @@ export async function loadSeenCouriers(area: SupabaseArea) {
     return null;
   }
 }
+
+/**
+ * Etapa 82 (plano do perfil do entregador): a foto e o veículo do entregador do pedido, para o
+ * cliente. O banco só responde ao cliente do pedido e só em "Saiu para entrega" e "Chegou"; fora
+ * disso (ou sem as partes novas no banco), null, e a tela fica como antes.
+ */
+export async function loadOrderCourier(numero: string) {
+  const number = Number(numero);
+  if (!Number.isInteger(number)) return null;
+  try {
+    const { data, error } = await supabaseFor("cliente").rpc("order_courier_profile", {
+      p_number: number,
+    });
+    if (error) return null;
+    const row = ((data ?? []) as DetailsRow[])[0];
+    if (!row) return null;
+    const details = detailsOfRow(row);
+    if (!details.photo && !details.vehicle) return null;
+    return { details, photoUrl: await courierPhotoUrl(details.photo, "cliente") };
+  } catch {
+    return null;
+  }
+}
