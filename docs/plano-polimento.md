@@ -133,7 +133,7 @@
 | T1    | Celular pequeno (320 px)                                                  | feita 27/12/2026 |
 | T2    | Início e Buscar abrem com o desenho da tela                               | feita 27/12/2026 |
 | T3    | As outras telas do cliente e as de Entrar abrem com o desenho             | feita 27/12/2026 |
-| T4    | Painel da loja, app do entregador e Painel da Zupt abrem com o desenho    | espera o começar |
+| T4    | Painel da loja, app do entregador e Painel da Zupt abrem com o desenho    | feita 27/12/2026 |
 | T5    | Toques maiores no Início                                                  | espera o começar |
 | T6    | O Painel da loja sem pedido                                               | espera o começar |
 | T7    | O Painel da loja no tablet em pé                                          | espera o começar |
@@ -219,10 +219,10 @@
 
 ### Etapa T4 — Painel da loja, app do entregador e Painel da Zupt abrem com o desenho (achado 6)
 
-- [ ] Painel da loja: no computador, o menu verde do lado e o lugar do meio em cinza; no celular, o título e o menu de baixo.
-- [ ] Painel da Zupt: o mesmo jeito.
-- [ ] App do entregador: o título e o menu de baixo (Entregas, Ganhos, Lojas e Conta).
-- [ ] Conferido com o banco demorando de propósito, no computador e no celular.
+- [x] Painel da loja: no computador, o menu verde do lado e o lugar do meio em cinza; no celular, o título e o menu de baixo.
+- [x] Painel da Zupt: o mesmo jeito.
+- [x] App do entregador: o título e o menu de baixo (Entregas, Ganhos, Lojas e Conta).
+- [x] Conferido com o banco demorando de propósito, no computador e no celular.
 - **Não pode quebrar:** o som de pedido novo, o "Aceitar pedidos automático", a impressora e o "Disponível" do entregador.
 
 ### Etapa T5 — Toques maiores no Início (achado 8)
@@ -320,3 +320,4 @@ O dono mandou uma foto da tela do item com a descrição marcada e o "Copiar / S
 - 27/12/2026 — Etapa T12 nova, pedido do dono: os textos do app do cliente sem o "Copiar" (foto da descrição do item marcada: "Isso que eu não queria"; depois "Sim, pode colocar no plano e fazer no automático"). Fica antes da T11, a conferência final (fonte da verdade 7.149).
 - 27/12/2026 — Etapa T2 feita (branch `tela-2`, fonte da verdade 7.151): Etapa T2 do plano de polimento (branch tela-2): o Início e a Buscar abrem com o desenho da tela enquanto o banco responde, e não com "Carregando…" sozinho. O Início: o topo verde com o logo, o lugar do endereço e da busca, os quatro quadrados das categorias e o lugar das lojas. A Buscar: a busca, os filtros, as categorias e o lugar da lista. O menu de baixo já no lugar, e quem não enxerga ouve "Carregando". Conferido com o banco demorando de propósito em 320 e 390 px (acessibilidade sem erro, nada de lado), 1005 testes e os 17 roteiros de sempre certos.
 - 27/12/2026 — Etapa T3 feita (branch `tela-3`, fonte da verdade 7.152): Etapa T3 do plano de polimento (branch tela-3): as outras telas do cliente (Como vai pagar?, Onde entregar?, os endereços, Perfil, Editar perfil, Avisos, Lojas favoritas, Ajuda, Termos, Privacidade, Rachar a conta, Avaliar, Tive um problema, o resumo e a conversa do pedido) abrem com o título, o voltar ou o menu de baixo e blocos cinza; as de Entrar e Criar conta das quatro áreas com o topo verde, o logo e o título. Conferido com o banco demorando nas 23 telas em 390 px, o Sem internet igual, 1010 testes e os 17 roteiros de sempre certos.
+- 27/12/2026 — Etapa T4 feita (branch `tela-4`, fonte da verdade 7.153): Etapa T4 do plano de polimento (branch tela-4): o Painel da loja abre com o desenho do menu verde do lado no computador e, no celular, com o título e o menu de baixo (Pedidos, Itens, Financeiro, Configurações) ou o voltar; o Painel da Zupt igual, com o botão Menu no celular; o app do entregador com o título e o menu de baixo (Entregas, Ganhos, Lojas, Conta). O desenho não toca som, não aceita pedido e não liga o Disponível. Conferido com o banco demorando em 10 telas em 390 e 1366 px, 1015 testes e os 17 roteiros de sempre certos.
