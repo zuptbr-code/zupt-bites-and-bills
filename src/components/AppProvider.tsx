@@ -10,7 +10,7 @@ import {
 } from "react";
 import type { ReactNode } from "react";
 import { WifiOff } from "lucide-react";
-import { useMatch } from "@tanstack/react-router";
+import { useLocation, useMatch } from "@tanstack/react-router";
 
 import { AboutSkeleton } from "@/components/AboutSkeleton";
 import { ItemSkeleton } from "@/components/ItemSkeleton";
@@ -20,6 +20,8 @@ import { OrdersSkeleton } from "@/components/OrdersSkeleton";
 import { StoreSkeleton } from "@/components/StoreSkeleton";
 import { HomeSkeleton } from "@/components/HomeSkeleton";
 import { SearchSkeleton } from "@/components/SearchSkeleton";
+import { ScreenSkeleton } from "@/components/ScreenSkeleton";
+import { sketchOf } from "@/lib/esboco";
 
 import {
   AlertDialog,
@@ -3019,6 +3021,9 @@ function Loading() {
   // Plano de polimento, Etapa T2: Início and Buscar wait with their drawing too.
   const homePage = useMatch({ from: "/", shouldThrow: false });
   const searchPage = useMatch({ from: "/buscar", shouldThrow: false });
+  // Etapa T3: the other screens of the customer and the sign-in screens, with a simple drawing.
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const sketch = sketchOf(pathname);
   if (storePage) return <StoreSkeleton store={storePage.loaderData?.store} />;
   if (itemPage) return <ItemSkeleton item={itemPage.loaderData?.item} />;
   if (bagPage) return <BagSkeleton />;
@@ -3026,6 +3031,7 @@ function Loading() {
   if (ordersPage) return <OrdersSkeleton />;
   if (homePage) return <HomeSkeleton />;
   if (searchPage) return <SearchSkeleton />;
+  if (sketch) return <ScreenSkeleton sketch={sketch} />;
   if (aboutPage) {
     return (
       <AboutSkeleton
