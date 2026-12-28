@@ -18,6 +18,8 @@ import { BagSkeleton } from "@/components/BagSkeleton";
 import { OrderSkeleton } from "@/components/OrderSkeleton";
 import { OrdersSkeleton } from "@/components/OrdersSkeleton";
 import { StoreSkeleton } from "@/components/StoreSkeleton";
+import { HomeSkeleton } from "@/components/HomeSkeleton";
+import { SearchSkeleton } from "@/components/SearchSkeleton";
 
 import {
   AlertDialog,
@@ -3014,11 +3016,16 @@ function Loading() {
   const orderPage = useMatch({ from: "/pedido/$numero", shouldThrow: false });
   // Polimento 47: and Pedidos, with the title, a green card and the earlier orders.
   const ordersPage = useMatch({ from: "/pedidos", shouldThrow: false });
+  // Plano de polimento, Etapa T2: Início and Buscar wait with their drawing too.
+  const homePage = useMatch({ from: "/", shouldThrow: false });
+  const searchPage = useMatch({ from: "/buscar", shouldThrow: false });
   if (storePage) return <StoreSkeleton store={storePage.loaderData?.store} />;
   if (itemPage) return <ItemSkeleton item={itemPage.loaderData?.item} />;
   if (bagPage) return <BagSkeleton />;
   if (orderPage) return <OrderSkeleton numero={orderPage.params.numero} />;
   if (ordersPage) return <OrdersSkeleton />;
+  if (homePage) return <HomeSkeleton />;
+  if (searchPage) return <SearchSkeleton />;
   if (aboutPage) {
     return (
       <AboutSkeleton
