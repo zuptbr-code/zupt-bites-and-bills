@@ -134,7 +134,7 @@
 | T2    | Início e Buscar abrem com o desenho da tela                               | feita 27/12/2026 |
 | T3    | As outras telas do cliente e as de Entrar abrem com o desenho             | feita 27/12/2026 |
 | T4    | Painel da loja, app do entregador e Painel da Zupt abrem com o desenho    | feita 27/12/2026 |
-| T5    | Toques maiores no Início                                                  | espera o começar |
+| T5    | Toques maiores no Início                                                  | feita 27/12/2026 |
 | T6    | O Painel da loja sem pedido                                               | espera o começar |
 | T7    | O Painel da loja no tablet em pé                                          | espera o começar |
 | T8    | A página que não existe e a tela de erro                                  | espera o começar |
@@ -227,8 +227,8 @@
 
 ### Etapa T5 — Toques maiores no Início (achado 8)
 
-- [ ] "Ver todas" e "Limpar" com 44 px de altura para o dedo, sem mudar o desenho: a área de toque cresce para fora, sem empurrar nada.
-- [ ] Procurar outros toques menores que 24 px no app do cliente e fazer o mesmo.
+- [x] "Ver todas" e "Limpar" com 44 px de altura para o dedo, sem mudar o desenho: a área de toque cresce para fora, sem empurrar nada.
+- [x] Procurar outros toques menores que 24 px no app do cliente e fazer o mesmo.
 - **Não pode quebrar:** o desenho do Início e das categorias.
 
 ### Etapa T6 — O Painel da loja sem pedido (achado 10)
@@ -321,3 +321,4 @@ O dono mandou uma foto da tela do item com a descrição marcada e o "Copiar / S
 - 27/12/2026 — Etapa T2 feita (branch `tela-2`, fonte da verdade 7.151): Etapa T2 do plano de polimento (branch tela-2): o Início e a Buscar abrem com o desenho da tela enquanto o banco responde, e não com "Carregando…" sozinho. O Início: o topo verde com o logo, o lugar do endereço e da busca, os quatro quadrados das categorias e o lugar das lojas. A Buscar: a busca, os filtros, as categorias e o lugar da lista. O menu de baixo já no lugar, e quem não enxerga ouve "Carregando". Conferido com o banco demorando de propósito em 320 e 390 px (acessibilidade sem erro, nada de lado), 1005 testes e os 17 roteiros de sempre certos.
 - 27/12/2026 — Etapa T3 feita (branch `tela-3`, fonte da verdade 7.152): Etapa T3 do plano de polimento (branch tela-3): as outras telas do cliente (Como vai pagar?, Onde entregar?, os endereços, Perfil, Editar perfil, Avisos, Lojas favoritas, Ajuda, Termos, Privacidade, Rachar a conta, Avaliar, Tive um problema, o resumo e a conversa do pedido) abrem com o título, o voltar ou o menu de baixo e blocos cinza; as de Entrar e Criar conta das quatro áreas com o topo verde, o logo e o título. Conferido com o banco demorando nas 23 telas em 390 px, o Sem internet igual, 1010 testes e os 17 roteiros de sempre certos.
 - 27/12/2026 — Etapa T4 feita (branch `tela-4`, fonte da verdade 7.153): Etapa T4 do plano de polimento (branch tela-4): o Painel da loja abre com o desenho do menu verde do lado no computador e, no celular, com o título e o menu de baixo (Pedidos, Itens, Financeiro, Configurações) ou o voltar; o Painel da Zupt igual, com o botão Menu no celular; o app do entregador com o título e o menu de baixo (Entregas, Ganhos, Lojas, Conta). O desenho não toca som, não aceita pedido e não liga o Disponível. Conferido com o banco demorando em 10 telas em 390 e 1366 px, 1015 testes e os 17 roteiros de sempre certos.
+- 27/12/2026 — Etapa T5 feita (branch `tela-5`, fonte da verdade 7.154): Etapa T5 do plano de polimento (branch tela-5): o Ver todas e o Limpar do Início, o Limpar da Buscar e os links de baixo de Entrar, Criar conta e Esqueci a senha ganharam 44 px de toque para o dedo, sem mudar o desenho nem empurrar nada. A procura no app do cliente achou só esses toques pequenos. O Termos de uso e a Política de privacidade, no meio da frase, ficam como estão, para não cobrir a caixinha. Conferido em 320 e 390 px, 1019 testes e os 17 roteiros de sempre certos.
