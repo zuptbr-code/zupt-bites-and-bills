@@ -64,6 +64,7 @@ Comece em https://zupt-bites-and-bills.lovable.app
 | C44 | No Perfil, veja a linha "Avisos no celular"                                                           | Mostra "Ligado neste celular"; desligando, os avisos com o app fechado param (Etapa 73)                                                                       | [ ] |
 | C45 | Mande no WhatsApp o link https://zupt-bites-and-bills.lovable.app/loja/curto-burguer                  | Aparece a capa da Curto Burguer, com o nome (Etapa 74)                                                                                                        | [ ] |
 | C46 | Mande no WhatsApp o link https://zupt-bites-and-bills.lovable.app                                     | Aparece a imagem verde da Zupt, com o logo (Etapa 74)                                                                                                         | [ ] |
+| C47 | Abra a Curto Burguer no 4G e role o cardápio até o fim                                                | A capa aparece logo; as fotos dos itens vão aparecendo enquanto você rola, sem buraco no fim (Etapa 77)                                                       | [ ] |
 
 ## L — Loja (o Painel da loja)
 

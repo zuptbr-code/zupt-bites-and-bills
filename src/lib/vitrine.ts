@@ -17,6 +17,14 @@ export function returnFrom(itemId: string) {
   returning = itemId;
 }
 
+/**
+ * Etapa 77 (plano do fechamento final): the item the store page is coming back to, without taking
+ * it. Its photo shows at once, so the big photo has a place to shrink into.
+ */
+export function returningItem(): string | null {
+  return returning;
+}
+
 export function takeReturning(): string | null {
   const itemId = returning;
   returning = null;

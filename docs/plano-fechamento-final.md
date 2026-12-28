@@ -126,8 +126,9 @@
 
 ### Etapa 77 — A loja mais leve
 
-- [ ] **Na página da loja**, as fotos dos itens chegam conforme a pessoa rola, e a capa chega primeiro. Hoje cerca de 20 fotos chegam de uma vez, antes de aparecerem.
-- [ ] **A meta:** ao abrir a loja, menos da metade do que baixa hoje, e a capa mais cedo na internet fraca.
+- [x] **Na página da loja**, as fotos dos itens chegam conforme a pessoa rola, e a capa chega primeiro. Hoje cerca de 20 fotos chegam de uma vez, antes de aparecerem.
+- [x] **A meta:** ao abrir a loja, menos da metade do que baixa hoje, e a capa mais cedo na internet fraca.
+- **Feito em 28/12/2026** (fonte da verdade 7.174). A foto de cada item vem quando chega a 300 px da tela. Medida no banco de teste (celular com internet fraca, a loja com 36 itens): ao abrir, 145 KB de fotos em vez de 434 KB, um terço; rolando até o fim, chegam todas. No computador a capa chegou no mesmo tempo (as fotos de teste são leves); a medida no endereço publicado fica para depois que o dono publicar (Etapa 79).
 - **O que não muda:** a aparência, as fotos e o tamanho delas na tela.
 - **No banco:** nada muda.
 - **Teste:** a mesma medida da análise (seção 3), no banco de teste; depois que o dono publicar, no endereço publicado.

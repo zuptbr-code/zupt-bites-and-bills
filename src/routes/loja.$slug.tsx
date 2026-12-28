@@ -40,7 +40,7 @@ import { opensText, todayText } from "@/lib/hours";
 import { PREVIEW_FROM_ADMIN, previewFrom, type PreviewFrom } from "@/lib/preview";
 import { readLinkOnServer } from "@/lib/link-da-loja";
 import { coverShift, tabsScrollTo, tabsStuck, topBarShows } from "@/lib/store-top";
-import { ITEM_PHOTO, RETURN_NAME_MS, takeReturning } from "@/lib/vitrine";
+import { ITEM_PHOTO, RETURN_NAME_MS, returningItem, takeReturning } from "@/lib/vitrine";
 import {
   BAG_JUMP_DELAY_MS,
   BUZZ_MS,
@@ -581,6 +581,10 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
           width={112}
           height={112}
           loading="lazy"
+          // Etapa 77 (plano do fechamento final): the photo comes when it gets near the screen,
+          // so the store opens lighter and the cover comes first. The item the page is coming
+          // back to shows its photo at once (Polimento 22).
+          nearScreen={item.id !== returningItem()}
           frame={`size-28 shrink-0 rounded-3xl ${item.available ? "" : "opacity-50"}`}
           className="object-cover"
           data-foto-do-item=""
