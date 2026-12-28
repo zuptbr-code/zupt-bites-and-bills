@@ -63,6 +63,8 @@ import {
   type Split,
   PICKUP,
   picksUp,
+  cleanPayment,
+  isCardKind,
 } from "@/lib/cart";
 import { readGallery } from "@/lib/gallery";
 import { isPreview } from "@/lib/preview";
@@ -964,13 +966,15 @@ function readState(text: string | null): Saved {
         })
       : start.addresses;
 
-    const savedPayment = loose<"method" | "cashCents">(raw.payment);
+    const savedPayment = loose<"method" | "cashCents" | "card">(raw.payment);
     const payment: Payment =
       savedPayment && paymentMethods.includes(savedPayment.method as PaymentMethod)
-        ? {
+        ? cleanPayment({
             method: savedPayment.method as PaymentMethod,
             cashCents: typeof savedPayment.cashCents === "number" ? savedPayment.cashCents : null,
-          }
+            // Ideia 6: the kind of card chosen, kept only when it is a known one.
+            ...(isCardKind(savedPayment.card) ? { card: savedPayment.card } : {}),
+          })
         : start.payment;
 
     const addressId = typeof raw.addressId === "string" ? raw.addressId : null;

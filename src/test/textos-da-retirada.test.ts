@@ -16,7 +16,7 @@ describe("Polimento 70: os textos da sacola na retirada", () => {
   });
 
   it("a sacola usa o nome do pagamento conforme a retirada", () => {
-    expect(sacola).toContain("{paymentLabelOf(payment.method, pickup)}");
+    expect(sacola).toContain("{paymentText(payment, pickup)}");
     expect(sacola).not.toContain("{paymentLabel[payment.method]}");
   });
 

@@ -261,8 +261,32 @@ export function orderTotals(lines: CartEntry[]) {
 }
 
 export type PaymentMethod = "pix" | "cartao" | "dinheiro";
-/** Payment always happens at delivery. `cashCents` is the note the customer will hand over. */
-export type Payment = { method: PaymentMethod; cashCents: number | null };
+/**
+ * Ideia 6 do cardápio (28/12/2026): on the maquininha, débito, crédito or Pix na maquininha. It
+ * is a detail of "cartao", so the orders from before (without it) stay "Cartão".
+ */
+export type CardKind = "debito" | "credito" | "pix-maquininha";
+export const CARD_KINDS: readonly CardKind[] = ["debito", "credito", "pix-maquininha"];
+/** The names on the screens: "Cartão de débito", "Cartão de crédito", "Pix na maquininha". */
+export const cardKindName: Record<CardKind, string> = {
+  debito: "Cartão de débito",
+  credito: "Cartão de crédito",
+  "pix-maquininha": "Pix na maquininha",
+};
+/** The short names of the switches of the store: "Débito", "Crédito", "Pix na maquininha". */
+export const cardKindShort: Record<CardKind, string> = {
+  debito: "Débito",
+  credito: "Crédito",
+  "pix-maquininha": "Pix na maquininha",
+};
+export function isCardKind(value: unknown): value is CardKind {
+  return typeof value === "string" && (CARD_KINDS as readonly string[]).includes(value);
+}
+/**
+ * Payment always happens at delivery. `cashCents` is the note the customer will hand over;
+ * `card`, with "cartao", is the kind on the maquininha (ideia 6).
+ */
+export type Payment = { method: PaymentMethod; cashCents: number | null; card?: CardKind };
 
 export const paymentLabel: Record<PaymentMethod, string> = {
   pix: "Pix na entrega",
@@ -280,6 +304,35 @@ export function paymentLabelOf(method: PaymentMethod, pickup: boolean) {
 }
 
 /**
+ * Ideia 6: the text of a payment, with the kind of card when there is one ("Cartão de débito
+ * na entrega", "Pix na maquininha, na retirada"); without it, as before ("Cartão na entrega").
+ */
+export function paymentText(payment: Pick<Payment, "method" | "card">, pickup: boolean) {
+  if (payment.method !== "cartao" || !isCardKind(payment.card)) {
+    return paymentLabelOf(payment.method, pickup);
+  }
+  const when = pickup ? "na retirada" : "na entrega";
+  const name = cardKindName[payment.card];
+  return payment.card === "pix-maquininha" ? `${name}, ${when}` : `${name} ${when}`;
+}
+
+/**
+ * Ideia 6: the payment kept with the order, with only the fields it has (the kind only with
+ * Cartão, and only a known one).
+ */
+export function cleanPayment(payment: Payment): Payment {
+  const cashCents =
+    typeof payment.cashCents === "number" && Number.isFinite(payment.cashCents)
+      ? payment.cashCents
+      : null;
+  return {
+    method: payment.method,
+    cashCents,
+    ...(payment.method === "cartao" && isCardKind(payment.card) ? { card: payment.card } : {}),
+  };
+}
+
+/**
  * Sacola (Etapa 22): the warning when the chosen way is one the bag's store does not take
  * (for example after changing stores); null when it takes it. Pix is always taken.
  */
@@ -287,6 +340,20 @@ export function paymentNotAccepted(method: PaymentMethod, accepted: PaymentMetho
   if (accepted.includes(method)) return null;
   const name = method === "cartao" ? "cartão" : "dinheiro";
   return `Esta loja não aceita ${name}. Troque a forma de pagamento.`;
+}
+
+/**
+ * Ideia 6: with Cartão, the kind must be chosen and the store's maquininha must take it; null
+ * when it does (and for Pix and Dinheiro).
+ */
+export function cardNotAccepted(payment: Pick<Payment, "method" | "card">, kinds: CardKind[]) {
+  if (payment.method !== "cartao") return null;
+  if (!isCardKind(payment.card)) return "Escolha o tipo do cartão: toque em Trocar.";
+  if (kinds.includes(payment.card)) return null;
+  const name = { debito: "cartão de débito", credito: "cartão de crédito" }[
+    payment.card as "debito" | "credito"
+  ];
+  return `Esta loja não aceita ${name ?? "Pix na maquininha"}. Troque a forma de pagamento.`;
 }
 
 /** Change the courier must bring; null when the cash does not cover the total. */

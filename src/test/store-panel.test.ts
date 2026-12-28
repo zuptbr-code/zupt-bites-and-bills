@@ -75,9 +75,11 @@ describe("formas de pagamento da loja (seção 14.8)", () => {
       cartao: true,
       dinheiro: false,
     });
+    // Ideia 6: with no kinds sent, the maquininha keeps débito and crédito.
     expect(getStore("brasa-do-bairro", changed)!.payments).toEqual({
       cartao: true,
       dinheiro: false,
+      cartoes: ["debito", "credito"],
     });
     expect(getStore("cantina-da-nona", changed)!.payments).toEqual({
       cartao: true,

@@ -24,12 +24,14 @@ import {
   changeCents,
   formatBRL,
   formatFee,
-  paymentLabelOf,
+  paymentText,
+  cardNotAccepted,
   paymentNotAccepted,
   type RemovedLine,
 } from "@/lib/cart";
 import {
   acceptedMethods,
+  cardKindsOf,
   canOrderItem,
   districtFeeFor,
   getStore,
@@ -304,15 +306,21 @@ function BagPage() {
   const blocked = lines.filter((line) => !canOrderItem(line.item));
   const blockedNames = blocked.map((line) => line.item.name);
   // A way the store does not accept stops the order (Etapa 22, seção 14.8).
-  const notAccepted = paymentNotAccepted(payment.method, acceptedMethods(store));
+  // Ideia 6: with Cartão, the kind chosen must be one the store's maquininha takes.
+  const notAccepted =
+    paymentNotAccepted(payment.method, acceptedMethods(store)) ??
+    cardNotAccepted(payment, cardKindsOf(store));
   const splitting = split.friends.length > 0;
   // With the bill split, the whole order is still paid when it arrives (versão 6, seção 16.3).
   const atDelivery = bill.atDeliveryCents;
-  const PaymentIcon = { pix: QrCode, cartao: CreditCard, dinheiro: Banknote }[payment.method];
+  const PaymentIcon =
+    payment.method === "cartao" && payment.card === "pix-maquininha"
+      ? QrCode
+      : { pix: QrCode, cartao: CreditCard, dinheiro: Banknote }[payment.method];
   const paymentHints = {
     // Polimento 67: picking up, the customer pays at the store.
     pix: pickup ? "Você paga ao buscar" : "Você paga quando chegar",
-    cartao: "Débito ou crédito, na maquininha",
+    cartao: payment.card ? "Na maquininha" : "Débito ou crédito, na maquininha",
     dinheiro:
       payment.cashCents !== null && (changeCents(atDelivery, payment.cashCents) ?? 0) > 0
         ? `Troco para ${formatBRL(payment.cashCents)}`
@@ -584,9 +592,8 @@ function BagPage() {
             <PaymentIcon className="size-5" strokeWidth={2} />
           </span>
           <div className="min-w-0 leading-snug">
-            <p className="truncate text-base font-semibold">
-              {paymentLabelOf(payment.method, pickup)}
-            </p>
+            {/* Ideia 6: "Pix na maquininha, na entrega" goes to a second line, never cut. */}
+            <p className="text-base font-semibold break-words">{paymentText(payment, pickup)}</p>
             <p className="truncate text-[15px] text-muted-foreground">
               {paymentHints[payment.method]}
             </p>

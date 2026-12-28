@@ -33,7 +33,7 @@ import {
   orderTimeline,
   problemDate,
 } from "@/lib/admin";
-import { formatBRL, formatFee, paymentLabelOf } from "@/lib/cart";
+import { formatBRL, formatFee, paymentText } from "@/lib/cart";
 import { getItem, getStore } from "@/lib/catalog";
 import { messagesOf } from "@/lib/chat";
 import { pageHead } from "@/lib/head";
@@ -293,9 +293,7 @@ function AdminOrder({ numero }: { numero: string }) {
                 <dd>{formatBRL(order.totalCents)}</dd>
               </div>
             </dl>
-            <p className="mt-1 text-base">
-              {paymentLabelOf(order.payment.method, order.pickup === true)}
-            </p>
+            <p className="mt-1 text-base">{paymentText(order.payment, order.pickup === true)}</p>
           </div>
 
           <section aria-labelledby="divisao" className={`order-6 ${card}`}>

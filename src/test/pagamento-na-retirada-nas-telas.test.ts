@@ -14,7 +14,7 @@ const screens = [
 describe("Polimento 84: o pagamento na retirada nas telas", () => {
   it.each(screens)("%s usa o texto da retirada", (file) => {
     const code = readFileSync(file, "utf8");
-    expect(code).toContain("paymentLabelOf(order.payment.method, order.pickup === true)");
+    expect(code).toContain("paymentText(order.payment, order.pickup === true)");
     expect(code).not.toContain("paymentLabel[order.payment.method]");
   });
 });

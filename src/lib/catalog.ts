@@ -5,7 +5,7 @@
 // show.
 import { GALLERY_MAX, readGallery } from "./gallery";
 import { clockNow } from "./clock";
-import { centsFromDigits, type PaymentMethod } from "./cart";
+import { CARD_KINDS, centsFromDigits, type CardKind, type PaymentMethod } from "./cart";
 import type { WeekHours } from "./hours";
 import type { OptionGroup } from "./options";
 import { closesText, nextHoursChange, openByHours, opensText, weekIsRight } from "./hours";
@@ -770,12 +770,43 @@ export function acceptedMethods(store: Pick<Store, "payments"> | undefined): Pay
   const payments = store?.payments ?? allPayments;
   return [
     "pix",
-    ...(payments.cartao ? (["cartao"] as const) : []),
+    // Ideia 6: Cartão only with at least one kind on the maquininha.
+    ...(cardKindsOf(store).length > 0 ? (["cartao"] as const) : []),
     ...(payments.dinheiro ? (["dinheiro"] as const) : []),
   ];
 }
 
-/** "Pix, cartão e dinheiro": the text of the row in Configurações da loja. */
+/** Ideia 6: what the store's maquininha takes; without the choice saved, débito and crédito. */
+export const DEFAULT_CARD_KINDS: CardKind[] = ["debito", "credito"];
+
+/**
+ * Ideia 6: the kinds of the maquininha, in the app's order, only known ones; none when the
+ * store does not take Cartão.
+ */
+export function cardKindsOf(store: Pick<Store, "payments"> | undefined): CardKind[] {
+  const payments = store?.payments ?? allPayments;
+  if (!payments.cartao) return [];
+  const saved = Array.isArray(payments.cartoes) ? payments.cartoes : DEFAULT_CARD_KINDS;
+  return CARD_KINDS.filter((kind) => saved.includes(kind));
+}
+
+/** Ideia 6: the store's payments read from anywhere (the banco), never with a wrong field. */
+export function readStorePayments(value: unknown): StorePayments {
+  const raw = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
+  const cartoes = Array.isArray(raw["cartoes"])
+    ? CARD_KINDS.filter((kind) => (raw["cartoes"] as unknown[]).includes(kind))
+    : undefined;
+  return {
+    cartao: raw["cartao"] !== false,
+    dinheiro: raw["dinheiro"] !== false,
+    ...(cartoes ? { cartoes } : {}),
+  };
+}
+
+/**
+ * "Pix, cartão e dinheiro": the text of the row in Configurações da loja and of the summary of
+ * the store (short; the kinds of card are on Formas de pagamento and on Sobre a loja).
+ */
 export function paymentsText(store: Pick<Store, "payments">) {
   const names = acceptedMethods(store).map(
     (method) => ({ pix: "Pix", cartao: "cartão", dinheiro: "dinheiro" })[method],
@@ -783,11 +814,17 @@ export function paymentsText(store: Pick<Store, "payments">) {
   return names.length === 1 ? names[0]! : `${names.slice(0, -1).join(", ")} e ${names.at(-1)}`;
 }
 
-/** Salvar (tela 54): the store's Cartão and Dinheiro; Pix stays always on. */
+/** Ideia 6: on Tela 54, Cartão on needs at least one kind. */
+export const NO_CARD_KIND = "Marque pelo menos um: débito, crédito ou Pix na maquininha.";
+
+/** Salvar (tela 54): the store's Cartão (with its kinds) and Dinheiro; Pix stays always on. */
 export function saveStorePayments(catalog: Catalog, slug: string, payments: StorePayments) {
+  const cartoes = CARD_KINDS.filter((kind) =>
+    (payments.cartoes ?? DEFAULT_CARD_KINDS).includes(kind),
+  );
   return changeStore(catalog, slug, (store) => ({
     ...store,
-    payments: { cartao: payments.cartao, dinheiro: payments.dinheiro },
+    payments: { cartao: payments.cartao, dinheiro: payments.dinheiro, cartoes },
   }));
 }
 

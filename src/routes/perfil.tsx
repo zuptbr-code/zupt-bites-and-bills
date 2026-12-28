@@ -37,7 +37,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { paymentLabel } from "@/lib/cart";
+import { paymentText } from "@/lib/cart";
 import { WHATSAPP_ON } from "@/lib/whatsapp";
 import { getStore, storeShows } from "@/lib/catalog";
 import { pageHead } from "@/lib/head";
@@ -156,7 +156,7 @@ function ProfilePage() {
               <RowBody
                 icon={Wallet}
                 title="Formas de pagamento"
-                text={paymentLabel[payment.method]}
+                text={paymentText(payment, false)}
               />
             </Link>
           </Row>

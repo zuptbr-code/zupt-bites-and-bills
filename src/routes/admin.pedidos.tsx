@@ -21,7 +21,7 @@ import { useListPage } from "@/components/useListPage";
 import { useApp } from "@/components/AppProvider";
 import { TextField } from "@/components/Field";
 import { orderFilters, ordersIn, type OrderFilter } from "@/lib/admin";
-import { formatBRL, paymentLabelOf } from "@/lib/cart";
+import { formatBRL, paymentText } from "@/lib/cart";
 import { getStore } from "@/lib/catalog";
 import { downloadCsv } from "@/lib/download";
 import {
@@ -193,7 +193,7 @@ function AdminOrders() {
                   name: "Pagamento",
                   cell: (order) => (
                     <span className="whitespace-nowrap">
-                      {paymentLabelOf(order.payment.method, order.pickup === true)}
+                      {paymentText(order.payment, order.pickup === true)}
                     </span>
                   ),
                 },

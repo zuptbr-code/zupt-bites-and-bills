@@ -26,7 +26,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { changeCents, formatBRL, paymentLabel } from "@/lib/cart";
+import { changeCents, formatBRL, paymentText } from "@/lib/cart";
 import { getStore, storeAddressLine } from "@/lib/catalog";
 import {
   WRONG_CODE,
@@ -314,7 +314,7 @@ function DeliveryPage() {
         <section className={sectionClass}>
           <h2 className={sectionTitle}>Cobrar na entrega</h2>
           <p className="mt-0.5 text-[21px] font-bold">{formatBRL(charge)}</p>
-          <p className="text-base">{paymentLabel[order.payment.method]}</p>
+          <p className="text-base">{paymentText(order.payment, false)}</p>
           {order.payment.method === "dinheiro" && (
             <p className="mt-1 text-[15px] text-muted-foreground">
               {order.payment.cashCents && change !== null

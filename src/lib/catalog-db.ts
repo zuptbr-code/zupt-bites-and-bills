@@ -3,7 +3,7 @@
 // rows of public.stores and public.menu_items and back, and finds what changed to save.
 // What stays on the device: the store's printer (plano do banco, seção 8) and the couriers of
 // each store (Etapa 52).
-import { badgeOf, type Catalog } from "./catalog";
+import { badgeOf, readStorePayments, type Catalog } from "./catalog";
 import type { WeekHours } from "./hours";
 import type { OptionGroup } from "./options";
 import type { PrinterSettings } from "./print";
@@ -148,7 +148,7 @@ export function storeOfRow(row: StoreRow, printer: PrinterSettings | null = null
       : "aguardando",
     statusReason: row.status_reason ?? "",
     ownerEmail: row.owner_email ?? "",
-    payments: row.payments ?? { cartao: true, dinheiro: true },
+    payments: readStorePayments(row.payments),
     newOrderSound: row.new_order_sound !== false,
     printer,
     courierCents: row.courier_cents ?? 0,

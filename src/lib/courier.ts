@@ -3,7 +3,7 @@
 // banco (src/lib/couriers-db.ts); these rules work on what the app read from there.
 import { OWNER_EMAIL_TAKEN, STORE_EMAIL_TAKEN_SIGN_UP, sameEmail } from "./account";
 import { isOwnerEmail } from "./admin";
-import { changeCents, formatBRL, paymentLabel } from "./cart";
+import { changeCents, formatBRL, paymentText } from "./cart";
 import { couriersOf, getStore, type Catalog } from "./catalog";
 import { addDays, dateLabel, dayKey } from "./dates";
 import { periodRange, periods } from "./finance";
@@ -581,7 +581,7 @@ export function chargeText(order: Order) {
     order.payment.method === "dinheiro" && order.payment.cashCents
       ? (changeCents(charge, order.payment.cashCents) ?? 0)
       : 0;
-  const text = `${paymentLabel[order.payment.method]} · cobrar ${formatBRL(charge)}`;
+  const text = `${paymentText(order.payment, false)} · cobrar ${formatBRL(charge)}`;
   return change > 0 ? `${text} e levar ${formatBRL(change)} de troco` : text;
 }
 

@@ -22,7 +22,7 @@ import { PanelSignIn } from "@/components/SignInPrompt";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { useSoundState } from "@/components/useNewOrderSound";
 import { useNow } from "@/components/useNow";
-import { formatBRL, paymentLabelOf } from "@/lib/cart";
+import { formatBRL, paymentText } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
 import { getItem, getStore } from "@/lib/catalog";
 import {
@@ -124,8 +124,7 @@ function OrderCard({
           {itemsSummary(order)}
         </span>
         <span className="block truncate lg:whitespace-normal text-[15px] text-muted-foreground">
-          {formatBRL(order.totalCents)} ·{" "}
-          {paymentLabelOf(order.payment.method, order.pickup === true)}
+          {formatBRL(order.totalCents)} · {paymentText(order.payment, order.pickup === true)}
         </span>
         <span className="mt-1.5 flex flex-wrap gap-2">
           <span className="inline-flex h-7 items-center rounded-full bg-tint-mint px-3 text-sm font-semibold text-brand">

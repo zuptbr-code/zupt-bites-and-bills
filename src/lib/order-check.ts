@@ -6,13 +6,22 @@ import { addressLine } from "./addresses";
 import {
   cartLines,
   cartTotals,
+  cleanPayment,
+  isCardKind,
   PICKUP,
   picksUp,
   type Cart,
   type Payment,
   type Split,
 } from "./cart";
-import { acceptedMethods, canOrderItem, getStore, withHours, type Catalog } from "./catalog";
+import {
+  acceptedMethods,
+  canOrderItem,
+  cardKindsOf,
+  getStore,
+  withHours,
+  type Catalog,
+} from "./catalog";
 import { newOrder, PICKUP_ADDRESS, type Order } from "./orders";
 import type { Address } from "./sample-data";
 
@@ -90,6 +99,14 @@ export function placeCheck(
   if (!acceptedMethods(store).includes(input.payment.method)) {
     return { problem: "forma-de-pagamento" };
   }
+  // Ideia 6: a kind of card the store's maquininha does not take is refused too (an app from
+  // before sends Cartão without the kind, and goes as before).
+  const card = input.payment.card;
+  if (input.payment.method === "cartao" && card !== undefined) {
+    if (!isCardKind(card) || !cardKindsOf(store).includes(card)) {
+      return { problem: "forma-de-pagamento" };
+    }
+  }
   if (cartLines(cart).some((line) => !canOrderItem(line.item, shown))) {
     return { problem: "item-indisponivel" };
   }
@@ -112,7 +129,7 @@ export function placeCheck(
             reference: address.reference,
           },
         }),
-    payment: input.payment,
+    payment: cleanPayment(input.payment),
     now,
     code: "",
     split: input.split,

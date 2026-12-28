@@ -8,8 +8,15 @@ import { useApp } from "@/components/AppProvider";
 import { boxClass } from "@/components/Field";
 import { BackIcon, ChoiceDot, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { returnPath } from "@/lib/addresses";
-import { centsFromDigits, changeCents, formatBRL, type PaymentMethod } from "@/lib/cart";
-import { acceptedMethods, getStore } from "@/lib/catalog";
+import {
+  cardKindShort,
+  centsFromDigits,
+  changeCents,
+  formatBRL,
+  type CardKind,
+  type PaymentMethod,
+} from "@/lib/cart";
+import { acceptedMethods, cardKindsOf, getStore } from "@/lib/catalog";
 import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/pagamento")({
@@ -59,8 +66,13 @@ function PaymentPage() {
   const navigate = useNavigate();
   const [picked, setMethod] = useState<PaymentMethod>(payment.method);
   // Only the ways the bag's store accepts (Etapa 22); with the bag empty, the three.
-  const accepted = acceptedMethods(cart.storeSlug ? getStore(cart.storeSlug) : undefined);
+  const store = cart.storeSlug ? getStore(cart.storeSlug) : undefined;
+  const accepted = acceptedMethods(store);
   const method = accepted.includes(picked) ? picked : "pix";
+  // Ideia 6: with Cartão, the kind the store's maquininha takes (the first one to start).
+  const kinds = cardKindsOf(store);
+  const [pickedCard, setCard] = useState<CardKind | undefined>(payment.card);
+  const card = pickedCard && kinds.includes(pickedCard) ? pickedCard : kinds[0];
   const [cash, setCash] = useState(payment.cashCents ?? 0);
 
   // The change is worked out on what is paid at delivery: the whole order (versão 6).
@@ -70,6 +82,12 @@ function PaymentPage() {
   const change = changeCents(total, cash);
   const cashTooLow = method === "dinheiro" && hasOrder && cash > 0 && change === null;
   const current = methods.find((item) => item.id === method);
+  const button =
+    method === "cartao" && card === "pix-maquininha"
+      ? "Pagar com Pix na maquininha"
+      : method === "cartao" && card
+        ? `Pagar com ${card === "debito" ? "débito" : "crédito"}`
+        : current?.button;
 
   return (
     <div className="mx-auto min-h-screen w-full max-w-[480px] bg-background pb-32">
@@ -104,11 +122,42 @@ function PaymentPage() {
                     <span className="block text-[15px] text-muted-foreground">
                       {id === "dinheiro" && hasOrder
                         ? `${splitting ? "Você paga na entrega" : "Total do pedido"}: ${formatBRL(total)}`
-                        : text}
+                        : id === "cartao"
+                          ? cardText(kinds)
+                          : text}
                     </span>
                   </span>
                   <ChoiceDot chosen={on} />
                 </button>
+
+                {id === "cartao" && on && (
+                  <div className="mt-[18px] border-t border-border pt-4">
+                    <p id="tipo-do-cartao" className="text-[15px] font-bold">
+                      Na maquininha
+                    </p>
+                    <div
+                      role="radiogroup"
+                      aria-labelledby="tipo-do-cartao"
+                      className="mt-2.5 flex flex-wrap gap-2"
+                    >
+                      {kinds.map((kind) => {
+                        const chosen = card === kind;
+                        return (
+                          <button
+                            key={kind}
+                            type="button"
+                            role="radio"
+                            aria-checked={chosen}
+                            onClick={() => setCard(kind)}
+                            className={`h-11 rounded-full border-2 px-4 text-[15px] font-bold ${chosen ? "border-primary bg-tint-pink text-secondary-foreground" : "border-border bg-card text-foreground"}`}
+                          >
+                            {cardKindShort[kind]}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
 
                 {id === "dinheiro" && on && (
                   <div className="mt-[18px] border-t border-border pt-4">
@@ -154,14 +203,28 @@ function PaymentPage() {
           type="button"
           disabled={cashTooLow}
           onClick={() => {
-            setPayment({ method, cashCents: method === "dinheiro" && cash > 0 ? cash : null });
+            setPayment({
+              method,
+              cashCents: method === "dinheiro" && cash > 0 ? cash : null,
+              ...(method === "cartao" && card ? { card } : {}),
+            });
             void navigate({ to: returnPath(de) });
           }}
           className="h-[58px] w-full rounded-full bg-primary text-[17px] font-bold text-primary-foreground disabled:bg-muted disabled:text-muted-foreground"
         >
-          {current?.button}
+          {button}
         </button>
       </div>
     </div>
   );
+}
+
+/** Ideia 6: "Débito ou crédito, na maquininha", with the kinds the store takes. */
+function cardText(kinds: CardKind[]) {
+  const names = kinds.map(
+    (kind) => ({ debito: "débito", credito: "crédito", "pix-maquininha": "Pix" })[kind],
+  );
+  const list =
+    names.length <= 1 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} ou ${names.at(-1)}`;
+  return `${list.charAt(0).toUpperCase()}${list.slice(1)}, na maquininha`;
 }

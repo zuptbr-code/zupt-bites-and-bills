@@ -34,7 +34,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { changeCents, formatBRL, formatFee, paymentLabelOf } from "@/lib/cart";
+import { changeCents, formatBRL, formatFee, paymentText } from "@/lib/cart";
 import { newMessagesText } from "@/lib/chat";
 import { pageHead } from "@/lib/head";
 import {
@@ -522,9 +522,7 @@ function StoreOrderPage() {
                 {pickup ? "Cobrar na retirada" : "Cobrar na entrega"}
               </h2>
               <p className="mt-0.5 text-[21px] font-bold">{formatBRL(chargeAtDelivery(order))}</p>
-              <p className="text-base">
-                {paymentLabelOf(order.payment.method, order.pickup === true)}
-              </p>
+              <p className="text-base">{paymentText(order.payment, order.pickup === true)}</p>
               {order.payment.method === "dinheiro" && (
                 <p className="mt-1 text-[15px] text-muted-foreground">
                   {order.payment.cashCents && change !== null

@@ -2,7 +2,7 @@
 // "Financeiro"). Money in integer cents; orders count by the full day they were placed.
 import type { Catalog } from "./catalog";
 import { addDays, dayKey, dayOfNextMonth, monthLabel } from "./dates";
-import { formatBRL, paymentLabelOf } from "./cart";
+import { CARD_KINDS, cardKindName, formatBRL, isCardKind, paymentText } from "./cart";
 import { statusNameOf, type Order } from "./orders";
 import { chargeMonths, defaultGeneral, monthlyFor, orderCommission as zuptPart } from "./billing";
 import type { GeneralBilling } from "./billing";
@@ -259,11 +259,26 @@ export function salesByStore(orders: Order[], catalog: Catalog) {
  */
 export function salesByPayment(orders: Order[]) {
   const delivered = orders.filter((order) => order.status === "entregue");
-  const way = (id: "pix" | "cartao" | "dinheiro", name: string) => {
-    const list = delivered.filter((order) => order.payment.method === id);
+  // Ideia 6: on the maquininha, each kind apart, only the ones with orders; "Cartão" is for the
+  // orders from before, without the kind.
+  const kindOf = (order: Order): string =>
+    order.payment.method === "cartao" && isCardKind(order.payment.card)
+      ? order.payment.card
+      : order.payment.method;
+  const way = (id: string, name: string) => {
+    const list = delivered.filter((order) => kindOf(order) === id);
     return { id, name, orders: list.length, cents: list.reduce((s, o) => s + o.totalCents, 0) };
   };
-  return [way("pix", "Pix"), way("cartao", "Cartão"), way("dinheiro", "Dinheiro")];
+  const cards = [
+    ...CARD_KINDS.map((kind) => way(kind, cardKindName[kind])),
+    way("cartao", "Cartão"),
+  ].filter((one) => one.orders > 0);
+  // With no card at all, the "Cartão" line with zero, as before.
+  return [
+    way("pix", "Pix"),
+    ...(cards.length > 0 ? cards : [way("cartao", "Cartão")]),
+    way("dinheiro", "Dinheiro"),
+  ];
 }
 
 // ---- Planilha (seção 14.8): .csv with ";", "1234,56", "19/12/2026" and the right accents ----
@@ -292,7 +307,7 @@ export function ordersCsv(orders: Order[], catalog: Catalog) {
       orderDateTime(order),
       names.get(order.storeSlug) ?? "Loja",
       order.customer?.name ?? "Cliente",
-      paymentLabelOf(order.payment.method, order.pickup === true),
+      paymentText(order.payment, order.pickup === true),
       csvMoney(order.totalCents),
       statusNameOf(order),
     ]),

@@ -18,7 +18,13 @@ import { StoreSummary } from "@/components/StoreSummary";
 import { NoReviews, ReviewCards, ReviewsSummary, ReviewsWaiting } from "@/components/StoreReviews";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { useShareStore } from "@/components/useShareStore";
-import { acceptedMethods, getStore, storeAddressLine, storeShows } from "@/lib/catalog";
+import {
+  acceptedMethods,
+  cardKindsOf,
+  getStore,
+  storeAddressLine,
+  storeShows,
+} from "@/lib/catalog";
 import { readLinkOnServer } from "@/lib/link-da-loja";
 import { dayIndex, dayNames, dayText } from "@/lib/hours";
 import { previewFrom, type PreviewFrom } from "@/lib/preview";
@@ -268,8 +274,11 @@ function StoreAbout({ store, from }: { store: Store; from: PreviewFrom | null })
 
 const methodNames = {
   pix: { name: "Pix", icon: QrCode },
-  cartao: { name: "Cartão", icon: CreditCard },
   dinheiro: { name: "Dinheiro", icon: Banknote },
+  // Ideia 6: in place of "Cartão", what the maquininha takes.
+  debito: { name: "Débito", icon: CreditCard },
+  credito: { name: "Crédito", icon: CreditCard },
+  "pix-maquininha": { name: "Pix na maquininha", icon: QrCode },
 } as const;
 
 /**
@@ -287,18 +296,20 @@ function StorePayments({ store }: { store: Store }) {
         {store.pickup ? "Você paga na entrega ou na retirada." : "Você paga na entrega."}
       </p>
       <ul className="mt-3 flex flex-wrap gap-2">
-        {acceptedMethods(store).map((method) => {
-          const { name, icon: Icon } = methodNames[method];
-          return (
-            <li
-              key={method}
-              className="flex h-11 items-center gap-2 rounded-full bg-tint-mint px-4 text-base font-semibold text-brand"
-            >
-              <Icon aria-hidden className="size-5" strokeWidth={2} />
-              {name}
-            </li>
-          );
-        })}
+        {acceptedMethods(store)
+          .flatMap((method) => (method === "cartao" ? cardKindsOf(store) : [method]))
+          .map((method) => {
+            const { name, icon: Icon } = methodNames[method];
+            return (
+              <li
+                key={method}
+                className="flex h-11 items-center gap-2 rounded-full bg-tint-mint px-4 text-base font-semibold text-brand"
+              >
+                <Icon aria-hidden className="size-5" strokeWidth={2} />
+                {name}
+              </li>
+            );
+          })}
       </ul>
     </section>
   );

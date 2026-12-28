@@ -10,6 +10,7 @@ import type { OptionGroup, Picks } from "./options";
 import type { StoreBilling } from "./billing";
 import type { StoreWhatsapp } from "./whatsapp";
 import type { WeightStep } from "./weight";
+import type { CardKind } from "./cart";
 import type { Profile } from "./validation";
 import { photos } from "./photos";
 
@@ -99,7 +100,15 @@ export type Store = {
 
 export type DistrictFee = { district: string; cents: number };
 
-export type StorePayments = { cartao: boolean; dinheiro: boolean };
+/**
+ * Formas de pagamento da loja (tela 54). `cartoes` (ideia 6): what the maquininha takes; without
+ * it, as before, débito and crédito.
+ */
+export type StorePayments = {
+  cartao: boolean;
+  dinheiro: boolean;
+  cartoes?: CardKind[];
+};
 
 /** Example stores and new stores accept the three ways (seção 14.8). */
 export const allPayments: StorePayments = { cartao: true, dinheiro: true };
