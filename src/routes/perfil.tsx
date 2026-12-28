@@ -38,6 +38,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { paymentLabel } from "@/lib/cart";
+import { WHATSAPP_ON } from "@/lib/whatsapp";
 import { getStore, storeShows } from "@/lib/catalog";
 import { pageHead } from "@/lib/head";
 
@@ -179,6 +180,13 @@ function ProfilePage() {
               <span className="block text-[15px] text-muted-foreground">
                 Dos seus pedidos, no {profile.phone}
               </span>
+              {/* Etapa T10 do polimento (27/12/2026; decisão D2): while the WhatsApp is off in the
+                  app, the customer knows the notices do not come yet. The switch keeps the choice. */}
+              {!WHATSAPP_ON && (
+                <span className="block text-[15px] text-muted-foreground">
+                  Os avisos pelo WhatsApp começam em breve.
+                </span>
+              )}
             </span>
             <OnOff
               on={customerWhatsapp}
