@@ -9,8 +9,8 @@ import { PUBLISHED_HOSTS } from "@/lib/bancos";
 import { SITE, ZUPT_LINK_IMAGE, imageMeta, linkImage, pageHead, wholeAddress } from "@/lib/head";
 
 const read = (path: string) => readFileSync(path, "utf8");
-const metaOf = (meta: { property?: string; name?: string; content?: string }[], key: string) =>
-  meta.filter((one) => one.property === key || one.name === key).map((one) => one.content);
+const metaOf = (meta: readonly Record<string, string>[], key: string) =>
+  meta.filter((one) => one["property"] === key || one["name"] === key).map((one) => one["content"]);
 
 describe("Etapa 74: a foto do link", () => {
   it("sempre no endereço publicado, inteiro", () => {
