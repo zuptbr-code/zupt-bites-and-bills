@@ -15,6 +15,7 @@ import { AddressLines } from "@/components/AddressLines";
 import { BlockCustomer } from "@/components/BlockCustomer";
 import { CallDialog } from "@/components/Chat";
 import { CountBadge } from "@/components/CountBadge";
+import { CourierAvatar } from "@/components/CourierAvatar";
 import { boxClass } from "@/components/Field";
 import { BackIcon, ChoiceDot, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { StoreFrame, StoreNotFound } from "@/components/Panel";
@@ -24,6 +25,7 @@ import { ZuptAnswer } from "@/components/ZuptAnswer";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
 import { useOrder } from "@/components/useOrder";
 import { usePrint } from "@/components/usePrinter";
+import { useSeenCouriers } from "@/components/useSeenCouriers";
 import { printVias } from "@/lib/print";
 import {
   AlertDialog,
@@ -36,6 +38,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { changeCents, formatBRL, formatFee, paymentText } from "@/lib/cart";
 import { newMessagesText } from "@/lib/chat";
+import { vehicleText } from "@/lib/courier-profile";
 import { pageHead } from "@/lib/head";
 import {
   arrivedNow,
@@ -135,6 +138,14 @@ function StoreOrderPage() {
   const [codeError, setCodeError] = useState(false);
   const [rateCourier, setRateCourier] = useState(false);
   const { printOrder } = usePrint();
+  // Etapa 81 (plano do perfil do entregador): the photo and the vehicle of the courier.
+  const seen = useSeenCouriers(
+    "loja",
+    order?.courier?.phone ?? "",
+    storeSignedIn && !!order?.courier,
+  );
+  const seenCourier = order?.courier ? seen.of(order.courier.phone) : null;
+  const courierVehicle = vehicleText(seenCourier?.details ?? null);
 
   if (!ready) return null;
   if (!storeSignedIn) return <PanelSignIn back={`/painel/${slug}/pedido/${numero}`} />;
@@ -333,9 +344,20 @@ function StoreOrderPage() {
                 <AddressLines order={order} />
               )}
               {order.courier && (
-                <p className="mt-2 text-[15px] text-muted-foreground lg:hidden">
-                  Entregador: {order.courier.name}, {order.courier.phone}
-                </p>
+                <div className="mt-2 flex items-center gap-2.5 lg:hidden">
+                  {seenCourier && (
+                    <CourierAvatar
+                      name={order.courier.name}
+                      photoUrl={seenCourier.photoUrl}
+                      alt={seenCourier.photoUrl ? `Foto de ${order.courier.name}` : undefined}
+                      className="size-9 text-sm"
+                    />
+                  )}
+                  <p className="min-w-0 text-[15px] text-muted-foreground">
+                    Entregador: {order.courier.name}, {order.courier.phone}
+                    {courierVehicle && <span className="block">{courierVehicle}</span>}
+                  </p>
+                </div>
               )}
             </section>
           </div>
@@ -534,9 +556,24 @@ function StoreOrderPage() {
             {order.courier && (
               <section className="mt-3 hidden rounded-3xl bg-background p-[18px] lg:block">
                 <h2 className={sectionTitle}>Entregador</h2>
-                <p className="mt-0.5 text-base">
-                  {order.courier.name}, {order.courier.phone}
-                </p>
+                <div className="mt-1 flex items-center gap-3">
+                  {seenCourier && (
+                    <CourierAvatar
+                      name={order.courier.name}
+                      photoUrl={seenCourier.photoUrl}
+                      alt={seenCourier.photoUrl ? `Foto de ${order.courier.name}` : undefined}
+                      className="size-11 text-base"
+                    />
+                  )}
+                  <p className="min-w-0 text-base">
+                    {order.courier.name}, {order.courier.phone}
+                    {courierVehicle && (
+                      <span className="block text-[15px] text-muted-foreground">
+                        {courierVehicle}
+                      </span>
+                    )}
+                  </p>
+                </div>
               </section>
             )}
           </div>

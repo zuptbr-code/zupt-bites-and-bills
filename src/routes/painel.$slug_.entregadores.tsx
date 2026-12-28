@@ -1,5 +1,6 @@
 import { clockNow } from "@/lib/clock";
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { Copy } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
 
@@ -12,7 +13,9 @@ import {
 } from "@/components/AppProvider";
 import { StoreFrame, StoreNotFound } from "@/components/Panel";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
+import { CourierAvatar } from "@/components/CourierAvatar";
 import { PanelSignIn } from "@/components/SignInPrompt";
+import { useSeenCouriers } from "@/components/useSeenCouriers";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -25,6 +28,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { formatBRL } from "@/lib/cart";
 import {
+  courierStatus,
   dayName,
   deliveryValue,
   payWayName,
@@ -58,6 +62,98 @@ type ToPay = ReturnType<typeof toPayOf>[number];
 
 type Ask = { kind: "pagar"; one: ToPay } | { kind: "desfazer"; payment: CourierPayment };
 
+type Seen = ReturnType<typeof useSeenCouriers>;
+
+/**
+ * Etapa 81 (plano do perfil do entregador): the chave Pix of a courier who works with the store
+ * by the app, with Copiar. Without a key: "Rafael ainda não pôs a chave Pix no app.". "Sem app"
+ * and a banco without the new parts show nothing, as before.
+ */
+function CourierPix({
+  name,
+  phone,
+  slug,
+  seen,
+}: {
+  name: string;
+  phone: string;
+  slug: string;
+  seen: Seen;
+}) {
+  const { courierApp, notify } = useApp();
+  const [copied, setCopied] = useState(false);
+  if (!seen.loaded || courierStatus(courierApp, slug, phone) !== "No app") return null;
+  const key = seen.of(phone)?.pixKey ?? "";
+  const firstName = name.split(" ")[0] || name;
+  if (!key) {
+    return (
+      <p className="text-[15px] text-muted-foreground">
+        {firstName} ainda não pôs a chave Pix no app.
+      </p>
+    );
+  }
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(key);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+      notify("Não deu para copiar", key);
+    }
+  };
+  return (
+    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+      <p className="min-w-0 text-[15px] break-all">
+        <span className="text-muted-foreground">Chave Pix: </span>
+        <span className="font-semibold">{key}</span>
+      </p>
+      <button
+        type="button"
+        onClick={() => void copy()}
+        aria-label={`Copiar a chave Pix de ${name}`}
+        className="inline-flex h-11 items-center gap-1.5 rounded-full border border-border bg-card px-4 text-[15px] font-bold whitespace-nowrap"
+      >
+        <Copy className="size-4" strokeWidth={2} />
+        Copiar
+      </button>
+      <span role="status" className="text-[15px] font-semibold text-brand">
+        {copied ? "Chave copiada" : ""}
+      </span>
+    </div>
+  );
+}
+
+/** Etapa 81: the photo of a courier who works with the store by the app, next to the name. */
+function SeenName({
+  name,
+  phone,
+  slug,
+  seen,
+  className,
+}: {
+  name: string;
+  phone: string;
+  slug: string;
+  seen: Seen;
+  className: string;
+}) {
+  const { courierApp } = useApp();
+  const one = courierStatus(courierApp, slug, phone) === "No app" ? seen.of(phone) : null;
+  return (
+    <span className="flex min-w-0 items-center gap-2.5">
+      {one && (
+        <CourierAvatar
+          name={name}
+          photoUrl={one.photoUrl}
+          alt={one.photoUrl ? `Foto de ${name}` : undefined}
+          className="size-9 text-sm"
+        />
+      )}
+      <span className={`min-w-0 ${className}`}>{name}</span>
+    </span>
+  );
+}
+
 /** Tela 65 — Pagar entregadores (Painel da loja, Etapa 29). */
 function PayCouriersPage() {
   const { slug } = Route.useParams();
@@ -77,6 +173,7 @@ function PayCouriersPage() {
   const [ask, setAsk] = useState<Ask | null>(null);
   const [way, setWay] = useState<PayWay>("pix");
   const store = panelStore(slug);
+  const seen = useSeenCouriers("loja", slug, storeSignedIn);
 
   if (!ready) return <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card" />;
   if (!storeSignedIn) return <PanelSignIn back={`/painel/${slug}/entregadores`} />;
@@ -171,7 +268,21 @@ function PayCouriersPage() {
               <ul className="space-y-3 lg:hidden">
                 {toPay.map((one) => (
                   <li key={phoneKey(one.courier.phone)} className="rounded-3xl bg-background p-4">
-                    <p className="text-[17px] font-bold">{one.courier.name}</p>
+                    <p>
+                      <SeenName
+                        name={one.courier.name}
+                        phone={one.courier.phone}
+                        slug={slug}
+                        seen={seen}
+                        className="text-[17px] font-bold"
+                      />
+                    </p>
+                    <CourierPix
+                      name={one.courier.name}
+                      phone={one.courier.phone}
+                      slug={slug}
+                      seen={seen}
+                    />
                     <p className="mt-0.5 text-[17px]">
                       Falta pagar <span className="font-extrabold">{formatBRL(one.cents)}</span>
                     </p>
@@ -196,7 +307,23 @@ function PayCouriersPage() {
                 columns={[
                   {
                     name: "Entregador",
-                    cell: (one) => <span className="font-bold">{one.courier.name}</span>,
+                    cell: (one) => (
+                      <span className="block">
+                        <SeenName
+                          name={one.courier.name}
+                          phone={one.courier.phone}
+                          slug={slug}
+                          seen={seen}
+                          className="font-bold"
+                        />
+                        <CourierPix
+                          name={one.courier.name}
+                          phone={one.courier.phone}
+                          slug={slug}
+                          seen={seen}
+                        />
+                      </span>
+                    ),
                   },
                   {
                     name: "Entregas",

@@ -138,16 +138,16 @@ O plano já está escrito com as três recomendações. Se o dono concordar, bas
 
 ### Etapa 81 — O que a loja vê
 
-- [ ] **Entrega e entregadores** (no Painel da loja):
+- [x] **Entrega e entregadores** (no Painel da loja):
   - entregador "No app": a foto ao lado do nome, num círculo pequeno, e o veículo embaixo ("Moto · Honda CG preta · ABC1D23");
   - em **Pedidos para entregar**: a foto e o veículo também, para a loja reconhecer quem pediu antes de aprovar;
   - "Convite enviado" e "Sem app": como hoje, só o nome e o celular.
-- [ ] **Pagar entregadores:**
+- [x] **Pagar entregadores:**
   - embaixo do nome, "Chave Pix: ..." com o botão **Copiar** (aparece "Chave copiada");
-  - sem chave: "O Rafael ainda não pôs a chave Pix no app.";
+  - sem chave: "Rafael ainda não pôs a chave Pix no app." (sem o "O" na frente, porque pode ser uma entregadora);
   - entregador "Sem app": como hoje;
   - o resto igual: Falta pagar, Marcar como pago e Desfazer pagamento.
-- [ ] **O pedido no Painel da loja:** a linha "Entregador: Rafael, (35) 99812-3401" ganha a foto pequena e o veículo.
+- [x] **O pedido no Painel da loja:** a linha "Entregador: Rafael, (35) 99812-3401" ganha a foto pequena e o veículo.
 - **O que não muda:** a lista da loja, os convites, o "Conheço este entregador", o "Chamar quem?" e os pagamentos.
 
 ### Etapa 82 — O que o cliente vê, e os Termos
@@ -239,8 +239,9 @@ O plano já está escrito com as três recomendações. Se o dono concordar, bas
 
 ## 8. Registro
 
-| Data       | O que                                                                                                                                                                                                                    |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 28/12/2026 | Plano escrito a pedido do dono ("Sim, pode escrever o plano do pacote 1"). Espera o dono mandar começar.                                                                                                                 |
-| 28/12/2026 | O dono mandou começar, com as três recomendações: "Sim, pode começar o plano do perfil do entregador com as recomendações".                                                                                              |
-| 28/12/2026 | Etapa 80 feita (branch `etapa-80`): o perfil e a chave Pix no banco de teste, a Conta com o perfil e Meus dados, a foto, a nota sem zeros, a foto no topo das Entregas e o Excluir minha conta. (fonte da verdade 7.179) |
+| Data       | O que                                                                                                                                                                                                                                   |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 28/12/2026 | Plano escrito a pedido do dono ("Sim, pode escrever o plano do pacote 1"). Espera o dono mandar começar.                                                                                                                                |
+| 28/12/2026 | O dono mandou começar, com as três recomendações: "Sim, pode começar o plano do perfil do entregador com as recomendações".                                                                                                             |
+| 28/12/2026 | Etapa 80 feita (branch `etapa-80`): o perfil e a chave Pix no banco de teste, a Conta com o perfil e Meus dados, a foto, a nota sem zeros, a foto no topo das Entregas e o Excluir minha conta. (fonte da verdade 7.179)                |
+| 28/12/2026 | Etapa 81 feita (branch `etapa-81`): a loja vê a foto e o veículo em Entrega e entregadores ("No app" e Pedidos para entregar) e no pedido, e a chave Pix com Copiar em Pagar entregadores. Nada muda no banco. (fonte da verdade 7.180) |

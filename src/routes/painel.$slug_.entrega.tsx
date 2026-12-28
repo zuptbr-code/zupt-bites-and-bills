@@ -8,11 +8,13 @@ import {
   appQuietButtonClass,
   useApp,
 } from "@/components/AppProvider";
+import { CourierAvatar } from "@/components/CourierAvatar";
 import { MoneyField, TextField } from "@/components/Field";
 import { panelBarClass, StoreFrame, StoreNotFound } from "@/components/Panel";
 import { CourierScore } from "@/components/Rating";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { PanelSignIn } from "@/components/SignInPrompt";
+import { useSeenCouriers } from "@/components/useSeenCouriers";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -46,6 +48,7 @@ import {
   unpaidCents,
   type CourierStatus,
 } from "@/lib/courier";
+import { vehicleText } from "@/lib/courier-profile";
 import { pageHead } from "@/lib/head";
 import { centsFromDigits, formatBRL } from "@/lib/cart";
 import { formatPhone } from "@/lib/validation";
@@ -93,9 +96,18 @@ function DeliveryForm({ store, couriers: startCouriers }: { store: Store; courie
   } = useApp();
   const [removing, setRemoving] = useState<number | null>(null);
   const requests = storeRequestsOf(courierApp, store.slug);
+  // Etapa 81 (plano do perfil do entregador): the photo and the vehicle of who works with the
+  // store by the app and of who asked to deliver. Read again when the list or a request changes.
   const navigate = useNavigate();
   const [form, setForm] = useState<StoreForm>(storeFormOf(store));
   const [couriers, setCouriers] = useState<Courier[]>(startCouriers);
+  const { of: seenOf } = useSeenCouriers(
+    "loja",
+    [
+      ...requests.map((one) => one.phone),
+      ...couriers.map((one) => `${one.phone}:${courierStatus(courierApp, store.slug, one.phone)}`),
+    ].join(","),
+  );
   const [tried, setTried] = useState(false);
   const [adding, setAdding] = useState(false);
   const [courier, setCourier] = useState<Courier>({ name: "", phone: "" });
@@ -275,8 +287,25 @@ function DeliveryForm({ store, couriers: startCouriers }: { store: Store; courie
             <ul className="mt-1 divide-y divide-border">
               {requests.map((one) => (
                 <li key={one.phone} className="py-2.5" data-pedido-para-entregar="">
-                  <span className="block truncate text-[17px] font-semibold">{one.name}</span>
-                  <span className="block text-[15px] text-muted-foreground">{one.phone}</span>
+                  <span className="flex min-w-0 items-center gap-3">
+                    {seenOf(one.phone) && (
+                      <CourierAvatar
+                        name={one.name}
+                        photoUrl={seenOf(one.phone)?.photoUrl}
+                        alt={seenOf(one.phone)?.photoUrl ? `Foto de ${one.name}` : undefined}
+                        className="size-11 text-base"
+                      />
+                    )}
+                    <span className="min-w-0 leading-snug">
+                      <span className="block truncate text-[17px] font-semibold">{one.name}</span>
+                      <span className="block text-[15px] text-muted-foreground">{one.phone}</span>
+                      {vehicleText(seenOf(one.phone)?.details ?? null) && (
+                        <span className="block text-[15px] text-muted-foreground">
+                          {vehicleText(seenOf(one.phone)?.details ?? null)}
+                        </span>
+                      )}
+                    </span>
+                  </span>
                   {/* Polimento 69: approving, the store also says it knows the courier. */}
                   <div className="mt-2 flex items-start gap-3">
                     <input
@@ -354,29 +383,45 @@ function DeliveryForm({ store, couriers: startCouriers }: { store: Store; courie
           <ul className="mt-1 divide-y divide-border">
             {couriers.map((one, index) => {
               const status = courierStatus(courierApp, store.slug, one.phone);
+              // Etapa 81: only "No app" shows the photo and the vehicle (an invite shows nothing).
+              const seen = status === "No app" ? seenOf(one.phone) : null;
+              const vehicle = vehicleText(seen?.details ?? null);
               return (
                 <li
                   key={`${one.name}-${index}`}
                   className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2.5"
                 >
-                  <span className="min-w-0 leading-snug">
-                    <span className="flex min-w-0 items-center gap-2">
-                      <span className="truncate text-[17px] font-semibold">{one.name}</span>
-                      <CourierScore phone={one.phone} className="shrink-0" />
-                    </span>
-                    <span className="block text-[15px] text-muted-foreground">{one.phone}</span>
-                    <span className="mt-1 flex flex-wrap gap-1.5">
-                      <span
-                        className={`inline-flex rounded-full px-2.5 py-0.5 text-sm font-bold ${statusClass[status]}`}
-                      >
-                        {status}
+                  <span className="flex min-w-0 items-center gap-3">
+                    {seen && (
+                      <CourierAvatar
+                        name={one.name}
+                        photoUrl={seen.photoUrl}
+                        alt={seen.photoUrl ? `Foto de ${one.name}` : undefined}
+                        className="size-11 text-base"
+                      />
+                    )}
+                    <span className="min-w-0 leading-snug">
+                      <span className="flex min-w-0 items-center gap-2">
+                        <span className="truncate text-[17px] font-semibold">{one.name}</span>
+                        <CourierScore phone={one.phone} className="shrink-0" />
                       </span>
-                      {status === "No app" &&
-                        isAvailableNow(courierApp, catalog, store.slug, one.phone) && (
-                          <span className="inline-flex rounded-full bg-tint-mint px-2.5 py-0.5 text-sm font-bold text-brand">
-                            Disponível agora
-                          </span>
-                        )}
+                      <span className="block text-[15px] text-muted-foreground">{one.phone}</span>
+                      {vehicle && (
+                        <span className="block text-[15px] text-muted-foreground">{vehicle}</span>
+                      )}
+                      <span className="mt-1 flex flex-wrap gap-1.5">
+                        <span
+                          className={`inline-flex rounded-full px-2.5 py-0.5 text-sm font-bold ${statusClass[status]}`}
+                        >
+                          {status}
+                        </span>
+                        {status === "No app" &&
+                          isAvailableNow(courierApp, catalog, store.slug, one.phone) && (
+                            <span className="inline-flex rounded-full bg-tint-mint px-2.5 py-0.5 text-sm font-bold text-brand">
+                              Disponível agora
+                            </span>
+                          )}
+                      </span>
                     </span>
                   </span>
                   <button
