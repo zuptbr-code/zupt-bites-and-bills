@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useCourierAlert, useCourierAlertState } from "@/components/useCourierAlert";
 import { getStore } from "@/lib/catalog";
-import { invitesOf, toPickUp } from "@/lib/courier";
+import { alertStrip, invitesOf, toPickUp } from "@/lib/courier";
 import { mapApps, mapLink } from "@/lib/maps";
 
 // O app do entregador (fonte da verdade, seções 15.4 e 15.7): a coluna de celular, com a
@@ -182,50 +182,55 @@ export const courierQuietButton =
   "flex h-12 items-center justify-center rounded-full border border-border bg-card px-5 text-base font-bold";
 
 /**
- * O aviso de entrega (Etapa 27): the banner that turns it on (the phone only plays after a
+ * O aviso de entrega (Etapa 27): the strip that turns it on (the phone only plays after a
  * touch) and the faixa de chamado with Ver and Silenciar. Each screen puts it under its top.
+ * Etapa 84 (plano do polimento do entregador, P1): one low strip, not two cards. On Entregas and
+ * on the order itself (`withView` false), without Ver: the order is already on the screen.
  */
-export function CourierAlerts() {
+export function CourierAlerts({ withView = true }: { withView?: boolean | undefined }) {
   const alert = useCourierAlertState();
   const store = alert.call ? getStore(alert.call.storeSlug) : undefined;
-  if (!alert.banner && !alert.call) return null;
+  const strip = alertStrip({ banner: alert.banner, call: Boolean(alert.call) });
+  if (!strip) return null;
   return (
-    <div className="space-y-3 px-5 pb-3">
-      {alert.banner && (
+    <div className="px-5 pb-3">
+      {strip === "som" ? (
         <button
           type="button"
           onClick={alert.unlock}
-          className="flex w-full items-center gap-3 rounded-3xl bg-tint-cream p-4 text-left text-base font-semibold"
+          className="flex min-h-12 w-full items-center gap-2.5 rounded-2xl bg-tint-cream px-4 py-2 text-left text-[15px] font-semibold"
         >
-          <Volume2 className="size-6 shrink-0 text-brand" strokeWidth={2} />
+          <Volume2 className="size-5 shrink-0 text-brand" strokeWidth={2} />
           Toque para ativar o aviso de entrega
         </button>
-      )}
-      {alert.call && (
-        <div role="status" className="rounded-3xl bg-tint-cream p-4">
-          <p className="flex items-center gap-3 text-[17px] font-bold">
-            <Bell className="size-6 shrink-0 text-brand" strokeWidth={2} />
+      ) : (
+        <div
+          role="status"
+          className="flex min-h-12 items-center gap-2 rounded-2xl bg-tint-cream py-1.5 pr-1.5 pl-4"
+        >
+          <Bell className="size-5 shrink-0 text-brand" strokeWidth={2} />
+          <p className="min-w-0 flex-1 text-[15px] leading-snug font-bold">
             Pedido pronto na {store?.name ?? "loja"}
           </p>
-          <div className="mt-3 flex gap-2">
+          {withView && (
             <Link
               to="/entregador"
               search={{ aba: "pegar" }}
-              className="flex h-12 flex-1 items-center justify-center rounded-full bg-primary text-base font-bold text-primary-foreground"
+              className="flex h-10 shrink-0 items-center justify-center rounded-full bg-primary px-4 text-[15px] font-bold text-primary-foreground"
             >
               Ver
             </Link>
-            {alert.ringing && (
-              <button
-                type="button"
-                onClick={alert.silence}
-                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-secondary text-base font-bold text-secondary-foreground"
-              >
-                <VolumeX className="size-5" strokeWidth={2} />
-                Silenciar
-              </button>
-            )}
-          </div>
+          )}
+          {alert.ringing && (
+            <button
+              type="button"
+              onClick={alert.silence}
+              className="flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-secondary px-3 text-[15px] font-bold text-secondary-foreground"
+            >
+              <VolumeX className="size-[18px]" strokeWidth={2} />
+              Silenciar
+            </button>
+          )}
         </div>
       )}
     </div>

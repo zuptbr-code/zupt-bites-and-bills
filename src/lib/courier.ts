@@ -603,6 +603,23 @@ export function calledOrder(list: Order[], silenced: string[]) {
   return [...list].reverse().find((order) => !silenced.includes(order.number)) ?? null;
 }
 
+/**
+ * Etapa 84 (plano do polimento do entregador, P1): one strip at the top, not two cards. With an
+ * order ready, only its strip (any touch on it also turns the sound on); without, the strip that
+ * turns the sound on; with neither, nothing.
+ */
+export function alertStrip(state: { banner: boolean; call: boolean }) {
+  if (state.call) return "pedido" as const;
+  if (state.banner) return "som" as const;
+  return null;
+}
+
+/** Etapa 84 (P8): from 10 minutes ready, "Pronto há N min" turns pink: the store is waiting. */
+export const READY_LONG_MINUTES = 10;
+export function readyLong(minutes: number) {
+  return minutes >= READY_LONG_MINUTES;
+}
+
 // --- Entrega na rua (Etapa 28) -------------------------------------------------------------
 
 export const WRONG_CODE = "O código não confere.";

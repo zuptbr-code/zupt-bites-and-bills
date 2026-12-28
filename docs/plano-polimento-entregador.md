@@ -74,6 +74,8 @@
 
 O plano já está escrito com a recomendação. Se o dono concordar, basta dizer junto com o começo: **"pode começar o plano do polimento do entregador com a recomendação"**.
 
+**O dono aprovou a recomendação em 28/12/2026**, junto com o começo: "Sim, pode começar o plano do polimento com a recomendação".
+
 - **D1 — "O que levar" mostra o quê?**
   - **Recomendo:** os itens com as quantidades, sem os preços ("2x X-Burguer, 1x Refrigerante lata"). Com os nomes, ele confere cada sacola. O pedido já tem esses itens; nada novo é guardado.
   - Outra opção: só a quantidade ("3 itens"), como estava na análise.
@@ -82,7 +84,7 @@ O plano já está escrito com a recomendação. Se o dono concordar, basta dizer
 
 ### Etapa 84 — O topo e a lista "Para pegar"
 
-- [ ] **Uma faixa só no topo (P1):**
+- [x] **Uma faixa só no topo (P1):**
   - de uma linha, mais baixa que os cartões de hoje, no mesmo amarelo claro;
   - **só o aviso de ativar o som:** "Toque para ativar o aviso de entrega", e o toque ativa, como hoje;
   - **pedido pronto:** "Pedido pronto na Brasa do Bairro", o botão Ver e, enquanto toca, o Silenciar;
@@ -90,11 +92,11 @@ O plano já está escrito com a recomendação. Se o dono concordar, basta dizer
   - nas telas **Entregas** e **no próprio pedido**, a faixa fica sem o Ver, porque o pedido já está na tela;
   - nas outras telas (Ganhos, Lojas e Conta), com o Ver, como hoje;
   - no celular pequeno (320 px), o primeiro pedido aparece na tela sem rolar.
-- [ ] **Pronto há muito tempo em destaque (P8):**
+- [x] **Pronto há muito tempo em destaque (P8):**
   - até 9 minutos, a etiqueta "Pronto há N min" continua como hoje;
   - a partir de 10 minutos, fica rosa, com a mesma frase;
   - o relógio continua andando sozinho, como hoje (a cada 30 segundos).
-- [ ] **Testes:** os testes automáticos da faixa (os três casos e as telas sem o Ver) e do rosa a partir de 10 minutos; a tela nos dois tamanhos, com a conferência de acessibilidade; as conferências de sempre.
+- [x] **Testes:** os testes automáticos da faixa (os três casos e as telas sem o Ver) e do rosa a partir de 10 minutos; a tela nos dois tamanhos, com a conferência de acessibilidade; as conferências de sempre.
 
 ### Etapa 85 — A tela da entrega e a conferência final
 
@@ -137,6 +139,8 @@ O plano já está escrito com a recomendação. Se o dono concordar, basta dizer
 
 ## 7. Registro deste plano
 
-| Data       | O que mudou                                                                  |
-| ---------- | ---------------------------------------------------------------------------- |
-| 28/12/2026 | Plano escrito a pedido do dono. Espera o dono mandar começar e a decisão D1. |
+| Data       | O que mudou                                                                                                                                                                                                               |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 28/12/2026 | Plano escrito a pedido do dono. Espera o dono mandar começar e a decisão D1.                                                                                                                                              |
+| 28/12/2026 | O dono mandou começar, com a recomendação da D1: "Sim, pode começar o plano do polimento com a recomendação".                                                                                                             |
+| 28/12/2026 | Etapa 84 feita (branch `etapa-84`): uma faixa só no topo, de uma linha (com pedido pronto, só ela; nas Entregas e no próprio pedido, sem o Ver), e o "Pronto há" em rosa a partir de 10 minutos. (fonte da verdade 7.185) |

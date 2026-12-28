@@ -126,7 +126,7 @@ function DeliveryPage() {
     return (
       <CourierFrame active="entregas">
         {top(storeName)}
-        <CourierAlerts />
+        <CourierAlerts withView={false} />
         <main className="px-5">
           <section role="status" className="rounded-3xl bg-tint-mint p-[18px]">
             <p className="flex items-center gap-2 text-[21px] font-bold">
@@ -191,7 +191,7 @@ function DeliveryPage() {
   return (
     <CourierFrame active="entregas">
       {top(storeName)}
-      <CourierAlerts />
+      <CourierAlerts withView={false} />
       <main className="px-5">
         <p className="flex h-9 w-fit items-center rounded-full bg-tint-mint px-3.5 text-sm font-semibold text-brand">
           {statusName[order.status]}

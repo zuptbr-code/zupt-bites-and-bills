@@ -25,6 +25,7 @@ import {
   chargeText,
   earnCents,
   linkedStoresOf,
+  readyLong,
   readyMinutes,
   toPickUp,
   withMe,
@@ -108,7 +109,7 @@ function DeliveriesPage() {
   return (
     <CourierFrame active="entregas">
       <DeliveriesHeader name={courierAccount.name} email={courierAccount.email} />
-      <CourierAlerts />
+      <CourierAlerts withView={false} />
       <div className="px-5">
         <div
           className={`flex items-center justify-between gap-3 rounded-3xl p-4 ${available ? "bg-tint-mint" : "bg-background"}`}
@@ -208,6 +209,7 @@ function PickUpCard({
   const storeMap = storeMapAddress(store?.address ?? null);
   const district = districtOf(order);
   const earn = earnCents(order, store);
+  const minutes = readyMinutes(order, now);
   const pick = () => {
     const result = pickUpOrder(order.number);
     if (result === true) {
@@ -238,8 +240,11 @@ function PickUpCard({
           <span className="mt-1 block text-[17px] font-bold">Você ganha {formatBRL(earn)}</span>
         )}
         <span className="block text-[15px] text-muted-foreground">{chargeText(order)}</span>
-        <span className="mt-1.5 inline-flex h-7 items-center rounded-full bg-tint-cream px-3 text-sm font-semibold text-brand">
-          Pronto há {readyMinutes(order, now)} min
+        {/* Etapa 84 (P8): from 10 minutes, pink: the store is waiting. */}
+        <span
+          className={`mt-1.5 inline-flex h-7 items-center rounded-full px-3 text-sm font-semibold ${readyLong(minutes) ? "bg-primary text-primary-foreground" : "bg-tint-cream text-brand"}`}
+        >
+          Pronto há {minutes} min
         </span>
       </Link>
       <button type="button" onClick={pick} className={`mt-3 ${courierMainButton}`}>
