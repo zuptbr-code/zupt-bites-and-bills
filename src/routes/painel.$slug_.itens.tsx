@@ -1,5 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { Plus, UtensilsCrossed } from "lucide-react";
+import { ListOrdered, Plus, UtensilsCrossed } from "lucide-react";
 
 import { useApp } from "@/components/AppProvider";
 import { OnOff, StatusBanner, StoreFrame, StoreNotFound } from "@/components/Panel";
@@ -71,6 +71,15 @@ function StoreItemsPage() {
             >
               <Plus className="size-5" strokeWidth={2.5} />
               Novo item
+            </Link>
+            {/* Etapa 76 (plano do fechamento final): the order and the names of the sections. */}
+            <Link
+              to="/painel/$slug/secoes"
+              params={{ slug }}
+              className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-full border-2 border-border bg-card text-base font-bold"
+            >
+              <ListOrdered className="size-5 text-brand" strokeWidth={2.25} />
+              Seções
             </Link>
             {sections.map((section) => {
               const list = items.filter((item) => item.section === section);

@@ -847,3 +847,70 @@ export function setNewOrderSound(catalog: Catalog, slug: string, on: boolean) {
 export function setStorePickup(catalog: Catalog, slug: string, on: boolean) {
   return changeStore(catalog, slug, (store) => ({ ...store, pickup: on }));
 }
+
+// --- Seções do cardápio (Etapa 76 do plano do fechamento final, 28/12/2026) ---------------
+
+/** One section on the Seções screen: its name before (from) and its name now. */
+export type SectionEdit = { from: string; name: string };
+
+/**
+ * The sections of a store, in the order of the menu: the store's own, then the sections of
+ * items that are not among them (as on the Itens screen).
+ */
+export function storeSections(slug: string, catalog: Catalog = current): string[] {
+  const store = getStore(slug, catalog);
+  if (!store) return [];
+  const items = itemsOfStore(slug, catalog);
+  return [...store.sections, ...items.map((item) => item.section)].filter(
+    (name, index, all) => name.trim() !== "" && all.indexOf(name) === index,
+  );
+}
+
+/** The same name for the person: spaces and capital letters do not count. */
+function sameSectionName(a: string, b: string) {
+  return (
+    a.trim().replace(/\s+/g, " ").toLocaleLowerCase("pt-BR") ===
+    b.trim().replace(/\s+/g, " ").toLocaleLowerCase("pt-BR")
+  );
+}
+
+/** The message of each section (undefined when it is right), in the same order. */
+export function checkSections(list: SectionEdit[]): (string | undefined)[] {
+  return list.map((one, index) => {
+    if (!one.name.trim()) return "Escreva o nome da seção.";
+    const before = list.slice(0, index).some((other) => sameSectionName(other.name, one.name));
+    return before ? "Já tem uma seção com este nome." : undefined;
+  });
+}
+
+/**
+ * Saves the order and the names: the store's sections follow the list, and the items of a
+ * renamed section move to the new name. Past orders keep the names they had. Null when a
+ * section is wrong.
+ */
+export function saveSections(catalog: Catalog, slug: string, list: SectionEdit[]): Catalog | null {
+  if (!getStore(slug, catalog) || checkSections(list).some(Boolean)) return null;
+  const renamed = new Map(
+    list.filter((one) => one.name.trim() !== one.from).map((one) => [one.from, one.name.trim()]),
+  );
+  return {
+    ...catalog,
+    stores: catalog.stores.map((one) =>
+      one.slug === slug ? { ...one, sections: list.map((section) => section.name.trim()) } : one,
+    ),
+    items: catalog.items.map((item) =>
+      item.storeSlug === slug && renamed.has(item.section)
+        ? { ...item, section: renamed.get(item.section) ?? item.section }
+        : item,
+    ),
+  };
+}
+
+/** Moves one section up (-1) or down (+1) in the list. */
+export function moveSection<T>(list: T[], index: number, step: -1 | 1): T[] {
+  const target = index + step;
+  if (target < 0 || target >= list.length) return list;
+  const next = [...list];
+  [next[index], next[target]] = [next[target] as T, next[index] as T];
+  return next;
+}

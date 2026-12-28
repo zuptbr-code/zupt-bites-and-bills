@@ -183,6 +183,7 @@ import {
   saveStoreHours as saveStoreHoursRule,
   saveStorePlace as saveStorePlaceRule,
   saveStoreProfile as saveStoreProfileRule,
+  saveSections as saveSectionsRule,
   setCurrentCatalog,
   saveStorePayments as saveStorePaymentsRule,
   saveStorePrinter as saveStorePrinterRule,
@@ -196,6 +197,7 @@ import {
   type ItemForm,
   type PlaceForm,
   type ProfileForm,
+  type SectionEdit,
   type StoreForm,
 } from "@/lib/catalog";
 import { readWeek, type WeekHours } from "@/lib/hours";
@@ -533,6 +535,8 @@ type AppValue = {
   createStore: (form: StoreForm, place: PlaceForm) => string | null;
   /** Creates (itemId null) or changes an item (its photo included). */
   saveItem: (slug: string, itemId: string | null, form: ItemForm) => PhotoSave;
+  /** Etapa 76: the order and the names of the sections; false when a name is wrong. */
+  saveStoreSections: (slug: string, list: SectionEdit[]) => boolean;
   setItemAvailable: (itemId: string, available: boolean) => void;
   removeItem: (itemId: string) => void;
   /** Slugs of the stores marked with the heart. */
@@ -2518,6 +2522,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     },
     [savedCatalog, changeCatalog],
   );
+  const saveStoreSections = useCallback(
+    (slug: string, list: SectionEdit[]) => {
+      const next = saveSectionsRule(savedCatalog, slug, list);
+      if (!next) return false;
+      changeCatalog(() => next);
+      return true;
+    },
+    [savedCatalog, changeCatalog],
+  );
   const createStore = useCallback(
     (form: StoreForm, place: PlaceForm) => {
       const made = createStoreRule(savedCatalog, form, place, storeProfile.email);
@@ -2801,6 +2814,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       saveStoreHours,
       createStore,
       saveItem,
+      saveStoreSections,
       setItemAvailable,
       removeItem,
       saveStorePayments,
@@ -2931,6 +2945,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       saveStoreHours,
       createStore,
       saveItem,
+      saveStoreSections,
       setItemAvailable,
       removeItem,
       saveStorePayments,

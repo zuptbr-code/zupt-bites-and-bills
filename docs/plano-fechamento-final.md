@@ -116,9 +116,10 @@
 
 ### Etapa 76 — As seções do cardápio
 
-- [ ] **No Painel da loja, em Itens**, o botão "Seções": a lista das seções na ordem do cardápio, cada uma com subir e descer e "Renomear", e o "Salvar".
-- [ ] **Renomear** muda o nome em todos os itens daquela seção. Os pedidos antigos não mudam.
-- [ ] **A página da loja, as abas e o Painel** seguem a ordem nova.
+- [x] **No Painel da loja, em Itens**, o botão "Seções": a lista das seções na ordem do cardápio, cada uma com subir e descer e "Renomear", e o "Salvar".
+- [x] **Renomear** muda o nome em todos os itens daquela seção. Os pedidos antigos não mudam.
+- [x] **A página da loja, as abas e o Painel** seguem a ordem nova.
+- **Feito em 28/12/2026** (fonte da verdade 7.173). O botão "Seções" fica embaixo do "Novo item". Cada seção mostra quantos itens tem. Espaços e maiúsculas não contam para o nome repetido.
 - **As regras do nome:** as mesmas da "Nova seção", sem repetir o nome de outra seção.
 - **No banco:** nada muda (usa o que a loja já grava).
 - **Teste:** renomear e subir uma seção no banco de teste; a página da loja e o Painel na ordem nova; um pedido do começo ao fim.
