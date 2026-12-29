@@ -1,5 +1,5 @@
 {
-  "_leia": "Etapa 87 do plano da Vercel (29/12/2026): os endereços para onde o login (e-mail, Google e trocar a senha) pode voltar, em cada banco (Authentication -> URL Configuration). Só acrescentar; nada é tirado. O Claude aplica pela API de gestão (config/auth, campo uri_allow_list), primeiro no banco de teste e, com a permissão do dono na hora, no de verdade. O endereço principal (site_url) não muda.",
+  "_leia": "Etapa 87 do plano da Vercel e Etapa 91 do plano do domínio (29/12/2026): os endereços para onde o login (e-mail, Google e trocar a senha) pode voltar, em cada banco (Authentication -> URL Configuration). Só acrescentar; nada é tirado. O Claude aplica pela API de gestão (config/auth, campo uri_allow_list), primeiro no banco de teste e, com a permissão do dono na hora, no de verdade. O endereço principal (site_url) não muda até a Etapa 94 do plano do domínio, quando o dono mandar.",
   "zupt-teste": {
     "site_url": "https://zupt-bites-and-bills.lovable.app",
     "uri_allow_list": [
@@ -7,9 +7,14 @@
       "https://*.lovable.app/**",
       "http://localhost:8080/**",
       "http://127.0.0.1:8080/**",
-      "https://zupt-bites-and-bills.vercel.app/**"
+      "https://zupt-bites-and-bills.vercel.app/**",
+      "https://zupz.com.br/**",
+      "https://www.zupz.com.br/**"
     ],
-    "aplicado": "29/12/2026: acrescentado https://zupt-bites-and-bills.vercel.app/**"
+    "aplicado": [
+      "29/12/2026: acrescentado https://zupt-bites-and-bills.vercel.app/**",
+      "29/12/2026 (Etapa 91 do plano do domínio): acrescentados https://zupz.com.br/** e https://www.zupz.com.br/**"
+    ]
   },
   "zupt": {
     "site_url": "https://zupt-bites-and-bills.lovable.app",
