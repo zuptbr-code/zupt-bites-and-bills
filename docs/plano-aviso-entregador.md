@@ -172,7 +172,7 @@ O plano já está escrito com as duas recomendações. Se o dono concordar, bast
   - Ligar e Desligar, e continuar desligado ao abrir de novo;
   - o Sair;
   - o Testar o aviso e o Chamar de novo.
-- [ ] **O banco de verdade** ganha a função de avisos nova. O Claude pede no chat a permissão do dono para isso.
+- [x] **O banco de verdade** ganha a função de avisos nova. O Claude pede no chat a permissão do dono para isso.
   - **A ordem:** primeiro o banco de verdade, depois o dono publica.
   - **Nada quebra em nenhuma ordem:**
     - o app publicado hoje não usa as partes novas da função;
@@ -183,14 +183,33 @@ O plano já está escrito com as duas recomendações. Se o dono concordar, bast
   - com o app fechado, a loja chama: chega "Pedido pronto". A loja toca em "Chamar de novo" com os mesmos: chega de novo e toca;
   - no iPhone: instalar o Zupz na tela de início, abrir pelo ícone, ligar o aviso e testar;
   - desligar na Conta, fechar e abrir o app: continua desligado. Sair: o chamado não chega mais nesse celular.
-- [ ] **O relatório final**, em português simples, com o link para publicar e o recado para os entregadores ligarem o aviso.
+- [x] **O relatório final**, em português simples, com o link para publicar e o recado para os entregadores ligarem o aviso.
 
 **Em 29/12/2026** (branch `etapa-97`, fonte da verdade 7.200): as conferências de sempre passaram (os testes automáticos, o build, os roteiros `check95` e `check96` de novo e, no fim da Etapa 96, com o mesmo código, a regressão de tudo o que já funcionava), e a lista do teste no celular ganhou as linhas E14 a E21. O banco de verdade foi conferido só lendo: o projeto "zupt" na organização "zupt", com a função de avisos na versão 2, as mesmas chaves guardadas e o mesmo gatilho dos avisos do banco de teste. A função nova espera a permissão do dono para ir ao banco de verdade.
+
+**Banco de verdade em 29/12/2026**, com a permissão do dono na hora ("Sim pode por"; fonte da verdade 7.201): a função de avisos nova foi para o banco de verdade (versão 3; antes, a versão 2, a da Etapa 73), depois de conferir o nome do projeto e a organização. Conferido só lendo, sem criar nada e sem mandar aviso a ninguém:
+
+- ela abre e responde ao navegador;
+- o "Testar o aviso" e o "Chamar de novo" sem entrar na conta são recusados;
+- ela tem as partes novas e as de antes (o aviso da loja, o do entregador e o do cliente);
+- as chamadas do banco para ela, antes da troca, estavam todas certas.
+
+Nenhuma tabela mudou e nenhum dado foi apagado ou mudado. O relatório final foi dado no chat, com o link para publicar. O recado para os entregadores vai para o dono depois de publicar e de a Vercel ser atualizada, para os entregadores já acharem a linha nova:
+
+> Oi! Agora o Zupz avisa quando um pedido fica pronto, mesmo com o app fechado. Para ligar, é rapidinho:
+>
+> 1. Abra o app do entregador do jeito de sempre (ou pelo link https://zupz.com.br/entregador/conta) e toque em Conta.
+> 2. Em "Aviso com o app fechado", ligue e toque em Permitir.
+> 3. Toque em "Testar o aviso" e apague a tela. Em uns 10 segundos chega o aviso de teste.
+>
+> O chamado chega quando você está Disponível.
+>
+> No iPhone, antes do passo 1: abra o link no Safari, toque em Compartilhar e em "Adicionar à Tela de Início". Depois abra o Zupz pelo ícone novo e siga os passos.
 
 ## 6. O que depende do dono (fora do código)
 
 - Mandar começar (com as recomendações da D1 e da D2, ou outras escolhas).
-- A permissão para o banco de verdade, na Etapa 97, e publicar logo depois: https://lovable.dev/projects/3e2a9957-8bb6-4791-bab4-4de98fc86736 → **Publish** → **Update**. A Vercel é atualizada pelo Claude, só com a autorização do dono, como sempre.
+- A permissão para o banco de verdade, na Etapa 97, e publicar logo depois: https://lovable.dev/projects/3e2a9957-8bb6-4791-bab4-4de98fc86736 → **Publish** → **Update**. A Vercel é atualizada pelo Claude, só com a autorização do dono, como sempre. A permissão do banco de verdade foi dada em 29/12/2026 ("Sim pode por").
 - Depois de publicar, pedir aos entregadores de verdade que abram a Conta, liguem o "Aviso com o app fechado" e toquem em "Testar o aviso". No iPhone, antes, instalar o Zupz na tela de início.
 - O teste no celular, no fim.
 
@@ -239,3 +258,4 @@ O plano já está escrito com as duas recomendações. Se o dono concordar, bast
 | 29/12/2026 | Etapa 95 feita (branch `etapa-95`): a linha "Aviso com o app fechado" na Conta, a frase com "Ligar aviso" (ou "Como ligar") em Entregas, o celular pergunta só no "Ligar aviso", o Desligar fica desligado, o Sair desliga o aviso deste celular e a frase nova na Política (versão dos textos 2026-12-29). O banco não mudou. (fonte da verdade 7.198)                                                                                                                 |
 | 29/12/2026 | Etapa 96 feita (branch `etapa-96`): o "Testar o aviso" na Conta (o aviso de teste chega uns 10 segundos depois, só neste celular, e o endereço vencido volta para "Desligado" e é trocado no próximo "Ligar"), o "Chamar de novo" com os mesmos entregadores manda o aviso de novo, e o aviso de novo do entregador toca e vibra de novo. A função de avisos nova está no banco de teste; nenhuma tabela mudou e o banco de verdade não mudou. (fonte da verdade 7.199) |
 | 29/12/2026 | Etapa 97, primeira parte (branch `etapa-97`): as conferências de sempre passaram, a lista do teste no celular ganhou as linhas E14 a E21 e o banco de verdade foi conferido só lendo. A função de avisos nova espera a permissão do dono para ir ao banco de verdade. (fonte da verdade 7.200)                                                                                                                                                                          |
+| 29/12/2026 | Etapa 97 feita (branch `etapa-97`): com a permissão do dono na hora ("Sim pode por"), a função de avisos nova foi para o banco de verdade (versão 3) e foi conferida só lendo. O relatório final foi dado; o recado para os entregadores vai depois de publicar e de a Vercel ser atualizada. (fonte da verdade 7.201)                                                                                                                                                  |
