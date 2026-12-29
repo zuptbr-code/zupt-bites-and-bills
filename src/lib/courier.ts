@@ -5,6 +5,7 @@ import { OWNER_EMAIL_TAKEN, STORE_EMAIL_TAKEN_SIGN_UP, sameEmail } from "./accou
 import { isOwnerEmail } from "./admin";
 import { changeCents, formatBRL, paymentText } from "./cart";
 import { couriersOf, getItem, getStore, type Catalog } from "./catalog";
+import { clockNow } from "./clock";
 import { addDays, dateLabel, dayKey } from "./dates";
 import { periodRange, periods } from "./finance";
 import {
@@ -435,9 +436,31 @@ export function wasCalled(order: Pick<Order, "called">, account: CourierAccount)
   return called !== "ninguem" && samePhone(called.phone, account.phone);
 }
 
-/** The order of Pronto: the day it was placed and the time it was ready. */
-function readyKey(order: Order) {
-  return `${order.day} ${order.times.pronto ?? ""}`;
+/** A few minutes of difference between the phone's clock and the banco's. */
+const CLOCK_SLACK_MS = 5 * 60_000;
+
+/**
+ * The moment the order was ready, or null without a good day and time. The order keeps the day
+ * it was placed and only the time of each step ("00:10"); a time of Pronto before the time it
+ * was placed ("23:50") passed midnight, so it was ready on the next day, once that day has come.
+ * Before it comes, the same day, as always: the example orders of the banco de teste are placed
+ * at night ("18:50") even when they get ready in the morning.
+ */
+export function readyAt(order: Pick<Order, "day" | "times">, now: Date) {
+  const time = order.times.pronto;
+  if (!time || !/^\d{4}-\d{2}-\d{2}$/.test(order.day) || !/^\d{2}:\d{2}$/.test(time)) return null;
+  const [year = 0, month = 1, day = 1] = order.day.split("-").map(Number);
+  const [hours = 0, minutes = 0] = time.split(":").map(Number);
+  const sameDay = new Date(year, month - 1, day, hours, minutes);
+  const placed = order.times.aguardando;
+  if (placed === undefined || !/^\d{2}:\d{2}$/.test(placed) || time >= placed) return sameDay;
+  const nextDay = new Date(year, month - 1, day + 1, hours, minutes);
+  return nextDay.getTime() <= now.getTime() + CLOCK_SLACK_MS ? nextDay : sameDay;
+}
+
+/** The order of Pronto: the moment it was ready (one without a good day and time first). */
+function readyKey(order: Order, now: Date) {
+  return readyAt(order, now)?.getTime() ?? 0;
 }
 
 /** Peguei o pedido only counts in Pronto, called, at a linked store and Disponível. */
@@ -461,10 +484,11 @@ export function toPickUp(
   catalog: Catalog,
   orders: Order[],
   account: CourierAccount,
+  now: Date = clockNow(),
 ) {
   return orders
     .filter((order) => canPickUp(state, catalog, order, account))
-    .sort((a, b) => readyKey(a).localeCompare(readyKey(b)));
+    .sort((a, b) => readyKey(a, now) - readyKey(b, now));
 }
 
 /** Comigo: on the way or arrived, with his phone. Indisponível still sees them. */
@@ -586,14 +610,14 @@ export function chargeText(order: Order) {
   return change > 0 ? `${text} e levar ${formatBRL(change)} de troco` : text;
 }
 
-/** "Pronto há 3 min": the minutes since the order was ready (at least 1). */
+/**
+ * "Pronto há 3 min": the minutes since the order was ready (at least 1), also when it passed
+ * midnight (placed at 23:50, ready at 00:10).
+ */
 export function readyMinutes(order: Pick<Order, "day" | "times">, now: Date) {
-  const time = order.times.pronto;
-  if (!time || !/^\d{4}-\d{2}-\d{2}$/.test(order.day) || !/^\d{2}:\d{2}$/.test(time)) return 1;
-  const [year = 0, month = 1, day = 1] = order.day.split("-").map(Number);
-  const [hours = 0, minutes = 0] = time.split(":").map(Number);
-  const ready = new Date(year, month - 1, day, hours, minutes).getTime();
-  return Math.max(1, Math.floor((now.getTime() - ready) / 60_000));
+  const ready = readyAt(order, now);
+  if (!ready) return 1;
+  return Math.max(1, Math.floor((now.getTime() - ready.getTime()) / 60_000));
 }
 
 /**
