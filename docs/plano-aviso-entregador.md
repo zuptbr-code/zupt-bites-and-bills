@@ -167,7 +167,7 @@ O plano já está escrito com as duas recomendações. Se o dono concordar, bast
 
 ### Etapa 97 — A conferência final e o banco de verdade
 
-- [ ] **As conferências de sempre** em tudo, com um roteiro novo do aviso:
+- [x] **As conferências de sempre** em tudo, com um roteiro novo do aviso:
   - os casos da linha da Conta e da frase de Entregas;
   - Ligar e Desligar, e continuar desligado ao abrir de novo;
   - o Sair;
@@ -178,12 +178,14 @@ O plano já está escrito com as duas recomendações. Se o dono concordar, bast
     - o app publicado hoje não usa as partes novas da função;
     - o app novo, com a função antiga, funciona, só sem o teste e sem o aviso do Chamar de novo, até a função mudar.
   - Sem a permissão, as partes novas ficam só no banco de teste.
-- [ ] **A lista do teste no celular**, para o teste final do dono:
+- [x] **A lista do teste no celular**, para o teste final do dono:
   - no Android: ligar o aviso na Conta, tocar em "Testar o aviso" e apagar a tela; chega o aviso de teste;
   - com o app fechado, a loja chama: chega "Pedido pronto". A loja toca em "Chamar de novo" com os mesmos: chega de novo e toca;
   - no iPhone: instalar o Zupz na tela de início, abrir pelo ícone, ligar o aviso e testar;
   - desligar na Conta, fechar e abrir o app: continua desligado. Sair: o chamado não chega mais nesse celular.
 - [ ] **O relatório final**, em português simples, com o link para publicar e o recado para os entregadores ligarem o aviso.
+
+**Em 29/12/2026** (branch `etapa-97`, fonte da verdade 7.200): as conferências de sempre passaram (os testes automáticos, o build, os roteiros `check95` e `check96` de novo e, no fim da Etapa 96, com o mesmo código, a regressão de tudo o que já funcionava), e a lista do teste no celular ganhou as linhas E14 a E21. O banco de verdade foi conferido só lendo: o projeto "zupt" na organização "zupt", com a função de avisos na versão 2, as mesmas chaves guardadas e o mesmo gatilho dos avisos do banco de teste. A função nova espera a permissão do dono para ir ao banco de verdade.
 
 ## 6. O que depende do dono (fora do código)
 
@@ -236,3 +238,4 @@ O plano já está escrito com as duas recomendações. Se o dono concordar, bast
 | 29/12/2026 | O dono mandou começar, com as duas recomendações (D1 e D2): "Pode começar", em resposta a "Posso começar o plano do aviso do entregador com as duas recomendações?".                                                                                                                                                                                                                                                                                                    |
 | 29/12/2026 | Etapa 95 feita (branch `etapa-95`): a linha "Aviso com o app fechado" na Conta, a frase com "Ligar aviso" (ou "Como ligar") em Entregas, o celular pergunta só no "Ligar aviso", o Desligar fica desligado, o Sair desliga o aviso deste celular e a frase nova na Política (versão dos textos 2026-12-29). O banco não mudou. (fonte da verdade 7.198)                                                                                                                 |
 | 29/12/2026 | Etapa 96 feita (branch `etapa-96`): o "Testar o aviso" na Conta (o aviso de teste chega uns 10 segundos depois, só neste celular, e o endereço vencido volta para "Desligado" e é trocado no próximo "Ligar"), o "Chamar de novo" com os mesmos entregadores manda o aviso de novo, e o aviso de novo do entregador toca e vibra de novo. A função de avisos nova está no banco de teste; nenhuma tabela mudou e o banco de verdade não mudou. (fonte da verdade 7.199) |
+| 29/12/2026 | Etapa 97, primeira parte (branch `etapa-97`): as conferências de sempre passaram, a lista do teste no celular ganhou as linhas E14 a E21 e o banco de verdade foi conferido só lendo. A função de avisos nova espera a permissão do dono para ir ao banco de verdade. (fonte da verdade 7.200)                                                                                                                                                                          |
