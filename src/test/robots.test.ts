@@ -52,7 +52,7 @@ describe("Etapa 57: caixinha Não sou um robô", () => {
     expect(ROBOT_CHECK).toEqual({
       provider: "turnstile",
       siteKey: "0x4AAAAAAG8vUDerFRO8QA42",
-      hosts: ["zupt-bites-and-bills.lovable.app"],
+      hosts: ["zupt-bites-and-bills.lovable.app", "zupt-bites-and-bills.vercel.app"],
     });
     expect(robotHostOn(ROBOT_CHECK, "zupt-bites-and-bills.lovable.app")).toBe(true);
     // A prévia do Lovable e o computador de quem programa continuam sem a caixinha.

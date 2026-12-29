@@ -57,7 +57,13 @@ export const BANCO_DE_VERDADE: Banco | null = {
 };
 
 /** Os endereços do app publicado. A prévia do Lovable fica de fora. */
-export const PUBLISHED_HOSTS = ["zupt-bites-and-bills.lovable.app"];
+// Etapa 87 (plano da Vercel, 29/12/2026): o endereço da Vercel também usa o banco de verdade.
+// O primeiro continua sendo o dos links e dos QR codes (decisão D4 do dono). As prévias da
+// Vercel (endereços compridos, com um código) e as do Lovable continuam no banco de teste.
+export const PUBLISHED_HOSTS = [
+  "zupt-bites-and-bills.lovable.app",
+  "zupt-bites-and-bills.vercel.app",
+];
 
 /** O banco de um endereço: o de verdade só no endereço publicado, e só se ele já existir. */
 export function bancoFor(

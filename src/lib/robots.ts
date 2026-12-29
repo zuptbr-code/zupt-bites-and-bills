@@ -22,7 +22,8 @@ export type RobotCheckSetting = { provider: RobotProvider; siteKey: string; host
 export const ROBOT_CHECK: RobotCheckSetting | null = {
   provider: "turnstile",
   siteKey: "0x4AAAAAAG8vUDerFRO8QA42",
-  hosts: ["zupt-bites-and-bills.lovable.app"],
+  // Etapa 87: o endereço da Vercel, cadastrado pelo dono no Turnstile.
+  hosts: ["zupt-bites-and-bills.lovable.app", "zupt-bites-and-bills.vercel.app"],
 };
 
 /**
