@@ -150,6 +150,15 @@ O plano já está escrito com a recomendação. Se o dono concordar, basta dizer
 
 ### Passo C — As duas entradas do DNS (só o dono, onde o domínio foi comprado)
 
+> **Os valores que a Vercel pediu (29/12/2026, tela Domains → "1 issue" → "DNS Records"):**
+>
+> | Tipo  | Nome                      | Valor                                                                                                  |
+> | ----- | ------------------------- | ------------------------------------------------------------------------------------------------------ |
+> | A     | vazio (a Vercel mostra @) | `216.198.79.1`                                                                                         |
+> | CNAME | `www`                     | começa com `42297b7fff6b7dff.vercel` (o fim aparece cortado no celular: copiar pelo botão ⧉ da Vercel) |
+>
+> O domínio foi comprado no **registro.br** (o dono disse em 29/12/2026).
+
 Todo domínio `.com.br` é registrado no registro.br, mas as entradas do DNS podem ficar no próprio registro.br ou na empresa onde o domínio foi comprado (por exemplo, Hostinger, Locaweb, HostGator ou GoDaddy). **O dono diz onde comprou**, e o Claude manda o caminho daquela tela.
 
 Se foi direto no registro.br:
