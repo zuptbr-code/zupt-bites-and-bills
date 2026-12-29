@@ -11,7 +11,7 @@ Esta lista é para você testar o Zupz no seu celular, tela por tela, depois de 
 - Publique primeiro. Entre em https://lovable.dev/projects/3e2a9957-8bb6-4791-bab4-4de98fc86736, toque em **Publish** e depois em **Update**.
 - O endereço publicado usa o **banco de verdade**. Um pedido feito lá vai de verdade para a Curto Burguer. Para não confundir a loja, avise a loja antes ou cancele o pedido logo depois (o cliente cancela enquanto a loja não aceitou).
 - Use o celular em pé, com a internet ligada.
-- As linhas C45 e C46 (a foto no link do WhatsApp) podem mostrar a foto antiga por alguns dias: o WhatsApp guarda a foto de um link já mandado. Teste com um link novo, como https://zupt-bites-and-bills.lovable.app/loja/curto-burguer/sobre.
+- As linhas C45 e C46 (a foto no link do WhatsApp) podem mostrar a foto antiga por alguns dias: o WhatsApp guarda a foto de um link já mandado. Mande o mesmo link com `?v=2` no fim (sem espaço): o WhatsApp busca a prévia de novo, e a página ignora o `?v=2` (o dono testou em 29/12/2026, e apareceu "Zupz"). Ou teste com um link novo, como https://zupt-bites-and-bills.lovable.app/loja/curto-burguer/sobre.
 
 ## C — Cliente (o app de quem pede)
 
@@ -64,7 +64,7 @@ Comece em https://zupt-bites-and-bills.lovable.app
 | C43 | Feche o app e peça para a loja aceitar o pedido                                                       | Chega o aviso "Pedido aceito"; tocando nele, abre o pedido (Android; no iPhone, só com o app instalado)                                                       | [ ] |
 | C44 | No Perfil, veja a linha "Avisos no celular"                                                           | Mostra "Ligado neste celular"; desligando, os avisos com o app fechado param (Etapa 73)                                                                       | [ ] |
 | C45 | Mande no WhatsApp o link https://zupt-bites-and-bills.lovable.app/loja/curto-burguer                  | Aparece a capa da Curto Burguer, com o nome (Etapa 74)                                                                                                        | [ ] |
-| C46 | Mande no WhatsApp o link https://zupt-bites-and-bills.lovable.app                                     | Aparece a imagem verde da Zupz, com o logo "zupz" (Etapas 74 e 93). Se vier a imagem antiga, é o WhatsApp lembrando a de antes: mande de novo no dia seguinte | [ ] |
+| C46 | Mande no WhatsApp o link https://zupt-bites-and-bills.lovable.app                                     | Aparece a imagem verde da Zupz, com o logo "zupz" (Etapas 74 e 93). Se vier a imagem antiga, é o WhatsApp lembrando a de antes: mande o link com ?v=2 no fim  | [ ] |
 | C47 | Abra a Curto Burguer no 4G e role o cardápio até o fim                                                | A capa aparece logo; as fotos dos itens vão aparecendo enquanto você rola, sem buraco no fim (Etapa 77)                                                       | [ ] |
 | C48 | Faça um pedido com entrega e espere o entregador sair ("Saiu para entrega")                           | No lugar da letra aparece a foto do entregador; embaixo do nome, o veículo com a placa, como "Moto · Honda CG preta · ABC1D23" (Etapa 82)                     | [ ] |
 | C49 | Toque na foto do entregador; depois, espere o pedido ser entregue                                     | Abre a foto maior com o nome e o veículo; depois de entregue, a foto e a placa somem (Etapa 82)                                                               | [ ] |
