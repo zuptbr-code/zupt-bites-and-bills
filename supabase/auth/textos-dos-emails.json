@@ -2,7 +2,7 @@
   "_leia": "Os textos do login em português, com o nome Zupz (Etapa 93 do plano do domínio, 29/12/2026): os assuntos e os textos dos e-mails, o nome de quem manda os e-mails e o texto do SMS do código. O banco de verdade usa os textos dos e-mails desde a Etapa F3 da finalização (22/12/2026), com o e-mail próprio. O banco de teste não tem e-mail próprio: lá, só o texto do SMS vale. O Claude aplica estes textos pela API de gestão (config/auth); o banco de verdade só muda com a permissão do dono na hora. Os textos de antes estão em textos-antes-da-etapa-93.json.",
   "_aplicado": {
     "banco_de_teste": "29/12/2026 (Etapa 93): o texto do SMS. Os e-mails não mudam lá: sem e-mail próprio, o Supabase não deixa mudar os textos (respondeu 'entitlement_required'), e eles continuam os do Supabase, em inglês e sem o nome do app.",
-    "banco_de_verdade": "Ainda não: espera a permissão do dono na hora."
+    "banco_de_verdade": "29/12/2026 (Etapa 93), com a permissão do dono na hora (\"Sim, pode colocar no banco de verdade\"), conferidos antes o nome \"zupt\" e a organização: o nome de quem manda os e-mails, os 4 assuntos, os 4 textos e o texto do SMS. Conferido depois, lendo: os 10 textos certos; o endereço principal, a lista do login e o e-mail próprio iguais a antes. Nenhum dado mudou."
   },
   "smtp_sender_name": "Zupz",
   "mailer_subjects_confirmation": "Confirme o seu e-mail no Zupz",

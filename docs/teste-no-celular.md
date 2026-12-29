@@ -165,7 +165,7 @@ Comece em https://zupz.com.br
 | D8  | Entre no Painel da loja em https://zupz.com.br/painel/entrar e no app do entregador em https://zupz.com.br/entregador/entrar                                                         | A caixinha "Não sou um robô" aparece, e as duas entradas funcionam                                                             | [ ] |
 | D9  | Entre no Painel da Zupz em https://zupz.com.br/admin                                                                                                                                 | Abre a Visão geral, igual ao endereço do Lovable                                                                               | [ ] |
 | D10 | Olhe o app instalado no D6 (e, se instalar, o app do entregador pelo https://zupz.com.br/entregador)                                                                                 | Embaixo do ícone aparece "Zupz" (o do entregador: "Zupz Entregador"); dentro, o logo escrito "zupz" (Etapa 93)                 | [ ] |
-| D11 | Depois que o nome mudar também nos e-mails (o Claude avisa), em https://zupz.com.br/entrar toque em "Esqueci a senha" e abra o e-mail                                                | O e-mail chega de "Zupz", com o assunto "Trocar a senha do Zupz" (Etapa 93)                                                    | [ ] |
+| D11 | Em https://zupz.com.br/entrar, toque em "Esqueci a senha" e abra o e-mail                                                                                                            | O e-mail chega de "Zupz", com o assunto "Trocar a senha do Zupz" (Etapa 93)                                                    | [ ] |
 
 ## Quando terminar
 
