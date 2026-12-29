@@ -103,7 +103,7 @@ O plano já está escrito com as duas recomendações. Se o dono concordar, bast
 
 ### Etapa 95 — O aviso à vista
 
-- [ ] **Na Conta, a linha "Aviso com o app fechado"**, perto de "Manter a tela ligada". O que ela mostra em cada caso:
+- [x] **Na Conta, a linha "Aviso com o app fechado"**, perto de "Manter a tela ligada" (feito em 29/12/2026: logo antes dela). O que ela mostra em cada caso:
   - **ligado neste celular:** "Ligado neste celular", com o interruptor ligado e o botão "Testar o aviso" (Etapa 96);
   - **desligado:** "Desligado: o chamado só toca com o app aberto", com o interruptor. Ligando, o celular pergunta se deixa; com o sim, "Aviso ligado neste celular";
   - **bloqueado:** "Bloqueado nas configurações do celular", com "Como liberar":
@@ -112,19 +112,27 @@ O plano já está escrito com as duas recomendações. Se o dono concordar, bast
   - **iPhone sem o Zupz na tela de início:** "No iPhone, o aviso só chega com o Zupz instalado na tela de início", com o passo a passo: Compartilhar, "Adicionar à Tela de Início" e, depois, abrir o Zupz pelo ícone e ligar o aviso ali;
   - **navegador sem aviso** (por exemplo, o navegador de dentro de outro app): "Este navegador não manda aviso. No Android, abra o Zupz pelo Chrome.";
   - embaixo, sempre: "O chamado chega quando você está Disponível."
-- [ ] **Em Entregas (D1):** com ele Disponível, sem nada para pegar e o aviso desligado neste celular:
+- [x] **Em Entregas (D1):** com ele Disponível, sem nada para pegar e o aviso desligado neste celular:
   - a frase "Com o aviso desligado, o chamado só toca com o app aberto." e o botão "Ligar aviso";
   - no bloqueado, no iPhone sem o app instalado e no navegador sem aviso, o botão é "Como ligar" e abre a linha da Conta;
   - com o aviso ligado, continua "Quando uma loja chamar, o celular toca.";
   - com pedidos para pegar, a tela continua como hoje.
-- [ ] **O celular pergunta só no "Ligar aviso" (D2):**
+- [x] **O celular pergunta só no "Ligar aviso" (D2):**
   - o app do entregador para de pedir no primeiro toque;
   - quem já deixou continua com o aviso ligado sozinho, como hoje: o app guarda de novo o endereço do aviso a cada vez que abre, para ele não se perder;
   - o Painel da loja continua como hoje.
-- [ ] **Desligar fica desligado:** quem desligou na Conta continua desligado ao fechar e abrir o app, até ligar de novo.
-- [ ] **Sair desliga o aviso deste celular**, antes de sair. Entrando de novo neste celular, o aviso volta sozinho se o celular já deixa (e ele não tinha desligado).
-- [ ] **A Política de privacidade:** a frase do aviso passa a valer para todos, por exemplo: "Se você ligar o aviso no celular, guardamos o endereço de aviso deste celular só para mandar os avisos do Zupz: as mudanças do seu pedido, o chamado para o entregador e o pedido novo para a loja. Desligando, ele é apagado; no app do entregador, também ao tocar em Sair." A versão dos textos muda, como nas outras vezes.
-- [ ] **Testes:** os testes automáticos de cada caso da linha e da frase de Entregas, do Desligar e do Sair; a Conta e Entregas no celular de 390 px e no de 320 px, com a conferência de acessibilidade; as conferências de sempre.
+- [x] **Desligar fica desligado:** quem desligou na Conta continua desligado ao fechar e abrir o app, até ligar de novo.
+- [x] **Sair desliga o aviso deste celular**, antes de sair. Entrando de novo neste celular, o aviso volta sozinho se o celular já deixa (e ele não tinha desligado).
+- [x] **A Política de privacidade:** a frase do aviso passa a valer para todos, por exemplo: "Se você ligar o aviso no celular, guardamos o endereço de aviso deste celular só para mandar os avisos do Zupz: as mudanças do seu pedido, o chamado para o entregador e o pedido novo para a loja. Desligando, ele é apagado; no app do entregador, também ao tocar em Sair." A versão dos textos muda, como nas outras vezes.
+- [x] **Testes:** os testes automáticos de cada caso da linha e da frase de Entregas, do Desligar e do Sair; a Conta e Entregas no celular de 390 px e no de 320 px, com a conferência de acessibilidade; as conferências de sempre.
+
+**Feita em 29/12/2026** (branch `etapa-95`, fonte da verdade 7.198). Como ficou, além do que está acima:
+
+- no "Como liberar", aparece só o passo a passo do celular em uso (Android ou iPhone);
+- no iPhone sem o app instalado, o passo a passo lembra de entrar na conta de novo no app da tela de início (ele guarda a entrada separada do Safari);
+- ao voltar para o app (depois de liberar nas configurações, por exemplo), a linha lê o aviso de novo e, se o celular já deixa e ele não tinha desligado, liga sozinho;
+- sem internet, a linha não diz "Desligado" por engano: fica como estava;
+- o Sair espera no máximo 4 segundos pelo banco; sem internet, ele sai do mesmo jeito.
 
 ### Etapa 96 — O teste do aviso e o Chamar de novo
 
@@ -213,6 +221,8 @@ O plano já está escrito com as duas recomendações. Se o dono concordar, bast
 
 ## 8. Registro
 
-| Data       | O que                                                                                                                                  |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| 29/12/2026 | Plano escrito a pedido do dono ("Sim pode fazer"). Espera o dono mandar começar e as decisões D1 e D2. Nada mudou no app nem no banco. |
+| Data       | O que                                                                                                                                                                                                                                                                                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 29/12/2026 | Plano escrito a pedido do dono ("Sim pode fazer"). Espera o dono mandar começar e as decisões D1 e D2. Nada mudou no app nem no banco.                                                                                                                                                                                                                  |
+| 29/12/2026 | O dono mandou começar, com as duas recomendações (D1 e D2): "Pode começar", em resposta a "Posso começar o plano do aviso do entregador com as duas recomendações?".                                                                                                                                                                                    |
+| 29/12/2026 | Etapa 95 feita (branch `etapa-95`): a linha "Aviso com o app fechado" na Conta, a frase com "Ligar aviso" (ou "Como ligar") em Entregas, o celular pergunta só no "Ligar aviso", o Desligar fica desligado, o Sair desliga o aviso deste celular e a frase nova na Política (versão dos textos 2026-12-29). O banco não mudou. (fonte da verdade 7.198) |

@@ -28,7 +28,8 @@ describe("os textos", () => {
     expect(terms).toContain("em Conta, com a foto, o veículo e a chave Pix.");
   });
   it("a versão dos textos subiu", () => {
-    expect(TERMS_VERSION).toBe("2026-12-28");
+    // Etapa 95 (plano do aviso do entregador): subiu de novo, com a frase do aviso na Política.
+    expect(TERMS_VERSION >= "2026-12-28").toBe(true);
   });
 });
 

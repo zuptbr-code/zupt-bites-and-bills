@@ -1,6 +1,6 @@
 import { clockNow } from "@/lib/clock";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Bike, Camera, MapPin, Package, PackageCheck, Store } from "lucide-react";
+import { Bike, Camera, MapPin, PackageCheck, Store } from "lucide-react";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { linkText } from "@/lib/link-texto";
@@ -17,6 +17,7 @@ import {
 } from "@/components/Courier";
 import { OnOff } from "@/components/Panel";
 import { CourierAvatar } from "@/components/CourierAvatar";
+import { CourierWaiting } from "@/components/CourierPush";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { useMyCourierProfile } from "@/components/useMyCourierProfile";
 import { formatBRL } from "@/lib/cart";
@@ -158,10 +159,8 @@ function DeliveriesPage() {
               text="Você está indisponível. Ligue o Disponível para receber chamados."
             />
           ) : toPick.length === 0 ? (
-            <CourierEmpty
-              icon={Package}
-              text="Nenhuma entrega para pegar agora. Quando uma loja chamar, o celular toca."
-            />
+            // Etapa 95 (D1): with the aviso off on this phone, the phrase says so, with "Ligar aviso".
+            <CourierWaiting />
           ) : (
             <ul className="mt-4 space-y-3">
               {toPick.map((order) => (

@@ -139,8 +139,9 @@ describe("Etapa 73: o celular do cliente", () => {
       '<CustomerPushCard numero={numero} active={situation !== "entregue"} />',
     );
     expect(read("src/routes/perfil.tsx")).toContain("<PushRow />");
+    // Etapa 95 (plano do aviso do entregador): a frase passou a valer para todos os avisos.
     expect(read("src/routes/privacidade.tsx")).toContain(
-      "Se você ligar o aviso no celular, guardamos o endereço de aviso deste celular só para mandar as mudanças do seu pedido. Desligando, ele é apagado.",
+      "Se você ligar o aviso no celular, guardamos o endereço de aviso deste celular só para mandar os avisos do Zupz: as mudanças do seu pedido,",
     );
     expect(CUSTOMER_PUSH_TEXT.turnOn).toBe("Ligar aviso");
   });

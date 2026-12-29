@@ -249,6 +249,7 @@ import {
   type AuthResult,
 } from "@/lib/auth";
 import { removeAllMyCourierPhotos } from "@/lib/courier-profile-db";
+import { forgetCourierPush, leaveCourierPush } from "@/lib/aviso-do-entregador";
 import type { RobotToken } from "@/lib/robots";
 import { supabaseFor, type SupabaseArea } from "@/lib/supabase";
 import {
@@ -2323,7 +2324,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
   const courierSignOut = useCallback(() => {
     setState((current) => ({ ...current, courierApp: signOutCourier(current.courierApp) }));
-    void signOutArea("entregador");
+    // Etapa 95 (plano do aviso do entregador): this phone stops getting the calls of the account
+    // it left. Its line goes first, while he is still inside (the banco asks for it).
+    void leaveCourierPush().then(() => signOutArea("entregador"));
   }, []);
   const saveCourierAccount = useCallback(
     (profile: Profile) => {
@@ -2357,6 +2360,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!(await removeAllMyCourierPhotos())) return false;
     if (!(await deleteAccountDb("entregador"))) return false;
     setState((current) => ({ ...current, courierApp: deleteCourier(current.courierApp) }));
+    // The banco already took out his avisos; the next account of this phone starts from nothing.
+    forgetCourierPush();
     return true;
   }, []);
   const acceptInvite = useCallback(

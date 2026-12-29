@@ -26,6 +26,7 @@ import {
   courierMainButton,
 } from "@/components/Courier";
 import { CourierAvatar } from "@/components/CourierAvatar";
+import { CourierPushRow } from "@/components/CourierPush";
 import { ChoiceChips, TextField } from "@/components/Field";
 import { OnOff } from "@/components/Panel";
 import { PhotoError, SendPhotoButton } from "@/components/PhotoUpload";
@@ -357,6 +358,8 @@ function AccountForm({ start }: { start: CourierAccount }) {
       </form>
 
       <ul className="mt-6 divide-y divide-border px-5">
+        {/* Etapa 95 (plano do aviso do entregador): whether the call arrives with the app closed. */}
+        <CourierPushRow />
         {screenOnWorks && (
           <Row>
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3.5 py-3">

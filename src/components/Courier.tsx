@@ -10,7 +10,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import { usePushAlerts } from "@/components/usePushAlerts";
+import { useCourierPushAuto } from "@/components/useCourierPush";
 import { PhoneCode } from "@/components/PhoneCode";
 
 import { appDialogClass, appQuietButtonClass, useApp } from "@/components/AppProvider";
@@ -56,9 +56,11 @@ export function CourierSignIn({ back }: { back: string }) {
 export function CourierFrame({ active, children }: { active: Tab; children: ReactNode }) {
   // Etapa 27: the aviso de entrega rings on any screen of the courier app.
   useCourierAlert();
-  // Etapa 54: and the aviso with the app closed.
+  // Etapa 54: and the aviso with the app closed. Etapa 95 (plano do aviso do entregador, D2): the
+  // phone is asked only on "Ligar aviso"; where it already allows, the app keeps the aviso by
+  // itself, unless he turned it off on this phone.
   const { courierApp, courierAccount, phoneConfirmed } = useApp();
-  usePushAlerts("entregador", courierApp.session !== null);
+  useCourierPushAuto(courierApp.session);
   // Etapa 57: the stores call the courier by his phone, so it is confirmed by code first. The
   // Conta screen stays open, to change the phone or leave.
   if (courierAccount && active !== "conta" && !phoneConfirmed("entregador")) {

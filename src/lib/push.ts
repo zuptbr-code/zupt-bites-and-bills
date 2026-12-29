@@ -101,6 +101,15 @@ async function currentSubscription() {
 }
 
 export async function pushStateOf(area: PushArea): Promise<PushState> {
+  return (await readPushState(area)) ?? "desligado";
+}
+
+/**
+ * Etapa 95 (plano do aviso do entregador): like `pushStateOf`, but null when the banco could not
+ * be read (without internet, for example), so the courier app does not say "Desligado" by
+ * mistake. The customer's line keeps `pushStateOf`, as in the Etapa 73.
+ */
+export async function readPushState(area: PushArea): Promise<PushState | null> {
   if (!pushSupported()) {
     return isAppleMobile(navigator.userAgent, navigator.maxTouchPoints) ? "iphone" : "sem-aviso";
   }
@@ -108,12 +117,13 @@ export async function pushStateOf(area: PushArea): Promise<PushState> {
   if (Notification.permission !== "granted") return "desligado";
   const subscription = await currentSubscription();
   if (!subscription) return "desligado";
-  const { data } = await supabaseFor(area)
+  const { data, error } = await supabaseFor(area)
     .from("push_subscriptions")
     .select("endpoint")
     .eq("endpoint", subscription.endpoint)
     .eq("area", area)
     .maybeSingle();
+  if (error) return null;
   return data ? "ligado" : "desligado";
 }
 
