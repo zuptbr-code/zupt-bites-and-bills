@@ -255,6 +255,8 @@ import { supabaseFor, type SupabaseArea } from "@/lib/supabase";
 import {
   ORDER_CHANGED,
   addNoticesDb,
+  callCouriersAgainDb,
+  callsTheSameAgain,
   loadLiveDb,
   markNoticesReadDb,
   placeOrderDb,
@@ -1792,9 +1794,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const callOrder = useCallback(
-    (orderNumber: string, called: Called) =>
-      updateOrder(orderNumber, (order) => callAgain(order, called), "loja") !== null,
-    [updateOrder],
+    (orderNumber: string, called: Called) => {
+      const before = orders.find((item) => item.number === orderNumber);
+      const changed = updateOrder(orderNumber, (order) => callAgain(order, called), "loja");
+      // Etapa 96 (plano do aviso do entregador): the same couriers again: the banco sees no change,
+      // so the function "avisos" sends the chamado again. Changing who, the banco sends it.
+      if (before && changed && callsTheSameAgain(before, changed)) {
+        void callCouriersAgainDb(orderNumber);
+      }
+      return changed !== null;
+    },
+    [orders, updateOrder],
   );
 
   const rate = useCallback(

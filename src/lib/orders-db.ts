@@ -7,7 +7,7 @@
 // order was still in the step this device saw.
 import type { ChatMessage, ChatSeen, ChatSide, Chats } from "./chat";
 import { placeProblems, type PlaceProblem, type PlaceSent } from "./order-check";
-import type { Order, OrderStatus } from "./orders";
+import { calledOf, type Order, type OrderStatus } from "./orders";
 import { ownPhoto } from "./photos";
 import type { Notice } from "./sample-data";
 import { supabaseFor, type SupabaseArea } from "./supabase";
@@ -242,6 +242,35 @@ export async function placeOrderDb(sent: PlaceSent): Promise<Order | PlaceProble
   const result = data as { order?: Order; code?: string } | null;
   if (!result?.order) return null;
   return { ...result.order, deliveryCode: result.code ?? "" };
+}
+
+/**
+ * Etapa 96 (plano do aviso do entregador): Chamar de novo with the same couriers (all again, or
+ * the same one) changes nothing in the banco, so the banco does not send the chamado by itself
+ * (push_for_order only sends when who is called changes). Then the app asks the function.
+ */
+export function callsTheSameAgain(before: Order, after: Order) {
+  return (
+    after.status === "pronto" &&
+    !after.pickup &&
+    calledOf(after) !== "ninguem" &&
+    !("called" in orderPatch(before, after))
+  );
+}
+
+/**
+ * Etapa 96: the chamado ("Pedido pronto") again, on the phones of the couriers called, with the
+ * app closed. The function checks that it is the store of the order, with the order ready.
+ */
+export async function callCouriersAgainDb(orderNumber: string): Promise<boolean> {
+  try {
+    const { error } = await supabaseFor("loja").functions.invoke("avisos", {
+      body: { kind: "chamar-de-novo", number: Number(orderNumber) },
+    });
+    return !error;
+  } catch {
+    return false;
+  }
 }
 
 /** "code": the delivery code did not match the one the banco has (Etapa 52). */

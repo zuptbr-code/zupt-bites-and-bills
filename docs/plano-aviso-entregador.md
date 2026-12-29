@@ -136,25 +136,34 @@ O plano já está escrito com as duas recomendações. Se o dono concordar, bast
 
 ### Etapa 96 — O teste do aviso e o Chamar de novo
 
-- [ ] **"Testar o aviso"** (na Conta, com o aviso ligado neste celular):
+- [x] **"Testar o aviso"** (na Conta, com o aviso ligado neste celular):
   - tocando, aparece "Pronto. Apague a tela e espere: o aviso de teste chega em uns 10 segundos.";
   - o aviso diz "Aviso de teste" e "Tudo certo: o chamado vai chegar neste celular, mesmo com o app fechado." Tocar nele abre a Conta;
   - ele chega só neste celular, e só para o próprio entregador;
   - embaixo do botão, a dica: "Não chegou? Veja se o celular não está no Não perturbe ou na economia de bateria.";
   - se o celular não recebe mais avisos (o endereço do aviso venceu), a linha volta para "Desligado", e basta ligar de novo.
-- [ ] **"Chamar de novo" avisa de novo:**
+- [x] **"Chamar de novo" avisa de novo:**
   - quando a loja chama de novo os mesmos entregadores (todos ou o mesmo), o aviso "Pedido pronto" chega de novo no celular deles, com o app fechado;
   - mudando quem é chamado, continua como hoje: o aviso vai para os novos chamados, uma vez só;
   - só os entregadores Disponíveis recebem, como hoje.
-- [ ] **O aviso de novo toca de novo:** o segundo aviso do mesmo pedido toca e vibra como o primeiro, onde o celular deixa. O aviso da loja e o do cliente continuam como hoje.
-- [ ] **A função de avisos** ganha a versão nova no banco de teste:
+- [x] **O aviso de novo toca de novo:** o segundo aviso do mesmo pedido toca e vibra como o primeiro, onde o celular deixa. O aviso da loja e o do cliente continuam como hoje.
+- [x] **A função de avisos** ganha a versão nova no banco de teste:
   - o teste, só para quem pediu, conferindo quem é;
   - o Chamar de novo, só para a loja do pedido, com o pedido pronto;
   - nenhuma tabela muda.
-- [ ] **Testes:**
+- [x] **Testes:**
   - os testes automáticos das regras novas;
   - a função no banco de teste: sem entrar, o teste não manda nada; um entregador não testa o celular de outro; uma loja não chama de novo o pedido de outra loja; e o Chamar de novo de um pedido que não está pronto não manda nada;
   - as conferências de sempre.
+
+**Feita em 29/12/2026** (branch `etapa-96`, fonte da verdade 7.199). Como ficou, além do que está acima:
+
+- a dica "Não chegou? …" aparece logo depois do toque, junto com o "Pronto. …" (antes do toque, a linha mostra só o botão);
+- o aviso de teste é mandado pela função uns 10 segundos depois da resposta, para dar tempo de apagar a tela;
+- se a função diz que este celular não está no banco, aparece "Não deu para mandar o teste" e "Ligue o aviso de novo.", e a linha mostra "Desligado";
+- o endereço vencido: a função tira do banco o endereço que o serviço de avisos não conhece mais; uns 16 segundos depois do teste, a linha lê de novo e mostra "Desligado". O próximo "Ligar" (ou o app sozinho, ao voltar, quando o celular já deixa) larga o endereço vencido e pega um novo;
+- o "Chamar de novo" com os mesmos (todos ou o mesmo entregador) é pedido pelo app à função de avisos, com a entrada da loja; com outra escolha, quem avisa continua sendo o banco, uma vez só. A função confere de novo, na hora, quem está Disponível;
+- o teste da função fica no repositório (`supabase/tests/avisos-entregador.ts`) e roda só no banco de teste, com celulares de mentira que saem do banco no fim.
 
 ### Etapa 97 — A conferência final e o banco de verdade
 
@@ -221,8 +230,9 @@ O plano já está escrito com as duas recomendações. Se o dono concordar, bast
 
 ## 8. Registro
 
-| Data       | O que                                                                                                                                                                                                                                                                                                                                                   |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 29/12/2026 | Plano escrito a pedido do dono ("Sim pode fazer"). Espera o dono mandar começar e as decisões D1 e D2. Nada mudou no app nem no banco.                                                                                                                                                                                                                  |
-| 29/12/2026 | O dono mandou começar, com as duas recomendações (D1 e D2): "Pode começar", em resposta a "Posso começar o plano do aviso do entregador com as duas recomendações?".                                                                                                                                                                                    |
-| 29/12/2026 | Etapa 95 feita (branch `etapa-95`): a linha "Aviso com o app fechado" na Conta, a frase com "Ligar aviso" (ou "Como ligar") em Entregas, o celular pergunta só no "Ligar aviso", o Desligar fica desligado, o Sair desliga o aviso deste celular e a frase nova na Política (versão dos textos 2026-12-29). O banco não mudou. (fonte da verdade 7.198) |
+| Data       | O que                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 29/12/2026 | Plano escrito a pedido do dono ("Sim pode fazer"). Espera o dono mandar começar e as decisões D1 e D2. Nada mudou no app nem no banco.                                                                                                                                                                                                                                                                                                                                  |
+| 29/12/2026 | O dono mandou começar, com as duas recomendações (D1 e D2): "Pode começar", em resposta a "Posso começar o plano do aviso do entregador com as duas recomendações?".                                                                                                                                                                                                                                                                                                    |
+| 29/12/2026 | Etapa 95 feita (branch `etapa-95`): a linha "Aviso com o app fechado" na Conta, a frase com "Ligar aviso" (ou "Como ligar") em Entregas, o celular pergunta só no "Ligar aviso", o Desligar fica desligado, o Sair desliga o aviso deste celular e a frase nova na Política (versão dos textos 2026-12-29). O banco não mudou. (fonte da verdade 7.198)                                                                                                                 |
+| 29/12/2026 | Etapa 96 feita (branch `etapa-96`): o "Testar o aviso" na Conta (o aviso de teste chega uns 10 segundos depois, só neste celular, e o endereço vencido volta para "Desligado" e é trocado no próximo "Ligar"), o "Chamar de novo" com os mesmos entregadores manda o aviso de novo, e o aviso de novo do entregador toca e vibra de novo. A função de avisos nova está no banco de teste; nenhuma tabela mudou e o banco de verdade não mudou. (fonte da verdade 7.199) |

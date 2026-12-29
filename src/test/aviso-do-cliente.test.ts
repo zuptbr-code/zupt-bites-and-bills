@@ -169,8 +169,9 @@ describe("Etapa 73: o banco e a função de avisos", () => {
     expect(fn).toContain('import { customerAviso, stillAt } from "./cliente.ts"');
     expect(fn).toContain('if (kind === "cliente")');
     expect(fn).toMatch(/\.eq\("area", "cliente"\)\s*\.eq\("user_id", order\.customer_id\)/);
-    // O da loja e o do entregador: as mesmas frases de antes.
-    expect(fn).toContain('title = "Pedido novo"');
-    expect(fn).toContain('title = "Pedido pronto"');
+    // O da loja e o do entregador: as mesmas frases de antes (o do entregador, desde a Etapa 96
+    // do plano do aviso do entregador, em entregador.ts).
+    expect(fn).toContain('title: "Pedido novo"');
+    expect(read("supabase/functions/avisos/entregador.ts")).toContain('title: "Pedido pronto"');
   });
 });

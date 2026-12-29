@@ -9,8 +9,11 @@ import {
   onCourierPush,
   readCourierPush,
   refreshCourierPush,
+  sendCourierPushTest,
+  turnOnCourierPush,
 } from "@/lib/aviso-do-entregador";
-import { turnOffPush, turnOnPush } from "@/lib/push";
+import type { PushState } from "@/lib/push";
+import { turnOffPush } from "@/lib/push";
 
 // Etapa 95 do plano do aviso do entregador: o aviso com o app fechado à vista (a linha da Conta e
 // a frase de Entregas). No lugar do usePushAlerts("entregador"), que perguntava no primeiro toque.
@@ -41,7 +44,7 @@ export function useCourierPush() {
   const turnOn = useCallback(async () => {
     setBusy(true);
     markTurnedOff(false);
-    const ok = await turnOnPush("entregador").catch(() => false);
+    const ok = await turnOnCourierPush().catch(() => false);
     const next = await readCourierPush();
     setBusy(false);
     if (ok && next === "ligado") {
@@ -63,4 +66,32 @@ export function useCourierPush() {
 
   // The read itself is the frame's (useCourierPushAuto): it is the same on every screen.
   return { state, busy, turnOn, turnOff };
+}
+
+/**
+ * Etapa 96: Testar o aviso, on the line of the Conta (with the aviso on on this phone). "sent":
+ * the function took it, and the aviso goes in about 10 seconds.
+ */
+export function useCourierPushTest(state: PushState | null) {
+  const { notify } = useApp();
+  const [testing, setTesting] = useState(false);
+  const [sent, setSent] = useState(false);
+  // Off, or anything else on the line, and the message of the last test goes.
+  useEffect(() => {
+    if (state !== "ligado") setSent(false);
+  }, [state]);
+
+  const test = useCallback(async () => {
+    setTesting(true);
+    setSent(false);
+    const result = await sendCourierPushTest().catch(() => "falhou" as const);
+    if (result === "celular") await readCourierPush();
+    setTesting(false);
+    if (result === "ok") setSent(true);
+    else if (result === "celular") {
+      notify(COURIER_PUSH_TEXT.testFailed, COURIER_PUSH_TEXT.testTurnOnAgain);
+    } else notify(COURIER_PUSH_TEXT.testFailed, COURIER_PUSH_TEXT.failedText);
+  }, [notify]);
+
+  return { testing, sent, test };
 }

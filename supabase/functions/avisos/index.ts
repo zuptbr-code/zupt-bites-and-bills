@@ -3,10 +3,23 @@
 // função confere o pedido de novo no banco antes de mandar, e só manda para os celulares que
 // pediram o aviso. As chaves ficam nos segredos do Supabase, nunca no app nem no GitHub.
 // Etapa 73 (plano do fechamento final): também o aviso do pedido para o cliente (`cliente.ts`).
+// Etapa 96 (plano do aviso do entregador): o app também chama, com a entrada da pessoa: o aviso
+// de teste, só para o celular do entregador que pediu, e o Chamar de novo da loja, que manda o
+// chamado de novo para os mesmos entregadores (`entregador.ts`). O que o banco pede continua
+// igual, sem entrada.
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 import { customerAviso, stillAt } from "./cliente.ts";
+import {
+  calledCouriers,
+  callAgainRefusal,
+  courierAviso,
+  courierCallOf,
+  TEST_AVISO,
+  TEST_DELAY_MS,
+  type CourierOrder,
+} from "./entregador.ts";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 webpush.setVapidDetails(
@@ -15,9 +28,17 @@ webpush.setVapidDetails(
   Deno.env.get("VAPID_PRIVATE_KEY")!,
 );
 
-const digits = (phone: string) => phone.replace(/\D/g, "");
+// Etapa 96: the app calls from the browser, like the function "pedido".
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
 const json = (value: unknown, status = 200) =>
-  new Response(JSON.stringify(value), { status, headers: { "Content-Type": "application/json" } });
+  new Response(JSON.stringify(value), {
+    status,
+    headers: { ...cors, "Content-Type": "application/json" },
+  });
 
 // A pedido novo only counts while it is new: the banco calls at once.
 const NEW_ORDER_MINUTES = 10;
@@ -72,12 +93,99 @@ async function toCustomer(number: number, asked: string) {
   return sendTo(subscriptions, payload);
 }
 
+/** The chamado ("Pedido pronto") on the phones of the called couriers who are Disponível. */
+async function toCouriers(order: CourierOrder, storeName: string) {
+  const call = courierCallOf(order);
+  if (!call) return { sent: 0, why: "etapa" };
+  let linked: string[] = [];
+  if (call === "todos") {
+    const { data: links } = await db
+      .from("courier_links")
+      .select("phone_digits")
+      .eq("store_slug", order.store_slug)
+      .eq("state", "vinculado");
+    linked = (links ?? []).map((one) => one.phone_digits);
+  }
+  const { data: couriers } = await db.from("courier_profiles").select("user_id, phone, available");
+  const users = calledCouriers(call, linked, couriers ?? []);
+  if (users.length === 0) return { sent: 0, why: "ninguem" };
+  const { data: subscriptions } = await db
+    .from("push_subscriptions")
+    .select("endpoint, keys")
+    .eq("area", "entregador")
+    .in("user_id", users);
+  return sendTo(subscriptions ?? [], JSON.stringify(courierAviso(order, storeName)));
+}
+
+/** Etapa 96: who is calling, from the entry of the phone (null without one). */
+async function whoCalls(req: Request) {
+  const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+  if (!token) return null;
+  const { data } = await db.auth.getUser(token);
+  return data?.user?.id ?? null;
+}
+
+/** Work that goes on after the answer (the aviso de teste waits a little). */
+const runtime = (globalThis as { EdgeRuntime?: { waitUntil(work: Promise<unknown>): void } })
+  .EdgeRuntime;
+
+/**
+ * Etapa 96: the aviso de teste, only for this phone and only if it is the courier's who asks.
+ * The answer comes at once; the aviso goes about 10 seconds later. A phone that no longer takes
+ * avisos leaves the list (sendTo), and the app shows it off.
+ */
+async function testAviso(who: string, endpoint: unknown) {
+  if (typeof endpoint !== "string" || endpoint === "") return json({ error: "celular" }, 400);
+  const { data: phone } = await db
+    .from("push_subscriptions")
+    .select("endpoint, keys")
+    .eq("endpoint", endpoint)
+    .eq("area", "entregador")
+    .eq("user_id", who)
+    .maybeSingle();
+  if (!phone) return json({ sent: 0, why: "celular" });
+  const later = new Promise((done) => setTimeout(done, TEST_DELAY_MS)).then(() =>
+    sendTo([phone], JSON.stringify(TEST_AVISO)),
+  );
+  if (runtime) runtime.waitUntil(later);
+  else await later;
+  return json({ ok: true, seconds: TEST_DELAY_MS / 1000 });
+}
+
+/**
+ * Etapa 96: Chamar de novo with the same couriers, by the owner of the store of the order. The
+ * banco sees no change then, so it does not send the chamado by itself.
+ */
+async function callAgain(who: string, number: number) {
+  const { data: order } = await db
+    .from("orders")
+    .select("number, store_slug, status, data")
+    .eq("number", number)
+    .maybeSingle();
+  const { data: store } = order
+    ? await db.from("stores").select("name, owner_id").eq("slug", order.store_slug).maybeSingle()
+    : { data: null };
+  const why = callAgainRefusal(order, store?.owner_id, who);
+  if (why) return json({ sent: 0, why }, why === "loja" ? 403 : 200);
+  return json(await toCouriers(order!, store!.name));
+}
+
 Deno.serve(async (req) => {
-  const { number, kind, status } = (await req.json().catch(() => ({}))) as {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  const { number, kind, status, endpoint } = (await req.json().catch(() => ({}))) as {
     number?: number;
     kind?: string;
     status?: string;
+    endpoint?: unknown;
   };
+  // Etapa 96: what the app asks needs the entry of the person.
+  if (kind === "teste" || kind === "chamar-de-novo") {
+    const who = await whoCalls(req);
+    if (!who) return json({ error: "entrar" }, 401);
+    if (kind === "teste") return testAviso(who, endpoint);
+    if (!Number.isInteger(number)) return json({ error: "pedido" }, 400);
+    return callAgain(who, number!);
+  }
   if (!Number.isInteger(number)) return json({ error: "pedido" }, 400);
   if (kind === "cliente") {
     if (typeof status !== "string") return json({ error: "etapa" }, 400);
@@ -96,53 +204,22 @@ Deno.serve(async (req) => {
     .maybeSingle();
   if (!store) return json({ sent: 0, why: "loja" });
 
-  let area: "loja" | "entregador";
-  let users: string[] = [];
-  let title: string;
-  let url: string;
-  const called = order.data?.called as "todos" | "ninguem" | { phone: string } | undefined;
   const fresh = Date.now() - new Date(order.created_at).getTime() < NEW_ORDER_MINUTES * 60_000;
-  if (order.status === "aguardando" && fresh) {
-    area = "loja";
-    users = store.owner_id ? [store.owner_id] : [];
-    title = "Pedido novo";
-    url = `/painel/${order.store_slug}/pedido/${order.number}`;
-  } else if (order.status === "pronto" && called && called !== "ninguem") {
-    area = "entregador";
-    let phones: string[];
-    if (called === "todos") {
-      const { data: links } = await db
-        .from("courier_links")
-        .select("phone_digits")
-        .eq("store_slug", order.store_slug)
-        .eq("state", "vinculado");
-      phones = (links ?? []).map((one) => one.phone_digits);
-    } else {
-      phones = [digits(called.phone)];
-    }
-    const { data: couriers } = await db
-      .from("courier_profiles")
-      .select("user_id, phone, available");
-    users = (couriers ?? [])
-      .filter((one) => one.available && phones.includes(digits(one.phone)))
-      .map((one) => one.user_id);
-    title = "Pedido pronto";
-    url = `/entregador/entrega/${order.number}`;
-  } else {
-    return json({ sent: 0, why: "etapa" });
+  if (order.status === "pronto" && courierCallOf(order)) {
+    return json(await toCouriers(order, store.name));
   }
-  if (users.length === 0) return json({ sent: 0, why: "ninguem" });
-
+  if (order.status !== "aguardando" || !fresh) return json({ sent: 0, why: "etapa" });
+  if (!store.owner_id) return json({ sent: 0, why: "ninguem" });
   const { data: subscriptions } = await db
     .from("push_subscriptions")
     .select("endpoint, keys")
-    .eq("area", area)
-    .in("user_id", users);
+    .eq("area", "loja")
+    .in("user_id", [store.owner_id]);
   const payload = JSON.stringify({
-    title,
+    title: "Pedido novo",
     body: `Pedido ${order.number} na ${store.name}`,
-    url,
-    tag: `zupt-${area}-${order.number}`,
+    url: `/painel/${order.store_slug}/pedido/${order.number}`,
+    tag: `zupt-loja-${order.number}`,
   });
   return json(await sendTo(subscriptions ?? [], payload));
 });

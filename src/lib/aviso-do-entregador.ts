@@ -2,9 +2,19 @@
 // em 29/12/2026, com as recomendações D1 e D2): o aviso com o app fechado à vista no app do
 // entregador. As frases da linha da Conta e da frase de Entregas, o que cada caso mostra e a
 // marca "ele desligou neste celular".
+// Etapa 96: o "Testar o aviso" e o endereço do aviso que não recebe mais.
 import { currentBanco, type Banco } from "./bancos";
-import { pushSupported, readPushState, turnOffPush, turnOnPush, type PushState } from "./push";
+import {
+  dropPushSubscription,
+  pushEndpoint,
+  pushSupported,
+  readPushState,
+  turnOffPush,
+  turnOnPush,
+  type PushState,
+} from "./push";
 import { deviceStore } from "./storage";
+import { supabaseFor } from "./supabase";
 
 /** The texts of the line of the Conta and of the phrase of Entregas. */
 export const COURIER_PUSH_TEXT = {
@@ -34,6 +44,12 @@ export const COURIER_PUSH_TEXT = {
   offNudge: "Com o aviso desligado, o chamado só toca com o app aberto.",
   turnOn: "Ligar aviso",
   howToTurnOn: "Como ligar",
+  // Etapa 96: Testar o aviso (na Conta, com o aviso ligado neste celular).
+  testButton: "Testar o aviso",
+  testSent: "Pronto. Apague a tela e espere: o aviso de teste chega em uns 10 segundos.",
+  testTip: "Não chegou? Veja se o celular não está no Não perturbe ou na economia de bateria.",
+  testFailed: "Não deu para mandar o teste",
+  testTurnOnAgain: "Ligue o aviso de novo.",
 } as const;
 
 /** What the line of the Conta says in each case. */
@@ -119,6 +135,9 @@ let known: PushState | null = null;
 let reads = 0;
 let keptFor: string | null = null;
 const listeners = new Set<() => void>();
+// Etapa 96: the last test of this phone, and an address the push service said no longer works.
+let tested: { endpoint: string; at: number } | null = null;
+let dead: string | null = null;
 
 function publish(next: PushState | null) {
   known = next;
@@ -140,8 +159,38 @@ export function onCourierPush(listener: () => void) {
 export async function readCourierPush(): Promise<PushState | null> {
   const mine = ++reads;
   const next = await readPushState("entregador").catch(() => null);
-  if (mine === reads && next !== null) publish(next);
+  if (mine === reads && next !== null) {
+    noticeDeadAddress(next);
+    publish(next);
+  }
   return next;
+}
+
+/**
+ * Etapa 96: a test went, and then the line reads off, without his Desligar: the push service said
+ * this address no longer works and the function took it out of the banco.
+ */
+function noticeDeadAddress(next: PushState) {
+  if (!tested) return;
+  if (Date.now() - tested.at > TEST_WINDOW_MS) {
+    tested = null;
+  } else if (next === "desligado" && !turnedOffHere()) {
+    dead = tested.endpoint;
+    tested = null;
+  }
+}
+
+/**
+ * Ligar, and the app by itself: an address that no longer works is let go first, so the phone
+ * gets a new one (Etapa 96: "basta ligar de novo").
+ */
+export async function turnOnCourierPush(): Promise<boolean> {
+  if (dead) {
+    const old = dead;
+    dead = null;
+    await dropPushSubscription(old).catch(() => undefined);
+  }
+  return turnOnPush("entregador");
 }
 
 /** Whether the app keeps the address of the aviso by itself now (D2 and the mark of Desligar). */
@@ -160,19 +209,20 @@ export async function keepCourierPush(email: string) {
     return;
   }
   keptFor = email;
-  if (keepsByItself()) await turnOnPush("entregador").catch(() => false);
+  if (keepsByItself()) await turnOnCourierPush().catch(() => false);
   await readCourierPush();
 }
 
 /** Back to the app (the phone's settings may have changed): reads again, and keeps it on. */
 export async function refreshCourierPush() {
-  if (known !== "ligado" && keepsByItself()) await turnOnPush("entregador").catch(() => false);
+  if (known !== "ligado" && keepsByItself()) await turnOnCourierPush().catch(() => false);
   return readCourierPush();
 }
 
 /** After Sair or Excluir minha conta: the next account of this phone starts from nothing. */
 export function forgetCourierPush() {
   keptFor = null;
+  tested = null;
   reads++;
   publish(null);
 }
@@ -189,4 +239,36 @@ export async function leaveCourierPush() {
     turnOffPush("entregador").catch(() => false),
     new Promise((done) => setTimeout(done, 4000)),
   ]);
+}
+
+/** Etapa 96: how the "Testar o aviso" went. "celular": this phone's aviso is not in the banco. */
+export type CourierTestResult = "ok" | "celular" | "falhou";
+
+/** The line is read again a little after the test goes (at about 10 seconds). */
+export const TEST_READ_AGAIN_MS = 16_000;
+/** Up to this long after the test, a line read off means the address no longer works. */
+export const TEST_WINDOW_MS = 60_000;
+
+/**
+ * Testar o aviso: the function "avisos" sends an aviso de teste only to this phone, and only if
+ * it is his (the function checks who asks). It answers at once and sends it about 10 seconds
+ * later, so there is time to turn the screen off.
+ */
+export async function sendCourierPushTest(): Promise<CourierTestResult> {
+  const endpoint = await pushEndpoint().catch(() => null);
+  if (!endpoint) return "celular";
+  try {
+    const { data, error } = await supabaseFor("entregador").functions.invoke("avisos", {
+      body: { kind: "teste", endpoint },
+    });
+    if (error) return "falhou";
+    const answer = data as { ok?: boolean; why?: string } | null;
+    if (answer?.why === "celular") return "celular";
+    if (answer?.ok !== true) return "falhou";
+  } catch {
+    return "falhou";
+  }
+  tested = { endpoint, at: Date.now() };
+  setTimeout(() => void readCourierPush(), TEST_READ_AGAIN_MS);
+  return "ok";
 }

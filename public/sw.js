@@ -11,6 +11,8 @@ self.addEventListener("fetch", (event) => {
 
 // Etapa 54: os avisos com o app fechado (pedido novo para a loja, chamado para o entregador).
 // Etapa 73 (plano do fechamento final): também as etapas do pedido para o cliente.
+// Etapa 96 (plano do aviso do entregador): o aviso do entregador de novo (o Chamar de novo e o
+// aviso de teste) toca e vibra de novo, onde o celular deixa. O da loja e o do cliente, como antes.
 self.addEventListener("push", (event) => {
   let aviso = {};
   try {
@@ -18,15 +20,18 @@ self.addEventListener("push", (event) => {
   } catch {
     aviso = {};
   }
-  event.waitUntil(
-    self.registration.showNotification(aviso.title || "Zupz", {
-      body: aviso.body || "",
-      tag: aviso.tag,
-      icon: "/icon-192.png",
-      badge: "/icon-192.png",
-      data: { url: aviso.url || "/" },
-    }),
-  );
+  const options = {
+    body: aviso.body || "",
+    tag: aviso.tag,
+    icon: "/icon-192.png",
+    badge: "/icon-192.png",
+    data: { url: aviso.url || "/" },
+  };
+  if (typeof aviso.tag === "string" && aviso.tag.startsWith("zupt-entregador-")) {
+    options.renotify = true;
+    options.vibrate = [300, 150, 300, 150, 300];
+  }
+  event.waitUntil(self.registration.showNotification(aviso.title || "Zupz", options));
 });
 
 // Tocar no aviso abre o pedido: numa janela do app já aberta, ou numa nova.

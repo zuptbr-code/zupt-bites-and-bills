@@ -100,6 +100,22 @@ async function currentSubscription() {
   return (await worker?.pushManager.getSubscription()) ?? null;
 }
 
+/** Etapa 96 (plano do aviso do entregador): the address of this phone's aviso, if it has one. */
+export async function pushEndpoint(): Promise<string | null> {
+  if (!pushSupported()) return null;
+  return (await currentSubscription())?.endpoint ?? null;
+}
+
+/**
+ * Etapa 96: the push service said this address no longer works (the function took it out of the
+ * banco, for every area). The phone lets it go, so the next Ligar gets a new one.
+ */
+export async function dropPushSubscription(endpoint: string): Promise<void> {
+  if (!pushSupported()) return;
+  const subscription = await currentSubscription();
+  if (subscription?.endpoint === endpoint) await subscription.unsubscribe();
+}
+
 export async function pushStateOf(area: PushArea): Promise<PushState> {
   return (await readPushState(area)) ?? "desligado";
 }
