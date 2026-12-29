@@ -29,13 +29,18 @@ import {
 import { changeCents, formatBRL, paymentText } from "@/lib/cart";
 import { getStore, storeAddressLine } from "@/lib/catalog";
 import {
+  CARRY_SHOWN,
   WRONG_CODE,
   canPickUp,
+  carryLines,
   customerView,
   earnCents,
+  earningsOf,
   goneText,
   seesDelivery,
+  todayText,
 } from "@/lib/courier";
+import { dayKey } from "@/lib/dates";
 import { pageHead } from "@/lib/head";
 import { buttonsFor, canRate, ratingOf } from "@/lib/ratings";
 import { courierHello, orderMapAddress, storeMapAddress, whatsappLink } from "@/lib/maps";
@@ -56,7 +61,8 @@ export const Route = createFileRoute("/entregador/entrega/$numero")({
 
 const sectionClass = "mt-4 rounded-3xl bg-background p-[18px]";
 const sectionTitle = "text-[17px] font-bold";
-const smallButton = `flex h-12 items-center justify-center gap-2 rounded-full border border-border bg-card px-4 text-base font-bold whitespace-nowrap`;
+// Etapa 85 (P3): side by side, the same size, the drawing on top, easy with one hand.
+const tileButton = `flex h-[72px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl border border-border bg-card px-1 text-[15px] font-bold`;
 
 /**
  * Tela 59 — Entrega (Etapas 27 and 28): the store and the customer (what the courier may see,
@@ -69,6 +75,9 @@ function DeliveryPage() {
     useApp();
   const [taken, setTaken] = useState<string | null>(null);
   const [rateStore, setRateStore] = useState(false);
+  const [allItems, setAllItems] = useState(false);
+  // Etapa 85 (P5): the party only right after he confirms, not when an old delivery opens.
+  const [justDelivered, setJustDelivered] = useState<string | null>(null);
   const [dialog, setDialog] = useState<
     "mapa-loja" | "mapa-cliente" | "ligar-loja" | "ligar-cliente" | "codigo" | null
   >(null);
@@ -123,6 +132,13 @@ function DeliveryPage() {
 
   // Depois de entregue: only the store, the day, the bairro and the value (LGPD).
   if (view === "depois") {
+    const party = justDelivered === order.number;
+    // Etapa 85 (P5): the day's total, with the numbers of Ganhos (Hoje), on today's deliveries.
+    const now = clockNow();
+    const today =
+      order.day === dayKey(now)
+        ? earningsOf(orders, courierApp.payments, catalog, courierAccount.phone, "hoje", now)
+        : null;
     return (
       <CourierFrame active="entregas">
         {top(storeName)}
@@ -130,12 +146,19 @@ function DeliveryPage() {
         <main className="px-5">
           <section role="status" className="rounded-3xl bg-tint-mint p-[18px]">
             <p className="flex items-center gap-2 text-[21px] font-bold">
-              <PackageCheck className="size-6 text-brand" strokeWidth={2} />
+              {/* Etapa 85 (P5): a short party (less than 1 second, no sound), only right after
+                  he confirms; still for people who turned off the animations. */}
+              <PackageCheck
+                data-festa={party || undefined}
+                className={`size-7 text-brand ${party ? "z-festa" : ""}`}
+                strokeWidth={2}
+              />
               Entrega feita!
             </p>
             {earn !== null && (
               <p className="mt-1 text-[17px] font-semibold">Você ganhou {formatBRL(earn)}</p>
             )}
+            {today && <p className="mt-0.5 text-base">{todayText(today)}</p>}
           </section>
           <dl className={`${sectionClass} space-y-1.5 text-base`}>
             <Line label="Loja" value={storeName} />
@@ -183,10 +206,161 @@ function DeliveryPage() {
   const customer = order.customer;
   const lines = placeLines(order);
   const charge = chargeAtDelivery(order);
+  const carry = carryLines(order, catalog);
   const change =
     order.payment.method === "dinheiro" && order.payment.cashCents
       ? changeCents(charge, order.payment.cashCents)
       : null;
+
+  // Etapa 85 (plano do polimento do entregador, P2): before taking the order, the store first;
+  // after, the customer right under the main button and the store at the end.
+  const storeBox = (
+    <>
+      <section className={sectionClass}>
+        <h2 className={sectionTitle}>Loja</h2>
+        <p className="mt-0.5 text-base font-semibold">{storeName}</p>
+        {store?.address && (
+          <p className="text-[15px] text-muted-foreground">{storeAddressLine(store.address)}</p>
+        )}
+        <Buttons>
+          {storeMap && (
+            <button
+              type="button"
+              onClick={() => setDialog("mapa-loja")}
+              aria-label="Abrir no mapa o endereço da loja"
+              className={tileButton}
+            >
+              <MapPin className="size-6" strokeWidth={2.25} />
+              Mapa
+            </button>
+          )}
+          {store?.phone && (
+            <button
+              type="button"
+              onClick={() => setDialog("ligar-loja")}
+              aria-label="Ligar para a loja"
+              className={tileButton}
+            >
+              <Phone className="size-6" strokeWidth={2.25} />
+              Ligar
+            </button>
+          )}
+        </Buttons>
+      </section>
+    </>
+  );
+  const customerBox = (
+    <>
+      <section className={sectionClass}>
+        <h2 className={sectionTitle}>Cliente</h2>
+        {view === "antes" ? (
+          <>
+            {district && <p className="mt-0.5 text-base font-semibold">{district}</p>}
+            <p className="mt-0.5 text-[15px] text-muted-foreground">
+              O endereço aparece quando você pegar o pedido.
+            </p>
+          </>
+        ) : (
+          <>
+            <p className="mt-0.5 text-base font-semibold">{customer?.name ?? "Cliente"}</p>
+            <p className="text-base">{lines.line}</p>
+            {lines.area && <p className="text-base">{lines.area}</p>}
+            {lines.reference && (
+              <p className="text-[15px] text-muted-foreground">
+                Ponto de referência: {lines.reference}
+              </p>
+            )}
+            <Buttons>
+              <button
+                type="button"
+                onClick={() => setDialog("mapa-cliente")}
+                aria-label="Abrir no mapa o endereço do cliente"
+                className={tileButton}
+              >
+                <MapPin className="size-6" strokeWidth={2.25} />
+                Mapa
+              </button>
+              {customer?.phone && (
+                <button
+                  type="button"
+                  onClick={() => setDialog("ligar-cliente")}
+                  aria-label="Ligar para o cliente"
+                  className={tileButton}
+                >
+                  <Phone className="size-6" strokeWidth={2.25} />
+                  Ligar
+                </button>
+              )}
+              {customer?.phone && (
+                <a
+                  href={whatsappLink(customer.phone, courierHello(courierAccount.name, storeName))}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Mandar WhatsApp para o cliente"
+                  className={tileButton}
+                >
+                  <MessageCircle className="size-6" strokeWidth={2.25} />
+                  WhatsApp
+                </a>
+              )}
+            </Buttons>
+          </>
+        )}
+      </section>
+    </>
+  );
+  const chargeBox = (
+    <>
+      <section className={sectionClass}>
+        <h2 className={sectionTitle}>Cobrar na entrega</h2>
+        <p className="mt-0.5 text-[21px] font-bold">{formatBRL(charge)}</p>
+        <p className="text-base">{paymentText(order.payment, false)}</p>
+        {order.payment.method === "dinheiro" && (
+          <p className="mt-1 text-[15px] text-muted-foreground">
+            {order.payment.cashCents && change !== null
+              ? `Levar troco de ${formatBRL(change)} para uma nota de ${formatBRL(order.payment.cashCents)}.`
+              : "Sem troco."}
+          </p>
+        )}
+      </section>
+    </>
+  );
+  const earnBox = (
+    <>
+      {earn !== null && (
+        <section className={sectionClass}>
+          <h2 className={sectionTitle}>Você ganha</h2>
+          <p className="mt-0.5 text-[21px] font-bold">{formatBRL(earn)}</p>
+        </section>
+      )}
+    </>
+  );
+  const carryBox = (
+    <>
+      {/* Etapa 85 (P4, decisão D1): what to take, with the amounts and no prices. */}
+      {carry.length > 0 && (
+        <section className={sectionClass}>
+          <h2 className={sectionTitle}>O que levar</h2>
+          <ul className="mt-1 space-y-0.5 text-base">
+            {(allItems ? carry : carry.slice(0, CARRY_SHOWN)).map((line, index) => (
+              <li key={index} className="break-words">
+                {line}
+              </li>
+            ))}
+          </ul>
+          {carry.length > CARRY_SHOWN && !allItems && (
+            <button
+              type="button"
+              onClick={() => setAllItems(true)}
+              className="toque-maior mt-1.5 text-[15px] font-bold text-brand underline"
+            >
+              Ver todos ({carry.length})
+            </button>
+          )}
+        </section>
+      )}
+    </>
+  );
 
   return (
     <CourierFrame active="entregas">
@@ -232,103 +406,22 @@ function DeliveryPage() {
           </button>
         )}
 
-        <section className={sectionClass}>
-          <h2 className={sectionTitle}>Loja</h2>
-          <p className="mt-0.5 text-base font-semibold">{storeName}</p>
-          {store?.address && (
-            <p className="text-[15px] text-muted-foreground">{storeAddressLine(store.address)}</p>
-          )}
-          <Buttons>
-            {storeMap && (
-              <button type="button" onClick={() => setDialog("mapa-loja")} className={smallButton}>
-                <MapPin className="size-5" strokeWidth={2.25} />
-                Abrir no mapa
-              </button>
-            )}
-            {store?.phone && (
-              <button type="button" onClick={() => setDialog("ligar-loja")} className={smallButton}>
-                <Phone className="size-5" strokeWidth={2.25} />
-                Ligar para a loja
-              </button>
-            )}
-          </Buttons>
-        </section>
-
-        <section className={sectionClass}>
-          <h2 className={sectionTitle}>Cliente</h2>
-          {view === "antes" ? (
-            <>
-              {district && <p className="mt-0.5 text-base font-semibold">{district}</p>}
-              <p className="mt-0.5 text-[15px] text-muted-foreground">
-                O endereço aparece quando você pegar o pedido.
-              </p>
-            </>
-          ) : (
-            <>
-              <p className="mt-0.5 text-base font-semibold">{customer?.name ?? "Cliente"}</p>
-              <p className="text-base">{lines.line}</p>
-              {lines.area && <p className="text-base">{lines.area}</p>}
-              {lines.reference && (
-                <p className="text-[15px] text-muted-foreground">
-                  Ponto de referência: {lines.reference}
-                </p>
-              )}
-              <Buttons>
-                <button
-                  type="button"
-                  onClick={() => setDialog("mapa-cliente")}
-                  className={smallButton}
-                >
-                  <MapPin className="size-5" strokeWidth={2.25} />
-                  Abrir no mapa
-                </button>
-                {customer?.phone && (
-                  <button
-                    type="button"
-                    onClick={() => setDialog("ligar-cliente")}
-                    className={smallButton}
-                  >
-                    <Phone className="size-5" strokeWidth={2.25} />
-                    Ligar
-                  </button>
-                )}
-                {customer?.phone && (
-                  <a
-                    href={whatsappLink(
-                      customer.phone,
-                      courierHello(courierAccount.name, storeName),
-                    )}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={smallButton}
-                  >
-                    <MessageCircle className="size-5" strokeWidth={2.25} />
-                    WhatsApp
-                  </a>
-                )}
-              </Buttons>
-            </>
-          )}
-        </section>
-
-        <section className={sectionClass}>
-          <h2 className={sectionTitle}>Cobrar na entrega</h2>
-          <p className="mt-0.5 text-[21px] font-bold">{formatBRL(charge)}</p>
-          <p className="text-base">{paymentText(order.payment, false)}</p>
-          {order.payment.method === "dinheiro" && (
-            <p className="mt-1 text-[15px] text-muted-foreground">
-              {order.payment.cashCents && change !== null
-                ? `Levar troco de ${formatBRL(change)} para uma nota de ${formatBRL(order.payment.cashCents)}.`
-                : "Sem troco."}
-            </p>
-          )}
-        </section>
-
-        {earn !== null && (
-          <section className={sectionClass}>
-            <h2 className={sectionTitle}>Você ganha</h2>
-            <p className="mt-0.5 text-[21px] font-bold">{formatBRL(earn)}</p>
-          </section>
+        {view === "antes" ? (
+          <>
+            {storeBox}
+            {carryBox}
+            {customerBox}
+            {chargeBox}
+            {earnBox}
+          </>
+        ) : (
+          <>
+            {customerBox}
+            {chargeBox}
+            {earnBox}
+            {carryBox}
+            {storeBox}
+          </>
         )}
       </main>
 
@@ -367,6 +460,7 @@ function DeliveryPage() {
       {view === "durante" && (
         <CodeDialog
           order={order}
+          onDelivered={() => setJustDelivered(order.number)}
           open={dialog === "codigo"}
           onOpenChange={(open) => !open && setDialog(null)}
         />
@@ -376,7 +470,7 @@ function DeliveryPage() {
 }
 
 function Buttons({ children }: { children: ReactNode }) {
-  return <div className="mt-3 flex flex-wrap gap-2">{children}</div>;
+  return <div className="mt-3 flex gap-2">{children}</div>;
 }
 
 function Line({ label, value }: { label: string; value: string }) {
@@ -391,10 +485,12 @@ function Line({ label, value }: { label: string; value: string }) {
 /** Confirmar entrega: the 4 numbers the customer says; the wrong ones do not deliver. */
 function CodeDialog({
   order,
+  onDelivered,
   open,
   onOpenChange,
 }: {
   order: Order;
+  onDelivered: () => void;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -445,8 +541,10 @@ function CodeDialog({
             type="button"
             disabled={code.length !== 4}
             onClick={() => {
-              if (courierDeliver(order.number, code)) onOpenChange(false);
-              else setWrong(true);
+              if (courierDeliver(order.number, code)) {
+                onDelivered();
+                onOpenChange(false);
+              } else setWrong(true);
             }}
             className={`${courierMainButton} disabled:bg-muted disabled:text-muted-foreground`}
           >

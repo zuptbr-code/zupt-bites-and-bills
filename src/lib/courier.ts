@@ -4,13 +4,14 @@
 import { OWNER_EMAIL_TAKEN, STORE_EMAIL_TAKEN_SIGN_UP, sameEmail } from "./account";
 import { isOwnerEmail } from "./admin";
 import { changeCents, formatBRL, paymentText } from "./cart";
-import { couriersOf, getStore, type Catalog } from "./catalog";
+import { couriersOf, getItem, getStore, type Catalog } from "./catalog";
 import { addDays, dateLabel, dayKey } from "./dates";
 import { periodRange, periods } from "./finance";
 import {
   calledOf,
   cancelledByStore,
   chargeAtDelivery,
+  lineAmount,
   moveOrder,
   type Courier,
   type Order,
@@ -1080,4 +1081,23 @@ export function enterCourierAccount(state: Couriers, account: CourierAccount): C
     accounts: [...state.accounts.filter((one) => !sameEmail(one.email, account.email)), account],
     session: account.email,
   };
+}
+
+// --- Polimento na rua (Etapa 85, plano do polimento do entregador) ---------------------------
+
+/** P4 (decisão D1): "O que levar" shows 5 lines, then "Ver todos". */
+export const CARRY_SHOWN = 5;
+
+/** P4: what to take, with the amounts and no prices: "2x X-Burguer", "500 g Picanha". */
+export function carryLines(order: Pick<Order, "lines">, catalog: Catalog) {
+  return order.lines.map((line) => {
+    const name = getItem(line.itemId, catalog)?.name ?? "Item";
+    return line.grams ? `${lineAmount(line)} ${name}` : `${line.qty}x ${name}`;
+  });
+}
+
+/** P5: "Hoje: 5 entregas · R$ 24,50" (the numbers of Ganhos, Hoje). */
+export function todayText(today: { deliveries: number; earnedCents: number }) {
+  const word = today.deliveries === 1 ? "entrega" : "entregas";
+  return `Hoje: ${today.deliveries} ${word} · ${formatBRL(today.earnedCents)}`;
 }

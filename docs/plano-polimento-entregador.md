@@ -100,36 +100,36 @@ O plano já está escrito com a recomendação. Se o dono concordar, basta dizer
 
 ### Etapa 85 — A tela da entrega e a conferência final
 
-- [ ] **O cliente sobe depois de pegar (P2):**
+- [x] **O cliente sobe depois de pegar (P2):**
   - antes do "Peguei o pedido", a ordem continua igual (a Loja primeiro; do cliente, só o bairro);
   - depois, a ordem fica: a etapa, o botão principal (Cheguei ou Confirmar entrega), **o Cliente**, Cobrar na entrega, Você ganha, O que levar e, por último, **a Loja**.
-- [ ] **Botões grandes lado a lado (P3):**
+- [x] **Botões grandes lado a lado (P3):**
   - Mapa, Ligar e WhatsApp numa linha, do mesmo tamanho, com o desenho em cima e o nome embaixo;
   - na Loja, Mapa e Ligar, do mesmo jeito;
   - cada botão diz para o leitor de tela o que faz, por exemplo "Abrir no mapa o endereço do cliente";
   - no celular pequeno (320 px), os três cabem na linha.
-- [ ] **O que levar (P4, decisão D1):**
+- [x] **O que levar (P4, decisão D1):**
   - uma parte "O que levar" com os itens e as quantidades, sem os preços;
   - antes de pegar, fica logo depois da Loja, para ele conferir as sacolas ainda na loja; depois de pegar, fica perto do fim, antes da Loja;
   - aparece antes e durante a entrega; depois de entregue, não (como o endereço);
   - com mais de 5 itens, mostra 5 e "Ver todos".
-- [ ] **A entrega feita (P5):**
+- [x] **A entrega feita (P5):**
   - uma comemoração curta, sem som, com as cores do app, que some sozinha em menos de 1 segundo;
   - embaixo do "Você ganhou", o total do dia: "Hoje: 5 entregas · R$ 24,50", com as mesmas contas da tela Ganhos (aba Hoje);
   - quem pediu menos movimento no celular vê só o cartão, sem a comemoração;
   - abrindo de novo uma entrega antiga, sem comemoração: ela aparece só na hora em que ele confirma a entrega.
-- [ ] **As conferências de sempre em tudo:** os 17 roteiros e os 4 do perfil do entregador, e um roteiro novo do polimento:
+- [x] **As conferências de sempre em tudo:** os 17 roteiros e os 4 do perfil do entregador, e um roteiro novo do polimento:
   - a faixa só no topo, com e sem o Ver;
   - o rosa a partir de 10 minutos;
   - a ordem da tela antes e depois de pegar;
   - os botões lado a lado em 320 px;
   - O que levar;
   - a comemoração e o total do dia.
-- [ ] **A lista do teste no celular**, atualizada para o teste final do dono:
+- [x] **A lista do teste no celular**, atualizada para o teste final do dono:
   - ver a faixa do pedido pronto com a tela do celular apagando e acendendo;
   - tocar nos botões de Mapa, Ligar e WhatsApp com uma mão;
   - ver a comemoração ao confirmar uma entrega.
-- [ ] **O relatório final**, em português simples, com o link para publicar.
+- [x] **O relatório final**, em português simples, com o link para publicar.
 
 ## 6. O que depende do dono (fora do código)
 
@@ -139,8 +139,9 @@ O plano já está escrito com a recomendação. Se o dono concordar, basta dizer
 
 ## 7. Registro deste plano
 
-| Data       | O que mudou                                                                                                                                                                                                               |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 28/12/2026 | Plano escrito a pedido do dono. Espera o dono mandar começar e a decisão D1.                                                                                                                                              |
-| 28/12/2026 | O dono mandou começar, com a recomendação da D1: "Sim, pode começar o plano do polimento com a recomendação".                                                                                                             |
-| 28/12/2026 | Etapa 84 feita (branch `etapa-84`): uma faixa só no topo, de uma linha (com pedido pronto, só ela; nas Entregas e no próprio pedido, sem o Ver), e o "Pronto há" em rosa a partir de 10 minutos. (fonte da verdade 7.185) |
+| Data       | O que mudou                                                                                                                                                                                                                                                                                                                                                                              |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 28/12/2026 | Plano escrito a pedido do dono. Espera o dono mandar começar e a decisão D1.                                                                                                                                                                                                                                                                                                             |
+| 28/12/2026 | O dono mandou começar, com a recomendação da D1: "Sim, pode começar o plano do polimento com a recomendação".                                                                                                                                                                                                                                                                            |
+| 28/12/2026 | Etapa 84 feita (branch `etapa-84`): uma faixa só no topo, de uma linha (com pedido pronto, só ela; nas Entregas e no próprio pedido, sem o Ver), e o "Pronto há" em rosa a partir de 10 minutos. (fonte da verdade 7.185)                                                                                                                                                                |
+| 28/12/2026 | Etapa 85 feita (branch `etapa-85`): o Cliente sobe depois de pegar, os botões grandes lado a lado, "O que levar" com as quantidades e sem preço, e a entrega feita com o pulinho e o total do dia. Todos os roteiros passaram, mais os dois novos do polimento; a lista do teste no celular ganhou E10, E11 e E12. O banco não mudou; falta só o dono publicar. (fonte da verdade 7.186) |
