@@ -113,15 +113,15 @@ A ordem importa, para ninguém ficar trancado do lado de fora:
 
 ### Etapa 88 — A conferência no endereço da Vercel
 
-Sem entrar em conta de cliente de verdade e sem fazer pedido:
+Feita em 29/12/2026, junto com a Etapa 92 do [plano do domínio](plano-dominio.md) (o domínio abre a mesma montagem da Vercel). Sem entrar em conta de cliente de verdade e sem fazer pedido:
 
-- [ ] As telas abrem sem erro no endereço da Vercel: Início, a página de uma loja, Sobre a loja, os três Entrar (cliente, loja e entregador) e o Painel da Zupt.
-- [ ] O endereço da Vercel usa o banco de verdade (as lojas de verdade aparecem, sem as lojas de exemplo), só lendo.
-- [ ] A caixinha "Não sou um robô" aparece nas telas de Entrar.
-- [ ] As 15 fotos do app abrem.
-- [ ] A rapidez das telas, comparada com o endereço do Lovable.
-- [ ] O endereço do Lovable continua igual, sem erro.
-- [ ] A lista do teste no celular ganha os itens da Vercel: entrar (e-mail e Google), trocar a senha, um pedido de teste do começo ao fim, os avisos com o app fechado e instalar o app na tela do celular.
+- [x] As telas abrem sem erro no endereço da Vercel: Início, a página de uma loja, Sobre a loja, os três Entrar (cliente, loja e entregador) e o Painel da Zupt. (41 de 41 no navegador automático, depois de a Etapa 91 ser publicada.)
+- [x] O endereço da Vercel usa o banco de verdade (as lojas de verdade aparecem, sem as lojas de exemplo), só lendo.
+- [x] A caixinha "Não sou um robô" aparece nas telas de Entrar.
+- [x] As 15 fotos do app abrem.
+- [x] A rapidez das telas, comparada com o endereço do Lovable. (Medida do computador do Claude: a primeira resposta do Início e de uma loja ficou entre 0,26 e 0,50 segundo no Lovable, na Vercel e no domínio, parecida.)
+- [x] O endereço do Lovable continua igual, sem erro.
+- [x] A lista do teste no celular ganha os itens da Vercel: entrar (e-mail e Google), trocar a senha, um pedido de teste do começo ao fim, os avisos com o app fechado e instalar o app na tela do celular. (Parte D do [`teste-no-celular.md`](teste-no-celular.md), feita no domínio, que é o mesmo app.)
 
 ### Etapa 89 — Os links e os QR codes com o endereço da Vercel (só se o dono mandar, decisão D4)
 
@@ -148,3 +148,4 @@ Fica parada até o dono mandar, depois do teste no celular. Quando ele mandar, o
 | 29/12/2026 | Etapa 87 feita (branch `etapa-87`), a pedido do dono ("Pode começar a Etapa 87"): o dono acrescentou `zupt-bites-and-bills.vercel.app` na caixinha Zupt do Turnstile (2 endereços); o Claude acrescentou `https://zupt-bites-and-bills.vercel.app/**` na lista do login do banco de teste e, com a permissão do dono na hora ("Sim, pode colocar no banco de verdade"), na do banco de verdade, conferindo antes o nome e a organização "zupt"; só esse campo mudou, nenhum dado. No app, o endereço da Vercel usa o banco de verdade e mostra a caixinha; as prévias continuam no banco de teste; os links e QR codes continuam com o endereço do Lovable. Registro em `supabase/auth/enderecos-do-login.json`. Falta o dono publicar no Lovable e autorizar a Vercel. (fonte da verdade 7.190)                                     |
 | 29/12/2026 | Publicado nos dois endereços, com a autorização do dono: no Lovable ("Publiquei, pode conferir") e na Vercel ("Sim, pode atualizar a Vercel"; o Claude levou a `main` para a cópia `producao`, e a Vercel publicou sozinha em menos de 1 minuto). Conferido só lendo, sem entrar em conta e sem pedido: no Lovable, as telas das áreas abrem sem erro, com as fotos e o banco de verdade; na Vercel, a página de uma loja de verdade tem o mesmo título que no Lovable, a loja de exemplo não aparece, e as fotos, o manifesto, o `sw.js` e as quatro telas de Entrar abrem. O navegador automático foi barrado pela proteção contra robôs da Vercel (403), e a caixinha "Não sou um robô" não desenha no computador do Claude porque a rede dele não alcança o Cloudflare; as duas coisas ficam para o teste no celular (Etapa 88). |
 | 29/12/2026 | **Achado ao escrever o plano do domínio** ([`plano-dominio.md`](plano-dominio.md)): a decisão D4 vale para a prévia do link (a foto e o título no WhatsApp), que usa o endereço do Lovable. O link da loja (Compartilhar e Dados da loja) e o QR code do cartaz usam o endereço em que a loja abriu o Painel: aberto pela Vercel, saem com o endereço da Vercel, que também funciona, com o banco de verdade. Nada quebra. Se o plano do domínio for aprovado, a Etapa 88 é feita junto com a conferência do domínio (Etapa 92 dele) e a Etapa 89 dá lugar à Etapa 94 dele, que leva os links e os QR codes para o domínio.                                                                                                                                                                                                          |
+| 29/12/2026 | Etapa 88 feita junto com a Etapa 92 do plano do domínio: as telas, o banco de verdade e a caixinha tinham passado na Vercel hoje, depois de a Etapa 91 ser publicada (41 de 41, a mesma montagem de agora); agora, as 15 fotos, o app instalável e o arquivo dos avisos abrem na Vercel, que serve a mesma montagem do domínio; o Lovable passou 41 de 41; a rapidez ficou parecida nos três endereços (0,26 a 0,50 segundo, medida do computador do Claude). A proteção contra robôs da Vercel passou a barrar o navegador automático do Claude, que fez muitas conferências seguidas; o navegador de uma pessoa passa por ela sozinho. Os itens da Vercel na lista do teste no celular estão na parte D (o domínio é o mesmo app).                                                                                                 |

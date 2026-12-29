@@ -144,6 +144,27 @@ Comece em https://zupt-bites-and-bills.lovable.app/admin
 | Z6  | Abra a Cobrança da Curto Burguer: https://zupt-bites-and-bills.lovable.app/admin/lojas/curto-burguer/cobranca                   | Em "Teste grátis", aparece "Nenhum (tirar a partir de hoje)". Só salve se quiser mesmo tirar o teste: os pedidos novos passam a pagar | [ ] |
 | Z7  | No computador, abra Configurações: https://zupt-bites-and-bills.lovable.app/admin/configuracoes e toque em "Baixar cópia agora" | Baixa o arquivo zupt-copia com o dia; guarde no computador ou no Google Drive. Na Visão geral, o aviso da cópia sai (Etapa 78)        | [ ] |
 
+## D — O domínio novo (zupz.com.br)
+
+Comece em https://zupz.com.br
+
+- É o mesmo app do endereço da Vercel, com o mesmo banco de verdade. Testando aqui, você testa os dois (Etapa 92 do plano do domínio e Etapa 88 do plano da Vercel).
+- O nome continua "Zupt" até a Etapa 93.
+- No domínio, a conta não vem aberta: é outro endereço, então você entra de novo.
+- Se você já tem o app instalado pelo endereço do Lovable, com os avisos ligados, pode receber o mesmo aviso duas vezes, um de cada app. No teste, tudo bem. Depois, desligue os avisos no app que não for usar.
+
+| Nº  | O que fazer                                                                                                                                                                          | O que tem que acontecer                                                                                                        | Ok  |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ | --- |
+| D1  | Abra https://zupz.com.br                                                                                                                                                             | Abre o Início com o cadeado, com as lojas de verdade (sem as lojas de exemplo)                                                 | [ ] |
+| D2  | Abra https://www.zupz.com.br/painel                                                                                                                                                  | Vai sozinho para https://zupz.com.br/painel                                                                                    | [ ] |
+| D3  | Em https://zupz.com.br/entrar, entre com o seu e-mail e a sua senha                                                                                                                  | A caixinha "Não sou um robô" aparece e passa, e a conta abre                                                                   | [ ] |
+| D4  | Saia da conta e, em https://zupz.com.br/entrar, toque em "Entrar com Google"                                                                                                         | Depois de escolher a conta do Google, volta para o zupz.com.br já com a conta aberta                                           | [ ] |
+| D5  | Saia da conta e, em https://zupz.com.br/entrar, toque em "Esqueci a senha"; depois, abra o link do e-mail                                                                            | O link abre no zupz.com.br, e dá para trocar a senha                                                                           | [ ] |
+| D6  | Instale o app pelo zupz.com.br. No Android: menu ⋮ do navegador e "Instalar app". No iPhone: Compartilhar e "Adicionar à Tela de Início"                                             | Aparece o ícone do Z; o app abre no zupz.com.br, em tela cheia                                                                 | [ ] |
+| D7  | No app instalado, faça um pedido de teste (ele vai de verdade para a loja: combine antes com ela). Na tela do pedido, toque em "Ligar aviso", feche o app e peça para a loja aceitar | O aviso chega com o app fechado, e tocando nele abre o pedido. Depois, o pedido vai até o fim, igual ao do endereço do Lovable | [ ] |
+| D8  | Entre no Painel da loja em https://zupz.com.br/painel/entrar e no app do entregador em https://zupz.com.br/entregador/entrar                                                         | A caixinha "Não sou um robô" aparece, e as duas entradas funcionam                                                             | [ ] |
+| D9  | Entre no Painel da Zupt em https://zupz.com.br/admin                                                                                                                                 | Abre a Visão geral, igual ao endereço do Lovable                                                                               | [ ] |
+
 ## Quando terminar
 
 Me mande só os números que deram errado, com um print de cada um. O que deu certo não precisa mandar.
