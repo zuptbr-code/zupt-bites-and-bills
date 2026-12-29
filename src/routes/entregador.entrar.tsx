@@ -28,7 +28,7 @@ import { checkName, checkPassword, checkPhone } from "@/lib/validation";
 export const Route = createFileRoute("/entregador/entrar")({
   validateSearch: z.object({ volta: linkText }),
   head: () =>
-    pageHead("Entrar | App do entregador", "Entre na sua conta de entregador do Zupt.", true),
+    pageHead("Entrar | App do entregador", "Entre na sua conta de entregador do Zupz.", true),
   component: CourierSignInPage,
 });
 

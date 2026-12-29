@@ -38,7 +38,7 @@ import { whatsappOf, whatsappText } from "@/lib/whatsapp";
 export const Route = createFileRoute("/painel/$slug_/dados")({
   head: () =>
     pageHead(
-      "Configurações da loja | Zupt",
+      "Configurações da loja | Zupz",
       "Aberta ou fechada, perfil, endereço, horário, entrega, formas de pagamento, som, impressora e WhatsApp da loja.",
       true,
     ),

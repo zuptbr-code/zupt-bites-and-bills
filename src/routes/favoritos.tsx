@@ -9,7 +9,7 @@ import { type Store } from "@/lib/sample-data";
 import { getStore, storeShows } from "@/lib/catalog";
 
 export const Route = createFileRoute("/favoritos")({
-  head: () => pageHead("Lojas favoritas | Zupt", "As lojas que você guardou com o coração.", true),
+  head: () => pageHead("Lojas favoritas | Zupz", "As lojas que você guardou com o coração.", true),
   component: FavoritesPage,
 });
 

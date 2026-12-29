@@ -10,9 +10,9 @@ export const CUSTOMER_PUSH_TEXT = {
   on: "Aviso ligado neste celular",
   onText: "Você vai saber quando o pedido mudar, mesmo com o app fechado.",
   blocked:
-    "O aviso está bloqueado nas configurações do celular. Para ligar, permita as notificações do Zupt lá.",
+    "O aviso está bloqueado nas configurações do celular. Para ligar, permita as notificações do Zupz lá.",
   iphone:
-    "No iPhone, o aviso só chega com o Zupt instalado na tela de início: toque em Compartilhar e depois em Adicionar à Tela de Início.",
+    "No iPhone, o aviso só chega com o Zupz instalado na tela de início: toque em Compartilhar e depois em Adicionar à Tela de Início.",
   failed: "Não deu para ligar o aviso",
   failedText: "Tente de novo daqui a pouco.",
   offFailed: "Não deu para desligar o aviso",
@@ -20,5 +20,5 @@ export const CUSTOMER_PUSH_TEXT = {
   rowOn: "Ligado neste celular",
   rowOff: "Saiba quando o pedido mudar, com o app fechado",
   rowBlocked: "Bloqueado nas configurações do celular",
-  rowIphone: "No iPhone, só com o Zupt instalado na tela de início",
+  rowIphone: "No iPhone, só com o Zupz instalado na tela de início",
 } as const;

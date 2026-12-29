@@ -22,7 +22,7 @@ describe("Bloquear cliente na loja (Polimento 64)", () => {
 
   it("o aviso ao cliente é neutro: não diz o motivo nem a palavra bloqueio", () => {
     expect(STORE_REFUSES_TEXT).toBe(
-      "Esta loja não está recebendo pedidos da sua conta. Você pode pedir em outras lojas do Zupt.",
+      "Esta loja não está recebendo pedidos da sua conta. Você pode pedir em outras lojas do Zupz.",
     );
     expect(STORE_REFUSES_TEXT).not.toMatch(/bloque|trote|calote|ameaça/i);
   });

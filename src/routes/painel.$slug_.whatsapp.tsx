@@ -26,7 +26,7 @@ import {
 export const Route = createFileRoute("/painel/$slug_/whatsapp")({
   head: () =>
     pageHead(
-      "WhatsApp automático | Zupt",
+      "WhatsApp automático | Zupz",
       "Os avisos do pedido e o atendimento automático da loja pelo WhatsApp.",
       true,
     ),
@@ -100,9 +100,9 @@ function WhatsappForm({ store }: { store: Store }) {
 
       <main className="px-5 pt-1">
         <p className="rounded-2xl bg-tint-mint px-4 py-3 text-[15px] leading-snug text-brand">
-          A Zupt manda as mensagens pelo WhatsApp oficial, com o nome da sua loja.
+          A Zupz manda as mensagens pelo WhatsApp oficial, com o nome da sua loja.
           {!WHATSAPP_ON &&
-            " Os envios ainda não começaram: começam quando a Zupt ligar o WhatsApp. Você já pode deixar tudo escolhido."}
+            " Os envios ainda não começaram: começam quando a Zupz ligar o WhatsApp. Você já pode deixar tudo escolhido."}
         </p>
 
         <Part

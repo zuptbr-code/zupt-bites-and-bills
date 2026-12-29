@@ -248,7 +248,7 @@ describe("planilha (seção 14.8)", () => {
   });
 
   it("o nome do arquivo e o começo que faz o Excel ler os acentos", async () => {
-    expect(csvName("pedidos", now)).toBe("zupt-pedidos-2026-12-19.csv");
+    expect(csvName("pedidos", now)).toBe("zupz-pedidos-2026-12-19.csv");
     const blob = csvBlob("Cartão;Até\r\n");
     const buffer = await new Promise<ArrayBuffer>((resolve) => {
       const reader = new FileReader();

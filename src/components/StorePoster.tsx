@@ -68,7 +68,7 @@ export function StorePoster({ store, link }: { store: Store; link: string }) {
           className="size-[18cqw] rounded-[4.5cqw] object-cover"
         />
         <p className="mt-[3cqw] text-[7.5cqw] leading-tight font-bold break-words">{store.name}</p>
-        <p className="mt-[1cqw] text-[5cqw] font-semibold text-brand">Peça pelo Zupt</p>
+        <p className="mt-[1cqw] text-[5cqw] font-semibold text-brand">Peça pelo Zupz</p>
         <QrCode
           text={link}
           label={`QR code do link da ${store.name}`}
@@ -112,7 +112,7 @@ async function downloadQr(store: Store, link: string) {
   const nameTop = top + qrSide + cell * QR_BORDER + 70;
   draw.fillText(store.name, size / 2, nameTop, size - 120);
   draw.font = "600 40px Gabarito, sans-serif";
-  draw.fillText("Peça pelo Zupt", size / 2, nameTop + 62, size - 120);
+  draw.fillText("Peça pelo Zupz", size / 2, nameTop + 62, size - 120);
   const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/png"));
   if (!blob) return false;
   const url = URL.createObjectURL(blob);
@@ -134,7 +134,7 @@ export function StorePosterScreen({ store, link }: { store: Store; link: string 
       <style>{PRINT_STYLE}</style>
       <p className="text-base text-muted-foreground">
         Imprima e deixe no balcão, na mesa ou na porta. Quem apontar a câmera do celular abre a loja
-        no Zupt.
+        no Zupz.
       </p>
       <StorePoster store={store} link={link} />
       <div className="mx-auto grid max-w-[420px] gap-2">

@@ -12,7 +12,7 @@ export const Route = createFileRoute("/pedido/$numero_/conversa")({
   loader: ({ params }) => ({ numero: params.numero }),
   head: ({ loaderData }) =>
     pageHead(
-      loaderData ? `Conversa do pedido ${loaderData.numero} | Zupt` : "Conversa | Zupt",
+      loaderData ? `Conversa do pedido ${loaderData.numero} | Zupz` : "Conversa | Zupz",
       "Converse com a loja sobre o seu pedido.",
       true,
     ),

@@ -132,9 +132,9 @@ function AdminMenu({ active, onPick }: { active: AdminTab; onPick?: () => void }
     <div className="flex h-full flex-col bg-brand text-brand-foreground">
       <div className="flex items-center gap-3 px-6 pt-7 pb-6">
         <ZuptLogo className="h-8 w-auto" />
-        <span className="text-[15px] leading-tight font-semibold">Painel da Zupt</span>
+        <span className="text-[15px] leading-tight font-semibold">Painel da Zupz</span>
       </div>
-      <nav aria-label="Menu do Painel da Zupt" className="flex-1 space-y-1 overflow-y-auto px-3">
+      <nav aria-label="Menu do Painel da Zupz" className="flex-1 space-y-1 overflow-y-auto px-3">
         {adminTabs.map(({ icon: Icon, ...tab }) =>
           option(tab, <Icon className="size-[22px] shrink-0" strokeWidth={2} />),
         )}
@@ -149,7 +149,7 @@ function AdminMenu({ active, onPick }: { active: AdminTab; onPick?: () => void }
         {option(settingsTab, <Settings className="size-[22px] shrink-0" strokeWidth={2} />)}
       </nav>
       <div className="border-t border-brand-soft px-6 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-        <p className="text-[15px] font-semibold">Dono da Zupt</p>
+        <p className="text-[15px] font-semibold">Dono da Zupz</p>
         <button
           type="button"
           onClick={() => {

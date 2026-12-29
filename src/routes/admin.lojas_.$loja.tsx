@@ -49,8 +49,8 @@ export const Route = createFileRoute("/admin/lojas_/$loja")({
   loader: ({ params }) => ({ name: getStore(params.loja)?.name }),
   head: ({ loaderData }) =>
     pageHead(
-      loaderData?.name ? `${loaderData.name} | Painel da Zupt` : "Loja | Painel da Zupt",
-      "A loja vista pelo dono da Zupt.",
+      loaderData?.name ? `${loaderData.name} | Painel da Zupz` : "Loja | Painel da Zupz",
+      "A loja vista pelo dono da Zupz.",
       true,
     ),
   component: AdminStorePage,
@@ -101,7 +101,7 @@ function AdminStore({ slug }: { slug: string }) {
           <span className="flex size-[72px] items-center justify-center rounded-full bg-tint-mint text-brand">
             <StoreIcon className="size-8" strokeWidth={1.75} />
           </span>
-          <h2 className="mt-5 text-[22px] font-bold">Esta loja não está no Zupt.</h2>
+          <h2 className="mt-5 text-[22px] font-bold">Esta loja não está no Zupz.</h2>
         </div>
       </AdminLayout>
     );
@@ -192,7 +192,7 @@ function AdminStore({ slug }: { slug: string }) {
                     <dd className="font-semibold">{formatBRL(one.itemsCents)}</dd>
                   </div>
                   <div className="flex justify-between text-base">
-                    <dt>Comissão da Zupt</dt>
+                    <dt>Comissão da Zupz</dt>
                     <dd className="font-bold">{formatBRL(one.zuptCents)}</dd>
                   </div>
                 </dl>

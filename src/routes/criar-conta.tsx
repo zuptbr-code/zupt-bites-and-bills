@@ -16,7 +16,7 @@ import { isOwnerEmail } from "@/lib/admin";
 import { checkProfile, type Profile } from "@/lib/validation";
 
 export const Route = createFileRoute("/criar-conta")({
-  head: () => pageHead("Criar conta | Zupt", "Crie a sua conta no Zupt e peça perto de você."),
+  head: () => pageHead("Criar conta | Zupz", "Crie a sua conta no Zupz e peça perto de você."),
   component: SignUpPage,
 });
 

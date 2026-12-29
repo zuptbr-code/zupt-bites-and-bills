@@ -46,7 +46,7 @@ export const Route = createFileRoute("/painel/$slug_/entregadores")({
   validateSearch: z.object({ de: z.enum(["financeiro", "entrega"]).optional().catch(undefined) }),
   head: () =>
     pageHead(
-      "Pagar entregadores | Zupt",
+      "Pagar entregadores | Zupz",
       "O que falta pagar a cada entregador e os pagamentos feitos.",
       true,
     ),

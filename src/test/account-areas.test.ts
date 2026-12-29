@@ -50,15 +50,15 @@ describe("três áreas separadas (fonte da verdade, seção 14.8)", () => {
     expect(hasStoreAccount(sampleCatalog, "ana@exemplo.com")).toBe(false);
   });
 
-  it("o e-mail do dono só entra no Painel da Zupt", () => {
+  it("o e-mail do dono só entra no Painel da Zupz", () => {
     expect(signInEmailError("dono@exemplo.com")).toBe(OWNER_EMAIL_TAKEN);
     expect(signInEmailError("marina@exemplo.com")).toBeNull();
     expect(signInEmailError("marina")).not.toBeNull();
     expect(ownerEmailError(" Dono@Exemplo.com ")).toBeNull();
     expect(ownerEmailError("loja@exemplo.com")).toBe(NOT_OWNER);
     expect(ownerEmailError("dono")).not.toBe(NOT_OWNER);
-    expect(OWNER_EMAIL_TAKEN).toBe("Este e-mail é do Painel da Zupt.");
-    expect(NOT_OWNER).toBe("Este e-mail não tem acesso ao Painel da Zupt.");
+    expect(OWNER_EMAIL_TAKEN).toBe("Este e-mail é do Painel da Zupz.");
+    expect(NOT_OWNER).toBe("Este e-mail não tem acesso ao Painel da Zupz.");
   });
 
   it("Criar conta de loja e Minha conta não pegam e-mail de outra conta", () => {
@@ -110,7 +110,7 @@ describe("três áreas separadas (fonte da verdade, seção 14.8)", () => {
     }
   });
 
-  it("o dono que estava no app vai para o Painel da Zupt e o app volta para a Marina", () => {
+  it("o dono que estava no app vai para o Painel da Zupz e o app volta para a Marina", () => {
     const dono = { name: "Dono", phone: "", email: "dono@exemplo.com" };
     expect(accountsAfterAreas(dono, true, undefined)).toEqual({
       profile: customer,

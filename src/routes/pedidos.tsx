@@ -29,7 +29,7 @@ import { OrdersSkeleton } from "@/components/OrdersSkeleton";
 
 export const Route = createFileRoute("/pedidos")({
   head: () =>
-    pageHead("Pedidos | Zupt", "Acompanhe o pedido de agora e repita os pedidos anteriores.", true),
+    pageHead("Pedidos | Zupz", "Acompanhe o pedido de agora e repita os pedidos anteriores.", true),
   component: OrdersPage,
 });
 

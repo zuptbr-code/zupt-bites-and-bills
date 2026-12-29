@@ -70,7 +70,7 @@ export function AreaSkeleton({ sketch }: { sketch: Sketch }) {
           <div className="flex items-center gap-3 px-6 pt-7 pb-5">
             <ZuptLogo className="h-8 w-auto" />
             <span className="text-[15px] leading-tight font-semibold">
-              {panel ? "Painel da loja" : "Painel da Zupt"}
+              {panel ? "Painel da loja" : "Painel da Zupz"}
             </span>
           </div>
           <div className="space-y-1 px-3">

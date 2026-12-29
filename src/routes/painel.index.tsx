@@ -13,7 +13,7 @@ import { Picture } from "@/components/Picture";
 
 export const Route = createFileRoute("/painel/")({
   head: () =>
-    pageHead("Suas lojas | Zupt", "Escolha a loja para atender os pedidos no Zupt.", true),
+    pageHead("Suas lojas | Zupz", "Escolha a loja para atender os pedidos no Zupz.", true),
   component: StoresPanelPage,
 });
 
@@ -48,7 +48,7 @@ function StoresPanelPage() {
             <span className="flex size-[72px] items-center justify-center rounded-full bg-tint-mint text-brand">
               <StoreIcon className="size-8" strokeWidth={1.75} />
             </span>
-            <h2 className="mt-5 text-[22px] font-bold">Você ainda não tem loja no Zupt.</h2>
+            <h2 className="mt-5 text-[22px] font-bold">Você ainda não tem loja no Zupz.</h2>
           </div>
         ) : (
           <p className="text-base text-muted-foreground">

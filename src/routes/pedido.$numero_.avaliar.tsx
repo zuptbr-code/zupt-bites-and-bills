@@ -26,7 +26,7 @@ export const Route = createFileRoute("/pedido/$numero_/avaliar")({
   // Polimento 44: ?nota=1 to 5 comes from the stars of the order page.
   validateSearch: rateSearch,
   loader: ({ params }) => ({ numero: params.numero }),
-  head: () => pageHead("Avaliar pedido | Zupt", "Dê uma nota de 1 a 5 para o seu pedido.", true),
+  head: () => pageHead("Avaliar pedido | Zupz", "Dê uma nota de 1 a 5 para o seu pedido.", true),
   component: RateOrderPage,
   errorComponent: ScreenError,
 });

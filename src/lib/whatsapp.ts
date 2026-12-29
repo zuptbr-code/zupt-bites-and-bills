@@ -122,7 +122,7 @@ export function customerMessage(
 
 /** The store's message for a new order. */
 export function newOrderMessage(order: Pick<Order, "number" | "totalCents">) {
-  return `Pedido novo no Zupt: ${order.number}, ${formatBRL(order.totalCents)}. Abra o painel para aceitar.`;
+  return `Pedido novo no Zupz: ${order.number}, ${formatBRL(order.totalCents)}. Abra o painel para aceitar.`;
 }
 
 /** The options of the robot's menu, always these, in this order. */

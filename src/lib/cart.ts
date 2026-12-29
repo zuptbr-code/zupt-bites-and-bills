@@ -568,6 +568,6 @@ export function setFriendPaid(
 /** The invitation text shared with friends. */
 export function inviteText(storeName: string | null) {
   return storeName
-    ? `Vamos rachar a conta no Zupt? O pedido é da ${storeName}. Cada um paga o que pediu e a entrega é dividida por igual.`
-    : "Vamos pedir juntos no Zupt? Cada um paga o que pediu e a entrega é dividida por igual.";
+    ? `Vamos rachar a conta no Zupz? O pedido é da ${storeName}. Cada um paga o que pediu e a entrega é dividida por igual.`
+    : "Vamos pedir juntos no Zupz? Cada um paga o que pediu e a entrega é dividida por igual.";
 }

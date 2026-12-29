@@ -28,7 +28,7 @@ export const Route = createFileRoute("/admin/lojas")({
     filtro: z.enum(filterIds).optional().catch(undefined),
     busca: z.string().max(60).optional().catch(undefined),
   }),
-  head: () => pageHead("Lojas | Painel da Zupt", "Aprove e acompanhe as lojas da Zupt.", true),
+  head: () => pageHead("Lojas | Painel da Zupz", "Aprove e acompanhe as lojas da Zupz.", true),
   component: AdminStoresPage,
 });
 

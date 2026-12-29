@@ -38,7 +38,7 @@ const signIns: [RegExp, string, string, boolean][] = [
   [/^\/entrar$/, "Entre para pedir", "A sua sacola continua guardada.", false],
   [/^\/criar-conta$/, "Crie a sua conta", "Leva menos de um minuto.", true],
   [/^\/esqueci-senha$/, "Esqueceu a senha?", "Informe o e-mail da sua conta.", false],
-  [/^\/painel\/entrar$/, "Painel da loja", "Receba pedidos e cuide da sua loja no Zupt.", false],
+  [/^\/painel\/entrar$/, "Painel da loja", "Receba pedidos e cuide da sua loja no Zupz.", false],
   [/^\/painel\/criar-conta$/, "Crie a sua conta de loja", "Depois, cadastre a sua loja.", true],
   [
     /^\/entregador\/entrar$/,
@@ -52,7 +52,7 @@ const signIns: [RegExp, string, string, boolean][] = [
     "Pegue as entregas das lojas onde você trabalha.",
     true,
   ],
-  [/^\/admin\/entrar$/, "Painel da Zupt", "Entre com a conta do dono da Zupt.", false],
+  [/^\/admin\/entrar$/, "Painel da Zupz", "Entre com a conta do dono da Zupz.", false],
 ];
 
 // The Painel da loja: the four screens of the menu, and the screens with Voltar.

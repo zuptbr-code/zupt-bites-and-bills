@@ -61,8 +61,8 @@ export const Route = createFileRoute("/painel/$slug_/vendas")({
   validateSearch: z.object({ periodo: z.enum(periodIds).optional().catch(undefined) }),
   head: () =>
     pageHead(
-      "Financeiro da loja | Zupt",
-      "Vendas, formas de pagamento, entregadores e a comissão da Zupt.",
+      "Financeiro da loja | Zupz",
+      "Vendas, formas de pagamento, entregadores e a comissão da Zupz.",
       true,
     ),
   component: StoreFinancePage,
@@ -142,7 +142,7 @@ function StoreFinancePage() {
         <PanelCard title="Números">
           <div className="grid gap-3 lg:grid-cols-3">
             <StatCard label="Vendido em itens" value={formatBRL(numbers.itemsCents)} />
-            <StatCard label="Comissão da Zupt" value={formatBRL(numbers.zuptCents)} />
+            <StatCard label="Comissão da Zupz" value={formatBRL(numbers.zuptCents)} />
             <StatCard label="Fica com a loja" value={formatBRL(numbers.storeCents)} strong />
             <StatCard
               label="Taxas de entrega (do entregador)"
@@ -276,7 +276,7 @@ function CommissionPart({ store, closings }: { store: Store; closings: Closing[]
   };
 
   return (
-    <PanelCard title="Comissão da Zupt">
+    <PanelCard title="Comissão da Zupz">
       <p className="mb-3 rounded-2xl bg-background px-4 py-3 text-base">
         Seu plano: <b>{ruleText(currentRule(store, billing), formatBRL)}</b>
         {trial && <span className="block text-[15px] text-muted-foreground">{trial}</span>}
@@ -391,7 +391,7 @@ function CommissionPart({ store, closings }: { store: Store; closings: Closing[]
             <>
               <AlertDialogHeader className="space-y-2 text-left">
                 <AlertDialogTitle className="text-[22px] font-bold">
-                  Avisar a Zupt que você pagou?
+                  Avisar a Zupz que você pagou?
                 </AlertDialogTitle>
                 <AlertDialogDescription className="text-base text-muted-foreground">
                   {title(ask.closing)}: {formatBRL(ask.closing.totalCents)}

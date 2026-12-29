@@ -23,7 +23,7 @@ import type { Store } from "@/lib/sample-data";
 
 export const Route = createFileRoute("/painel/$slug_/secoes")({
   head: () =>
-    pageHead("Seções do cardápio | Zupt", "A ordem e os nomes das seções do cardápio.", true),
+    pageHead("Seções do cardápio | Zupz", "A ordem e os nomes das seções do cardápio.", true),
   component: StoreSectionsPage,
 });
 

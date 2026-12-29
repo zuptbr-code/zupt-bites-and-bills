@@ -10,8 +10,8 @@ export type LinkImage = { url: string; alt: string; width?: number; height?: num
 
 /** The Zupt picture: the logo on the Zupt green and what the Zupt delivers (public/). */
 export const ZUPT_LINK_IMAGE: LinkImage = {
-  url: `${SITE}/zupt-link.png`,
-  alt: "Zupt: delivery de comida, mercado, farmácia e pet",
+  url: `${SITE}/zupz-link.png`,
+  alt: "Zupz: delivery de comida, mercado, farmácia e pet",
   width: 1200,
   height: 630,
 };

@@ -61,8 +61,8 @@ export const Route = createFileRoute("/admin/pedidos_/$numero")({
   loader: ({ params }) => ({ numero: params.numero }),
   head: ({ loaderData }) =>
     pageHead(
-      loaderData ? `Pedido ${loaderData.numero} | Painel da Zupt` : "Pedido | Painel da Zupt",
-      "Um pedido visto pelo dono da Zupt.",
+      loaderData ? `Pedido ${loaderData.numero} | Painel da Zupz` : "Pedido | Painel da Zupz",
+      "Um pedido visto pelo dono da Zupz.",
       true,
     ),
   component: AdminOrderPage,
@@ -306,7 +306,7 @@ function AdminOrder({ numero }: { numero: string }) {
                 <dd className="font-semibold">{formatBRL(shares.storeCents)}</dd>
               </div>
               <div className="flex justify-between text-base">
-                <dt>Parte da Zupt ({rateText(shares.zuptRate)})</dt>
+                <dt>Parte da Zupz ({rateText(shares.zuptRate)})</dt>
                 <dd className="font-semibold">{formatBRL(shares.zuptCents)}</dd>
               </div>
               <div className="flex justify-between text-base">
@@ -427,7 +427,7 @@ function ProblemCard({ order, onAnswer }: { order: Order; onAnswer: () => void }
       {problem.photo && <ProblemPhoto photo={problem.photo} area="dono" />}
       {answered ? (
         <div className="mt-3 rounded-3xl bg-card p-[18px]">
-          <h3 className="text-[17px] font-bold text-brand">Resposta da Zupt</h3>
+          <h3 className="text-[17px] font-bold text-brand">Resposta da Zupz</h3>
           <p className="mt-1 text-base break-words">{problem.answer}</p>
         </div>
       ) : (

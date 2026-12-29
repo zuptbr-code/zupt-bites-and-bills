@@ -47,7 +47,7 @@ export const Route = createFileRoute("/admin/avaliacoes")({
   validateSearch: z.object({
     filtro: z.enum(["lojas", "entregadores", "baixas", "tiradas"]).optional().catch(undefined),
   }),
-  head: () => pageHead("Avaliações | Painel da Zupt", "As avaliações dadas no app do Zupt.", true),
+  head: () => pageHead("Avaliações | Painel da Zupz", "As avaliações dadas no app do Zupz.", true),
   component: AdminRatingsPage,
 });
 

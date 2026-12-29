@@ -41,9 +41,9 @@ describe("avaliações para todos os clientes (Polimento 9)", () => {
   });
 
   it("diz quantas avaliações tem, sem 'sem avaliações' em cima de uma avaliação", () => {
-    expect(newStoreText(0)).toBe("Nova no Zupt, ainda sem avaliações");
-    expect(newStoreText(1)).toBe("Nova no Zupt · 1 avaliação");
-    expect(newStoreText(4)).toBe("Nova no Zupt · 4 avaliações");
+    expect(newStoreText(0)).toBe("Nova no Zupz, ainda sem avaliações");
+    expect(newStoreText(1)).toBe("Nova no Zupz · 1 avaliação");
+    expect(newStoreText(4)).toBe("Nova no Zupz · 4 avaliações");
     expect(reviewsText(1)).toBe("1 avaliação");
     expect(reviewsText(214)).toBe("214 avaliações");
   });

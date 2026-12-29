@@ -19,7 +19,7 @@ describe("Recusado e cancelado mais acolhedores (Polimento 46)", () => {
   });
 
   it('os botões e o "Nada foi cobrado" continuam', () => {
-    expect(part).toContain("Nada foi cobrado: no Zupt você só paga na entrega.");
+    expect(part).toContain("Nada foi cobrado: no Zupz você só paga na entrega.");
     expect(part).toContain("Escolher outra loja");
     expect(part).toContain("Voltar ao início");
   });

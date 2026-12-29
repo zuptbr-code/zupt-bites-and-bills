@@ -12,7 +12,7 @@ import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/painel/$slug_/itens")({
   head: () =>
-    pageHead("Itens da loja | Zupt", "Crie, edite, pause e apague os itens da loja.", true),
+    pageHead("Itens da loja | Zupz", "Crie, edite, pause e apague os itens da loja.", true),
   component: StoreItemsPage,
 });
 

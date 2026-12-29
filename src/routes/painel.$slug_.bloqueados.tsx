@@ -12,7 +12,7 @@ import type { Store } from "@/lib/sample-data";
 export const Route = createFileRoute("/painel/$slug_/bloqueados")({
   head: () =>
     pageHead(
-      "Clientes bloqueados | Zupt",
+      "Clientes bloqueados | Zupz",
       "Os clientes que a loja bloqueou, com o motivo, e o botão para desbloquear.",
       true,
     ),

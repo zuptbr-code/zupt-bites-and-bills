@@ -51,10 +51,10 @@ export const Route = createFileRoute("/loja/$slug_/sobre")({
   head: ({ loaderData }) => {
     const store = loaderData?.store;
     if (!store)
-      return { meta: [{ title: "Sobre a loja | Zupt" }, { name: "robots", content: "noindex" }] };
+      return { meta: [{ title: "Sobre a loja | Zupz" }, { name: "robots", content: "noindex" }] };
     return {
       meta: [
-        { title: `Sobre a ${store.name} | Zupt` },
+        { title: `Sobre a ${store.name} | Zupz` },
         { name: "description", content: `Endereço, horário e avaliações de ${store.name}.` },
         // Etapa 74: the same picture as the link of the store.
         ...imageMeta(linkImage([store.cover, store.photo], store.name)),
@@ -76,7 +76,7 @@ function StoreAboutPage() {
   // The same rule as the store page: customers only see a store with at least one item.
   if (!store || (!preview && !storeShows(store, catalog))) {
     return ready ? (
-      <ScreenNotFound title="Loja não encontrada" text="Esta loja não está no Zupt." />
+      <ScreenNotFound title="Loja não encontrada" text="Esta loja não está no Zupz." />
     ) : (
       <AboutSkeleton store={linkStore} preview={preview} />
     );

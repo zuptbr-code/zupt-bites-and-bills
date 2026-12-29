@@ -17,7 +17,7 @@ export const Route = createFileRoute("/esqueci-senha")({
   // "?de=loja" or "?de=entregador": opened by Entrar (loja) or Entrar (entregador), so its
   // links go back there (Etapas 16 and 26).
   validateSearch: z.object({ de: z.enum(["loja", "entregador"]).optional().catch(undefined) }),
-  head: () => pageHead("Esqueci a senha | Zupt", "Recupere o acesso à sua conta do Zupt."),
+  head: () => pageHead("Esqueci a senha | Zupz", "Recupere o acesso à sua conta do Zupz."),
   component: ForgotPage,
 });
 
@@ -128,7 +128,7 @@ function NewPassword({
   return (
     <AuthScreen
       title="Crie uma senha nova"
-      subtitle="Ela passa a valer para entrar no Zupt."
+      subtitle="Ela passa a valer para entrar no Zupz."
       footer={
         <>
           Lembrou a senha?{" "}

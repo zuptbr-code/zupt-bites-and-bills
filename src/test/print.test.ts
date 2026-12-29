@@ -126,7 +126,7 @@ describe("Impressora (Etapa 24)", () => {
       expect(chargeAtDelivery(order)).toBe(order.totalCents);
       const big = lines.filter((line) => line.big).map((line) => line.text.trim());
       expect(big.join(" ")).toBe(`COBRAR NA ENTREGA: ${formatBRL(chargeAtDelivery(order))}`);
-      expect(lines.at(-1)?.text.trim()).toBe("Pedido feito pelo Zupt");
+      expect(lines.at(-1)?.text.trim()).toBe("Pedido feito pelo Zupz");
     });
   }
 

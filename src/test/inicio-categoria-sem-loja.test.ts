@@ -11,19 +11,19 @@ describe("Etapa C3: o Início", () => {
   it("cada categoria sem loja tem o título e a frase do plano", () => {
     expect([CATEGORY_WORDS.comida.noStores, CATEGORY_WORDS.comida.noStoresLine]).toEqual([
       "Ainda não há lojas de comida perto de você.",
-      "Quando um restaurante da sua região entrar no Zupt, ele aparece aqui.",
+      "Quando um restaurante da sua região entrar no Zupz, ele aparece aqui.",
     ]);
     expect([CATEGORY_WORDS.mercado.noStores, CATEGORY_WORDS.mercado.noStoresLine]).toEqual([
       "Ainda não há mercados perto de você.",
-      "Quando um mercado da sua região entrar no Zupt, ele aparece aqui.",
+      "Quando um mercado da sua região entrar no Zupz, ele aparece aqui.",
     ]);
     expect([CATEGORY_WORDS.farmacia.noStores, CATEGORY_WORDS.farmacia.noStoresLine]).toEqual([
       "Ainda não há farmácias perto de você.",
-      "Quando uma farmácia da sua região entrar no Zupt, ela aparece aqui.",
+      "Quando uma farmácia da sua região entrar no Zupz, ela aparece aqui.",
     ]);
     expect([CATEGORY_WORDS.pet.noStores, CATEGORY_WORDS.pet.noStoresLine]).toEqual([
       "Ainda não há pet shops perto de você.",
-      "Quando um pet shop da sua região entrar no Zupt, ele aparece aqui.",
+      "Quando um pet shop da sua região entrar no Zupz, ele aparece aqui.",
     ]);
   });
 

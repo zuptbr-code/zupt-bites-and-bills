@@ -19,7 +19,7 @@ self.addEventListener("push", (event) => {
     aviso = {};
   }
   event.waitUntil(
-    self.registration.showNotification(aviso.title || "Zupt", {
+    self.registration.showNotification(aviso.title || "Zupz", {
       body: aviso.body || "",
       tag: aviso.tag,
       icon: "/icon-192.png",

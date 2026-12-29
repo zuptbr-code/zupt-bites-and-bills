@@ -47,7 +47,7 @@ describe("Etapa C2: as palavras de cada categoria", () => {
       thanks: "Bom apetite!",
       ratingHint: "O que você achou da comida e da entrega",
       noStores: "Ainda não há lojas de comida perto de você.",
-      noStoresLine: "Quando um restaurante da sua região entrar no Zupt, ele aparece aqui.",
+      noStoresLine: "Quando um restaurante da sua região entrar no Zupz, ele aparece aqui.",
     });
   });
 
@@ -67,8 +67,8 @@ describe("Etapa C2: as palavras de cada categoria", () => {
     expect(CATEGORY_WORDS.mercado.search).toBe("Buscar no mercado");
     expect(CATEGORY_WORDS.farmacia.search).toBe("Buscar na farmácia");
     expect(CATEGORY_WORDS.pet.search).toBe("Buscar no pet shop");
-    expect(CATEGORY_WORDS.mercado.thanks).toBe("Obrigado por pedir pelo Zupt!");
-    expect(CATEGORY_WORDS.farmacia.thanks).toBe("Obrigado por pedir pelo Zupt!");
+    expect(CATEGORY_WORDS.mercado.thanks).toBe("Obrigado por pedir pelo Zupz!");
+    expect(CATEGORY_WORDS.farmacia.thanks).toBe("Obrigado por pedir pelo Zupz!");
     expect(CATEGORY_WORDS.pet.thanks).toBe("Seu pet agradece!");
   });
 

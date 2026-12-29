@@ -23,7 +23,7 @@ export const Route = createFileRoute("/pagamento")({
   validateSearch: z.object({ de: linkText }),
   head: () =>
     pageHead(
-      "Como vai pagar? | Zupt",
+      "Como vai pagar? | Zupz",
       "Escolha Pix, cartão ou dinheiro. Você paga quando o pedido chegar.",
       true,
     ),

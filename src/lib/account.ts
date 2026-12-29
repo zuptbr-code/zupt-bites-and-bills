@@ -30,7 +30,7 @@ export const TERMS_VERSION = "2026-12-28";
  * 22/12/2026 (D5): "Equipe Zupt" and the Zupt's Gmail. A new contact is a new text:
  * TERMS_VERSION changes too.
  */
-export const DATA_CONTACT = "Equipe Zupt — zupt.br@gmail.com";
+export const DATA_CONTACT = "Equipe Zupz — zupt.br@gmail.com";
 
 /**
  * Whether the customer's app shows the order: not one of a deleted account, and never an
@@ -102,8 +102,8 @@ export function profileAfterSignIn(current: Profile, email: string): Profile {
 // Painel da Zupt. Signing in or out of one never touches the others.
 
 /** The owner's e-mail belongs only to the Painel da Zupt. */
-export const OWNER_EMAIL_TAKEN = "Este e-mail é do Painel da Zupt.";
-export const NOT_OWNER = "Este e-mail não tem acesso ao Painel da Zupt.";
+export const OWNER_EMAIL_TAKEN = "Este e-mail é do Painel da Zupz.";
+export const NOT_OWNER = "Este e-mail não tem acesso ao Painel da Zupz.";
 export const STORE_EMAIL_TAKEN_SIGN_UP = "Este e-mail já tem conta. Toque em Entrar.";
 export const STORE_EMAIL_TAKEN = "Este e-mail já tem conta.";
 

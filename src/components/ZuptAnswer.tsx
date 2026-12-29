@@ -7,7 +7,7 @@ import type { Problem } from "@/lib/orders";
  */
 export function ZuptAnswer({
   problem,
-  title = "Resposta da Zupt",
+  title = "Resposta da Zupz",
   inside = false,
 }: {
   problem: Problem | null;

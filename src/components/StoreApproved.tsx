@@ -62,7 +62,7 @@ export function StoreApproved() {
           <AlertDialogTitle className="text-[26px] font-bold">Parabéns! 🎉</AlertDialogTitle>
           <AlertDialogDescription className="text-[17px] leading-snug text-foreground">
             A <span className="font-bold">{store.name}</span> foi aprovada e agora faz parte do
-            Zupt.
+            Zupz.
           </AlertDialogDescription>
           <p className="text-base leading-snug text-muted-foreground">
             {celebrationText(itemCount)}

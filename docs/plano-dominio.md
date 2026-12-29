@@ -198,11 +198,20 @@ Sem entrar em conta de verdade e sem fazer pedido:
 
 Antes de mudar qualquer coisa, o Claude mostra ao dono o desenho do logo "zupz" e a nova foto do link (decisão DZ3), e só segue com o "pode".
 
-- [ ] "Zupz" em todo texto que as pessoas veem: o nome do app instalado ("Zupz" e "Zupz Entregador"), os títulos das páginas, o Início, os Termos e a Privacidade, as mensagens das telas, o cartaz ("Peça pelo Zupz"), a impressão da loja ("Obrigado por pedir pelo Zupz!"), os avisos do celular, o "Baixe o app", o Painel da Zupz e a cópia de segurança.
-- [ ] O logo escrito "zupz" e a nova foto do link no WhatsApp. O ícone do app (o Z) não muda.
+- [x] "Zupz" em todo texto que as pessoas veem: o nome do app instalado ("Zupz" e "Zupz Entregador"), os títulos das páginas, o Início, os Termos e a Privacidade, as mensagens das telas, o cartaz ("Peça pelo Zupz"), a impressão da loja ("Obrigado por pedir pelo Zupz!"), os avisos do celular, o "Baixe o app", o Painel da Zupz e a cópia de segurança.
+  - Feito em 29/12/2026 (branch `etapa-93`): 229 textos em 96 arquivos do app, trocados só dentro dos textos (nunca nos nomes de dentro do código), mais o nome do app instalado nos dois arquivos do app e o título do aviso do celular.
+  - Os arquivos que o dono baixa passam a começar com `zupz-`: a cópia de segurança (`zupz-copia-…json`) e as planilhas (`zupz-pedidos-…`, `zupz-comissoes-…` e `zupz-lancamentos-…`).
+- [x] O logo escrito "zupz" e a nova foto do link no WhatsApp. O ícone do app (o Z) não muda.
+  - O desenho A, aprovado pelo dono ao ver o desenho ("Sim, pode seguir com os dois z com o risco rosa", 29/12/2026): o mesmo traço, as mesmas cores e o mesmo tamanho; só a última letra mudou, para um "z" igual ao primeiro, com o risco rosa. O ícone do app (o Z) não mudou.
+  - A foto nova do link está num arquivo de nome novo (`public/zupz-link.png`, 1200 × 630), para o WhatsApp não reaproveitar a foto antiga que ele guarda. O endereço da foto continua o do Lovable até a Etapa 94; por isso, o Lovable é publicado antes da Vercel.
 - [ ] Os assuntos e os textos dos e-mails do login, o nome de quem manda os e-mails e o texto do SMS do código: no banco de teste e, **com a permissão do dono na hora**, no de verdade. Os textos antigos ficam guardados em `supabase/auth`, para poder voltar. Nenhum dado muda.
-- [ ] Continuam com "zupt", de propósito: os nomes de dentro e o e-mail de contato (seção 3).
-- [ ] Um teste novo procura "Zupt" nos textos das telas: não pode sobrar nenhum. Os testes que conferem textos passam a esperar "Zupz".
+  - Banco de teste (29/12/2026, conferidos o nome e a organização "zupt"): o texto do SMS do código passou a "Zupz: o seu código é …". Os e-mails de lá não mudam: o banco de teste não tem e-mail próprio, e sem ele o Supabase não deixa mudar os textos (respondeu que precisa do e-mail próprio ou do plano pago); eles continuam os do Supabase, em inglês e sem o nome do app. Nada mais mudou (o endereço principal e a lista do login conferidos, iguais).
+  - Os textos de antes, lidos dos dois bancos, estão em `supabase/auth/textos-antes-da-etapa-93.json`; os novos, em `supabase/auth/textos-dos-emails.json`.
+  - Banco de verdade: espera a permissão do dono na hora. Muda o nome de quem manda os e-mails ("Zupt" → "Zupz"), os 4 assuntos, os 4 textos e o texto do SMS.
+- [x] Continuam com "zupt", de propósito: os nomes de dentro e o e-mail de contato (seção 3).
+  - Também ficam como estão: o que o celular guarda (as chaves `zupt:…`, para ninguém sair da conta nem perder a sacola), as tabelas e funções do banco, a chave Pix de exemplo e o nome da conta de dono de exemplo no banco de teste ("Dono da Zupt", que é dado do banco de teste).
+- [x] Um teste novo procura "Zupt" nos textos das telas: não pode sobrar nenhum. Os testes que conferem textos passam a esperar "Zupz".
+  - `src/test/nome-zupz.test.ts` (7 testes): nenhum texto das telas diz "Zupt"; o nome do app instalado; o título do aviso do celular; o logo; a foto do link; os nomes dos arquivos baixados; e os nomes de dentro que continuam "zupt". 28 arquivos de teste passaram a esperar "Zupz". Testes: 1199 passando.
 - [ ] As duas montagens, as conferências de sempre, 390 px e 320 px.
 - [ ] Juntar na `main`. O dono publica no Lovable e autoriza a Vercel.
 - **Passo do dono, se ele quiser, depois:** o nome do app na tela do "Entrar com Google", no Google Cloud. O Claude manda o link e o caminho. Se o Google pedir verificação, o dono não continua e manda o print.

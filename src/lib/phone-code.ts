@@ -70,7 +70,7 @@ export function readOwnerCodes(value: unknown): OwnerCode[] {
 
 /** The message that goes by WhatsApp. */
 export function codeMessage(code: string) {
-  return `Zupt: o seu código é ${code}. Ele vale 10 minutos. Não passe para ninguém.`;
+  return `Zupz: o seu código é ${code}. Ele vale 10 minutos. Não passe para ninguém.`;
 }
 
 /** WhatsApp with the person's phone (with or without the 55) and the message ready. */

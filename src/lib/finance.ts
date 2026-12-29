@@ -314,9 +314,9 @@ export function ordersCsv(orders: Order[], catalog: Catalog) {
   ]);
 }
 
-/** "zupt-pedidos-2026-12-19.csv": the name of the file, with the day it was made. */
+/** "zupz-pedidos-2026-12-19.csv": the name of the file, with the day it was made (Etapa 93). */
 export function csvName(kind: "pedidos" | "comissoes", now: Date) {
-  return `zupt-${kind}-${dayKey(now)}.csv`;
+  return `zupz-${kind}-${dayKey(now)}.csv`;
 }
 
 // ---- Etapa 20: Comissões (tela 51) and Configurações do dono (tela 52), seção 14.8 ----
@@ -821,9 +821,9 @@ export function entriesCsv(entries: LedgerEntry[]) {
   ]);
 }
 
-/** "zupt-lancamentos-2026-12.csv": the name of the file, with the month it shows. */
+/** "zupz-lancamentos-2026-12.csv": the name of the file, with the month it shows (Etapa 93). */
 export function entriesCsvName(month: string) {
-  return `zupt-lancamentos-${month}.csv`;
+  return `zupz-lancamentos-${month}.csv`;
 }
 
 /** "−R$ 489,90": money that can be below zero (the Saldo); a saída shows with "−" too. */

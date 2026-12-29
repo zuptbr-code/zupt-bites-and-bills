@@ -58,5 +58,5 @@ export function placeLink(address: string) {
 
 /** Polimento 13: the message a customer starts with on the store's WhatsApp. */
 export function storeHello(storeName: string) {
-  return `Olá! Vi a ${storeName} no Zupt.`;
+  return `Olá! Vi a ${storeName} no Zupz.`;
 }

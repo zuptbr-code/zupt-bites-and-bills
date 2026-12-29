@@ -40,9 +40,9 @@ describe("contato completo (Polimento 13)", () => {
   });
 
   it("o WhatsApp da loja, com a mensagem pronta", () => {
-    expect(storeHello("Brasa do Bairro")).toBe("Olá! Vi a Brasa do Bairro no Zupt.");
+    expect(storeHello("Brasa do Bairro")).toBe("Olá! Vi a Brasa do Bairro no Zupz.");
     expect(whatsappLink("(35) 99801-1020", storeHello("Brasa do Bairro"))).toBe(
-      "https://wa.me/5535998011020?text=Ol%C3%A1!%20Vi%20a%20Brasa%20do%20Bairro%20no%20Zupt.",
+      "https://wa.me/5535998011020?text=Ol%C3%A1!%20Vi%20a%20Brasa%20do%20Bairro%20no%20Zupz.",
     );
   });
 
@@ -74,7 +74,7 @@ describe("contato completo (Polimento 13)", () => {
     expect(whatsapp?.textContent).toBe("WhatsApp");
     expect(whatsapp?.getAttribute("aria-label")).toBe("Chamar a loja no WhatsApp");
     expect(whatsapp?.getAttribute("href")).toBe(
-      whatsappLink("(35) 99801-1020", "Olá! Vi a Brasa do Bairro no Zupt."),
+      whatsappLink("(35) 99801-1020", "Olá! Vi a Brasa do Bairro no Zupz."),
     );
     expect(whatsapp?.getAttribute("target")).toBe("_blank");
     act(() => call?.click());

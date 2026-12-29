@@ -5,9 +5,9 @@ import { inviteNotice } from "@/lib/courier";
 
 // Polimento 62 (7.104): no app do entregador, o convite diz para quem ele entrega.
 describe("Aviso no convite da loja, no app do entregador (Polimento 62)", () => {
-  it("diz que ele entrega para a loja que o convidou, e não para a Zupt", () => {
+  it("diz que ele entrega para a loja que o convidou, e não para a Zupz", () => {
     expect(inviteNotice("Cantina da Nona")).toBe(
-      "Você entrega para a loja Cantina da Nona, que te convidou, e não para a Zupt.",
+      "Você entrega para a loja Cantina da Nona, que te convidou, e não para a Zupz.",
     );
   });
 

@@ -22,7 +22,7 @@ import { checkPassword } from "@/lib/validation";
 
 export const Route = createFileRoute("/admin/entrar")({
   validateSearch: z.object({ volta: linkText }),
-  head: () => pageHead("Entrar | Painel da Zupt", "Área do dono da Zupt.", true),
+  head: () => pageHead("Entrar | Painel da Zupz", "Área do dono da Zupz.", true),
   component: OwnerSignInPage,
 });
 
@@ -44,7 +44,7 @@ function OwnerSignInPage() {
   const passwordError = tried ? (checkPassword(password) ?? undefined) : undefined;
 
   return (
-    <AuthScreen title="Painel da Zupt" subtitle="Entre com a conta do dono da Zupt.">
+    <AuthScreen title="Painel da Zupz" subtitle="Entre com a conta do dono da Zupz.">
       <TestHint email={OWNER_EMAIL} />
       <form
         noValidate

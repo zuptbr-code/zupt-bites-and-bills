@@ -23,7 +23,7 @@ import { checkProfile, type Profile } from "@/lib/validation";
 
 export const Route = createFileRoute("/perfil_/editar")({
   head: () =>
-    pageHead("Editar perfil | Zupt", "Troque o seu nome, celular e e-mail no Zupt.", true),
+    pageHead("Editar perfil | Zupz", "Troque o seu nome, celular e e-mail no Zupz.", true),
   component: EditProfilePage,
 });
 

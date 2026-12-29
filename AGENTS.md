@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,12 +28,14 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
 
 ## Project rules
+
 - All photo paths live in `src/lib/photos.ts`; screens import from it, never from `src/assets` directly. Why: stores will replace the example photos later.
 - Colors and the font are tokens in `src/styles.css` (brand, tints, primary, secondary); screens use token classes only. Why: later screens must share one theme.
-- The logo is `src/components/ZuptLogo.tsx`, kept byte-faithful to the owner's SVG. Why: the owner forbids redrawing it.
+- The logo is `src/components/ZuptLogo.tsx`, kept byte-faithful to the owner's SVG. Why: the owner forbids redrawing it. The one exception: the "zupz" drawing of Etapa 93 in `docs/plano-dominio.md`, approved by the owner on 29/12/2026 after seeing it.
 - Example stores, menus and the example order live only in `src/lib/sample-data.ts`, marked as example. Why: real data replaces them in one place.
 - Cart and money rules are pure functions in `src/lib/cart.ts`, in integer cents, tested in `src/test/cart.test.ts`; screens never compute money themselves. Why: the owner checks the totals to the cent.
 - App-wide cart state and the shared notices come from `src/components/AppProvider.tsx` (`useApp`). Why: every screen shares one cart.

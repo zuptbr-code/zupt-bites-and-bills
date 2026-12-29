@@ -25,7 +25,7 @@ export const Route = createFileRoute("/admin/problemas")({
     filtro: z.enum(["sem-resposta", "respondidos"]).optional().catch(undefined),
   }),
   head: () =>
-    pageHead("Problemas | Painel da Zupt", "Os problemas relatados pelos clientes.", true),
+    pageHead("Problemas | Painel da Zupz", "Os problemas relatados pelos clientes.", true),
   component: AdminProblemsPage,
 });
 

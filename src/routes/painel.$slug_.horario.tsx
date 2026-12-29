@@ -20,7 +20,7 @@ import {
 import type { Store } from "@/lib/sample-data";
 
 export const Route = createFileRoute("/painel/$slug_/horario")({
-  head: () => pageHead("Horário | Zupt", "Os dias e as horas em que a loja abre.", true),
+  head: () => pageHead("Horário | Zupz", "Os dias e as horas em que a loja abre.", true),
   component: StoreHoursPage,
 });
 

@@ -13,7 +13,7 @@ import type { Notice } from "@/lib/sample-data";
 
 export const Route = createFileRoute("/avisos")({
   validateSearch: z.object({ de: linkText }),
-  head: () => pageHead("Avisos | Zupt", "Os avisos dos seus pedidos no Zupt.", true),
+  head: () => pageHead("Avisos | Zupz", "Os avisos dos seus pedidos no Zupz.", true),
   component: NoticesPage,
 });
 

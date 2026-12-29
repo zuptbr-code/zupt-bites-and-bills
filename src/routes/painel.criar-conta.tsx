@@ -16,7 +16,7 @@ import { type Profile } from "@/lib/validation";
 
 export const Route = createFileRoute("/painel/criar-conta")({
   head: () =>
-    pageHead("Criar conta de loja | Zupt", "Crie a sua conta de loja e venda no Zupt.", true),
+    pageHead("Criar conta de loja | Zupz", "Crie a sua conta de loja e venda no Zupz.", true),
   component: StoreSignUpPage,
 });
 

@@ -90,7 +90,7 @@ export function InstallBanner({
         <img src="/icon-192.png" alt="" className="size-12 shrink-0 rounded-2xl" />
         <div className="min-w-0 flex-1">
           <p className="text-[15px] leading-tight font-bold">
-            {courier ? "Baixe o app do entregador" : "Baixe o app do Zupt"}
+            {courier ? "Baixe o app do entregador" : "Baixe o app do Zupz"}
           </p>
           <p className="text-sm leading-snug text-muted-foreground">
             {steps ?? "Abre mais rápido, em tela cheia."}

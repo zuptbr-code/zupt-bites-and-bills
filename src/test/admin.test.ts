@@ -146,7 +146,7 @@ describe("situação da loja (fonte da verdade, seção 8)", () => {
   });
 });
 
-describe("dono da Zupt (fonte da verdade, seção 8)", () => {
+describe("dono da Zupz (fonte da verdade, seção 8)", () => {
   it("o dono é só quem entra com o e-mail do dono", () => {
     expect(OWNER_EMAIL).toBe("dono@exemplo.com");
     expect(isOwner(true, " Dono@Exemplo.com ")).toBe(true);
@@ -250,12 +250,12 @@ describe("pedidos e problemas do dono (Etapa 13)", () => {
     expect(answerProblem(going, "Sem relato")).toBeNull();
   });
 
-  it("aviso do cliente: A Zupt respondeu o seu relato, com a resposta, abre o Resumo", () => {
+  it("aviso do cliente: A Zupz respondeu o seu relato, com a resposta, abre o Resumo", () => {
     expect(answerNotice(reported("1031"), now)).toBeNull();
     const answered = answerProblem(reported("1031"), "Vamos devolver o valor.")!;
     expect(answerNotice(answered, now)).toMatchObject({
       id: "1031-resposta",
-      title: "A Zupt respondeu o seu relato",
+      title: "A Zupz respondeu o seu relato",
       text: "Vamos devolver o valor.",
       opens: "resumo",
       orderNumber: "1031",
@@ -286,7 +286,7 @@ describe("pedidos e problemas do dono (Etapa 13)", () => {
     expect(unansweredCount([withOld])).toBe(1);
   });
 
-  it("divisão do pedido: parte da loja, 8% da Zupt e taxa do entregador", () => {
+  it("divisão do pedido: parte da loja, 8% da Zupz e taxa do entregador", () => {
     const order = going;
     const shares = orderShares(order);
     expect(shares.zuptCents).toBe(Math.round(order.itemsCents * 0.08));

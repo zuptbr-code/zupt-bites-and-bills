@@ -345,10 +345,10 @@ export function StatusBanner({
   if (store.status === "aprovada") return null;
   const text =
     store.status === "aguardando"
-      ? "Sua loja está esperando a aprovação da Zupt. Enquanto isso, monte os itens e o perfil."
+      ? "Sua loja está esperando a aprovação da Zupz. Enquanto isso, monte os itens e o perfil."
       : store.status === "nao-aprovada"
-        ? `A Zupt não aprovou a sua loja: ${store.statusReason}`
-        : `A Zupt suspendeu a sua loja: ${store.statusReason}`;
+        ? `A Zupz não aprovou a sua loja: ${store.statusReason}`
+        : `A Zupz suspendeu a sua loja: ${store.statusReason}`;
   return (
     <div role="status" className="mb-3 rounded-3xl bg-background p-4 text-[15px]">
       <p>{text}</p>

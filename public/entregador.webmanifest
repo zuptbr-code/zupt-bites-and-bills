@@ -1,7 +1,7 @@
 {
   "id": "/entregador",
-  "name": "Zupt Entregador",
-  "short_name": "Zupt Entregador",
+  "name": "Zupz Entregador",
+  "short_name": "Zupz Entregador",
   "description": "Pegue as entregas das lojas onde você trabalha.",
   "lang": "pt-BR",
   "start_url": "/entregador",

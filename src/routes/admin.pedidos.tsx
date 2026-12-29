@@ -46,7 +46,7 @@ export const Route = createFileRoute("/admin/pedidos")({
     periodo: z.enum(periodIds).optional().catch(undefined),
     busca: z.string().max(60).optional().catch(undefined),
   }),
-  head: () => pageHead("Pedidos | Painel da Zupt", "Todos os pedidos da Zupt.", true),
+  head: () => pageHead("Pedidos | Painel da Zupz", "Todos os pedidos da Zupz.", true),
   component: AdminOrdersPage,
 });
 

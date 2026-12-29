@@ -25,7 +25,7 @@ export const Route = createFileRoute("/buscar")({
   }),
   head: () =>
     pageHead(
-      "Buscar | Zupt",
+      "Buscar | Zupz",
       "Busque lojas e itens perto de você e filtre por tempo, entrega e nota.",
     ),
   component: SearchPage,

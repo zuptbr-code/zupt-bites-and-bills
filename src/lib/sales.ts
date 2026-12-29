@@ -66,8 +66,8 @@ export function reviewsText(reviews: number) {
  */
 export function newStoreText(reviews: number) {
   return reviews > 0
-    ? `Nova no Zupt · ${reviewsText(reviews)}`
-    : "Nova no Zupt, ainda sem avaliações";
+    ? `Nova no Zupz · ${reviewsText(reviews)}`
+    : "Nova no Zupz, ainda sem avaliações";
 }
 
 /**

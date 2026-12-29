@@ -11,7 +11,7 @@ import { pageHead } from "@/lib/head";
 import type { Store } from "@/lib/sample-data";
 
 export const Route = createFileRoute("/painel/$slug_/endereco")({
-  head: () => pageHead("Endereço e contato | Zupt", "O endereço e o celular da loja.", true),
+  head: () => pageHead("Endereço e contato | Zupz", "O endereço e o celular da loja.", true),
   component: StorePlacePage,
 });
 

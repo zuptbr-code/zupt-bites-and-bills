@@ -1,0 +1,19 @@
+{
+  "_leia": "Etapa 93 do plano do domínio (29/12/2026): os textos do login como estavam antes da troca do nome para Zupz, lidos dos dois bancos e guardados aqui para poder voltar. Para voltar, o Claude manda estes textos de novo pela API de gestão (config/auth). Nenhuma senha nem chave aqui.",
+  "banco_de_verdade": {
+    "smtp_sender_name": "Zupt",
+    "mailer_subjects_confirmation": "Confirme o seu e-mail no Zupt",
+    "mailer_templates_confirmation_content": "<h2>Confirme o seu e-mail</h2><p>Toque no link para confirmar o e-mail da sua conta no Zupt:</p><p><a href=\"{{ .ConfirmationURL }}\">Confirmar o e-mail</a></p><p>Se você não criou uma conta no Zupt, é só ignorar este e-mail.</p>",
+    "mailer_subjects_recovery": "Trocar a senha do Zupt",
+    "mailer_templates_recovery_content": "<h2>Trocar a senha</h2><p>Toque no link para escolher uma senha nova para a sua conta no Zupt:</p><p><a href=\"{{ .ConfirmationURL }}\">Trocar a senha</a></p><p>Se você não pediu para trocar a senha, é só ignorar este e-mail.</p>",
+    "mailer_subjects_email_change": "Confirme o seu e-mail novo no Zupt",
+    "mailer_templates_email_change_content": "<h2>Confirme o e-mail novo</h2><p>Toque no link para usar {{ .NewEmail }} na sua conta do Zupt:</p><p><a href=\"{{ .ConfirmationURL }}\">Confirmar o e-mail novo</a></p>",
+    "mailer_subjects_phone_changed_notification": "O celular da sua conta no Zupt mudou",
+    "mailer_templates_phone_changed_notification_content": "<h2>O celular da sua conta mudou</h2><p>O celular da sua conta no Zupt agora é {{ .Phone }}.</p><p>Se não foi você, fale com o Zupt.</p>",
+    "sms_template": "Zupt: o seu código é {{ .Code }}. Não passe para ninguém."
+  },
+  "banco_de_teste": {
+    "_emails": "O banco de teste não tem e-mail próprio: os e-mails dele são os do Supabase, em inglês e sem o nome do app, e não mudam nesta etapa.",
+    "sms_template": "Zupt: o seu código é {{ .Code }}. Não passe para ninguém."
+  }
+}

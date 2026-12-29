@@ -72,7 +72,7 @@ import { pageHead } from "@/lib/head";
 import type { Profile } from "@/lib/validation";
 
 export const Route = createFileRoute("/entregador/conta")({
-  head: () => pageHead("Conta | App do entregador", "A sua conta de entregador do Zupt.", true),
+  head: () => pageHead("Conta | App do entregador", "A sua conta de entregador do Zupz.", true),
   component: CourierAccountPage,
 });
 
@@ -421,7 +421,7 @@ function AccountForm({ start }: { start: CourierAccount }) {
               <RowBody
                 icon={Download}
                 title="Baixar o app"
-                text="Use o Zupt Entregador em tela cheia"
+                text="Use o Zupz Entregador em tela cheia"
               />
             </button>
           </Row>

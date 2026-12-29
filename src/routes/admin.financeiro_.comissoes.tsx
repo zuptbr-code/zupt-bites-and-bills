@@ -61,7 +61,7 @@ export const Route = createFileRoute("/admin/financeiro_/comissoes")({
     loja: z.string().max(80).optional().catch(undefined),
   }),
   head: () =>
-    pageHead("Comissões | Painel da Zupt", "Os fechamentos da comissão de cada loja.", true),
+    pageHead("Comissões | Painel da Zupz", "Os fechamentos da comissão de cada loja.", true),
   component: AdminCommissionsPage,
 });
 

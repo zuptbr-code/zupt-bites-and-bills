@@ -46,7 +46,7 @@ import { sampleOwnerSettings } from "@/lib/sample-data";
 export const Route = createFileRoute("/admin/configuracoes")({
   head: () =>
     pageHead(
-      "Configurações | Painel da Zupt",
+      "Configurações | Painel da Zupz",
       "Chave Pix, vencimento, cobrança das lojas e cópia de segurança.",
       true,
     ),
@@ -141,7 +141,7 @@ function AdminSettings() {
               )}
             </div>
             <TextField
-              label={pixType ? `Chave Pix da Zupt (${pixType.name})` : "Chave Pix da Zupt"}
+              label={pixType ? `Chave Pix da Zupz (${pixType.name})` : "Chave Pix da Zupz"}
               value={form.pixKey}
               maxLength={PIX_KEY_LENGTH}
               autoComplete="off"
@@ -170,7 +170,7 @@ function AdminSettings() {
               maxLength={RECEIVER_LENGTH}
               autoComplete="off"
               placeholder="O nome que o banco mostra no Pix"
-              hint="Aparece para a loja conferir, antes de pagar, se o Pix vai para a Zupt."
+              hint="Aparece para a loja conferir, antes de pagar, se o Pix vai para a Zupz."
               error={errors.receiver}
               onChange={(event) => setForm({ ...form, receiver: event.target.value })}
             />
@@ -235,7 +235,7 @@ function AdminSettings() {
               As contas, as lojas e os cardápios de exemplo voltam ao começo no banco de teste, com
               a senha 123456; as lojas criadas nos testes saem. O app deste aparelho volta aos dados
               de exemplo. O app do cliente, o Painel da loja e o app do entregador deste aparelho
-              saem da conta. Você continua no Painel da Zupt.
+              saem da conta. Você continua no Painel da Zupz.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">

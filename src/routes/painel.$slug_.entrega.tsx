@@ -58,7 +58,7 @@ import type { Store } from "@/lib/sample-data";
 export const Route = createFileRoute("/painel/$slug_/entrega")({
   head: () =>
     pageHead(
-      "Entrega e entregadores | Zupt",
+      "Entrega e entregadores | Zupz",
       "Tempo médio, taxa de entrega, pedido mínimo e entregadores da loja.",
       true,
     ),

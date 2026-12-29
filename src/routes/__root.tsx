@@ -81,16 +81,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         // "viewport-fit=cover": the app fills the whole phone, also behind the camera and the clock
         // (pedido do dono, 22/12/2026); styles.css paints that strip with the Zupt green.
         { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-        { title: "Zupt" },
+        { title: "Zupz" },
         {
           name: "description",
-          content: "Zupt: delivery de comida, mercado, farmácia e pet perto de você.",
+          content: "Zupz: delivery de comida, mercado, farmácia e pet perto de você.",
         },
-        { name: "author", content: "Zupt" },
-        { property: "og:title", content: "Zupt" },
+        { name: "author", content: "Zupz" },
+        { property: "og:title", content: "Zupz" },
         {
           property: "og:description",
-          content: "Zupt: delivery de comida, mercado, farmácia e pet perto de você.",
+          content: "Zupz: delivery de comida, mercado, farmácia e pet perto de você.",
         },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary_large_image" },
@@ -98,7 +98,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { name: "theme-color", content: "#0F3D2E" },
         { name: "mobile-web-app-capable", content: "yes" },
         { name: "apple-mobile-web-app-capable", content: "yes" },
-        { name: "apple-mobile-web-app-title", content: courier ? "Zupt Entregador" : "Zupt" },
+        { name: "apple-mobile-web-app-title", content: courier ? "Zupz Entregador" : "Zupz" },
         { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       ],
       links: [

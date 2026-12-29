@@ -103,8 +103,8 @@ describe("Etapa 78: a cópia de segurança", () => {
   });
 
   it("o nome do arquivo, pelo dia do computador", () => {
-    expect(backupFileName(new Date(2026, 11, 28, 23, 50))).toBe("zupt-copia-2026-12-28.json");
-    expect(backupFileName(new Date(2027, 0, 3, 8, 0))).toBe("zupt-copia-2027-01-03.json");
+    expect(backupFileName(new Date(2026, 11, 28, 23, 50))).toBe("zupz-copia-2026-12-28.json");
+    expect(backupFileName(new Date(2027, 0, 3, 8, 0))).toBe("zupz-copia-2027-01-03.json");
   });
 
   it("Precisa da sua atenção: sem cópia neste computador, ou mais de 7 dias", () => {

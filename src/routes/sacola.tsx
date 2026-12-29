@@ -49,15 +49,15 @@ import { imageMeta } from "@/lib/head";
 export const Route = createFileRoute("/sacola")({
   head: () => ({
     meta: [
-      { title: "Sua sacola | Zupt" },
+      { title: "Sua sacola | Zupz" },
       {
         name: "description",
-        content: "Confira os itens, a entrega e o total do seu pedido no Zupt.",
+        content: "Confira os itens, a entrega e o total do seu pedido no Zupz.",
       },
-      { property: "og:title", content: "Sua sacola | Zupt" },
+      { property: "og:title", content: "Sua sacola | Zupz" },
       {
         property: "og:description",
-        content: "Confira os itens, a entrega e o total do seu pedido no Zupt.",
+        content: "Confira os itens, a entrega e o total do seu pedido no Zupz.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -333,7 +333,7 @@ function BagPage() {
     { name: "Loja", cents: totals.storeCents, color: "bg-brand" },
     // Polimento 67: picking up, no courier.
     ...(pickup ? [] : [{ name: "Entregador", cents: totals.courierCents, color: "bg-sun-deep" }]),
-    { name: "Zupt", cents: totals.zuptCents, color: "bg-primary" },
+    { name: "Zupz", cents: totals.zuptCents, color: "bg-primary" },
   ];
 
   // Polimento 57: with no address, the notice makes the bottom bar taller; the page leaves room.

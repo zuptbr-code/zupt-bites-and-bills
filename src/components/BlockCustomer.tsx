@@ -40,14 +40,14 @@ const texts = {
   loja: {
     button: "Bloquear cliente",
     title: (name: string) => `Bloquear ${name}?`,
-    text: "Não vai conseguir pedir na sua loja. Nas outras lojas do Zupt, continua pedindo. O motivo fica só com a sua loja e a Zupt.",
+    text: "Não vai conseguir pedir na sua loja. Nas outras lojas do Zupz, continua pedindo. O motivo fica só com a sua loja e a Zupz.",
     reasons: blockReasons,
     done: [BLOCKED_TITLE, BLOCKED_TEXT],
   },
   zupt: {
     button: "Bloquear em todas as lojas",
     title: (name: string) => `Bloquear ${name} em todas as lojas?`,
-    text: "Não vai conseguir pedir em nenhuma loja do Zupt. Use em caso de fraude. O motivo fica só com a Zupt.",
+    text: "Não vai conseguir pedir em nenhuma loja do Zupz. Use em caso de fraude. O motivo fica só com a Zupz.",
     reasons: zuptBlockReasons,
     done: [ZUPT_BLOCKED_TITLE, ZUPT_BLOCKED_TEXT],
   },

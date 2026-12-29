@@ -31,9 +31,9 @@ export const Route = createFileRoute("/")({
   }),
   head: () => ({
     meta: [
-      { title: "Zupt | O que vai ser hoje?" },
+      { title: "Zupz | O que vai ser hoje?" },
       { name: "description", content: description },
-      { property: "og:title", content: "Zupt | O que vai ser hoje?" },
+      { property: "og:title", content: "Zupz | O que vai ser hoje?" },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

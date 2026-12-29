@@ -14,7 +14,7 @@ import type { Store, StorePayments } from "@/lib/sample-data";
 export const Route = createFileRoute("/painel/$slug_/pagamentos")({
   head: () =>
     pageHead(
-      "Formas de pagamento | Zupt",
+      "Formas de pagamento | Zupz",
       "Pix, cartão e dinheiro: as formas de pagamento que a loja aceita.",
       true,
     ),

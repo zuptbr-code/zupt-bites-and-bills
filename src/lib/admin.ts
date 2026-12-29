@@ -250,7 +250,7 @@ export function answerNotice(order: Order, now: Date): Notice | null {
   return {
     id: `${order.number}-resposta`,
     group: "Hoje",
-    title: "A Zupt respondeu o seu relato",
+    title: "A Zupz respondeu o seu relato",
     text: order.problem.answer ?? "",
     when: clockTime(now),
     icon: "z",

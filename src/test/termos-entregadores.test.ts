@@ -13,7 +13,7 @@ describe("Termos de uso mais claros sobre os entregadores (Polimento 60)", () =>
 
   it('a parte "Entregadores" traz a frase do plano, palavra por palavra', () => {
     expect(couriers).toContain(
-      '"A loja escolhe e convida os seus entregadores e é a única responsável por conhecê-los e conferir quem são. A Zupt não confere documentos nem responde pelos entregadores."',
+      '"A loja escolhe e convida os seus entregadores e é a única responsável por conhecê-los e conferir quem são. A Zupz não confere documentos nem responde pelos entregadores."',
     );
   });
 

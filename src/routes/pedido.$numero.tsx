@@ -64,8 +64,8 @@ import { imageMeta } from "@/lib/head";
 export const Route = createFileRoute("/pedido/$numero")({
   loader: ({ params }) => ({ numero: params.numero }),
   head: ({ loaderData }) => {
-    const title = loaderData ? `Pedido ${loaderData.numero} | Zupt` : "Pedido | Zupt";
-    const text = "Acompanhe o seu pedido do Zupt, da loja até a sua casa.";
+    const title = loaderData ? `Pedido ${loaderData.numero} | Zupz` : "Pedido | Zupz";
+    const text = "Acompanhe o seu pedido do Zupz, da loja até a sua casa.";
     return {
       meta: [
         { title },
@@ -294,7 +294,7 @@ function OrderPage() {
             </section>
           )}
           <p className="mt-4 text-[15px] text-muted-foreground">
-            Nada foi cobrado: no Zupt você só paga na entrega.
+            Nada foi cobrado: no Zupz você só paga na entrega.
           </p>
           <Link
             to="/buscar"

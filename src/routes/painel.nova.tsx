@@ -27,7 +27,7 @@ import type { CategoryId } from "@/lib/sample-data";
 
 export const Route = createFileRoute("/painel/nova")({
   head: () =>
-    pageHead("Cadastrar loja | Zupt", "Cadastre uma loja nova no Zupt em 4 passos.", true),
+    pageHead("Cadastrar loja | Zupz", "Cadastre uma loja nova no Zupz em 4 passos.", true),
   component: NewStorePage,
 });
 
@@ -203,7 +203,7 @@ function NewStorePage() {
               ))}
             </dl>
             <p className="text-base text-muted-foreground">
-              A loja começa fechada e sem itens, esperando a aprovação da Zupt. Enquanto isso, monte
+              A loja começa fechada e sem itens, esperando a aprovação da Zupz. Enquanto isso, monte
               os itens e o perfil.
             </p>
           </>

@@ -28,7 +28,7 @@ const order = {
 const marina = { phone: "(35) 90000-0000", whatsapp: true };
 
 describe("WhatsApp automático: o que a loja escolhe", () => {
-  it("nada é enviado até a Zupt ligar o WhatsApp", () => {
+  it("nada é enviado até a Zupz ligar o WhatsApp", () => {
     expect(WHATSAPP_ON).toBe(false);
   });
 
@@ -102,7 +102,7 @@ describe("WhatsApp automático: os textos", () => {
 
   it("o pedido novo para a loja", () => {
     expect(newOrderMessage(order)).toBe(
-      "Pedido novo no Zupt: 1042, R$ 58,90. Abra o painel para aceitar.",
+      "Pedido novo no Zupz: 1042, R$ 58,90. Abra o painel para aceitar.",
     );
   });
 

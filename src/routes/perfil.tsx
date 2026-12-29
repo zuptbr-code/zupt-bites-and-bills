@@ -47,7 +47,7 @@ import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/perfil")({
   head: () =>
-    pageHead("Perfil | Zupt", "Seus endereços, formas de pagamento, avisos e ajuda no Zupt.", true),
+    pageHead("Perfil | Zupz", "Seus endereços, formas de pagamento, avisos e ajuda no Zupz.", true),
   component: ProfilePage,
 });
 
@@ -218,7 +218,7 @@ function ProfilePage() {
                 }}
                 className={`${rowClass} w-full text-left`}
               >
-                <RowBody icon={Download} title="Baixar o app" text="Use o Zupt em tela cheia" />
+                <RowBody icon={Download} title="Baixar o app" text="Use o Zupz em tela cheia" />
               </button>
             </Row>
           )}
@@ -232,7 +232,7 @@ function ProfilePage() {
             <Store className="size-[22px]" strokeWidth={1.75} />
           </span>
           <span className="min-w-0 leading-snug">
-            <span className="block truncate text-[17px] font-bold">Quero vender no Zupt</span>
+            <span className="block truncate text-[17px] font-bold">Quero vender no Zupz</span>
             <span className="block truncate text-[15px] text-secondary-foreground">
               Cadastre uma loja ou várias
             </span>

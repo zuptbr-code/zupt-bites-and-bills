@@ -45,8 +45,8 @@ export const Route = createFileRoute("/painel/$slug")({
   loader: ({ params }) => ({ slug: params.slug, name: getStore(params.slug)?.name }),
   head: ({ loaderData }) =>
     pageHead(
-      loaderData?.name ? `Pedidos da ${loaderData.name} | Zupt` : "Pedidos da loja | Zupt",
-      "Os pedidos da loja no Zupt: novos, em preparo, na rua e concluídos.",
+      loaderData?.name ? `Pedidos da ${loaderData.name} | Zupz` : "Pedidos da loja | Zupz",
+      "Os pedidos da loja no Zupz: novos, em preparo, na rua e concluídos.",
       true,
     ),
   component: StoreOrdersPage,

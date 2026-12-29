@@ -32,8 +32,8 @@ import {
 export const WRONG_LOGIN = "E-mail ou senha errados.";
 export const WEAK_PASSWORD = "Use uma senha com 8 ou mais, com letras e números.";
 export const NO_CONNECTION =
-  "Não deu para falar com o Zupt agora. Confira a internet e tente de novo.";
-export const SAVE_FAILED = "Não deu para salvar no Zupt. Confira a internet e tente de novo.";
+  "Não deu para falar com o Zupz agora. Confira a internet e tente de novo.";
+export const SAVE_FAILED = "Não deu para salvar no Zupz. Confira a internet e tente de novo.";
 export const ACCOUNT_EXISTS = STORE_EMAIL_TAKEN_SIGN_UP;
 export const TOO_MANY = "Muitas tentativas seguidas. Espere um pouco e tente de novo.";
 

@@ -25,7 +25,7 @@ import { testTicket, type Store } from "@/lib/sample-data";
 export const Route = createFileRoute("/painel/$slug_/impressora")({
   head: () =>
     pageHead(
-      "Impressora | Zupt",
+      "Impressora | Zupz",
       "A impressora térmica da loja: papel, como imprimir, vias e imprimir ao aceitar.",
       true,
     ),

@@ -120,6 +120,7 @@ Cada etapa do Claude é feita numa branch própria (`whatsapp-N`), só vai para 
 - [ ] **O dono:**
   - [ ] compra um chip só para a Zupt, que não esteja no WhatsApp comum;
   - [ ] cadastra esse número na conta da Meta, com o nome "Zupt";
+    - Anotação de 29/12/2026 (Etapa 93 do plano do domínio): o nome que as pessoas veem no app passou a ser **Zupz**. O nome do número na Meta fica para o dono decidir quando chegar a este passo; o Claude recomenda "Zupz", igual ao app.
   - [ ] cadastra o cartão de pagamento;
   - [ ] se a Meta pedir, manda os documentos da empresa (verificação do negócio). Sem a verificação, a Meta deixa mandar para até 250 pessoas por dia, o que basta no piloto;
   - [ ] cola a chave e o ID do número novo nos segredos do **banco de verdade**: https://supabase.com/dashboard/project/yihzxcrwzivmagmhvxpx/functions/secrets.

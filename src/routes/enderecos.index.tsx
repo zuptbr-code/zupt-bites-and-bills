@@ -13,7 +13,7 @@ export const Route = createFileRoute("/enderecos/")({
   validateSearch: z.object({ de: linkText }),
   head: () =>
     pageHead(
-      "Onde entregar? | Zupt",
+      "Onde entregar? | Zupz",
       "Escolha, adicione ou edite os seus endereços de entrega.",
       true,
     ),

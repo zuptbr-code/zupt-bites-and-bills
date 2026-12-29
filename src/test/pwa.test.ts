@@ -14,9 +14,9 @@ const manifest = JSON.parse(readFileSync(resolve(publicDir, "manifest.webmanifes
 };
 
 describe("app instalável (Etapa 8)", () => {
-  it("opens as Zupt, on the whole screen, standing up", () => {
-    expect(manifest.name).toBe("Zupt");
-    expect(manifest.short_name).toBe("Zupt");
+  it("opens as Zupz, on the whole screen, standing up", () => {
+    expect(manifest.name).toBe("Zupz");
+    expect(manifest.short_name).toBe("Zupz");
     expect(manifest.start_url).toBe("/");
     expect(manifest.display).toBe("fullscreen");
     expect(manifest.orientation).toBe("portrait");
@@ -49,8 +49,8 @@ describe("app do entregador instalável (Etapa 26, seção 15.8)", () => {
     readFileSync(resolve(publicDir, "entregador.webmanifest"), "utf8"),
   ) as typeof manifest & { id: string; scope: string };
 
-  it("opens as Zupt Entregador in the courier app, with the same icons and look", () => {
-    expect(courier.name).toBe("Zupt Entregador");
+  it("opens as Zupz Entregador in the courier app, with the same icons and look", () => {
+    expect(courier.name).toBe("Zupz Entregador");
     expect(courier.id).toBe("/entregador");
     expect(courier.start_url).toBe("/entregador");
     expect(courier.scope).toBe("/entregador");

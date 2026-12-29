@@ -158,7 +158,7 @@ describe("fechamentos de exemplo", () => {
   it("configurações de exemplo", () => {
     expect(sampleOwnerSettings).toEqual({
       pixKey: "financeiro@zupt.exemplo",
-      receiver: "Zupt (exemplo)",
+      receiver: "Zupz (exemplo)",
       dueDay: 10,
       pixType: "email",
     });
@@ -269,12 +269,12 @@ describe("números, filtros e planilha de Comissões (tela 51)", () => {
     expect(csv[1]).toBe(
       `Novembro de 2026;Mercado Sol;${sol.delivered};${money(sol.itemsCents)};${money(sol.commissionCents)};0,00;${money(sol.commissionCents)};10/12/2026;Vencida · Pagamento informado em 01/12/2026`,
     );
-    expect(csvName("comissoes", now)).toBe("zupt-comissoes-2026-12-19.csv");
+    expect(csvName("comissoes", now)).toBe("zupz-comissoes-2026-12-19.csv");
   });
 });
 
 describe("Configurações do dono (tela 52)", () => {
-  const ok = { pixKey: "financeiro@zupt.exemplo", receiver: "Zupt", dueDay: 10 };
+  const ok = { pixKey: "financeiro@zupt.exemplo", receiver: "Zupz", dueDay: 10 };
   it("aceita o que está certo", () => {
     expect(checkSettings(ok)).toEqual({});
     expect(checkSettings({ ...ok, pixKey: "a".repeat(77), receiver: "b".repeat(60) })).toEqual({});
@@ -294,9 +294,9 @@ describe("Configurações do dono (tela 52)", () => {
     expect(checkSettings({ ...ok, dueDay: 0 }).dueDay).toBeDefined();
   });
   it("guarda sem espaços em volta", () => {
-    expect(cleanSettings({ pixKey: " chave ", receiver: " Zupt ", dueDay: 5 })).toEqual({
+    expect(cleanSettings({ pixKey: " chave ", receiver: " Zupz ", dueDay: 5 })).toEqual({
       pixKey: "chave",
-      receiver: "Zupt",
+      receiver: "Zupz",
       dueDay: 5,
     });
   });

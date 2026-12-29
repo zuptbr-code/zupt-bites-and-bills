@@ -39,8 +39,8 @@ const where = {
     done: "Já consegue pedir na sua loja de novo.",
   },
   zupt: {
-    back: "Volta a conseguir pedir em todas as lojas do Zupt.",
-    done: "Já consegue pedir no Zupt de novo.",
+    back: "Volta a conseguir pedir em todas as lojas do Zupz.",
+    done: "Já consegue pedir no Zupz de novo.",
   },
 } as const;
 

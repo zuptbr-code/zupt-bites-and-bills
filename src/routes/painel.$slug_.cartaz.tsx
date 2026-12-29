@@ -12,7 +12,7 @@ import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/painel/$slug_/cartaz")({
   head: () =>
-    pageHead("Cartaz com QR code | Zupt", "O cartaz da loja para imprimir, com o QR code.", true),
+    pageHead("Cartaz com QR code | Zupz", "O cartaz da loja para imprimir, com o QR code.", true),
   component: StorePosterPage,
 });
 

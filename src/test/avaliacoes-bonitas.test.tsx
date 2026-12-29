@@ -61,7 +61,7 @@ describe("avaliações mais bonitas (Polimento 10)", () => {
     expect(initialOf("")).toBe("C");
   });
 
-  it("o resumo: a nota grande a partir de 5 avaliações; antes, Nova no Zupt", () => {
+  it("o resumo: a nota grande a partir de 5 avaliações; antes, Nova no Zupz", () => {
     expect(reviewsSummary({ rating: "4,9", reviews: 217 })).toEqual({
       kind: "nota",
       rating: "4,9",
@@ -78,14 +78,14 @@ describe("avaliações mais bonitas (Polimento 10)", () => {
     });
   });
 
-  it("na tela: a nota grande com as estrelas, ou Nova no Zupt", () => {
+  it("na tela: a nota grande com as estrelas, ou Nova no Zupz", () => {
     const { place, root } = show(<ReviewsSummary store={{ rating: "4,5", reviews: 12 }} />);
     expect(place.querySelector("[data-resumo-nota]")?.textContent).toBe("Nota 4,5");
     expect(place.querySelector("[data-resumo-contagem]")?.textContent).toBe("12 avaliações");
     const fill = place.querySelector<HTMLElement>("[data-estrelas-cheias]");
     expect(fill?.style.width).toBe("90%");
     act(() => root.render(<ReviewsSummary store={{ rating: "Nova", reviews: 1 }} />));
-    expect(place.textContent).toContain("Nova no Zupt");
+    expect(place.textContent).toContain("Nova no Zupz");
     expect(place.textContent).toContain("1 avaliação");
     expect(place.textContent).toContain("A nota aparece depois de 5 avaliações.");
     expect(place.querySelector("[data-estrelas-cheias]")).toBeNull();

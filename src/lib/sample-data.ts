@@ -1199,7 +1199,7 @@ export function closingKey(storeSlug: string, month: string) {
 /** EXEMPLO: the owner's settings (tela 52, seção 14.8). */
 export const sampleOwnerSettings: OwnerSettings = {
   pixKey: "financeiro@zupt.exemplo",
-  receiver: "Zupt (exemplo)",
+  receiver: "Zupz (exemplo)",
   dueDay: 10,
   pixType: "email",
 };

@@ -22,7 +22,7 @@ export const Route = createFileRoute("/entrar")({
     volta: linkText,
     conta: z.enum(["excluida"]).optional().catch(undefined),
   }),
-  head: () => pageHead("Entrar | Zupt", "Entre na sua conta do Zupt para pedir."),
+  head: () => pageHead("Entrar | Zupz", "Entre na sua conta do Zupz para pedir."),
   component: SignInPage,
 });
 

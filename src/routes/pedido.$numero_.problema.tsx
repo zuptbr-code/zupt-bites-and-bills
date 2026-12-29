@@ -15,7 +15,7 @@ import { ACCEPTED_PHOTOS, NO_ROOM, PHOTO_NOT_SENT, reducePhoto } from "@/lib/upl
 
 export const Route = createFileRoute("/pedido/$numero_/problema")({
   loader: ({ params }) => ({ numero: params.numero }),
-  head: () => pageHead("Tive um problema | Zupt", "Conte o que aconteceu com o seu pedido.", true),
+  head: () => pageHead("Tive um problema | Zupz", "Conte o que aconteceu com o seu pedido.", true),
   component: ProblemPage,
   errorComponent: ScreenError,
 });

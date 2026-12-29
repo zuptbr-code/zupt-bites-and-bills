@@ -205,6 +205,6 @@ describe("lançamentos do mês", () => {
         ),
       ),
     ).toBe(true);
-    expect(entriesCsvName("2026-11")).toBe("zupt-lancamentos-2026-11.csv");
+    expect(entriesCsvName("2026-11")).toBe("zupz-lancamentos-2026-11.csv");
   });
 });

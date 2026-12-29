@@ -27,7 +27,7 @@ import { checkPassword } from "@/lib/validation";
 export const Route = createFileRoute("/painel/entrar")({
   validateSearch: z.object({ volta: linkText }),
   head: () =>
-    pageHead("Entrar no Painel da loja | Zupt", "Entre na sua conta de loja do Zupt.", true),
+    pageHead("Entrar no Painel da loja | Zupz", "Entre na sua conta de loja do Zupz.", true),
   component: StoreSignInPage,
 });
 
@@ -77,11 +77,11 @@ function StoreSignInPage() {
   return (
     <AuthScreen
       title="Painel da loja"
-      subtitle="Receba pedidos e cuide da sua loja no Zupt."
+      subtitle="Receba pedidos e cuide da sua loja no Zupz."
       footer={
         <>
           <p>
-            Ainda não vende no Zupt?{" "}
+            Ainda não vende no Zupz?{" "}
             <Link to="/painel/criar-conta" className={authLink}>
               Criar conta de loja
             </Link>

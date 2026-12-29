@@ -70,7 +70,7 @@ export const Route = createFileRoute("/admin/financeiro_/lancamentos")({
     filtro: z.enum(filterIds).optional().catch(undefined),
   }),
   head: () =>
-    pageHead("Lançamentos | Painel da Zupt", "Entradas, saídas e saldo de cada mês.", true),
+    pageHead("Lançamentos | Painel da Zupz", "Entradas, saídas e saldo de cada mês.", true),
   component: AdminLedgerPage,
 });
 

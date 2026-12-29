@@ -43,8 +43,8 @@ export const Route = createFileRoute("/loja/$slug_/$itemId")({
   head: ({ loaderData }) =>
     loaderData
       ? pageHead(
-          `${loaderData.item.name} | ${loaderData.store.name} | Zupt`,
-          `${loaderData.item.name}: ${loaderData.item.description}. Peça em ${loaderData.store.name} pelo Zupt.`,
+          `${loaderData.item.name} | ${loaderData.store.name} | Zupz`,
+          `${loaderData.item.name}: ${loaderData.item.description}. Peça em ${loaderData.store.name} pelo Zupz.`,
           false,
           // Etapa 74: the link of an item shows its photo (without one, the store's).
           linkImage(
@@ -52,7 +52,7 @@ export const Route = createFileRoute("/loja/$slug_/$itemId")({
             loaderData.item.name,
           ),
         )
-      : pageHead("Item | Zupt", "Este item não está no Zupt.", true),
+      : pageHead("Item | Zupz", "Este item não está no Zupz.", true),
   component: ItemPage,
   notFoundComponent: () => (
     <ScreenNotFound title="Item não encontrado" text={wordsOf(null).itemGone} />

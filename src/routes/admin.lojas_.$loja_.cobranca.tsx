@@ -29,7 +29,7 @@ import type { Store } from "@/lib/sample-data";
 
 export const Route = createFileRoute("/admin/lojas_/$loja_/cobranca")({
   head: () =>
-    pageHead("Cobrança da loja | Painel da Zupt", "Porcentagem, mensalidade e teste grátis.", true),
+    pageHead("Cobrança da loja | Painel da Zupz", "Porcentagem, mensalidade e teste grátis.", true),
   component: StoreBillingPage,
 });
 
@@ -67,7 +67,7 @@ function StoreBilling({ slug }: { slug: string }) {
           <span className="flex size-[72px] items-center justify-center rounded-full bg-tint-mint text-brand">
             <StoreIcon className="size-8" strokeWidth={1.75} />
           </span>
-          <h2 className="mt-5 text-[22px] font-bold">Esta loja não está no Zupt.</h2>
+          <h2 className="mt-5 text-[22px] font-bold">Esta loja não está no Zupz.</h2>
         </div>
       </AdminLayout>
     );

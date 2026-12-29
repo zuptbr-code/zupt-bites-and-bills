@@ -30,7 +30,7 @@ import type { Address } from "@/lib/sample-data";
 
 export const Route = createFileRoute("/enderecos/$id")({
   validateSearch: z.object({ de: linkText }),
-  head: () => pageHead("Endereço | Zupt", "Adicione ou edite um endereço de entrega.", true),
+  head: () => pageHead("Endereço | Zupz", "Adicione ou edite um endereço de entrega.", true),
   component: AddressFormPage,
 });
 

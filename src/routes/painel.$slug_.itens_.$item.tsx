@@ -50,7 +50,7 @@ const chipOff = "border-border bg-card text-muted-foreground";
 export const Route = createFileRoute("/painel/$slug_/itens_/$item")({
   head: ({ params }) =>
     pageHead(
-      params.item === "novo" ? "Novo item | Zupt" : "Editar item | Zupt",
+      params.item === "novo" ? "Novo item | Zupz" : "Editar item | Zupz",
       "Os dados de um item da loja.",
       true,
     ),

@@ -14,7 +14,7 @@ export const Route = createFileRoute("/painel/$slug_/pedido/$numero_/conversa")(
   loader: ({ params }) => ({ slug: params.slug, numero: params.numero }),
   head: ({ loaderData }) =>
     pageHead(
-      loaderData ? `Conversa do pedido ${loaderData.numero} na loja | Zupt` : "Conversa | Zupt",
+      loaderData ? `Conversa do pedido ${loaderData.numero} na loja | Zupz` : "Conversa | Zupz",
       "Converse com o cliente sobre o pedido.",
       true,
     ),

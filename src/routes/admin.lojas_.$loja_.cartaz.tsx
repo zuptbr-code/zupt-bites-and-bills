@@ -13,7 +13,7 @@ import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/admin/lojas_/$loja_/cartaz")({
   head: () =>
-    pageHead("Cartaz com QR code | Painel da Zupt", "O cartaz da loja com o QR code.", true),
+    pageHead("Cartaz com QR code | Painel da Zupz", "O cartaz da loja com o QR code.", true),
   component: AdminPosterPage,
 });
 
@@ -46,7 +46,7 @@ function StorePoster({ slug }: { slug: string }) {
           <span className="flex size-[72px] items-center justify-center rounded-full bg-tint-mint text-brand">
             <StoreIcon className="size-8" strokeWidth={1.75} />
           </span>
-          <h2 className="mt-5 text-[22px] font-bold">Esta loja não está no Zupt.</h2>
+          <h2 className="mt-5 text-[22px] font-bold">Esta loja não está no Zupz.</h2>
         </div>
       </AdminLayout>
     );

@@ -336,7 +336,7 @@ export function ticketLines(
     centered(ticket.storeMessage.trim(), { bold: true });
     out.push({ text: "" });
   }
-  centered("Pedido feito pelo Zupt");
+  centered("Pedido feito pelo Zupz");
 
   return finish(out, noAccents);
 }

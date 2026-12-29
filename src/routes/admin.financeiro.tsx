@@ -55,7 +55,7 @@ export const Route = createFileRoute("/admin/financeiro")({
     ate: day,
   }),
   head: () =>
-    pageHead("Financeiro | Painel da Zupt", "Comissão, vendas e formas de pagamento.", true),
+    pageHead("Financeiro | Painel da Zupz", "Comissão, vendas e formas de pagamento.", true),
   component: AdminFinancePage,
 });
 
@@ -168,7 +168,7 @@ function AdminFinance() {
           <>
             <PanelCard title="Números">
               <div className="grid gap-3 lg:grid-cols-3">
-                <StatCard label="Comissão da Zupt" value={formatBRL(numbers.zuptCents)} strong />
+                <StatCard label="Comissão da Zupz" value={formatBRL(numbers.zuptCents)} strong />
                 <StatCard label="Vendido em itens" value={formatBRL(numbers.itemsCents)} />
                 <StatCard label="Pedidos entregues" value={String(numbers.delivered)} />
                 <StatCard

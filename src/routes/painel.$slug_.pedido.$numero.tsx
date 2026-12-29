@@ -67,7 +67,7 @@ export const Route = createFileRoute("/painel/$slug_/pedido/$numero")({
   loader: ({ params }) => ({ slug: params.slug, numero: params.numero }),
   head: ({ loaderData }) =>
     pageHead(
-      loaderData ? `Pedido ${loaderData.numero} na loja | Zupt` : "Pedido na loja | Zupt",
+      loaderData ? `Pedido ${loaderData.numero} na loja | Zupz` : "Pedido na loja | Zupz",
       "Atenda o pedido: aceite, prepare, envie e confirme a entrega.",
       true,
     ),
@@ -414,7 +414,7 @@ function StoreOrderPage() {
                   <p className="mt-1 text-base break-words">{order.problem.text}</p>
                 )}
                 {order.problem.photo && <ProblemPhoto photo={order.problem.photo} area="loja" />}
-                <ZuptAnswer problem={order.problem} title="Respondido pela Zupt" inside />
+                <ZuptAnswer problem={order.problem} title="Respondido pela Zupz" inside />
               </section>
             )}
           </div>

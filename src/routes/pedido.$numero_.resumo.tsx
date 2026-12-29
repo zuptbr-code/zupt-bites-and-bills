@@ -25,8 +25,8 @@ export const Route = createFileRoute("/pedido/$numero_/resumo")({
   loader: ({ params }) => ({ numero: params.numero }),
   head: ({ loaderData }) =>
     pageHead(
-      loaderData ? `Resumo do pedido ${loaderData.numero} | Zupt` : "Resumo do pedido | Zupt",
-      "Os itens e o total do seu pedido no Zupt.",
+      loaderData ? `Resumo do pedido ${loaderData.numero} | Zupz` : "Resumo do pedido | Zupz",
+      "Os itens e o total do seu pedido no Zupz.",
       true,
     ),
   component: OrderSummaryPage,

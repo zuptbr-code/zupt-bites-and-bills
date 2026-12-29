@@ -91,8 +91,8 @@ export function backupFile(lists: Record<string, Row[]>, madeAt: Date, testBank:
     BACKUP_LISTS.map((list) => [list.name, clean[list.name]?.length ?? 0]),
   );
   return {
-    app: "Zupt",
-    copia: "Cópia de segurança do Painel da Zupt",
+    app: "Zupz",
+    copia: "Cópia de segurança do Painel da Zupz",
     feitaEm: madeAt.toISOString(),
     banco: testBank ? "teste" : "verdade",
     foraDaCopia:
@@ -102,14 +102,14 @@ export function backupFile(lists: Record<string, Row[]>, madeAt: Date, testBank:
   };
 }
 
-/** "zupt-copia-2026-12-28.json", by the day of the computer. */
+/** "zupz-copia-2026-12-28.json", by the day of the computer (Etapa 93: o nome Zupz). */
 export function backupFileName(madeAt: Date) {
   const day = [
     madeAt.getFullYear(),
     String(madeAt.getMonth() + 1).padStart(2, "0"),
     String(madeAt.getDate()).padStart(2, "0"),
   ].join("-");
-  return `zupt-copia-${day}.json`;
+  return `zupz-copia-${day}.json`;
 }
 
 /** Where this computer keeps the day of the last cópia. */

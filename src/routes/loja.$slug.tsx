@@ -65,10 +65,10 @@ export const Route = createFileRoute("/loja/$slug")({
   },
   head: ({ loaderData }) => {
     if (!loaderData?.store)
-      return { meta: [{ title: "Loja | Zupt" }, { name: "robots", content: "noindex" }] };
+      return { meta: [{ title: "Loja | Zupz" }, { name: "robots", content: "noindex" }] };
     const { store } = loaderData;
-    const title = `${store.name} | Zupt`;
-    const text = `Peça em ${store.name} pelo Zupt: ${store.kind.toLowerCase()}, entrega em ${store.minutes} min.`;
+    const title = `${store.name} | Zupz`;
+    const text = `Peça em ${store.name} pelo Zupz: ${store.kind.toLowerCase()}, entrega em ${store.minutes} min.`;
     return {
       meta: [
         { title },
@@ -84,7 +84,7 @@ export const Route = createFileRoute("/loja/$slug")({
   },
   component: StorePage,
   notFoundComponent: () => (
-    <ScreenNotFound title="Loja não encontrada" text="Esta loja não está no Zupt." />
+    <ScreenNotFound title="Loja não encontrada" text="Esta loja não está no Zupz." />
   ),
   errorComponent: ScreenError,
 });
@@ -428,7 +428,7 @@ function StorePage() {
   // opens in any case.
   if (!store || (!preview && !storeShows(store, catalog))) {
     return ready ? (
-      <ScreenNotFound title="Loja não encontrada" text="Esta loja não está no Zupt." />
+      <ScreenNotFound title="Loja não encontrada" text="Esta loja não está no Zupz." />
     ) : (
       <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card" />
     );

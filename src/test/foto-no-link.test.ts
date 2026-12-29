@@ -15,7 +15,7 @@ const metaOf = (meta: readonly Record<string, string>[], key: string) =>
 describe("Etapa 74: a foto do link", () => {
   it("sempre no endereço publicado, inteiro", () => {
     expect(SITE).toBe(`https://${PUBLISHED_HOSTS[0]}`);
-    expect(ZUPT_LINK_IMAGE.url).toBe("https://zupt-bites-and-bills.lovable.app/zupt-link.png");
+    expect(ZUPT_LINK_IMAGE.url).toBe("https://zupt-bites-and-bills.lovable.app/zupz-link.png");
     expect(wholeAddress("/__l5e/assets-v1/a/capa.jpg")).toBe(`${SITE}/__l5e/assets-v1/a/capa.jpg`);
     expect(wholeAddress("https://banco.supabase.co/x.jpg")).toBe("https://banco.supabase.co/x.jpg");
     expect(wholeAddress("")).toBeNull();
@@ -24,7 +24,7 @@ describe("Etapa 74: a foto do link", () => {
     expect(wholeAddress("http://sem-cadeado/x.jpg")).toBeNull();
   });
 
-  it("a capa; sem capa, o logo; sem os dois, a imagem da Zupt", () => {
+  it("a capa; sem capa, o logo; sem os dois, a imagem da Zupz", () => {
     expect(linkImage(["https://a/capa.jpg", "https://a/logo.jpg"], "Curto Burguer")).toEqual({
       url: "https://a/capa.jpg",
       alt: "Curto Burguer",
@@ -33,8 +33,8 @@ describe("Etapa 74: a foto do link", () => {
     expect(linkImage(["", ""], "Curto Burguer")).toBe(ZUPT_LINK_IMAGE);
   });
 
-  it("uma foto só por página, também no X, com o tamanho da imagem da Zupt", () => {
-    const meta = pageHead("Buscar | Zupt", "Ache lojas.").meta;
+  it("uma foto só por página, também no X, com o tamanho da imagem da Zupz", () => {
+    const meta = pageHead("Buscar | Zupz", "Ache lojas.").meta;
     expect(metaOf(meta, "og:image")).toEqual([ZUPT_LINK_IMAGE.url]);
     expect(metaOf(meta, "twitter:image")).toEqual([ZUPT_LINK_IMAGE.url]);
     expect(metaOf(meta, "og:image:width")).toEqual(["1200"]);
@@ -56,7 +56,7 @@ describe("Etapa 74: a foto do link", () => {
     );
   });
 
-  it("o Início, a sacola e o pedido usam a imagem da Zupt; a raiz continua sem foto", () => {
+  it("o Início, a sacola e o pedido usam a imagem da Zupz; a raiz continua sem foto", () => {
     for (const path of [
       "src/routes/index.tsx",
       "src/routes/sacola.tsx",
@@ -67,8 +67,8 @@ describe("Etapa 74: a foto do link", () => {
     expect(read("src/routes/__root.tsx")).not.toMatch(/property: "og:image"|name: "twitter:image"/);
   });
 
-  it("a imagem da Zupt está no app, com 1200 × 630", () => {
-    const png = readFileSync("public/zupt-link.png");
+  it("a imagem da Zupz está no app, com 1200 × 630", () => {
+    const png = readFileSync("public/zupz-link.png");
     expect(png.subarray(1, 4).toString()).toBe("PNG");
     expect(png.readUInt32BE(16)).toBe(1200);
     expect(png.readUInt32BE(20)).toBe(630);

@@ -40,7 +40,7 @@ export const Route = createFileRoute("/rachar")({
   validateSearch: z.object({ de: linkText }),
   head: () =>
     pageHead(
-      "Rachar a conta | Zupt",
+      "Rachar a conta | Zupz",
       "Cada um paga o que pediu e a entrega é dividida por igual.",
       true,
     ),
@@ -89,7 +89,7 @@ function SplitPage() {
     const text = inviteText(store?.name ?? null);
     if (typeof navigator.share === "function") {
       try {
-        await navigator.share({ title: "Rachar a conta no Zupt", text });
+        await navigator.share({ title: "Rachar a conta no Zupz", text });
         return;
       } catch (error) {
         // The person closed the share sheet: nothing else to do.

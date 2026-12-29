@@ -11,7 +11,7 @@ import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/ajuda")({
   head: () =>
-    pageHead("Ajuda | Zupt", "Respostas rápidas sobre pedidos, pagamento e entrega no Zupt."),
+    pageHead("Ajuda | Zupz", "Respostas rápidas sobre pedidos, pagamento e entrega no Zupz."),
   component: HelpPage,
 });
 
@@ -31,7 +31,7 @@ const questions = [
   {
     question: "Meu pedido veio errado. E agora?",
     answer:
-      "Abra o pedido e toque em Tive um problema. Conte o que houve e, se puder, mande uma foto. A Zupt responde pelo sininho.",
+      "Abra o pedido e toque em Tive um problema. Conte o que houve e, se puder, mande uma foto. A Zupz responde pelo sininho.",
   },
   {
     question: "Como funciona a conta rachada?",
@@ -41,7 +41,7 @@ const questions = [
   {
     question: "Para onde vai o meu dinheiro?",
     answer:
-      "A loja fica com o valor dos itens, menos a parte do Zupt. A taxa de entrega vai inteira para o entregador.",
+      "A loja fica com o valor dos itens, menos a parte do Zupz. A taxa de entrega vai inteira para o entregador.",
   },
 ];
 

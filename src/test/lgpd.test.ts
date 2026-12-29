@@ -87,7 +87,7 @@ describe("o contato do responsável pelos dados (Etapa 58)", () => {
     const { readFileSync } = await import("node:fs");
     const { resolve } = await import("node:path");
     const { DATA_CONTACT } = await import("@/lib/account");
-    expect(DATA_CONTACT).toBe("Equipe Zupt — zupt.br@gmail.com");
+    expect(DATA_CONTACT).toBe("Equipe Zupz — zupt.br@gmail.com");
     for (const page of ["termos.tsx", "privacidade.tsx"]) {
       const text = readFileSync(resolve(__dirname, "../routes", page), "utf8");
       expect(text).toContain("[DATA_CONTACT]");

@@ -44,7 +44,7 @@ import { byNewest } from "@/lib/orders";
 
 export const Route = createFileRoute("/admin/")({
   head: () =>
-    pageHead("Visão geral | Painel da Zupt", "Vendas, lojas, pedidos e problemas da Zupt.", true),
+    pageHead("Visão geral | Painel da Zupz", "Vendas, lojas, pedidos e problemas da Zupz.", true),
   component: AdminHomePage,
 });
 

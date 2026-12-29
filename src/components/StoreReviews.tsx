@@ -77,7 +77,7 @@ export function ReviewsSummary({ store }: { store: { rating: string; reviews: nu
       </span>
       <div className="min-w-0">
         <p data-resumo-nota="" className="text-lg leading-tight font-bold text-brand">
-          Nova no Zupt
+          Nova no Zupz
         </p>
         <p data-resumo-contagem="" className="text-[15px] font-semibold text-foreground/75">
           {summary.count}

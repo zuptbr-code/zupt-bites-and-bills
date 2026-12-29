@@ -24,7 +24,7 @@ import { COVER_HINT, LOGO_HINT, galleryHintFor } from "@/lib/upload";
 import { panelWordsOf } from "@/lib/palavras";
 
 export const Route = createFileRoute("/painel/$slug_/perfil")({
-  head: () => pageHead("Perfil da loja | Zupt", "Logo, capa, nome e o texto sobre a loja.", true),
+  head: () => pageHead("Perfil da loja | Zupz", "Logo, capa, nome e o texto sobre a loja.", true),
   component: StoreProfilePage,
 });
 

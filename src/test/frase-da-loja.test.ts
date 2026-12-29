@@ -24,12 +24,12 @@ describe("Polimento 79: a frase da loja", () => {
     expect(readPrinter({ message: 12 })?.message).toBe("");
   });
 
-  it("sai no fim da comanda e da via da entrega, acima do Zupt; não na cozinha", () => {
+  it("sai no fim da comanda e da via da entrega, acima do Zupz; não na cozinha", () => {
     const ticket = withStoreMessage(base, { message: "Obrigado pela preferência!" });
     const comanda = texts(ticketLines(ticket, 58));
     const at = comanda.indexOf("Obrigado pela preferência!");
     expect(at).toBeGreaterThan(0);
-    expect(at).toBeLessThan(comanda.indexOf("Pedido feito pelo Zupt"));
+    expect(at).toBeLessThan(comanda.indexOf("Pedido feito pelo Zupz"));
     expect(texts(ticketLines(ticket, 58, false, "entrega"))).toContain(
       "Obrigado pela preferência!",
     );

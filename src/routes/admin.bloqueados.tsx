@@ -8,8 +8,8 @@ import { pageHead } from "@/lib/head";
 export const Route = createFileRoute("/admin/bloqueados")({
   head: () =>
     pageHead(
-      "Bloqueados | Painel da Zupt",
-      "Os clientes que a Zupt bloqueou em todas as lojas, com o motivo e o Desbloquear.",
+      "Bloqueados | Painel da Zupz",
+      "Os clientes que a Zupz bloqueou em todas as lojas, com o motivo e o Desbloquear.",
       true,
     ),
   component: AdminBlockedPage,
@@ -22,7 +22,7 @@ function AdminBlockedPage() {
       <AdminLayout active="bloqueados" title="Bloqueados">
         <PanelCard>
           <p className="text-[15px] text-muted-foreground">
-            Quem está aqui não consegue pedir em nenhuma loja do Zupt. Para bloquear, abra um pedido
+            Quem está aqui não consegue pedir em nenhuma loja do Zupz. Para bloquear, abra um pedido
             do cliente em Pedidos e toque em Bloquear em todas as lojas.
           </p>
           <BlocksList scope="zupt" />

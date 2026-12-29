@@ -18,13 +18,13 @@ describe("os textos", () => {
   it("a Política diz o que é guardado e quem vê", () => {
     expect(privacy).toContain("a foto, como entrega (moto, bicicleta, carro ou a pé)");
     expect(privacy).toContain("a placa, a chave Pix");
-    expect(privacy).toContain("A Zupt não guarda documentos.");
+    expect(privacy).toContain("A Zupz não guarda documentos.");
     expect(privacy).toContain("O cliente vê só durante a entrega do seu pedido.");
     expect(privacy).toContain("A chave Pix, só as lojas onde ele trabalha pelo app.");
     expect(privacy).toContain("a foto, o veículo e a chave Pix são apagados junto");
   });
   it("os Termos também", () => {
-    expect(terms).toContain("só durante a entrega. A Zupt não guarda documentos do entregador.");
+    expect(terms).toContain("só durante a entrega. A Zupz não guarda documentos do entregador.");
     expect(terms).toContain("em Conta, com a foto, o veículo e a chave Pix.");
   });
   it("a versão dos textos subiu", () => {

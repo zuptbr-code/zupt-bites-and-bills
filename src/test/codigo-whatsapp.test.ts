@@ -29,7 +29,7 @@ describe("o código do celular pelo WhatsApp (Etapa F4)", () => {
       `https://wa.me/5535977770001?text=${text}`,
     );
     expect(codeMessage("222222")).toBe(
-      "Zupt: o seu código é 222222. Ele vale 10 minutos. Não passe para ninguém.",
+      "Zupz: o seu código é 222222. Ele vale 10 minutos. Não passe para ninguém.",
     );
   });
 

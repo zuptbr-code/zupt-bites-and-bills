@@ -338,7 +338,7 @@ export const INVITED_LABEL = "Esta loja já te convidou";
  * he delivers for the store that invited him, not for the Zupt.
  */
 export function inviteNotice(storeName: string) {
-  return `Você entrega para a loja ${storeName}, que te convidou, e não para a Zupt.`;
+  return `Você entrega para a loja ${storeName}, que te convidou, e não para a Zupz.`;
 }
 
 /**

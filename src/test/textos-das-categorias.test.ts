@@ -36,8 +36,8 @@ describe("Etapa T9: os textos de cada categoria", () => {
     const end = "Avalie o pedido no app.";
     expect(delivered()).toBe(`Loja: seu pedido 1042 foi entregue (R$ 58,90). Bom apetite! ${end}`);
     expect(delivered("comida")).toBe(delivered());
-    expect(delivered("mercado")).toContain(`Obrigado por pedir pelo Zupt! ${end}`);
-    expect(delivered("farmacia")).toContain(`Obrigado por pedir pelo Zupt! ${end}`);
+    expect(delivered("mercado")).toContain(`Obrigado por pedir pelo Zupz! ${end}`);
+    expect(delivered("farmacia")).toContain(`Obrigado por pedir pelo Zupz! ${end}`);
     expect(delivered("pet")).toContain(`Seu pet agradece! ${end}`);
   });
 
@@ -62,6 +62,6 @@ describe("Etapa T9: os textos de cada categoria", () => {
       },
       { phone: "(35) 90000-0000", whatsapp: true },
     );
-    expect(sent[0]?.text).toContain("Obrigado por pedir pelo Zupt!");
+    expect(sent[0]?.text).toContain("Obrigado por pedir pelo Zupz!");
   });
 });

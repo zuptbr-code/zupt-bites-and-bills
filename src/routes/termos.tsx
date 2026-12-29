@@ -6,17 +6,17 @@ import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/termos")({
   validateSearch: legalSearch,
-  head: () => pageHead("Termos de uso | Zupt", "As regras de uso do Zupt, em português simples."),
+  head: () => pageHead("Termos de uso | Zupz", "As regras de uso do Zupz, em português simples."),
   component: TermsPage,
 });
 
 /** Tela 34 — Termos de uso, with the topics of seção 8. */
 const sections = [
   {
-    title: "O que é o Zupt",
+    title: "O que é o Zupz",
     text: [
-      "O Zupt liga clientes a lojas de comida, mercado, farmácia e pet.",
-      "A Zupt não prepara nem entrega os pedidos: cada loja cuida do seu pedido e do seu entregador.",
+      "O Zupz liga clientes a lojas de comida, mercado, farmácia e pet.",
+      "A Zupz não prepara nem entrega os pedidos: cada loja cuida do seu pedido e do seu entregador.",
     ],
   },
   {
@@ -44,34 +44,34 @@ const sections = [
     title: "Lojas",
     text: [
       "Cada loja responde pelos itens, preços, preparo, entrega e pelas informações da sua página.",
-      "A loja paga à Zupt uma porcentagem do valor dos itens de cada pedido entregue, uma mensalidade, ou as duas, como combinado com a Zupt. A taxa de entrega é do entregador.",
+      "A loja paga à Zupz uma porcentagem do valor dos itens de cada pedido entregue, uma mensalidade, ou as duas, como combinado com a Zupz. A taxa de entrega é do entregador.",
       "A loja nova pode ter um teste grátis de até 3 meses, contado da aprovação. No teste, ela não paga nada.",
-      "A comissão e a mensalidade são somadas por mês e pagas pela loja à Zupt até o vencimento. A mensalidade é cobrada mesmo no mês sem vendas, menos no mês em que a loja ficou suspensa o mês inteiro.",
-      "A Zupt aprova, não aprova ou suspende lojas, sempre com motivo.",
+      "A comissão e a mensalidade são somadas por mês e pagas pela loja à Zupz até o vencimento. A mensalidade é cobrada mesmo no mês sem vendas, menos no mês em que a loja ficou suspensa o mês inteiro.",
+      "A Zupz aprova, não aprova ou suspende lojas, sempre com motivo.",
     ],
   },
   {
     title: "Entregadores",
     text: [
-      "O entregador combina o trabalho e o pagamento direto com cada loja. A Zupt não contrata nem paga o entregador e não fica com parte da taxa de entrega: o app só organiza os chamados, as entregas e os valores.",
+      "O entregador combina o trabalho e o pagamento direto com cada loja. A Zupz não contrata nem paga o entregador e não fica com parte da taxa de entrega: o app só organiza os chamados, as entregas e os valores.",
       // Polimento 60: who answers for the courier, with all the letters (seção 12, item 60).
-      "A loja escolhe e convida os seus entregadores e é a única responsável por conhecê-los e conferir quem são. A Zupt não confere documentos nem responde pelos entregadores.",
+      "A loja escolhe e convida os seus entregadores e é a única responsável por conhecê-los e conferir quem são. A Zupz não confere documentos nem responde pelos entregadores.",
       // Etapa 82 (plano do perfil do entregador).
-      "A foto, o veículo e a chave Pix que o entregador põe no app aparecem para as lojas onde ele trabalha; a foto e o veículo, também para o cliente, só durante a entrega. A Zupt não guarda documentos do entregador.",
+      "A foto, o veículo e a chave Pix que o entregador põe no app aparecem para as lojas onde ele trabalha; a foto e o veículo, também para o cliente, só durante a entrega. A Zupz não guarda documentos do entregador.",
     ],
   },
   {
     title: "Avisos pelo WhatsApp",
     text: [
-      "A Zupt pode mandar avisos do pedido pelo WhatsApp oficial, com o nome da loja, só para quem ligou Avisos pelo WhatsApp no Perfil. Dá para desligar quando quiser.",
+      "A Zupz pode mandar avisos do pedido pelo WhatsApp oficial, com o nome da loja, só para quem ligou Avisos pelo WhatsApp no Perfil. Dá para desligar quando quiser.",
       "A loja escolhe quais avisos manda e se usa o atendimento automático; o que o robô não souber, ele passa para a loja.",
     ],
   },
   {
     title: "Problemas",
     text: [
-      "Relate pelo pedido, em Tive um problema. A Zupt responde pelo app.",
-      "As avaliações ficam no app; a Zupt pode tirar uma avaliação ofensiva ou que não tem a ver com o pedido.",
+      "Relate pelo pedido, em Tive um problema. A Zupz responde pelo app.",
+      "As avaliações ficam no app; a Zupz pode tirar uma avaliação ofensiva ou que não tem a ver com o pedido.",
     ],
   },
   {

@@ -37,7 +37,7 @@ describe("Etapa T3: o desenho das outras telas", () => {
     expect(sketchOf("/painel/criar-conta")).toMatchObject({ compact: true });
     expect(sketchOf("/entregador/entrar")).toMatchObject({ title: "App do entregador" });
     expect(sketchOf("/entregador/criar-conta")).toMatchObject({ compact: true });
-    expect(sketchOf("/admin/entrar")).toMatchObject({ title: "Painel da Zupt" });
+    expect(sketchOf("/admin/entrar")).toMatchObject({ title: "Painel da Zupz" });
     expect(sketchOf("/esqueci-senha")).toMatchObject({ title: "Esqueceu a senha?" });
   });
 

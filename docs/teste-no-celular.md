@@ -1,6 +1,6 @@
 # Teste no celular — a lista do dono
 
-Esta lista é para você testar o Zupt no seu celular, tela por tela, depois de publicar.
+Esta lista é para você testar o Zupz no seu celular, tela por tela, depois de publicar.
 
 - Ela foi pedida em 27/12/2026 ("Sim pode fazer").
 - Marque cada linha quando conferir.
@@ -64,7 +64,7 @@ Comece em https://zupt-bites-and-bills.lovable.app
 | C43 | Feche o app e peça para a loja aceitar o pedido                                                       | Chega o aviso "Pedido aceito"; tocando nele, abre o pedido (Android; no iPhone, só com o app instalado)                                                       | [ ] |
 | C44 | No Perfil, veja a linha "Avisos no celular"                                                           | Mostra "Ligado neste celular"; desligando, os avisos com o app fechado param (Etapa 73)                                                                       | [ ] |
 | C45 | Mande no WhatsApp o link https://zupt-bites-and-bills.lovable.app/loja/curto-burguer                  | Aparece a capa da Curto Burguer, com o nome (Etapa 74)                                                                                                        | [ ] |
-| C46 | Mande no WhatsApp o link https://zupt-bites-and-bills.lovable.app                                     | Aparece a imagem verde da Zupt, com o logo (Etapa 74)                                                                                                         | [ ] |
+| C46 | Mande no WhatsApp o link https://zupt-bites-and-bills.lovable.app                                     | Aparece a imagem verde da Zupz, com o logo "zupz" (Etapas 74 e 93). Se vier a imagem antiga, é o WhatsApp lembrando a de antes: mande de novo no dia seguinte | [ ] |
 | C47 | Abra a Curto Burguer no 4G e role o cardápio até o fim                                                | A capa aparece logo; as fotos dos itens vão aparecendo enquanto você rola, sem buraco no fim (Etapa 77)                                                       | [ ] |
 | C48 | Faça um pedido com entrega e espere o entregador sair ("Saiu para entrega")                           | No lugar da letra aparece a foto do entregador; embaixo do nome, o veículo com a placa, como "Moto · Honda CG preta · ABC1D23" (Etapa 82)                     | [ ] |
 | C49 | Toque na foto do entregador; depois, espere o pedido ser entregue                                     | Abre a foto maior com o nome e o veículo; depois de entregue, a foto e a placa somem (Etapa 82)                                                               | [ ] |
@@ -103,7 +103,7 @@ Comece em https://zupt-bites-and-bills.lovable.app/painel/entrar e entre com a c
 | L26 | Receba o pedido da linha C37 e imprima                                                                                                                                                             | No pedido e na comanda aparece "2x Bacon"                                                                                                                                           | [ ] |
 | L27 | Em Itens, abra um lanche, toque em "Mais pedido" embaixo de "Selo (opcional)" e salve                                                                                                              | O lanche mostra o selo na loja; apagando o campo e salvando, o selo some                                                                                                            | [ ] |
 | L28 | Em Formas de pagamento, embaixo de Cartão, marque o que a sua maquininha aceita e salve                                                                                                            | O cliente só escolhe o que você marcou; "Sobre a loja" mostra cada um                                                                                                               | [ ] |
-| L29 | Em Dados da loja, toque em "Cartaz com QR code" e aponte a câmera de outro celular para o QR code                                                                                                  | Abre a página da Curto Burguer no Zupt (Etapa 75)                                                                                                                                   | [ ] |
+| L29 | Em Dados da loja, toque em "Cartaz com QR code" e aponte a câmera de outro celular para o QR code                                                                                                  | Abre a página da Curto Burguer no Zupz (Etapa 75)                                                                                                                                   | [ ] |
 | L30 | No cartaz, toque em "Imprimir" e depois em "Baixar o QR code"                                                                                                                                      | A impressão mostra só o cartaz, numa folha A4; a imagem do QR code vai para a galeria (Etapa 75)                                                                                    | [ ] |
 | L31 | Em Itens, toque em "Seções", suba a última seção para o começo e salve                                                                                                                             | A página da loja mostra essa seção primeiro, também nas abas (Etapa 76)                                                                                                             | [ ] |
 | L32 | Em Seções, toque em "Renomear" numa seção, mude o nome e salve                                                                                                                                     | Os itens dela aparecem com o nome novo, no Painel e na página da loja (Etapa 76)                                                                                                    | [ ] |
@@ -119,7 +119,7 @@ Comece em https://zupt-bites-and-bills.lovable.app/entregador/entrar
 | --- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --- |
 | E1  | Entre com a conta de um entregador                                                                | Abre as entregas do dia                                                                                                                          | [ ] |
 | E2  | Abra Lojas: https://zupt-bites-and-bills.lovable.app/entregador/lojas                             | Mostra as lojas dele, os convites e "Pedir para entrar numa loja"                                                                                | [ ] |
-| E3  | Num convite de loja, leia o aviso                                                                 | Diz que ele entrega para essa loja, que o convidou, e não para a Zupt (Polimento 62)                                                             | [ ] |
+| E3  | Num convite de loja, leia o aviso                                                                 | Diz que ele entrega para essa loja, que o convidou, e não para a Zupz (Polimento 62)                                                             | [ ] |
 | E4  | Só com dois entregadores e um pedido chamado para todos: os dois tocam "Peguei o pedido" juntos   | Só um leva; o outro vê "Outro entregador já pegou este pedido." (Acerto A2)                                                                      | [ ] |
 | E5  | Toque em "Entrar com Google" e escolha a conta do Google de um entregador                         | Entra direto no app do entregador                                                                                                                | [ ] |
 | E6  | Toque em "Entrar com Google" com uma conta do Google que ainda não é de entregador                | Abre "Falta pouco": ponha o nome e o celular e toque em "Criar conta de entregador"; entra no app                                                | [ ] |
@@ -130,7 +130,7 @@ Comece em https://zupt-bites-and-bills.lovable.app/entregador/entrar
 | E11 | Toque em "Peguei o pedido" e, com uma mão, toque em Mapa, Ligar e WhatsApp do cliente             | O Cliente fica logo embaixo do botão; os três botões cabem numa linha e abrem o mapa, a ligação e o WhatsApp; a Loja fica no fim (Etapa 85)      | [ ] |
 | E12 | Confira "O que levar" e confirme a entrega com o código do cliente                                | "O que levar" mostra os itens com as quantidades, sem preço; ao confirmar, o pacote dá um pulinho e aparece "Hoje: N entregas · R$ X" (Etapa 85) | [ ] |
 
-## Z — Painel da Zupt (o seu painel)
+## Z — Painel da Zupz (o seu painel)
 
 Comece em https://zupt-bites-and-bills.lovable.app/admin
 
@@ -139,17 +139,17 @@ Comece em https://zupt-bites-and-bills.lovable.app/admin
 | Z1  | Abra a Visão geral                                                                                                              | Mostra os números do dia e o cartão "Códigos do celular"                                                                              | [ ] |
 | Z2  | Abra Pedidos e um pedido                                                                                                        | Mostra as etapas com os horários; num pedido de retirada, "Retirada na loja"                                                          | [ ] |
 | Z3  | No pedido, veja "Bloquear em todas as lojas" e volte sem bloquear                                                               | Pede o motivo (Fraude primeiro); sem confirmar, nada muda (Polimento 65)                                                              | [ ] |
-| Z4  | Abra Bloqueados: https://zupt-bites-and-bills.lovable.app/admin/bloqueados                                                      | Mostra a lista dos bloqueados pela Zupt, com Desbloquear                                                                              | [ ] |
+| Z4  | Abra Bloqueados: https://zupt-bites-and-bills.lovable.app/admin/bloqueados                                                      | Mostra a lista dos bloqueados pela Zupz, com Desbloquear                                                                              | [ ] |
 | Z5  | Abra Lojas                                                                                                                      | A Curto Burguer aparece como aprovada                                                                                                 | [ ] |
 | Z6  | Abra a Cobrança da Curto Burguer: https://zupt-bites-and-bills.lovable.app/admin/lojas/curto-burguer/cobranca                   | Em "Teste grátis", aparece "Nenhum (tirar a partir de hoje)". Só salve se quiser mesmo tirar o teste: os pedidos novos passam a pagar | [ ] |
-| Z7  | No computador, abra Configurações: https://zupt-bites-and-bills.lovable.app/admin/configuracoes e toque em "Baixar cópia agora" | Baixa o arquivo zupt-copia com o dia; guarde no computador ou no Google Drive. Na Visão geral, o aviso da cópia sai (Etapa 78)        | [ ] |
+| Z7  | No computador, abra Configurações: https://zupt-bites-and-bills.lovable.app/admin/configuracoes e toque em "Baixar cópia agora" | Baixa o arquivo zupz-copia com o dia; guarde no computador ou no Google Drive. Na Visão geral, o aviso da cópia sai (Etapa 78)        | [ ] |
 
 ## D — O domínio novo (zupz.com.br)
 
 Comece em https://zupz.com.br
 
 - É o mesmo app do endereço da Vercel, com o mesmo banco de verdade. Testando aqui, você testa os dois (Etapa 92 do plano do domínio e Etapa 88 do plano da Vercel).
-- O nome continua "Zupt" até a Etapa 93.
+- Desde a Etapa 93, o nome é "Zupz" em todas as telas, com o logo "zupz". Quem instalou o app antes pode ver "Zupt" embaixo do ícone por um tempo.
 - No domínio, a conta não vem aberta: é outro endereço, então você entra de novo.
 - Se você já tem o app instalado pelo endereço do Lovable, com os avisos ligados, pode receber o mesmo aviso duas vezes, um de cada app. No teste, tudo bem. Depois, desligue os avisos no app que não for usar.
 
@@ -163,7 +163,9 @@ Comece em https://zupz.com.br
 | D6  | Instale o app pelo zupz.com.br. No Android: menu ⋮ do navegador e "Instalar app". No iPhone: Compartilhar e "Adicionar à Tela de Início"                                             | Aparece o ícone do Z; o app abre no zupz.com.br, em tela cheia                                                                 | [ ] |
 | D7  | No app instalado, faça um pedido de teste (ele vai de verdade para a loja: combine antes com ela). Na tela do pedido, toque em "Ligar aviso", feche o app e peça para a loja aceitar | O aviso chega com o app fechado, e tocando nele abre o pedido. Depois, o pedido vai até o fim, igual ao do endereço do Lovable | [ ] |
 | D8  | Entre no Painel da loja em https://zupz.com.br/painel/entrar e no app do entregador em https://zupz.com.br/entregador/entrar                                                         | A caixinha "Não sou um robô" aparece, e as duas entradas funcionam                                                             | [ ] |
-| D9  | Entre no Painel da Zupt em https://zupz.com.br/admin                                                                                                                                 | Abre a Visão geral, igual ao endereço do Lovable                                                                               | [ ] |
+| D9  | Entre no Painel da Zupz em https://zupz.com.br/admin                                                                                                                                 | Abre a Visão geral, igual ao endereço do Lovable                                                                               | [ ] |
+| D10 | Olhe o app instalado no D6 (e, se instalar, o app do entregador pelo https://zupz.com.br/entregador)                                                                                 | Embaixo do ícone aparece "Zupz" (o do entregador: "Zupz Entregador"); dentro, o logo escrito "zupz" (Etapa 93)                 | [ ] |
+| D11 | Depois que o nome mudar também nos e-mails (o Claude avisa), em https://zupz.com.br/entrar toque em "Esqueci a senha" e abra o e-mail                                                | O e-mail chega de "Zupz", com o assunto "Trocar a senha do Zupz" (Etapa 93)                                                    | [ ] |
 
 ## Quando terminar
 
