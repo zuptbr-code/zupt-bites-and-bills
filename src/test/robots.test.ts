@@ -48,11 +48,16 @@ describe("Etapa 57: caixinha Não sou um robô", () => {
     signUpError = null;
   });
 
-  it("ligada com a chave pública do dono, só no endereço publicado do app", () => {
+  it("ligada com a chave pública do dono, só nos endereços publicados do app", () => {
     expect(ROBOT_CHECK).toEqual({
       provider: "turnstile",
       siteKey: "0x4AAAAAAG8vUDerFRO8QA42",
-      hosts: ["zupt-bites-and-bills.lovable.app", "zupt-bites-and-bills.vercel.app"],
+      hosts: [
+        "zupt-bites-and-bills.lovable.app",
+        "zupt-bites-and-bills.vercel.app",
+        "zupz.com.br",
+        "www.zupz.com.br",
+      ],
     });
     expect(robotHostOn(ROBOT_CHECK, "zupt-bites-and-bills.lovable.app")).toBe(true);
     // A prévia do Lovable e o computador de quem programa continuam sem a caixinha.

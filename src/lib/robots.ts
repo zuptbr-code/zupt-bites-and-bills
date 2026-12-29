@@ -23,7 +23,13 @@ export const ROBOT_CHECK: RobotCheckSetting | null = {
   provider: "turnstile",
   siteKey: "0x4AAAAAAG8vUDerFRO8QA42",
   // Etapa 87: o endereço da Vercel, cadastrado pelo dono no Turnstile.
-  hosts: ["zupt-bites-and-bills.lovable.app", "zupt-bites-and-bills.vercel.app"],
+  // Etapa 90: o domínio do dono, com e sem www (no Turnstile, `zupz.com.br` vale para os dois).
+  hosts: [
+    "zupt-bites-and-bills.lovable.app",
+    "zupt-bites-and-bills.vercel.app",
+    "zupz.com.br",
+    "www.zupz.com.br",
+  ],
 };
 
 /**

@@ -37,7 +37,7 @@ describe("Etapa 87: o endereço da Vercel", () => {
     }
   });
 
-  it("a caixinha Não sou um robô aparece nos dois endereços, e só neles", () => {
+  it("a caixinha Não sou um robô aparece nos dois endereços, e não na prévia da Vercel", () => {
     expect(robotHostOn(ROBOT_CHECK, lovable)).toBe(true);
     expect(robotHostOn(ROBOT_CHECK, vercel)).toBe(true);
     expect(robotHostOn(ROBOT_CHECK, "zupt-bites-and-bills-git-main-zuptbr-code.vercel.app")).toBe(
@@ -45,7 +45,7 @@ describe("Etapa 87: o endereço da Vercel", () => {
     );
   });
 
-  it("os links e os QR codes continuam com o endereço do Lovable (decisão D4)", () => {
+  it("a prévia do link (foto e título) continua com o endereço do Lovable (decisão D4)", () => {
     expect(SITE).toBe(`https://${lovable}`);
   });
 });
