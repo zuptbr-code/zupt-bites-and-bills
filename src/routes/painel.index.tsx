@@ -3,7 +3,7 @@ import { ChevronRight, Plus, Store as StoreIcon, UserRound } from "lucide-react"
 
 import { StatusChip } from "@/components/Admin";
 import { useApp } from "@/components/AppProvider";
-import { StoreFrame } from "@/components/Panel";
+import { StoreFrame, StoreSignOutButton } from "@/components/Panel";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { PanelSignIn } from "@/components/SignInPrompt";
 import { pageHead } from "@/lib/head";
@@ -112,6 +112,9 @@ function StoresPanelPage() {
           <Plus className="size-5" strokeWidth={2.5} />
           Cadastrar loja
         </Link>
+        {/* Pedido do dono (28/12/2026): Sair também aqui, no celular. Do tablet para cima, o menu
+            do lado já tem Sair embaixo. */}
+        <StoreSignOutButton className="mt-6 md:hidden" />
       </main>
     </StoreFrame>
   );

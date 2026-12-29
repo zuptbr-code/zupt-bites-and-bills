@@ -1,9 +1,9 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { LogOut, Mail, Phone, User } from "lucide-react";
+import { Mail, Phone, User } from "lucide-react";
 import { useState } from "react";
 
 import { useApp } from "@/components/AppProvider";
-import { StoreFrame, panelBarClass } from "@/components/Panel";
+import { StoreFrame, StoreSignOutButton, panelBarClass } from "@/components/Panel";
 import { TextField } from "@/components/Field";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { PanelSignIn } from "@/components/SignInPrompt";
@@ -26,7 +26,7 @@ function StoreAccountPage() {
 }
 
 function AccountForm({ start }: { start: Profile }) {
-  const { catalog, saveStoreAccount, storeSignOut } = useApp();
+  const { catalog, saveStoreAccount } = useApp();
   const navigate = useNavigate();
   const [form, setForm] = useState<Profile>(start);
   const [tried, setTried] = useState(false);
@@ -88,17 +88,7 @@ function AccountForm({ start }: { start: Profile }) {
       </form>
 
       <div className="px-5 pt-8">
-        <button
-          type="button"
-          onClick={() => {
-            // Leave first, so the screen does not ask to sign in again on the way out.
-            void navigate({ to: "/painel/entrar" }).then(storeSignOut);
-          }}
-          className="flex h-12 w-fit items-center gap-3 text-base font-semibold text-muted-foreground"
-        >
-          <LogOut className="size-5" strokeWidth={2} />
-          Sair da conta de loja
-        </button>
+        <StoreSignOutButton />
         <Link
           to="/"
           className="mt-2 flex h-12 w-fit items-center text-base font-bold text-secondary-foreground"

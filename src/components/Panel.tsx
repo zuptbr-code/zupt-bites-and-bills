@@ -189,6 +189,28 @@ function StoreMenu({ store, active }: { store?: Store; active?: PanelTab }) {
 }
 
 /**
+ * "Sair da conta de loja" on the phone: in Minha conta (Etapa 16) and, since 28/12/2026 (pedido
+ * do dono), also in Suas lojas. It leaves first, so the screen does not ask to sign in again on
+ * the way out, and signs out only of the Painel da loja.
+ */
+export function StoreSignOutButton({ className = "" }: { className?: string | undefined }) {
+  const { storeSignOut } = useApp();
+  const navigate = useNavigate();
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        void navigate({ to: "/painel/entrar" }).then(storeSignOut);
+      }}
+      className={`flex h-12 w-fit items-center gap-3 text-base font-semibold text-muted-foreground ${className}`}
+    >
+      <LogOut className="size-5" strokeWidth={2} />
+      Sair da conta de loja
+    </button>
+  );
+}
+
+/**
  * The sound and the tab title of an open store (Etapa 22) and, with the switch on, the new
  * orders accepted by themselves (Polimento 82); nothing to draw.
  */
