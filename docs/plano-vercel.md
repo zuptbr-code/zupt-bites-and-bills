@@ -81,10 +81,10 @@ O plano já está escrito com a recomendação. Se o dono concordar, basta dizer
 
 ### Etapa 86 — Preparar o projeto para a Vercel (sem mudar o banco)
 
-- [ ] O arquivo `vercel.json`: montar para a Vercel e rodar em São Paulo (perto do banco). O Lovable não usa esse arquivo; a montagem dele continua igual.
-- [ ] As 15 fotos de `src/assets` dentro do projeto, iguais às de hoje (conferir que cada foto baixada é a mesma, do mesmo tamanho), e o `src/lib/photos.ts` usando elas. Nenhuma foto muda de lugar na tela.
-- [ ] Conferir as duas montagens, a do Lovable e a da Vercel, e as conferências de sempre.
-- [ ] Testes novos: o `vercel.json` existe e monta para a Vercel em São Paulo; nenhuma foto do app depende mais da hospedagem do Lovable.
+- [x] O arquivo `vercel.json`: montar para a Vercel e rodar em São Paulo (perto do banco). O Lovable não usa esse arquivo; a montagem dele continua igual.
+- [x] As 15 fotos de `src/assets` dentro do projeto, iguais às de hoje (conferir que cada foto baixada é a mesma, do mesmo tamanho), e o `src/lib/photos.ts` usando elas. Nenhuma foto muda de lugar na tela.
+- [x] Conferir as duas montagens, a do Lovable e a da Vercel, e as conferências de sempre.
+- [x] Testes novos: o `vercel.json` existe e monta para a Vercel em São Paulo; nenhuma foto do app depende mais da hospedagem do Lovable.
 - **Depois desta etapa,** o dono publica no Lovable, para as fotos novas irem para o ar lá também (o Claude manda o link).
 
 ### O dono cria o projeto na Vercel (só o dono)
@@ -138,6 +138,8 @@ Fica parada até o dono mandar, depois do teste no celular. Quando ele mandar, o
 
 ## 7. Registro deste plano
 
-| Data       | O que mudou                                                                                                                                                  |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 29/12/2026 | Plano escrito a pedido do dono ("Sim, pode escrever o plano da Vercel"). Espera o dono mandar começar e as decisões D1 a D4. Nada mudou no app nem no banco. |
+| Data       | O que mudou                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 29/12/2026 | Plano escrito a pedido do dono ("Sim, pode escrever o plano da Vercel"). Espera o dono mandar começar e as decisões D1 a D4. Nada mudou no app nem no banco.                                                                                                                                                                                                                                                                                                                                                                           |
+| 29/12/2026 | O dono mandou começar **só a Etapa 86**, com as quatro recomendações e condições (as cinco áreas funcionando, o Lovable e os QR codes iguais, o banco de produção sem mudar, nenhuma publicação nem serviço pago sem a autorização dele, nenhuma chave no GitHub, alertas e controle de gastos na Vercel, e poder voltar atrás). Ele já criou a conta na Vercel, ligou o GitHub e escolheu o repositório, sem publicar.                                                                                                                |
+| 29/12/2026 | Etapa 86 feita (branch `etapa-86`): o `vercel.json` e as 15 fotos em `public/fotos`, iguais às de antes. A foto antiga guardada no banco (1 item no banco de verdade) abre da cópia do projeto, sem mudar o banco. Conferido nas duas montagens (a do Lovable e a da Vercel): as cinco áreas abrem sem erro e com todas as fotos (61 de 61 em cada uma), mais os roteiros de sempre. O banco de teste continua com o endereço antigo das fotos até a Etapa 87 (o app troca ao ler). A Etapa 87 espera o dono. (fonte da verdade 7.189) |

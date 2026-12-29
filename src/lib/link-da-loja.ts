@@ -7,6 +7,7 @@ import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequestHeader, getRequestUrl } from "@tanstack/react-start/server";
 
 import { BANCO_DE_TESTE, BANCO_DE_VERDADE, bancoFor, bancoUrl, type Banco } from "./bancos";
+import { ownPhoto } from "./photos";
 
 /**
  * What the title and the preview of a store link need, and (Polimento 1) the cover, the logo and
@@ -87,7 +88,8 @@ export function linkStoreOf(row: unknown): LinkStore | null {
   const found: LinkStore = { slug, name, kind, minutes };
   for (const key of ["photo", "cover", "alt"] as const) {
     const extra = text(value[key]);
-    if (extra !== null) found[key] = extra;
+    // Etapa 86: an old example photo (Lovable address) opens from the project's own copy.
+    if (extra !== null) found[key] = key === "alt" ? extra : ownPhoto(extra);
   }
   return found;
 }
@@ -104,7 +106,7 @@ export function linkItemOf(row: unknown): LinkItem | null {
   const found: LinkItem = { id, storeSlug, name, description };
   for (const key of ["photo", "alt"] as const) {
     const extra = text(value[key]);
-    if (extra) found[key] = extra;
+    if (extra) found[key] = key === "alt" ? extra : ownPhoto(extra);
   }
   return found;
 }

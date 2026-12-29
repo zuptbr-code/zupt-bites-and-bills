@@ -8,6 +8,7 @@
 import type { ChatMessage, ChatSeen, ChatSide, Chats } from "./chat";
 import { placeProblems, type PlaceProblem, type PlaceSent } from "./order-check";
 import type { Order, OrderStatus } from "./orders";
+import { ownPhoto } from "./photos";
 import type { Notice } from "./sample-data";
 import { supabaseFor, type SupabaseArea } from "./supabase";
 
@@ -45,6 +46,8 @@ export function orderOfRow(row: OrderRow, code: string | null, me: string | null
     ...(data as Order),
     // Etapa 58: the courier who cannot see the customer gets no name, phone or street.
     address: data.address ?? "",
+    // Etapa 86: an old example photo (Lovable address) opens from the project's own copy.
+    ...(typeof data.cardPhoto === "string" ? { cardPhoto: ownPhoto(data.cardPhoto) } : {}),
     number: String(row.number),
     status: row.status as OrderStatus,
     deliveryCode: code ?? "",

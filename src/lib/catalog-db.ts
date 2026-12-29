@@ -18,6 +18,7 @@ import type {
 } from "./sample-data";
 import type { StoreBilling } from "./billing";
 import { readGallery } from "./gallery";
+import { ownPhoto } from "./photos";
 import { supabaseFor, type SupabaseArea } from "./supabase";
 import { isWeightStep } from "./weight";
 import { BIG_ITEM_PHOTO, SMALL_ITEM_PHOTO } from "./upload";
@@ -122,7 +123,8 @@ const statuses: StoreStatus[] = ["aguardando", "aprovada", "nao-aprovada", "susp
 
 /** The store of a row; the printer comes from this device. */
 export function storeOfRow(row: StoreRow, printer: PrinterSettings | null = null): Store {
-  const gallery = readGallery(row.gallery);
+  // Etapa 86: an old example photo (Lovable address) opens from the project's own copy.
+  const gallery = readGallery(row.gallery).map(ownPhoto);
   return {
     slug: row.slug,
     name: row.name,
@@ -133,8 +135,8 @@ export function storeOfRow(row: StoreRow, printer: PrinterSettings | null = null
     minutes: row.minutes,
     deliveryCents: row.delivery_cents ?? 0,
     minOrderCents: row.min_order_cents ?? 0,
-    photo: row.photo ?? "",
-    cover: row.cover ?? "",
+    photo: ownPhoto(row.photo ?? ""),
+    cover: ownPhoto(row.cover ?? ""),
     alt: row.alt ?? "",
     sections: row.sections ?? [],
     open: row.open === true,
@@ -188,7 +190,7 @@ export function itemOfRow(row: ItemRow): MenuItem {
     name: row.name,
     description: row.description ?? "",
     priceCents: row.price_cents,
-    photo: row.photo ?? "",
+    photo: ownPhoto(row.photo ?? ""),
     alt: row.alt ?? "",
     available: row.available !== false,
     ...(row.removed ? { removed: true } : {}),
