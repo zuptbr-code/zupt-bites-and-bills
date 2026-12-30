@@ -199,7 +199,7 @@ Este plano é as Partes 3 a 7 da auditoria completa, pedida pelo dono em 29/12/2
   - um cadastro de teste no banco de teste.
 - **Banco:** a configuração do Entrar, primeiro no banco de teste; a do de verdade, com a sua permissão no chat.
 - **Depende de você:** a ordem e a permissão.
-- **Situação (30/12/2026): feita no app e no banco de teste; falta publicar e, depois, a configuração do banco de verdade, com a sua permissão** (fonte da verdade 7.226). A conta nova feita com e-mail e senha recebe um link no e-mail e entra ao tocar nele; a tela "Confirme o seu e-mail" diz isso logo depois de Criar conta. Quem tenta entrar antes de confirmar recebe outro link. Quem já tem conta, o Entrar com Google e a conta do dono não mudaram. No banco de teste, o endereço principal dos e-mails passou a ser `zupz.com.br`. A ordem é: publicar o app novo primeiro; só depois ligar a confirmação no banco de verdade.
+- **Situação (30/12/2026): feita no app e no banco de teste, e publicada em 30/12/2026 (fonte da verdade 7.227); falta a configuração do banco de verdade, com a sua permissão** (fonte da verdade 7.226). A conta nova feita com e-mail e senha recebe um link no e-mail e entra ao tocar nele; a tela "Confirme o seu e-mail" diz isso logo depois de Criar conta. Quem tenta entrar antes de confirmar recebe outro link. Quem já tem conta, o Entrar com Google e a conta do dono não mudaram. No banco de teste, o endereço principal dos e-mails passou a ser `zupz.com.br`. A ordem é: publicar o app novo primeiro; só depois ligar a confirmação no banco de verdade.
 
 #### Etapa 108 — A pergunta "este celular é de entregador?" só para quem entrou
 

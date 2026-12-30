@@ -30,7 +30,7 @@
 - um número de WhatsApp para cada loja;
 - avisos para o entregador pelo WhatsApp (o app já avisa);
 - robô que entende texto livre, com IA;
-- pedir pelo WhatsApp;
+- pedir pelo WhatsApp (em 30/12/2026, o dono disse que quer, com o cliente escolhendo entre o app e o WhatsApp; anotado na seção 12 da fonte da verdade, 7.228, para depois deste plano);
 - propaganda (mensagens de "marketing").
 
 ## 2. O que nunca muda (as regras de sempre)
@@ -155,3 +155,4 @@ Cada etapa do Claude é feita numa branch própria (`whatsapp-N`), só vai para 
 | 28/12/2026 | Plano escrito a pedido do dono. Espera o dono mandar começar e as decisões DW1 e DW2.                                                                                                                                                                              |
 | 28/12/2026 | O dono mandou começar: "Sim, pode começar pela W0 com o robô junto". DW1: agora; DW2: o padrão da Meta. A W0 começa, com o dono.                                                                                                                                   |
 | 28/12/2026 | W0 travada: a Meta não deixou criar o portfólio empresarial (perfil com a publicidade restrita) nem com outros perfis no mesmo celular. Recomendado ao dono: pedir a análise da Meta e fazer o código do celular por SMS, deixando o WhatsApp oficial para depois. |
+| 30/12/2026 | O dono quer também pedir pelo WhatsApp (o cliente escolhe entre o app e o WhatsApp). Anotado como ideia na fonte da verdade (seção 12, 7.228); continua fora deste plano até o dono aprovar.                                                                       |
