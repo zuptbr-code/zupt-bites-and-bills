@@ -1869,3 +1869,4 @@ Toda a lista acima, desde o começo, foi conferida de novo na Etapa 44, em 21/12
 - 30/12/2026 — Etapa 102 (U3, parte 2), no app (fonte da verdade 7.213): as listas da loja, do entregador e do cliente em partes de 1.000, em ordem; nada some passando de 1.000. Conferido: testes, 1.200 pedidos de mentira no banco de teste (totais certos; apagados no fim) e conferência no navegador. Falta publicar.
 - 30/12/2026 — Etapa 102 publicada (fonte da verdade 7.214): Lovable e Vercel; os três endereços servem o app novo.
 - 30/12/2026 — Etapa 103 (U3, parte 3), no app (fonte da verdade 7.215): o cardápio, as comissões, os lançamentos e as listas dos entregadores em partes de 1.000, em ordem. Conferido: testes, pedidos e loja de mentira no banco de teste (totais iguais, 1.200 itens vistos; apagados no fim) e conferência no navegador. Falta publicar.
+- 30/12/2026 — Etapa 103 publicada (fonte da verdade 7.216): Lovable e Vercel; os três endereços servem o app novo.
