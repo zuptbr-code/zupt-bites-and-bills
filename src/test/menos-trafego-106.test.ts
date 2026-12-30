@@ -23,7 +23,13 @@ vi.mock("@/lib/supabase", async (original) => ({
   supabaseFor: () => fake.client,
 }));
 
-import { CHANGED_MAX, CHANGED_PART, forgetChanged, readChanged } from "@/lib/db-changed";
+import {
+  CHANGED_MAX,
+  CHANGED_PART,
+  forgetChanged,
+  readChanged,
+  readChangedBy,
+} from "@/lib/db-changed";
 import { LIVE_CHECK_MS, LIVE_CONNECTED_CHECK_MS, liveCheckMs } from "@/lib/live-pace";
 import { watchLiveDb } from "@/lib/orders-db";
 
@@ -78,7 +84,8 @@ describe("Etapa 106, parte 2: baixar de novo só o que mudou", () => {
         fail
           ? { data: null, error: "sem internet" }
           : { data: rows.map(({ number, updated_at }) => ({ number, updated_at })), error: null },
-      rows: async (numbers: number[]) => {
+      rows: async (wanted: { number: number }[]) => {
+        const numbers = wanted.map((one) => one.number);
         asked.push(numbers);
         return { data: rows.filter((row) => numbers.includes(row.number)), error: null };
       },
@@ -170,5 +177,56 @@ describe("Etapa 106, parte 2: baixar de novo só o que mudou", () => {
     expect(db).toContain("readChanged<ContactRow>(`${area}:order_contacts`");
     expect(db).toContain('db.from("orders").select("number, updated_at").order("number")');
     expect(db).toContain('db.from("order_contacts").select("number, updated_at").order("number")');
+  });
+});
+
+describe("Etapa 106, parte 4: os pagamentos dos entregadores", () => {
+  type Key = { store_slug: string; id: string; created_at: string };
+  type Pay = Key & { cents: number };
+  const shape = {
+    keyOf: (row: Key) => `${row.store_slug}|${row.id}`,
+    versionOf: (row: Key) => row.created_at,
+    keep: ({ created_at: _made, ...row }: Pay) => row as Pay,
+  };
+  it("lê de novo só os pagamentos novos; o desfeito sai; o refeito (outra hora) é lido de novo", async () => {
+    forgetChanged();
+    const rows: Pay[] = [
+      { store_slug: "a", id: "p1", created_at: "t1", cents: 490 },
+      { store_slug: "b", id: "p1", created_at: "t1", cents: 590 },
+    ];
+    const asked: string[][] = [];
+    const reader = {
+      index: async () => ({
+        data: rows.map(({ store_slug, id, created_at }) => ({ store_slug, id, created_at })),
+        error: null,
+      }),
+      // como no banco, ler pelo id traz o p1 das duas lojas: só o pedido conta
+      rows: async (wanted: Key[]) => {
+        asked.push(wanted.map(shape.keyOf));
+        const ids = wanted.map((one) => one.id);
+        return { data: rows.filter((row) => ids.includes(row.id)), error: null };
+      },
+      all: async () => ({ data: [...rows], error: null }),
+    };
+    expect((await readChangedBy("p:a", reader, shape)).data).toHaveLength(2);
+    rows.push({ store_slug: "a", id: "p2", created_at: "t2", cents: 990 });
+    const next = await readChangedBy("p:a", reader, shape);
+    expect(asked[1]).toEqual(["a|p2"]);
+    expect(next.data).toHaveLength(3);
+    rows.splice(0, 1); // desfeito: sai da lista
+    rows[0] = { store_slug: "b", id: "p1", created_at: "t3", cents: 600 }; // apagado e feito de novo
+    const last = await readChangedBy("p:a", reader, shape);
+    expect(asked[2]).toEqual(["b|p1"]);
+    expect(last.data).toEqual([
+      { store_slug: "b", id: "p1", cents: 600 },
+      { store_slug: "a", id: "p2", cents: 990 },
+    ]);
+  });
+
+  it("o app usa a regra nos pagamentos, ainda só os não desfeitos", () => {
+    const db = readFileSync("src/lib/couriers-db.ts", "utf8");
+    expect(db).toContain("readChangedBy<PaymentRow, PaymentKey>(");
+    expect(db).toContain('.select("store_slug, id, created_at")');
+    expect(db.match(/\.is\("undone_at", null\)/g)).toHaveLength(3);
   });
 });

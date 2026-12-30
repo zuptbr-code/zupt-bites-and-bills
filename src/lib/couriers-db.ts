@@ -3,6 +3,7 @@
 // file turns them into the rows of public.store_couriers, courier_links, courier_requests and
 // courier_payments and back, and finds what changed to save.
 import { clockNow } from "./clock";
+import { readChangedBy, type ChangedShape } from "./db-changed";
 import { readEvery } from "./db-pages";
 import { sameEmail } from "./account";
 import { sampleCatalog, type Catalog } from "./catalog";
@@ -43,6 +44,16 @@ export type PaymentRow = {
   day: string;
 };
 export type ProfileRow = { name: string; phone: string; available: boolean; screen_on: boolean };
+
+/** Etapa 106, parte 4: what tells a payment apart (the banco never changes one). */
+type PaymentKey = { store_slug: string; id: string; created_at: string };
+const PAYMENT_COLUMNS =
+  "store_slug, id, courier, phone_digits, orders, cents, way, day, created_at";
+const PAYMENT_SHAPE: ChangedShape<PaymentRow, PaymentKey> = {
+  keyOf: (row) => `${row.store_slug}|${row.id}`,
+  versionOf: (row) => row.created_at,
+  keep: ({ created_at: _made, ...row }) => row,
+};
 
 export type CourierRows = {
   storeCouriers: StoreCourierRow[];
@@ -220,14 +231,45 @@ export async function loadCouriersDb(areas: SupabaseArea[]): Promise<CourierData
           .order("store_slug")
           .order("phone_digits"),
       ),
-      // Etapa 102 (plano final, U3): in parts of 1.000, in the order of its key.
-      readEvery(() =>
-        db
-          .from("courier_payments")
-          .select("store_slug, id, courier, phone_digits, orders, cents, way, day")
-          .is("undone_at", null)
-          .order("store_slug")
-          .order("id"),
+      // Etapa 102 (plano final, U3): in parts of 1.000, in the order of its key. Etapa 106, parte 4:
+      // a payment never changes (the banco refuses it; Desfazer takes it out of this list), so
+      // only the new ones are read again; one deleted and made again has a new created_at.
+      readChangedBy<PaymentRow, PaymentKey>(
+        `${area}:courier_payments`,
+        {
+          index: () =>
+            readEvery(() =>
+              db
+                .from("courier_payments")
+                .select("store_slug, id, created_at")
+                .is("undone_at", null)
+                .order("store_slug")
+                .order("id"),
+            ),
+          rows: (wanted) =>
+            readEvery(() =>
+              db
+                .from("courier_payments")
+                .select(PAYMENT_COLUMNS)
+                .is("undone_at", null)
+                .in(
+                  "id",
+                  wanted.map((one) => one.id),
+                )
+                .order("store_slug")
+                .order("id"),
+            ),
+          all: () =>
+            readEvery(() =>
+              db
+                .from("courier_payments")
+                .select(PAYMENT_COLUMNS)
+                .is("undone_at", null)
+                .order("store_slug")
+                .order("id"),
+            ),
+        },
+        PAYMENT_SHAPE,
       ),
       readEvery(() =>
         db.from("courier_profiles").select("name, phone, available, screen_on").order("user_id"),

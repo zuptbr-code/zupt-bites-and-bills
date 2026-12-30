@@ -141,9 +141,16 @@ export async function loadLiveDb(areas: SupabaseArea[]): Promise<LiveData | null
       readChanged<OrderRow>(`${area}:orders`, {
         index: () =>
           readEvery(() => db.from("orders").select("number, updated_at").order("number")),
-        rows: (numbers) =>
+        rows: (wanted) =>
           readEvery(() =>
-            db.from("orders").select(ORDER_COLUMNS).in("number", numbers).order("number"),
+            db
+              .from("orders")
+              .select(ORDER_COLUMNS)
+              .in(
+                "number",
+                wanted.map((one) => one.number),
+              )
+              .order("number"),
           ),
         all: () => readEvery(() => db.from("orders").select(ORDER_COLUMNS).order("number")),
       }),
@@ -171,9 +178,16 @@ export async function loadLiveDb(areas: SupabaseArea[]): Promise<LiveData | null
       readChanged<ContactRow>(`${area}:order_contacts`, {
         index: () =>
           readEvery(() => db.from("order_contacts").select("number, updated_at").order("number")),
-        rows: (numbers) =>
+        rows: (wanted) =>
           readEvery(() =>
-            db.from("order_contacts").select(CONTACT_COLUMNS).in("number", numbers).order("number"),
+            db
+              .from("order_contacts")
+              .select(CONTACT_COLUMNS)
+              .in(
+                "number",
+                wanted.map((one) => one.number),
+              )
+              .order("number"),
           ),
         all: () =>
           readEvery(() => db.from("order_contacts").select(CONTACT_COLUMNS).order("number")),
