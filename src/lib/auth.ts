@@ -268,6 +268,17 @@ export function addressRows(userId: string, addresses: Address[]) {
   }));
 }
 
+/**
+ * Etapa 108 do plano final: the banco refused a new courier account because the celular is
+ * already another courier's (the check right before creating the account, in
+ * `supabase/migrations/20261230070000_celular_do_entregador.sql`).
+ */
+export const COURIER_PHONE_REFUSED = "courier_phone_taken";
+
+export function isCourierPhoneTaken(error: { message?: string | undefined } | null) {
+  return (error?.message ?? "").includes(COURIER_PHONE_REFUSED);
+}
+
 /** What to show for a failed sign-in or sign-up, in the app's words. */
 export function authMessage(
   error: {
@@ -469,11 +480,8 @@ export async function signUpArea(
   const profile = cleanProfile(form);
   const email = form.email.trim().toLowerCase();
   const db = client(area);
-  if (area === "entregador") {
-    const taken = await db.rpc("courier_phone_taken", { p_phone: profile.phone });
-    if (taken.error) return { error: NO_CONNECTION };
-    if (taken.data === true) return { error: messages.phoneTaken };
-  }
+  // Etapa 108 do plano final: no visitor asks the banco whether a celular is a courier's. For a
+  // new courier account, the banco itself checks it right before creating the account.
   const robotSent = await robotOptions(robot);
   const { data, error } = await db.auth.signUp({
     email,
@@ -484,6 +492,7 @@ export async function signUpArea(
       ...robotSent,
     },
   });
+  if (area === "entregador" && isCourierPhoneTaken(error)) return { error: messages.phoneTaken };
   const message = authMessage(error);
   if (message && message !== ACCOUNT_EXISTS) return { error: message };
   // Etapa 107: a new account with the e-mail to confirm comes with no entrada; the link sent
@@ -497,6 +506,15 @@ export async function signUpArea(
     // new token: each one is good for one try only).
     const wrong = await enter(area, email, password, robot);
     if (wrong) return { error: wrong === WRONG_LOGIN ? ACCOUNT_EXISTS : wrong };
+    // Etapa 108: the account that already exists asks, now inside it, whether the celular is
+    // another courier's (as in Falta pouco).
+    if (area === "entregador") {
+      const taken = await db.rpc("courier_phone_taken", { p_phone: profile.phone });
+      if (taken.error || taken.data === true) {
+        await signOutArea(area);
+        return { error: taken.error ? NO_CONNECTION : messages.phoneTaken };
+      }
+    }
     const added =
       area === "entregador"
         ? await db.rpc("become_courier", { p_name: profile.name, p_phone: profile.phone })

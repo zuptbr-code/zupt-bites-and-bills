@@ -35,6 +35,7 @@ import {
   authMessage,
   returnFailed,
   signInArea,
+  signInCourier,
   signUpArea,
 } from "@/lib/auth";
 
@@ -82,7 +83,7 @@ describe("Etapa 107: confirmar o e-mail no cadastro", () => {
 
   it("entrar sem ter confirmado diz o que fazer e manda o link de novo", async () => {
     signInError = { code: "email_not_confirmed", message: "Email not confirmed" };
-    const result = await signInArea("entregador", " Ana@Exemplo.com ", "senha123");
+    const result = await signInCourier(" Ana@Exemplo.com ", "senha123", "sem conta");
     expect(result).toEqual({ error: EMAIL_NOT_CONFIRMED });
     const resend = calls.find((call) => call.name === "resend");
     expect(resend?.args).toEqual([
