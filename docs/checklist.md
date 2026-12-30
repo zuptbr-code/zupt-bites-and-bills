@@ -1873,3 +1873,4 @@ Toda a lista acima, desde o começo, foi conferida de novo na Etapa 44, em 21/12
 - 30/12/2026 — Etapa 106, parte 1, no app (fonte da verdade 7.217): com a ligação ao vivo ligada, a leitura de garantia dos pedidos é de minuto em minuto (de 19 para 4 leituras em 3 minutos no Painel da loja parado); sem ela, de 10 em 10 segundos. Conferido: testes, medida no banco de teste e conferência no navegador. Falta publicar.
 - 30/12/2026 — Etapa 106, parte 1, publicada (fonte da verdade 7.218): Lovable e Vercel; os três endereços servem o app novo.
 - 30/12/2026 — Etapa 106, parte 2, no app (fonte da verdade 7.219): os pedidos e os contatos baixados de novo só quando mudam (3 minutos com o Painel da loja parado: de 0,8 MB para 0,3 MB). Conferido: testes, medida no banco de teste e conferência no navegador. Falta publicar.
+- 30/12/2026 — Etapa 106, parte 2, publicada (fonte da verdade 7.220): Lovable e Vercel; os três endereços servem o app novo.
