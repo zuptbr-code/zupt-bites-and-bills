@@ -47,6 +47,7 @@ Este plano é as Partes 3 a 7 da auditoria completa, pedida pelo dono em 29/12/2
   - o Financeiro da loja e o Painel da Zupz com as contas de exemplo, iguais a antes.
 - **Banco:** o de teste primeiro; o de verdade com a sua permissão no chat.
 - **Depende de você:** a permissão para o banco de verdade.
+- **Situação (30/12/2026): feita em parte.** O app novo lê e salva as lojas e as configurações do jeito que serve ao banco de hoje e ao trancado (conferido nos dois). O banco de teste foi trancado e conferido. **Falta:** você publicar no Lovable e autorizar a Vercel; depois de uns dias (7.5), com a sua permissão, o banco de verdade. A mudança do banco e o teste dele entram no repositório junto com o banco de verdade, porque o repositório é público (fonte da verdade 7.206).
 
 #### Etapa 99 — U2: trancar a função de avisos (urgente)
 

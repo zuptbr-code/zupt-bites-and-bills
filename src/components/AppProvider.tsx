@@ -1939,10 +1939,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const part = rowsOf("loja");
       part.kitchen = [...(part.kitchen ?? []), row];
     }
+    // Etapa 98: the stores the banco has already; a store out of them is new.
+    const known = new Set(before.keys());
     for (const [area, part] of byArea) {
       saving.current += 1;
       persist(() =>
-        saveCatalogDb(part, area).finally(() => {
+        saveCatalogDb(part, area, known).finally(() => {
           saving.current -= 1;
         }),
       );

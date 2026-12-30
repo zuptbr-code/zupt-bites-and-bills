@@ -80,6 +80,14 @@ export type ItemRow = {
 
 export const STORE_COLUMNS =
   "slug, owner_email, position, name, kind, category, rating, reviews, minutes, delivery_cents, min_order_cents, courier_cents, photo, cover, alt, sections, open, open_until, about, address, phone, hours, status, status_reason, payments, new_order_sound, district_fees, whatsapp, gallery, pickup";
+/**
+ * Etapa 98 (plano final): what everyone reads of a store. The conta de loja (`owner_email`) and
+ * the reason of the Situação (`status_reason`) only the conta that owns the store and the dono
+ * read, by `readStorePrivate`.
+ */
+export const STORE_PUBLIC_COLUMNS = STORE_COLUMNS.split(", ")
+  .filter((column) => column !== "owner_email" && column !== "status_reason")
+  .join(", ");
 export const ITEM_COLUMNS =
   "id, store_slug, position, section, name, description, price_cents, photo, alt, available, removed, options, weight_step, badge";
 
@@ -301,6 +309,26 @@ export function noChanges(rows: CatalogRows) {
 // --- The banco ---------------------------------------------------------------------------
 
 type BillingRow = { store_slug: string; billing: StoreBilling };
+type PrivateRow = Pick<StoreRow, "slug" | "owner_email" | "status_reason">;
+type Banco = ReturnType<typeof supabaseFor>;
+
+/**
+ * Etapa 98: the conta and the reason of the stores this session may read (its own stores, or all
+ * of them for the dono), by the banco's function. A banco without the function yet (before the
+ * change of the Etapa 98) gives them from the columns, as before. Null when neither answers.
+ */
+export async function readStorePrivate(db: Banco): Promise<PrivateRow[] | null> {
+  const byFunction = await db.rpc("store_private_fields");
+  if (!byFunction.error) return (byFunction.data ?? []) as PrivateRow[];
+  const byColumns = await db.from("stores").select("slug, owner_email, status_reason");
+  return byColumns.error ? null : (byColumns.data as PrivateRow[]);
+}
+
+/** Etapa 98: a store as it goes to a store that exists already, without the conta and the reason. */
+export function storePublicPart(row: Omit<StoreRow, "billing">) {
+  const { owner_email: _email, status_reason: _reason, ...rest } = row;
+  return rest;
+}
 
 /**
  * Reads the stores and items; null when the banco does not answer. Etapa 55: anyone reads the
@@ -316,26 +344,32 @@ export async function loadCatalogDb(areas: SupabaseArea[] = []): Promise<Catalog
   const items = new Map<string, ItemRow>();
   const billing = new Map<string, StoreBilling>();
   const kitchen = new Map<string, KitchenRow>();
+  const privateFields = new Map<string, PrivateRow>();
   const answers = await Promise.all(
     readers.map((area) => {
       const db = supabaseFor(area);
       return Promise.all([
-        db.from("stores").select(STORE_COLUMNS),
+        db.from("stores").select(STORE_PUBLIC_COLUMNS),
         db.from("menu_items").select(ITEM_COLUMNS),
         area === "cliente" ? null : db.from("store_billing").select("store_slug, billing"),
         // Polimento 75: os ingredientes da cozinha, only with the conta de loja.
         area === "loja" ? db.from("item_kitchen").select("item_id, store_slug, ingredients") : null,
+        // Etapa 98: the conta and the reason, only with the conta de loja and the dono.
+        area === "cliente" ? [] : readStorePrivate(db),
       ]);
     }),
   );
-  for (const [storeRows, itemRows, billingRows, kitchenRows] of answers) {
-    if (storeRows.error || itemRows.error || billingRows?.error) return null;
+  for (const [storeRows, itemRows, billingRows, kitchenRows, privateRows] of answers) {
+    if (storeRows.error || itemRows.error || billingRows?.error || privateRows === null)
+      return null;
+    for (const row of privateRows) privateFields.set(row.slug, row);
     // Without them (a banco without the table yet), the catalog still reads.
     for (const row of (kitchenRows?.error ? [] : (kitchenRows?.data ?? [])) as KitchenRow[]) {
       kitchen.set(row.item_id, row);
     }
-    for (const row of storeRows.data as Omit<StoreRow, "billing">[]) {
-      stores.set(row.slug, { ...row, billing: null });
+    type PublicRow = Omit<StoreRow, "billing" | "owner_email" | "status_reason">;
+    for (const row of storeRows.data as unknown as PublicRow[]) {
+      stores.set(row.slug, { ...row, owner_email: "", status_reason: "", billing: null });
     }
     for (const row of itemRows.data as ItemRow[]) items.set(row.id, row);
     for (const row of (billingRows?.data ?? []) as BillingRow[]) {
@@ -343,7 +377,12 @@ export async function loadCatalogDb(areas: SupabaseArea[] = []): Promise<Catalog
     }
   }
   return {
-    stores: [...stores.values()].map((row) => ({ ...row, billing: billing.get(row.slug) ?? null })),
+    stores: [...stores.values()].map((row) => ({
+      ...row,
+      owner_email: privateFields.get(row.slug)?.owner_email ?? "",
+      status_reason: privateFields.get(row.slug)?.status_reason ?? "",
+      billing: billing.get(row.slug) ?? null,
+    })),
     items: [...items.values()],
     kitchen: [...kitchen.values()],
   };
@@ -351,15 +390,43 @@ export async function loadCatalogDb(areas: SupabaseArea[] = []): Promise<Catalog
 
 /**
  * Saves the changed rows with the session of the area that made the change: the conta de loja
- * for its stores, the dono for the Situação da loja and the cobrança.
+ * for its stores, the dono for the Situação da loja and the cobrança. Etapa 98: `known` are the
+ * stores the banco has already; a store out of it is new and goes whole, with its conta. The
+ * others go without the conta (it never changes) and without the reason, which only the dono
+ * changes, apart.
  */
-export async function saveCatalogDb(rows: CatalogRows, area: SupabaseArea): Promise<boolean> {
+export async function saveCatalogDb(
+  rows: CatalogRows,
+  area: SupabaseArea,
+  known?: ReadonlySet<string>,
+): Promise<boolean> {
   const db = supabaseFor(area);
   if (rows.stores.length > 0) {
     // Etapa 55: the charge of each store is kept apart, and only the owner changes it.
     const stores = rows.stores.map(({ billing: _billing, ...row }) => row);
-    const { error } = await db.from("stores").upsert(stores, { onConflict: "slug" });
-    if (error) return false;
+    const fresh = known ? stores.filter((row) => !known.has(row.slug)) : [];
+    const kept = stores.filter((row) => !fresh.includes(row));
+    for (const row of fresh) {
+      const { error } = await db.from("stores").insert(row);
+      // Already in the banco (made on another device): it goes as a store that exists.
+      if (error?.code === "23505") kept.push(row);
+      else if (error) return false;
+    }
+    if (kept.length > 0) {
+      const { error } = await db
+        .from("stores")
+        .upsert(kept.map(storePublicPart), { onConflict: "slug" });
+      if (error) return false;
+    }
+    if (area === "dono") {
+      for (const row of kept) {
+        const { error } = await db
+          .from("stores")
+          .update({ status_reason: row.status_reason })
+          .eq("slug", row.slug);
+        if (error) return false;
+      }
+    }
     if (area === "dono") {
       const withBilling = rows.stores.filter((row) => row.billing !== null);
       const without = rows.stores.filter((row) => row.billing === null).map((row) => row.slug);

@@ -81,9 +81,16 @@ export type MoneyData = {
   entries: ManualEntry[] | null;
 };
 
+/** Etapa 98 (plano final): the configurações are read as the dono or the conta de loja, when in. */
+export function settingsReader(areas: SupabaseArea[]): SupabaseArea {
+  if (areas.includes("dono")) return "dono";
+  if (areas.includes("loja")) return "loja";
+  return areas[0] ?? "cliente";
+}
+
 export async function loadMoneyDb(areas: SupabaseArea[]): Promise<MoneyData | null> {
   if (areas.length === 0) return { settings: null, commissions: null, entries: null };
-  const settings = await supabaseFor(areas[0] ?? "cliente")
+  const settings = await supabaseFor(settingsReader(areas))
     .from("owner_settings")
     .select("pix_key, pix_type, receiver, due_day, billing")
     .maybeSingle();

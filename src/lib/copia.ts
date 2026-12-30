@@ -5,6 +5,7 @@
 // o e-mail e o endereço dos clientes (pela lei de dados) e as fotos (continuam no Supabase; o
 // arquivo guarda só o endereço de cada uma). Nada muda no banco.
 
+import { readStorePrivate, STORE_PUBLIC_COLUMNS } from "./catalog-db";
 import { supabaseFor } from "./supabase";
 
 /** One list of the cópia: its name in the file and how it is read from the banco. */
@@ -12,7 +13,13 @@ export type BackupList = { name: string; table: string; columns: string; order: 
 
 /** The lists of the cópia, in the order of the file (the dono reads all of them already). */
 export const BACKUP_LISTS: readonly BackupList[] = [
-  { name: "lojas", table: "stores", columns: "*", order: ["slug"] },
+  // Etapa 98 (plano final): coluna por coluna; a conta e o motivo vêm de readStorePrivate.
+  {
+    name: "lojas",
+    table: "stores",
+    columns: `slug, owner_id, ${STORE_PUBLIC_COLUMNS.replace("slug, ", "")}, created_at, updated_at`,
+    order: ["slug"],
+  },
   { name: "cardapio", table: "menu_items", columns: "*", order: ["id"] },
   {
     name: "pedidos",
@@ -164,5 +171,17 @@ export async function readBackupLists(): Promise<Record<string, Row[]> | null> {
     }
     lists[list.name] = rows;
   }
+  // Etapa 98: the conta and the reason of each store, as the dono reads them.
+  const privateRows = await readStorePrivate(db);
+  if (!privateRows) return null;
+  const privateOf = new Map(privateRows.map((row) => [row.slug, row]));
+  lists["lojas"] = (lists["lojas"] ?? []).map((row) => {
+    const found = privateOf.get(String(row["slug"]));
+    return {
+      ...row,
+      owner_email: found?.owner_email ?? "",
+      status_reason: found?.status_reason ?? "",
+    };
+  });
   return lists;
 }

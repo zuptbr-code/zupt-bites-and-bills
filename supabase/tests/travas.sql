@@ -135,10 +135,11 @@ select pg_temp.conta('loja: não vê a nota do entregador para ela',
 select pg_temp.conta('loja: não vê os lançamentos da Zupt', 'select 1 from public.ledger_entries', 0);
 select pg_temp.conta('loja: não vê a foto do problema de outra loja',
   'select 1 from storage.objects where bucket_id = ''problemas'' and name = ''99055/teste.jpg''', 0);
+-- Etapa 98 (plano final): o app salva uma loja que já existe sem a conta e sem o motivo.
 select pg_temp.passa('loja: salva a própria loja como o app (gravar ou atualizar)',
-  $q$insert into public.stores (slug, owner_email, name, kind, category, minutes, status, rating,
-                              reviews, about)
-     select slug, owner_email, name, kind, category, minutes, status, rating, reviews, 'Nova'
+  $q$insert into public.stores (slug, name, kind, category, minutes, status, rating, reviews,
+                              about)
+     select slug, name, kind, category, minutes, status, rating, reviews, 'Nova'
      from public.stores where slug = 'cantina-da-nona'
      on conflict (slug) do update set about = excluded.about$q$);
 select pg_temp.passa('loja: avisa que pagou a comissão',
