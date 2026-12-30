@@ -12,6 +12,7 @@ import {
   sampleOrdersFor,
   sampleOwnerSettings,
 } from "./sample-data";
+import { readEvery } from "./db-pages";
 import { isPixKeyType } from "./pix";
 import { supabaseFor, type SupabaseArea } from "./supabase";
 
@@ -100,9 +101,14 @@ export async function loadMoneyDb(areas: SupabaseArea[]): Promise<MoneyData | nu
   if (panels.length > 0) {
     const rows = new Map<string, CommissionRow>();
     for (const area of panels) {
-      const result = await supabaseFor(area)
-        .from("commission_records")
-        .select("store_slug, month, informed, received");
+      // Etapa 103 (plano final, U3): in parts of 1.000, in the order of its key.
+      const result = await readEvery(() =>
+        supabaseFor(area)
+          .from("commission_records")
+          .select("store_slug, month, informed, received")
+          .order("store_slug")
+          .order("month"),
+      );
       if (result.error) return null;
       for (const row of result.data as CommissionRow[]) {
         rows.set(closingKey(row.store_slug, row.month), row);
@@ -112,10 +118,14 @@ export async function loadMoneyDb(areas: SupabaseArea[]): Promise<MoneyData | nu
   }
   let entries: ManualEntry[] | null = null;
   if (areas.includes("dono")) {
-    const result = await supabaseFor("dono")
-      .from("ledger_entries")
-      .select("id, kind, description, cents, day, category")
-      .order("created_at");
+    // Etapa 103: in parts of 1.000, in the order they were made (and the id, for the same time).
+    const result = await readEvery(() =>
+      supabaseFor("dono")
+        .from("ledger_entries")
+        .select("id, kind, description, cents, day, category")
+        .order("created_at")
+        .order("id"),
+    );
     if (result.error) return null;
     entries = result.data as ManualEntry[];
   }

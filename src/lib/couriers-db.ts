@@ -198,9 +198,28 @@ export async function loadCouriersDb(areas: SupabaseArea[]): Promise<CourierData
   for (const area of areas) {
     const db = supabaseFor(area);
     const [lists, links, requests, payments, people] = await Promise.all([
-      db.from("store_couriers").select("store_slug, phone_digits, name, phone, position"),
-      db.from("courier_links").select("store_slug, phone_digits, phone, state"),
-      db.from("courier_requests").select("store_slug, phone_digits, phone"),
+      // Etapa 103 (plano final, U3): each list in parts of 1.000, in the order of its key.
+      readEvery(() =>
+        db
+          .from("store_couriers")
+          .select("store_slug, phone_digits, name, phone, position")
+          .order("store_slug")
+          .order("phone_digits"),
+      ),
+      readEvery(() =>
+        db
+          .from("courier_links")
+          .select("store_slug, phone_digits, phone, state")
+          .order("store_slug")
+          .order("phone_digits"),
+      ),
+      readEvery(() =>
+        db
+          .from("courier_requests")
+          .select("store_slug, phone_digits, phone")
+          .order("store_slug")
+          .order("phone_digits"),
+      ),
       // Etapa 102 (plano final, U3): in parts of 1.000, in the order of its key.
       readEvery(() =>
         db
@@ -210,7 +229,9 @@ export async function loadCouriersDb(areas: SupabaseArea[]): Promise<CourierData
           .order("store_slug")
           .order("id"),
       ),
-      db.from("courier_profiles").select("name, phone, available, screen_on"),
+      readEvery(() =>
+        db.from("courier_profiles").select("name, phone, available, screen_on").order("user_id"),
+      ),
     ]);
     const results = { storeCouriers: lists, links, requests, payments };
     if (people.error || PARTS.some((part) => results[part].error)) return null;

@@ -5,6 +5,7 @@
 // funciona como antes.
 import { photoBytes } from "./catalog-db";
 import { clockNow } from "./clock";
+import { readEvery } from "./db-pages";
 import { cleanDetails, isVehicle, NO_DETAILS, type CourierDetails } from "./courier-profile";
 import { supabaseFor, type SupabaseArea } from "./supabase";
 
@@ -184,7 +185,10 @@ export type SeenCourier = {
 export async function loadSeenCouriers(area: SupabaseArea) {
   try {
     const db = supabaseFor(area);
-    const people = await db.from("courier_profiles").select("user_id, phone");
+    // Etapa 103 (plano final, U3): in parts of 1.000, in the order of its key.
+    const people = await readEvery(() =>
+      db.from("courier_profiles").select("user_id, phone").order("user_id"),
+    );
     if (people.error) return null;
     const rows = (people.data ?? []) as { user_id: string; phone: string }[];
     const seen = new Map<string, SeenCourier>();

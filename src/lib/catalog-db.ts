@@ -17,6 +17,7 @@ import type {
   StoreStatus,
 } from "./sample-data";
 import type { StoreBilling } from "./billing";
+import { readEvery } from "./db-pages";
 import { readGallery } from "./gallery";
 import { ownPhoto } from "./photos";
 import { supabaseFor, type SupabaseArea } from "./supabase";
@@ -318,9 +319,12 @@ type Banco = ReturnType<typeof supabaseFor>;
  * change of the Etapa 98) gives them from the columns, as before. Null when neither answers.
  */
 export async function readStorePrivate(db: Banco): Promise<PrivateRow[] | null> {
-  const byFunction = await db.rpc("store_private_fields");
+  // Etapa 103 (plano final, U3): in parts of 1.000, in the order of the slug.
+  const byFunction = await readEvery(() => db.rpc("store_private_fields").order("slug"));
   if (!byFunction.error) return (byFunction.data ?? []) as PrivateRow[];
-  const byColumns = await db.from("stores").select("slug, owner_email, status_reason");
+  const byColumns = await readEvery(() =>
+    db.from("stores").select("slug, owner_email, status_reason").order("slug"),
+  );
   return byColumns.error ? null : (byColumns.data as PrivateRow[]);
 }
 
@@ -348,12 +352,22 @@ export async function loadCatalogDb(areas: SupabaseArea[] = []): Promise<Catalog
   const answers = await Promise.all(
     readers.map((area) => {
       const db = supabaseFor(area);
+      // Etapa 103 (plano final, U3): each list in parts of 1.000, in the order of its key, so
+      // no store or item is lost past 1.000 rows.
       return Promise.all([
-        db.from("stores").select(STORE_PUBLIC_COLUMNS),
-        db.from("menu_items").select(ITEM_COLUMNS),
-        area === "cliente" ? null : db.from("store_billing").select("store_slug, billing"),
+        readEvery(() => db.from("stores").select(STORE_PUBLIC_COLUMNS).order("slug")),
+        readEvery(() => db.from("menu_items").select(ITEM_COLUMNS).order("id")),
+        area === "cliente"
+          ? null
+          : readEvery(() =>
+              db.from("store_billing").select("store_slug, billing").order("store_slug"),
+            ),
         // Polimento 75: os ingredientes da cozinha, only with the conta de loja.
-        area === "loja" ? db.from("item_kitchen").select("item_id, store_slug, ingredients") : null,
+        area === "loja"
+          ? readEvery(() =>
+              db.from("item_kitchen").select("item_id, store_slug, ingredients").order("item_id"),
+            )
+          : null,
         // Etapa 98: the conta and the reason, only with the conta de loja and the dono.
         area === "cliente" ? [] : readStorePrivate(db),
       ]);

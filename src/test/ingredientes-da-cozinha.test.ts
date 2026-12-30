@@ -52,7 +52,8 @@ describe("Polimento 75: o campo do item", () => {
 
   it("o cliente nunca lê: só a conta de loja busca e guarda", () => {
     const db = readFileSync("src/lib/catalog-db.ts", "utf8");
-    expect(db).toContain('area === "loja" ? db.from("item_kitchen")');
+    // Etapa 103 (plano final): a leitura vem em partes, ainda só com a conta de loja.
+    expect(db).toMatch(/area === "loja"\s*\?\s*readEvery\(\(\) =>\s*db\.from\("item_kitchen"\)/);
     expect(db).toContain('const kitchen = area === "loja" ? (rows.kitchen ?? []) : [];');
     const screen = readFileSync("src/routes/painel.$slug_.itens_.$item.tsx", "utf8");
     expect(screen).toContain("Ingredientes para a cozinha");

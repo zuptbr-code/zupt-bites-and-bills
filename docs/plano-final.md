@@ -137,6 +137,7 @@ Este plano é as Partes 3 a 7 da auditoria completa, pedida pelo dono em 29/12/2
   - "Recarregar dados de teste".
 - **Banco:** como na Etapa 102.
 - **Depende de você:** a permissão para o banco de verdade, se precisar.
+- **Situação (30/12/2026): feita no app, sem mudança no banco; falta publicar** (Lovable e Vercel, com a sua autorização). Desde a Etapa 102, o Painel da Zupz já lê todos os pedidos em partes, então a Visão geral, o Resumo, as Comissões e o fechamento do mês contam todos, mesmo passando de 1.000. Nesta etapa, as outras listas passaram a vir em partes de 1.000, em ordem: o cardápio de todos (lojas, itens, cobrança das lojas, ingredientes da cozinha e a conta e o motivo de cada loja), as comissões e os lançamentos do Painel da Zupz, e as listas dos entregadores. Conferido: testes (um banco de mentira com 2.500 itens, 1.500 comissões e 1.200 lançamentos: tudo vem; com o código de antes, não); no banco de teste, com os 1.200 pedidos de mentira da Etapa 102 e uma loja de mentira com 1.200 itens: os totais do Painel da Zupz e do Financeiro da loja iguais aos da Etapa 102, centavo por centavo, e o cliente vê os 1.200 itens (com o código de antes, só 974); apagados no fim; a conferência no navegador. **Mudou do plano:** "ler só o período escolhido" nos Pedidos do Painel da Zupz fica para a Etapa 106, junto com o resto do que diminui o tráfego (fonte da verdade 7.215).
 
 #### Etapa 104 — O código do celular automático por SMS
 
@@ -173,6 +174,7 @@ Este plano é as Partes 3 a 7 da auditoria completa, pedida pelo dono em 29/12/2
 #### Etapa 106 — Atualizar sem baixar tudo de novo
 
 - **O que muda:** o aparelho deixa de baixar de novo, a cada 10 segundos, o que não mudou. Ele busca só o que mudou, e o cardápio só quando mudar. O tráfego é medido antes e depois.
+  - **Veio da Etapa 103:** os Pedidos do Painel da Zupz (Hoje, 7 dias, 30 dias, Este mês, Mês passado e Tudo) leem só o período escolhido, em partes.
   - **Veio da Etapa 102:** a loja lê os pedidos abertos e os recentes, e o que é mais antigo vem em partes quando ela pede, nas mesmas telas de hoje; as mensagens, os códigos e os contatos, só dos pedidos que estão na tela.
 - **Por que:** em 30/12/2026, o Supabase avisou que a organização passou do tráfego grátis do mês (7,26 de 5 GB). Medido no banco de teste, com 140 pedidos: uma tela aberta o dia inteiro gasta uns 5 GB por mês, e mais quando há mais pedidos; o aparelho também baixa tudo de novo a cada mudança.
 - **Quando:** com o Supabase no Pro, dá para as primeiras lojas, e esta etapa tem que ficar pronta antes de umas 20 lojas. Se o Supabase ficar no plano grátis, ela vira a primeira etapa.
