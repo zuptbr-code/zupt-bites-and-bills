@@ -78,6 +78,7 @@ Este plano é as Partes 3 a 7 da auditoria completa, pedida pelo dono em 29/12/2
 - **Testes:** a comparação dos dois bancos; nenhum dado é criado ou mudado.
 - **Banco:** os dois, só leitura.
 - **Depende de você:** abrir a sessão do Claude que tem acesso ao Supabase do Zupz (a sua outra conta). Não cole chave no chat.
+- **Situação (30/12/2026): feita**, só leitura, com o acesso ao Supabase que o dono deu na preparação (a chave guardada direto no Supabase, sem passar pelo chat). O resultado está nas linhas g3, h7, h9 e k1 do `auditoria-final.md` e na fonte da verdade 7.210. Nenhum dado nem regra foi criado ou mudado.
 
 #### Etapa 101 — U3, parte 1: a função do pedido lê só a loja do pedido
 
