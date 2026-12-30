@@ -168,6 +168,8 @@ Este plano é as Partes 3 a 7 da auditoria completa, pedida pelo dono em 29/12/2
 #### Etapa 106 — Atualizar sem baixar tudo de novo
 
 - **O que muda:** o aparelho deixa de baixar de novo, a cada 10 segundos, o que não mudou. Ele busca só o que mudou, e o cardápio só quando mudar. O tráfego é medido antes e depois.
+- **Por que:** em 30/12/2026, o Supabase avisou que a organização passou do tráfego grátis do mês (7,26 de 5 GB). Medido no banco de teste, com 140 pedidos: uma tela aberta o dia inteiro gasta uns 5 GB por mês, e mais quando há mais pedidos; o aparelho também baixa tudo de novo a cada mudança.
+- **Quando:** com o Supabase no Pro, dá para as primeiras lojas, e esta etapa tem que ficar pronta antes de umas 20 lojas. Se o Supabase ficar no plano grátis, ela vira a primeira etapa.
 - **O que não pode mudar:** tudo continua chegando na hora (pedido novo, mudança de etapa, conversa, chamada do entregador).
 - **Testes:**
   - os de sempre;
@@ -247,6 +249,7 @@ Um passo de cada vez, nesta ordem. Nunca cole chave, senha ou código no chat.
 4. **Autorizar a Vercel**, no chat ("Sim, pode atualizar a Vercel"). Hoje ela está sem as Etapas 95 a 97. Depois, confira em https://zupz.com.br/entregador/conta se aparece a linha "Aviso com o app fechado".
 5. **Mandar a mensagem aos entregadores** (o texto do fim da Etapa 97, em [`plano-aviso-entregador.md`](plano-aviso-entregador.md)), só depois do passo 4.
 6. **Passar o Supabase para o plano Pro:**
+   - **Urgente: antes de 27/01/2027.** Em 30/12/2026, o Supabase avisou que a organização zupt passou do tráfego grátis do mês (7,26 de 5 GB) e que trava os dois bancos a partir de 27/01/2027 se continuar acima. Com o Pro, o limite passa para 250 GB por mês. O botão "Upgrade to Pro", na tela dos projetos, leva ao mesmo lugar.
    - entre em https://supabase.com/dashboard/org/_/billing e escolha a organização **zupt**;
    - em "Subscription Plan", toque em "Change subscription plan" e escolha **Pro**. São US$ 25 por mês, mais uns US$ 10 pelo banco de teste (uns R$ 190 no total).
    - **Não toque:**
@@ -308,7 +311,7 @@ Quando terminar, me mande os prints com o número da linha (por exemplo, "S5").
 ### Antes da primeira loja
 
 1. As Etapas 98 a 105 feitas, publicadas no Lovable e, com a sua autorização, na Vercel.
-2. O Supabase e a Vercel no plano Pro, ou a sua decisão escrita de ficar no grátis (com a cópia baixada todo dia).
+2. O Supabase e a Vercel no plano Pro, ou a sua decisão escrita de ficar no grátis (com a cópia baixada todo dia). O Supabase grátis só dá depois da Etapa 106, porque já passou do tráfego do mês em 12/2026.
 3. O teste no celular inteiro, com as linhas S1 a S10.
 4. O contador (CNPJ e nota fiscal) e o advogado (Termos e Política) resolvidos.
 5. A cópia do dia baixada em https://zupz.com.br/admin/configuracoes.
