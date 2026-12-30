@@ -339,11 +339,53 @@ export function storePublicPart(row: Omit<StoreRow, "billing">) {
  * approved stores; a store not approved yet only its conta de loja and the owner read, and the
  * charge of each store (`store_billing`) too. So it reads with each of those areas inside.
  */
+/** The areas the catalog is read with: always the customer's, and the store's and the dono's. */
+function catalogReaders(areas: SupabaseArea[]): SupabaseArea[] {
+  return ["cliente", ...areas.filter((area) => area === "loja" || area === "dono")];
+}
+
+/**
+ * Etapa 106 do plano final, parte 3: the marca of the catalog (`catalog_version` in the banco), a
+ * short code that changes whenever something of the catalog each area can see changes. Null when
+ * the banco cannot say (no internet, or a banco without the function yet): then the catalog is read
+ * whole, as before.
+ */
+export type CatalogStamp = { key: string; version: string };
+
+export async function loadCatalogVersion(areas: SupabaseArea[] = []): Promise<CatalogStamp | null> {
+  const readers = catalogReaders(areas);
+  const answers = await Promise.all(
+    readers.map((area) =>
+      Promise.resolve(supabaseFor(area).rpc("catalog_version")).catch(() => null),
+    ),
+  );
+  const versions: string[] = [];
+  for (const answer of answers) {
+    if (!answer || answer.error || typeof answer.data !== "string") return null;
+    versions.push(answer.data);
+  }
+  return { key: readers.join(","), version: versions.join("|") };
+}
+
+/** Even with the same marca, the whole catalog is read again after this long (a safety). */
+export const CATALOG_FULL_EVERY_MS = 5 * 60_000;
+
+/** True when the catalog read last (at `last.at`) is still the one the banco has. */
+export function catalogUnchanged(
+  last: (CatalogStamp & { at: number }) | null,
+  stamp: CatalogStamp | null,
+  now: number,
+): boolean {
+  if (!last || !stamp) return false;
+  return (
+    last.key === stamp.key &&
+    last.version === stamp.version &&
+    now - last.at < CATALOG_FULL_EVERY_MS
+  );
+}
+
 export async function loadCatalogDb(areas: SupabaseArea[] = []): Promise<CatalogRows | null> {
-  const readers: SupabaseArea[] = [
-    "cliente",
-    ...areas.filter((area) => area === "loja" || area === "dono"),
-  ];
+  const readers = catalogReaders(areas);
   const stores = new Map<string, StoreRow>();
   const items = new Map<string, ItemRow>();
   const billing = new Map<string, StoreBilling>();

@@ -273,6 +273,9 @@ import {
   catalogOfRows,
   changedRows,
   loadCatalogDb,
+  loadCatalogVersion,
+  catalogUnchanged,
+  type CatalogStamp,
   noChanges,
   saveCatalogDb,
   readingCounts,
@@ -1358,9 +1361,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // Etapa 55: the areas inside this device (set below); the store not approved yet and the
   // charge of each store are read only with the conta de loja or the owner's.
   const catalogAreas = useRef<SupabaseArea[]>([]);
+  // Etapa 106, parte 3: the marca of the catalog read last; the catalog is read whole again only
+  // when the marca changes (or after 5 minutes).
+  const catalogRead = useRef<(CatalogStamp & { at: number }) | null>(null);
   const refreshCatalog = useCallback(async () => {
     // Polimento 9: the avaliações are read at the same time, and the catalog never waits for them.
     void refreshRatings();
+    const stamp = await loadCatalogVersion(catalogAreas.current).catch(() => null);
+    if (catalogUnchanged(catalogRead.current, stamp, Date.now())) {
+      setOffline(false);
+      return;
+    }
     const rows = await loadCatalogDb(catalogAreas.current).catch(() => null);
     if (!rows) {
       setOffline(true);
@@ -1373,7 +1384,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (synced.current && base !== synced.current) return;
     const next = catalogOfRows(rows, base);
     synced.current = next;
-    setState((current) => (current.catalog === base ? { ...current, catalog: next } : current));
+    const read = stamp ? { ...stamp, at: Date.now() } : null;
+    setState((current) => {
+      if (current.catalog !== base) return current;
+      // The marca counts only when the catalog read was put on the screen.
+      catalogRead.current = read;
+      return { ...current, catalog: next };
+    });
   }, [refreshRatings]);
   useEffect(() => {
     if (!ready) return;
