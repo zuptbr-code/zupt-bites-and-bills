@@ -1878,3 +1878,4 @@ Toda a lista acima, desde o começo, foi conferida de novo na Etapa 44, em 21/12
 - 30/12/2026 — Etapa 106, parte 3, no banco de verdade (fonte da verdade 7.222), com permissão: a marca do cardápio aplicada e conferida; nenhum dado mudou. Falta publicar.
 - 30/12/2026 — Etapa 106, parte 3, publicada (fonte da verdade 7.223): Lovable e Vercel; os três endereços servem o app novo; em zupz.com.br, o cardápio inteiro 1 vez em 70 segundos.
 - 30/12/2026 — Etapa 106, parte 4, no app (fonte da verdade 7.224): os pagamentos dos entregadores baixados de novo só quando há um novo (3 minutos com o Painel da loja parado: 0,1 MB). Período escolhido e pedidos antigos foram para a parte 5. Conferido: testes, medida e conferência. Falta publicar.
+- 30/12/2026 — Etapa 106, parte 4, publicada (fonte da verdade 7.225): Lovable e Vercel; os três endereços servem o app novo.
