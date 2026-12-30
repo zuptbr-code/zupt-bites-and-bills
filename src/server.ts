@@ -2,6 +2,7 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { withFrameProtection } from "./lib/protecao-do-site";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -44,6 +45,14 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+// Etapa 109 do plano final: as respostas do site montado para publicar pedem ao navegador que
+// outro site não mostre o Zupz dentro dele (src/lib/protecao-do-site.ts). No servidor de
+// desenvolvimento (a prévia do Lovable, que mostra o app dentro do editor, e o computador de quem
+// programa), elas saem como antes.
+function protect(response: Response): Response {
+  return import.meta.env.DEV ? response : withFrameProtection(response);
+}
+
 // Hosting compresses every response at the edge. Never compress a body (gzip, brotli,
 // CompressionStream) or set content-encoding here or in a server route: the body gets encoded
 // twice and renders garbled.
@@ -52,13 +61,15 @@ export default {
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      return protect(await normalizeCatastrophicSsrResponse(response));
     } catch (error) {
       console.error(error);
-      return new Response(renderErrorPage(), {
-        status: 500,
-        headers: { "content-type": "text/html; charset=utf-8" },
-      });
+      return protect(
+        new Response(renderErrorPage(), {
+          status: 500,
+          headers: { "content-type": "text/html; charset=utf-8" },
+        }),
+      );
     }
   },
 };
