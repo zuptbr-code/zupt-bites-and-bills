@@ -268,6 +268,7 @@ import {
   watchLiveDb,
   type SaveResult,
 } from "@/lib/orders-db";
+import { liveCheckMs } from "@/lib/live-pace";
 import {
   catalogOfRows,
   changedRows,
@@ -1573,16 +1574,36 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (waiting) clearTimeout(waiting);
       waiting = setTimeout(() => void refreshLive(areas), 300);
     };
-    const stop = areas.length > 0 ? watchLiveDb(areas, soon) : () => {};
-    const timer = setInterval(() => void refreshLive(areas), 10_000);
+    // Etapa 106: while the live connection is on, the check is every minute; without it, every
+    // 10 s. When the connection falls, the next check is soon and every 10 s again.
+    let connected = false;
+    let ended = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const nextCheck = () => {
+      if (timer) clearTimeout(timer);
+      // Closing the connection on the way out also calls back here: nothing is checked after it.
+      if (ended) return;
+      timer = setTimeout(() => {
+        void refreshLive(areas);
+        nextCheck();
+      }, liveCheckMs(connected));
+    };
+    const onConnected = (now: boolean) => {
+      if (now === connected) return;
+      connected = now;
+      nextCheck();
+    };
+    const stop = areas.length > 0 ? watchLiveDb(areas, soon, onConnected) : () => {};
+    nextCheck();
     const onShow = () => {
       if (document.visibilityState === "visible") void refreshLive(areas);
     };
     document.addEventListener("visibilitychange", onShow);
     return () => {
+      ended = true;
       stop();
       if (waiting) clearTimeout(waiting);
-      clearInterval(timer);
+      if (timer) clearTimeout(timer);
       document.removeEventListener("visibilitychange", onShow);
     };
   }, [ready, liveKey, refreshLive]);

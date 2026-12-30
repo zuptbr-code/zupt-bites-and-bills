@@ -421,14 +421,22 @@ const LIVE_TABLES = [
   "order_contacts",
 ];
 
-export function watchLiveDb(areas: SupabaseArea[], onChange: () => void) {
-  const channels = areas.map((area) => {
+export function watchLiveDb(
+  areas: SupabaseArea[],
+  onChange: () => void,
+  // Etapa 106: says whether every area is connected live, so the device knows how often to check.
+  onConnected: (connected: boolean) => void = () => {},
+) {
+  const subscribed = areas.map(() => false);
+  const channels = areas.map((area, index) => {
     let channel = supabaseFor(area).channel(`zupt-pedidos-${area}`);
     for (const table of LIVE_TABLES) {
       channel = channel.on("postgres_changes", { event: "*", schema: "public", table }, onChange);
     }
     // What changed while the device was connecting is read as soon as it is connected.
     return channel.subscribe((status) => {
+      subscribed[index] = status === "SUBSCRIBED";
+      onConnected(subscribed.every(Boolean));
       if (status === "SUBSCRIBED") onChange();
     });
   });
