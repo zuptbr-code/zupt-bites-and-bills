@@ -64,6 +64,7 @@ Este plano é as Partes 3 a 7 da auditoria completa, pedida pelo dono em 29/12/2
   - no banco de teste, um pedido completo com o aviso chegando à loja, ao entregador e ao cliente (com as contas de exemplo).
 - **Banco:** o de teste primeiro; o de verdade com a sua permissão no chat.
 - **Depende de você:** a permissão para o banco de verdade.
+- **Situação (30/12/2026): feita no banco de teste.** O segredo foi gravado direto no Supabase (no cofre do banco e nos segredos da função), o banco passou a mandá-lo e a função nova recusa quem não tem. Conferido: chamadas sem o segredo ou com o segredo errado recusadas; o "Chamar de novo" e o "Testar o aviso" continuam pedindo a pessoa dentro da conta; as chamadas do banco durante o pedido completo aceitas; os testes, o build e a conferência no navegador. O app não muda (nada a publicar). **Falta:** com a sua permissão, o banco de verdade, na mesma ordem (o segredo, o banco, a função). O código da função e a mudança do banco entram no repositório junto com o banco de verdade, porque o repositório é público (fonte da verdade 7.208).
 
 #### Etapa 100 — Conferir com acesso ao Supabase o que esta auditoria não pôde (só leitura)
 
