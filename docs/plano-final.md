@@ -1,10 +1,11 @@
 # Plano para finalizar o Zupz
 
-Este plano é as Partes 3 a 6 da auditoria completa, pedida pelo dono em 29/12/2026. O checklist ponto a ponto (Parte 2) está em [`auditoria-final.md`](auditoria-final.md).
+Este plano é as Partes 3 a 7 da auditoria completa, pedida pelo dono em 29/12/2026 (a Parte 7, o modo automático passo a passo, foi pedida em 30/12/2026). O checklist ponto a ponto (Parte 2) está em [`auditoria-final.md`](auditoria-final.md).
 
 - **Só começa com a ordem do dono.** Depois da ordem, segue no modo automático, uma etapa por vez:
   - para cada etapa: branch `etapa-N`, testes, build, teste no navegador, documentos, junta na `main`;
-  - entre uma etapa e a seguinte, espera 1 minuto.
+  - entre uma etapa e a seguinte, espera 1 minuto;
+  - o passo a passo, a conferência de cada etapa e o que nunca muda estão na Parte 7.
 - **Não pode ter erro:** arrumar um lugar e estragar outro não pode. Cada etapa diz o que já funciona e não pode mudar.
 - **Banco:**
   - toda mudança vai primeiro para o banco de teste ("zupt-teste") e fica registrada em `supabase/migrations`;
@@ -354,3 +355,150 @@ Quando terminar, me mande os prints com o número da linha (por exemplo, "S5").
 - **O app no Lovable com problema:** no histórico de versões do Lovable, volte para a anterior e toque em **Publish** e **Update**.
 - **O banco:** nunca volte o banco sozinho. Me chame: o conserto vai primeiro ao banco de teste.
 - **Se tudo parar:** a loja desliga "Receber pedidos" e atende pelo WhatsApp e pelo telefone, como antes. Os pedidos já feitos continuam no Painel.
+
+## Parte 7 — O modo automático, passo a passo
+
+Pedido do dono em 30/12/2026: "Teria como montar um plano para fazer as etapas no automático você faz uma por uma, sempre que fazer uma você analisa para ver se está tudo ok estando tudo ok você passa pra próxima, mas fazer com máxima atenção para não mexer em outras coisas que não pode".
+
+- Vale para as Etapas 98 a 110 e **só começa com a ordem do dono**.
+- O andamento fica escrito neste plano e no checklist. Se a sessão parar no meio, a próxima continua da última etapa marcada como feita e confere tudo de novo antes.
+
+### 7.1 Antes de começar (uma vez só)
+
+1. **A sessão certa.** Precisa ter:
+   - acesso ao Supabase da organização "zupt" (o banco de teste e o de verdade), sem chave colada no chat;
+   - internet para os 2 bancos e os 4 endereços do Zupz;
+   - o repositório.
+
+   Sem isso, nenhuma etapa que mexe no banco começa.
+
+2. **Guardar o roteiro da conferência.** O roteiro do navegador usado na auditoria vai para o repositório, numa pasta só de conferência (`conferencia/`, com um LEIAME). Ele faz:
+   - o pedido completo em 4 aparelhos;
+   - recusado, cancelado, loja fechada e sem internet;
+   - as 23 telas em 4 tamanhos;
+   - o "Recarregar dados de teste".
+
+   Isso não muda o app e tem que passar no `bun run test`, no `bun run build` e no eslint.
+
+3. **A linha de base.** Com a `main` de hoje, roda a conferência inteira (7.3) e guarda o resultado:
+   - quantos testes passam (hoje, 1.262) e quantos avisos o eslint dá (hoje, 7);
+   - as fotos das telas principais: Início, loja, sacola, pedido, Painel da loja, app do entregador e Painel da Zupz.
+
+   Cada etapa se compara com ela.
+
+### 7.2 O ciclo de cada etapa
+
+1. **Começar da `main` mais nova.** O Lovable também mexe nela. Se ela mudou desde a última etapa, ler o que mudou antes de seguir.
+2. **Ler de novo** o `CLAUDE.md`, a etapa na Parte 3 e as linhas dela no [`auditoria-final.md`](auditoria-final.md).
+3. **Análise ponta a ponta, antes de escrever código:**
+   - ler os arquivos que a etapa vai tocar e os que dependem deles;
+   - anotar, por área (visitante, cliente, loja, entregador, dono e funções do servidor), quem usa o que vai mudar;
+   - escrever a **lista dos arquivos que a etapa pode mexer**. Arquivo fora da lista não é mexido.
+4. **Abrir a branch** `etapa-N`, a partir da `main`.
+5. **Fazer só o que a etapa pede**, em mudanças pequenas.
+6. **Conferir** (7.3). Tudo tem que passar.
+7. **Banco de teste:** se a etapa muda o banco, a mudança vai para o banco de teste, conferindo antes o nome do projeto e a organização "zupt". A conferência roda de novo, com o banco já mudado.
+8. **Juntar na `main`**, sem reescrever a história e só com tudo passando.
+9. **Banco de verdade**, se a etapa precisar:
+   - pedir a permissão no chat e esperar;
+   - antes, conferir que a mudança funciona também com as versões que estão no ar (7.5);
+   - com a permissão: conferir o nome do projeto e a organização, aplicar a mudança e conferir só lendo (sem conta de verdade, sem criar dados, sem disparar avisos);
+   - comparar a estrutura dos dois bancos.
+10. **Documentos:**
+    - marcar a etapa como feita na Parte 3, com a data;
+    - anotar no checklist e numa linha nova do registro da fonte da verdade;
+    - atualizar as linhas do `auditoria-final.md` que mudaram de situação.
+11. **Avisar o dono** em poucas linhas, em português simples (modelo em 7.8).
+12. **Esperar 1 minuto** e começar a próxima etapa.
+
+### 7.3 A conferência depois de cada etapa (tudo tem que passar)
+
+| Nº  | O que confere                                                                                                                 | Passa quando                                                                                            |
+| --- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| K1  | `bun run test`                                                                                                                | todos passam; nenhum teste foi apagado, pulado ou afrouxado para passar; o número de testes não diminui |
+| K2  | `bun run build`                                                                                                               | sai sem erro                                                                                            |
+| K3  | `bunx tsc --noEmit` e `bunx eslint .`                                                                                         | 0 erros; os avisos não passam de 7                                                                      |
+| K4  | `bunx prettier --check` nos arquivos mudados                                                                                  | tudo formatado                                                                                          |
+| K5  | A lista dos arquivos mudados (`git diff --name-only main...etapa-N`)                                                          | só os da lista da análise (7.2, passo 3)                                                                |
+| K6  | O que nunca muda (7.4)                                                                                                        | nada tocado                                                                                             |
+| K7  | O pedido completo no banco de teste, em 4 aparelhos: cliente (390 px), loja (820 px), entregador (390 px) e dono (computador) | do "Fazer pedido" ao "Pedido entregue", como na auditoria                                               |
+| K8  | Recusado, cancelado, loja fechada e sem internet                                                                              | as mesmas mensagens da auditoria                                                                        |
+| K9  | As 23 telas em 320, 390, 820 e 1366 px                                                                                        | nada sai da tela; todo botão tem nome, toda foto tem texto e todo campo tem rótulo; idioma português    |
+| K10 | As fotos das telas principais, lado a lado com as da linha de base                                                            | iguais, fora o que a etapa pede (horários e números do dia não contam)                                  |
+| K11 | Os totais do Painel da Zupz e do Painel da loja (vendas e comissões do mês)                                                   | batem entre os dois painéis e com a soma feita direto no banco de teste                                 |
+| K12 | A leitura sem conta nos dois bancos                                                                                           | pedidos e perfis recusados; depois das Etapas 98 e 99, também o que elas trancaram                      |
+| K13 | Os avisos de segurança e de desempenho do Supabase, quando a etapa mudou um banco                                             | nenhum aviso novo                                                                                       |
+| K14 | A estrutura dos dois bancos, quando a etapa mudou o de verdade                                                                | a mesma nos dois                                                                                        |
+| K15 | O "Recarregar dados de teste", no fim                                                                                         | "Tudo voltou ao começo."                                                                                |
+| K16 | Os outros repositórios e projetos abertos na sessão                                                                           | nenhuma mudança (conferido no começo e no fim)                                                          |
+
+- **Se algo falhar:** consertar dentro da etapa, só nos arquivos da lista dela, e rodar a conferência **inteira** de novo.
+- **Se não der para consertar sem sair da lista:** parar e chamar o dono (7.6).
+- **Nunca** juntar na `main` com algo falhando.
+
+### 7.4 O que nunca muda
+
+- **Outros projetos:** nenhum repositório, projeto ou banco fora do Zupz. No Supabase, só a organização "zupt", conferindo o nome do projeto antes de cada ação.
+- **O banco de verdade:** nada apagado, renomeado ou perdido; nenhum dado de cliente, loja ou entregador mudado; nenhum pedido feito, nenhuma conta de verdade usada e nenhum aviso disparado.
+- **Aparência:** cores, fonte e logo (o `ZuptLogo` e as cores e fontes do tema).
+- **O que a etapa não pede:** telas, textos, botões e regras.
+- **Dinheiro:**
+  - a conta do preço, em centavos;
+  - a cobrança das lojas: 8% até 12/2026; a partir de 01/2027, R$ 79,90 por mês + 4%; vencimento no dia 5;
+  - o entregador não paga nada.
+- **Arquivos de exemplo:** os dados de exemplo (`src/lib/sample-data.ts`) e as fotos (`src/lib/photos.ts`) só mudam se a etapa pedir.
+- **O `src/routeTree.gen.ts`:** nunca à mão.
+- **O GitHub:** a história não é reescrita (nada de força), e a branch `producao` só muda com a autorização do dono.
+- **O Lovable:** as ferramentas dele e o Lovable Cloud não são usados.
+- **Chaves secretas:** nenhuma no app, no GitHub ou no chat.
+
+### 7.5 Cuidados para não estragar outro lugar
+
+- **As versões que estão no ar:** toda mudança no banco tem que funcionar também com as versões no ar: o Lovable, a Vercel e o app instalado nos celulares, que pode levar alguns dias para atualizar.
+  - Quando não der, a etapa é feita em duas partes: primeiro o app novo, publicado nos dois endereços (o dono publica no Lovable e autoriza a Vercel);
+  - depois de uns dias, com a permissão do dono, o banco.
+- **A função de avisos (Etapa 99):** é mudada na ordem certa, para nenhum aviso se perder no meio:
+  1. a função aceitando os dois jeitos;
+  2. o banco mandando o segredo;
+  3. a função recusando quem não tem o segredo.
+- **A função do pedido (Etapa 101):** o app continua mandando o pedido do mesmo jeito; só a leitura de dentro da função muda.
+- **O banco só ganha:** índices e funções novas são acrescentados; nada é apagado nem renomeado.
+- **Pedidos e itens de mentira (Etapas 101 a 103):** só no banco de teste. No fim, "Recarregar dados de teste" e conferir que sumiram.
+- **Uma etapa por branch:** duas etapas nunca vão juntas.
+
+### 7.6 Quando o automático para e chama o dono
+
+- Um teste, o build ou a conferência falhando, sem conserto dentro da etapa.
+- A etapa precisaria mexer em algo fora da lista dela ou fora da Parte 3.
+- O banco de verdade (permissão na hora), a Vercel (autorização, cada vez) ou qualquer gasto.
+- Um aviso novo de segurança no Supabase, ou os dois bancos diferentes.
+- Qualquer dúvida sobre o que o dono quer.
+
+O automático nunca começa uma etapa sem a anterior conferida e juntada na `main`.
+
+### 7.7 Onde o automático vai parar (já se sabe)
+
+| Etapa     | Para por quê                                                                                                      |
+| --------- | ----------------------------------------------------------------------------------------------------------------- |
+| 98        | a permissão do banco de verdade; e, se o app mudar, antes disso você publica no Lovable e autoriza a Vercel (7.5) |
+| 99        | a permissão do banco de verdade (a função e os gatilhos)                                                          |
+| 100       | precisa da sessão com acesso ao Supabase; é só leitura e não muda nada                                            |
+| 101       | a permissão para pôr a função nova no banco de verdade                                                            |
+| 102 e 103 | só se precisar de índice ou de conta pronta no banco (a permissão)                                                |
+| 104       | contratar o SMS, salvar a chave no Supabase, autorizar o gasto e a permissão do banco de verdade                  |
+| 105       | a sua ordem (DZ4) e a permissão do banco de verdade (o login)                                                     |
+| 106       | não para                                                                                                          |
+| 107 e 108 | a permissão do banco de verdade                                                                                   |
+| 109       | você publica no Lovable e autoriza a Vercel                                                                       |
+| 110       | não para                                                                                                          |
+
+Publicar no Lovable depois de cada etapa não segura a próxima, a não ser quando a tabela acima pede. A Vercel é atualizada nos pontos combinados, sempre com a sua autorização.
+
+### 7.8 O que o dono recebe no fim de cada etapa
+
+> **Etapa N feita.**
+>
+> - O que mudou: (uma ou duas frases).
+> - O que conferi: os testes (quantos passaram), o build, o pedido completo nos 4 aparelhos, as 23 telas e os totais, tudo igual ao de antes fora o que a etapa pedia.
+> - O que você precisa fazer: publicar no Lovable (com o link), se quiser já; ou dar a permissão do banco de verdade.
+> - A próxima: Etapa N+1, começa em 1 minuto.
