@@ -7,6 +7,7 @@
 // order was still in the step this device saw.
 import type { ChatMessage, ChatSeen, ChatSide, Chats } from "./chat";
 import { placeProblems, type PlaceProblem, type PlaceSent } from "./order-check";
+import { readEvery } from "./db-pages";
 import { calledOf, type Order, type OrderStatus } from "./orders";
 import { ownPhoto } from "./photos";
 import type { Notice } from "./sample-data";
@@ -129,16 +130,36 @@ export async function loadLiveDb(areas: SupabaseArea[]): Promise<LiveData | null
   const contacts = new Map<number, ContactRow>();
   for (const area of areas) {
     const db = supabaseFor(area);
+    // Etapa 102 (plano final, U3): each list in parts of 1.000, in the order of its key, so
+    // nothing is lost past 1.000 rows.
     const [orders, orderCodes, chat, reads, ratings, contactRows] = await Promise.all([
-      db.from("orders").select("number, customer_id, status, data"),
-      db.from("order_codes").select("number, code"),
-      db.from("order_messages").select("id, number, side, text, time, sent_at"),
-      db.from("chat_reads").select("number, side, seen"),
+      readEvery(() =>
+        db.from("orders").select("number, customer_id, status, data").order("number"),
+      ),
+      readEvery(() => db.from("order_codes").select("number, code").order("number")),
+      readEvery(() =>
+        db
+          .from("order_messages")
+          .select("id, number, side, text, time, sent_at")
+          .order("number")
+          .order("id"),
+      ),
+      readEvery(() =>
+        db.from("chat_reads").select("number, side, seen").order("number").order("side"),
+      ),
       // Etapa 55: the rating the courier gave the store, only for the Zupt and the courier.
       area === "dono" || area === "entregador"
-        ? db.from("order_hidden_ratings").select("number, kind, rating")
+        ? readEvery(() =>
+            db
+              .from("order_hidden_ratings")
+              .select("number, kind, rating")
+              .order("number")
+              .order("kind"),
+          )
         : null,
-      db.from("order_contacts").select("number, customer, address, place"),
+      readEvery(() =>
+        db.from("order_contacts").select("number, customer, address, place").order("number"),
+      ),
     ]);
     if (
       orders.error ||
@@ -163,10 +184,13 @@ export async function loadLiveDb(areas: SupabaseArea[]): Promise<LiveData | null
   }
   let notices: Notice[] | null = null;
   if (me) {
-    const result = await supabaseFor("cliente")
-      .from("notices")
-      .select("id, data, read, created_at")
-      .eq("user_id", me);
+    const result = await readEvery(() =>
+      supabaseFor("cliente")
+        .from("notices")
+        .select("id, data, read, created_at")
+        .eq("user_id", me)
+        .order("id"),
+    );
     if (result.error) return null;
     notices = noticesOfRows(result.data as NoticeRow[]);
   }

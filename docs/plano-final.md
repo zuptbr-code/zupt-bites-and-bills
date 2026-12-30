@@ -119,6 +119,7 @@ Este plano é as Partes 3 a 7 da auditoria completa, pedida pelo dono em 29/12/2
   - no fim, "Recarregar dados de teste".
 - **Banco:** se precisar de índice ou de uma conta pronta no banco, vai primeiro para o de teste; o de verdade, com a sua permissão no chat.
 - **Depende de você:** a permissão para o banco de verdade, se precisar.
+- **Situação (30/12/2026): feita no app, sem mudança no banco; falta publicar** (Lovable e Vercel, com a sua autorização). Cada leitura de lista da loja, do entregador e do cliente (pedidos, códigos, conversa, leituras da conversa, avaliações escondidas, contatos, avisos do cliente e pagamentos dos entregadores) vem em partes de 1.000, na ordem da chave, até a última (`readEvery` em `src/lib/db-pages.ts`); com até 1.000 linhas, é uma leitura só, como antes. Nenhuma tela mudou. Conferido: testes (um banco de mentira que dá 1.000 por leitura: a loja vê os 2.500 pedidos, e com o código de antes só 1.000); no banco de teste, 1.200 pedidos de mentira na loja de exemplo: o Financeiro da loja e o Painel da Zupz bateram centavo por centavo com a conta (com o código de antes, a loja via 873 de 1.213 pedidos), apagados no fim; a conferência no navegador. **Mudou do plano:** "o que é mais antigo vem em partes, quando ela pede" e "só as mensagens dos pedidos que estão na tela" ficam para a Etapa 106, que muda essa mesma leitura para buscar só o que mudou; fazer as duas agora mexeria duas vezes nas mesmas telas (fonte da verdade 7.213).
 
 #### Etapa 103 — U3, parte 3: o Painel da Zupz e o fechamento do mês
 
@@ -172,6 +173,7 @@ Este plano é as Partes 3 a 7 da auditoria completa, pedida pelo dono em 29/12/2
 #### Etapa 106 — Atualizar sem baixar tudo de novo
 
 - **O que muda:** o aparelho deixa de baixar de novo, a cada 10 segundos, o que não mudou. Ele busca só o que mudou, e o cardápio só quando mudar. O tráfego é medido antes e depois.
+  - **Veio da Etapa 102:** a loja lê os pedidos abertos e os recentes, e o que é mais antigo vem em partes quando ela pede, nas mesmas telas de hoje; as mensagens, os códigos e os contatos, só dos pedidos que estão na tela.
 - **Por que:** em 30/12/2026, o Supabase avisou que a organização passou do tráfego grátis do mês (7,26 de 5 GB). Medido no banco de teste, com 140 pedidos: uma tela aberta o dia inteiro gasta uns 5 GB por mês, e mais quando há mais pedidos; o aparelho também baixa tudo de novo a cada mudança.
 - **Quando:** com o Supabase no Pro, dá para as primeiras lojas, e esta etapa tem que ficar pronta antes de umas 20 lojas. Se o Supabase ficar no plano grátis, ela vira a primeira etapa.
 - **O que não pode mudar:** tudo continua chegando na hora (pedido novo, mudança de etapa, conversa, chamada do entregador).

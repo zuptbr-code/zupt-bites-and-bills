@@ -3,6 +3,7 @@
 // file turns them into the rows of public.store_couriers, courier_links, courier_requests and
 // courier_payments and back, and finds what changed to save.
 import { clockNow } from "./clock";
+import { readEvery } from "./db-pages";
 import { sameEmail } from "./account";
 import { sampleCatalog, type Catalog } from "./catalog";
 import {
@@ -200,10 +201,15 @@ export async function loadCouriersDb(areas: SupabaseArea[]): Promise<CourierData
       db.from("store_couriers").select("store_slug, phone_digits, name, phone, position"),
       db.from("courier_links").select("store_slug, phone_digits, phone, state"),
       db.from("courier_requests").select("store_slug, phone_digits, phone"),
-      db
-        .from("courier_payments")
-        .select("store_slug, id, courier, phone_digits, orders, cents, way, day")
-        .is("undone_at", null),
+      // Etapa 102 (plano final, U3): in parts of 1.000, in the order of its key.
+      readEvery(() =>
+        db
+          .from("courier_payments")
+          .select("store_slug, id, courier, phone_digits, orders, cents, way, day")
+          .is("undone_at", null)
+          .order("store_slug")
+          .order("id"),
+      ),
       db.from("courier_profiles").select("name, phone, available, screen_on"),
     ]);
     const results = { storeCouriers: lists, links, requests, payments };
