@@ -8,6 +8,10 @@ import { describe, expect, it } from "vitest";
 import { SECRET_HEADER, sameSecret } from "../../supabase/functions/avisos/segredo";
 
 const avisos = readFileSync(resolve(__dirname, "../../supabase/functions/avisos/index.ts"), "utf8");
+const gatilho = readFileSync(
+  resolve(__dirname, "../../supabase/migrations/20261230050000_segredo_dos_avisos.sql"),
+  "utf8",
+);
 
 describe("Etapa 99: o segredo dos avisos", () => {
   it("passa só com o mesmo segredo", () => {
@@ -39,5 +43,14 @@ describe("Etapa 99: o segredo dos avisos", () => {
     expect(SECRET_HEADER).toBe("x-avisos-segredo");
     // O app chama a função pelo navegador; o cabeçalho do segredo não está entre os aceitos ali.
     expect(avisos).not.toMatch(/Access-Control-Allow-Headers[^\n]*x-avisos-segredo/);
+  });
+
+  it("o banco manda o segredo guardado no cofre, sem o segredo escrito no arquivo", () => {
+    expect(gatilho).toContain("from vault.decrypted_secrets where name = 'avisos_segredo'");
+    expect(gatilho).toContain("jsonb_build_object('x-avisos-segredo', segredo)");
+    expect(gatilho.match(/headers := headers/g)).toHaveLength(2);
+    expect(gatilho).not.toMatch(/[0-9a-f]{32}/);
+    expect(gatilho).toContain("security definer");
+    expect(gatilho).toContain("set search_path = ''");
   });
 });
