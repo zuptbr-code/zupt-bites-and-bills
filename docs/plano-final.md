@@ -222,7 +222,7 @@ Este plano é as Partes 3 a 7 da auditoria completa, pedida pelo dono em 29/12/2
   - o Mapa.
 - **Testes:** os de sempre e a leitura dos 4 endereços depois de publicar.
 - **Banco:** nenhum.
-- **Situação (30/12/2026): feita no app; falta você publicar no Lovable e autorizar a Vercel; depois, a leitura dos 4 endereços** (fonte da verdade 7.234). O site passa a pedir aos navegadores que outro site não mostre o Zupz dentro dele. **Mudou do plano:** o "só por https" já estava valendo nos 4 endereços, mandado pela Vercel e pelo Lovable; o app não precisou pedir de novo.
+- **Situação (30/12/2026): feita** (fonte da verdade 7.234 e 7.235): no app, publicada e conferida nos 4 endereços. O site passa a pedir aos navegadores que outro site não mostre o Zupz dentro dele. **Mudou do plano:** o "só por https" já estava valendo nos 4 endereços, mandado pela Vercel e pelo Lovable; o app não precisou pedir de novo.
 - **Depende de você:** publicar no Lovable e autorizar a Vercel.
 
 #### Etapa 110 — Acertar os documentos
