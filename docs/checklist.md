@@ -71,6 +71,52 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | F6    | A hamburgueria piloto               | em andamento, com o dono                       |
 | F7    | O teste final                       | em andamento, com o dono                       |
 | —     | Fechamento (modo automático)        | feito e publicado em 23/12/2026                |
+| —     | Polimentos 1 a 84 (seção 12)        | feitos de 23 a 27/12/2026; o 83 espera o dono  |
+| —     | Telas do cliente (C1–C7, A1–A5)     | feitas em 27/12/2026 e publicadas              |
+| —     | Plano de polimento (F1–F4, T1–T12)  | feito em 27 e 28/12/2026 e publicado           |
+| —     | Ideias 1 a 6 do cardápio            | feitas em 28/12/2026 e publicadas              |
+| —     | Pedidos diretos do dono             | feitos de 23 a 29/12/2026 (Anotações)          |
+| 73    | Aviso do pedido para o cliente      | feita e publicada em 28/12/2026                |
+| 74    | Foto da loja no link                | feita e publicada em 28/12/2026                |
+| 75    | Cartaz com QR code                  | feita e publicada em 28/12/2026                |
+| 76    | Seções do cardápio                  | feita e publicada em 28/12/2026                |
+| 77    | Loja mais leve                      | feita e publicada em 28/12/2026                |
+| 78    | Cópia de segurança                  | feita e publicada em 28/12/2026                |
+| 79    | Conferência e banco de verdade      | feita em 28/12/2026                            |
+| 80    | Perfil do entregador: dados novos   | feita em 28/12/2026 e publicada                |
+| 81    | Perfil do entregador: a loja vê     | feita em 28/12/2026 e publicada                |
+| 82    | Perfil do entregador: o cliente vê  | feita em 28/12/2026 e publicada                |
+| 83    | Conferência e banco de verdade      | feita em 28/12/2026                            |
+| 84    | Entregador: o topo e "Para pegar"   | feita em 28/12/2026, publicada em 29/12/2026   |
+| 85    | Entregador: a tela da entrega       | feita em 28/12/2026, publicada em 29/12/2026   |
+| 86    | Preparar o projeto para a Vercel    | feita em 29/12/2026 e publicada                |
+| 87    | A Vercel usa o banco de verdade     | feita e publicada em 29/12/2026                |
+| 88    | Conferência na Vercel               | feita em 29/12/2026, junto com a 92            |
+| 89    | Links e QR codes com a Vercel       | não feita: virou a 94 (domínio)                |
+| 90    | O app pronto para o domínio         | feita e publicada em 29/12/2026                |
+| 91    | O domínio na lista do login         | feita e publicada em 29/12/2026                |
+| 92    | Conferência no domínio              | feita em 29/12/2026                            |
+| 93    | O nome Zupz                         | feita e publicada em 29/12/2026                |
+| 94    | Links e QR codes com o domínio      | virou a 105; espera a ordem do dono (DZ4)      |
+| 95    | Entregador: o aviso à vista         | feita em 29/12/2026 e publicada                |
+| 96    | Teste do aviso e Chamar de novo     | feita em 29/12/2026 e publicada                |
+| 97    | Conferência e banco de verdade      | feita em 29/12/2026                            |
+| 98    | Trancar os dados pessoais           | feita em parte; falta o banco de verdade       |
+| 99    | Trancar a função de avisos          | feita em 30/12/2026, nos dois bancos           |
+| 100   | Conferir o Supabase (só leitura)    | feita em 30/12/2026                            |
+| 101   | A função do pedido lê só a loja     | feita em 30/12/2026, nos dois bancos           |
+| 102   | Cada um lê só o que precisa         | feita e publicada em 30/12/2026                |
+| 103   | Painel da Zupz e fechamento do mês  | feita e publicada em 30/12/2026                |
+| 104   | Código do celular por SMS           | espera o dono contratar o SMS                  |
+| 105   | Links e QR codes com zupz.com.br    | espera a ordem do dono (DZ4)                   |
+| 106   | Atualizar sem baixar tudo de novo   | partes 1 a 4 feitas em 30/12/2026; a 5 depois  |
+| 107   | Confirmar o e-mail no cadastro      | feita e publicada em 30/12/2026                |
+| 108   | Pergunta do celular só com conta    | feita e publicada em 30/12/2026                |
+| 109   | Proteções do site no navegador      | feita e publicada em 30/12/2026                |
+| 110   | Acertar os documentos               | feita em 30/12/2026                            |
+| —     | Plano do WhatsApp (W0 a W7)         | espera o dono mandar começar                   |
+
+Depois do Fechamento, o trabalho seguiu nos Polimentos 1 a 84 e nos planos das telas do cliente e de polimento; não houve Etapas 60 a 72 com esse nome (o plano de polimento chama os Polimentos 64, 65 e 72 de "Etapas"), e a numeração das etapas voltou na 73. Em 30/12/2026, tudo o que estava feito no app até a Etapa 109 estava publicado (Lovable e Vercel). O detalhe de cada linha está nas Anotações, no fim deste arquivo (linhas acrescentadas na Etapa 110, fonte da verdade 7.236).
 
 ---
 
@@ -1889,3 +1935,4 @@ Toda a lista acima, desde o começo, foi conferida de novo na Etapa 44, em 21/12
 - 30/12/2026 — **Etapa 108 feita** (fonte da verdade 7.233): no banco de verdade, com permissão, a pergunta "este celular é de entregador?" fechada para quem não entrou (o visitante recebe "permission denied"; quem entrou continua podendo). Dados, avisos do Supabase e configurações do Entrar iguais; a página inicial abre inteira pelo endereço do Lovable, com o banco de verdade.
 - 30/12/2026 — Etapa 109, no app (fonte da verdade 7.234): as páginas pedem que outro site não mostre o Zupz dentro dele (o "só por https" já vinha da Vercel e do Lovable). Numa versão de produção local, o navegador barra outro endereço e deixa o próprio Zupz; arquivos fixos, app instalado e foto do link iguais; conferência completa: "Tudo certo" (o pedido completo em 4 aparelhos, os casos de recusado, cancelado, loja fechada e sem internet, e as 23 telas em 4 tamanhos; 35 conferências, nenhuma falha). Falta publicar e ler os 4 endereços.
 - 30/12/2026 — **Etapa 109 feita** (fonte da verdade 7.235): publicada; os 4 endereços pedem "só https" e "outro site não mostra o Zupz"; arquivos do app instalado, foto do link, Entrar com Google, captcha e link da loja iguais; outro site tentando mostrar o Zupz é barrado.
+- 30/12/2026 — **Etapa 110 feita** (fonte da verdade 7.236): só documentos. A regra 1 da fonte da verdade, que dizia "Sem banco de dados", agora diz o banco de hoje (o de teste e o de verdade, a permissão do dono e o que continua fora: o pagamento pelo app, o SMS e o WhatsApp automáticos, o mapa e o GPS). A tabela "Situação" deste arquivo vai até a Etapa 110, com os Polimentos e os planos que vieram depois do Fechamento (não houve Etapas 60 a 72 com esse nome). Nenhum código, banco ou publicação mudou; testes e build passando. Do plano final, falta só o que espera o dono ou fica para depois: a Etapa 98 no banco de verdade (depois de uns dias, com permissão), a 104 (o SMS), a 105 (a ordem DZ4) e a parte 5 da 106 (antes de uns 5.000 pedidos).

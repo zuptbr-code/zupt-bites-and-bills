@@ -233,6 +233,7 @@ Este plano é as Partes 3 a 7 da auditoria completa, pedida pelo dono em 29/12/2
 - **O que não pode mudar:** o código.
 - **Testes:** `bun run test` e `bun run build`.
 - **Banco:** nenhum.
+- **Situação (30/12/2026): feita** (fonte da verdade 7.236), só documentos: a regra 1 da fonte da verdade diz o banco de hoje, e a tabela "Situação" do checklist vai até a Etapa 110, com a situação de cada etapa. **Mudou do plano:** a tabela vai até a 110, e não só até a 105; e não houve Etapas 60 a 72 com esse nome: depois do Fechamento, o trabalho seguiu nos Polimentos 1 a 84 e nos planos das telas do cliente e de polimento, e a numeração das etapas voltou na 73. A tabela mostra esses grupos no lugar delas.
 - **Depende de você:** nada.
 
 #### Sem número, esperando você
