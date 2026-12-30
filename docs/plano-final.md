@@ -94,6 +94,7 @@ Este plano é as Partes 3 a 7 da auditoria completa, pedida pelo dono em 29/12/2
   - "Recarregar dados de teste".
 - **Banco:** a função vai primeiro para o banco de teste; para o de verdade, com a sua permissão no chat.
 - **Depende de você:** a permissão para o banco de verdade.
+- **Situação (30/12/2026): feita no banco de teste.** A função do pedido lê só a loja do pedido, a cobrança dela e os itens dela, em partes de 1.000 (`src/lib/db-pages.ts`). A conta do preço não mudou. Conferido: os testes (a mesma conta e as mesmas recusas com só a loja do pedido); no banco de teste, uma loja de mentira com 1.200 itens, onde o pedido com o último item passou com a conta certa, apagada no fim; a conferência no navegador. Uma diferença, só numa sacola adulterada que o app nunca monta (com item de outra loja): o item de fora não é mais lido, então não entra no pedido. Ao montar a função de novo, ela também passou a usar as fotos de dentro do projeto e a versão da biblioteca do Supabase que o app já usa. **Falta:** com a sua permissão, o banco de verdade (fonte da verdade 7.211).
 
 #### Etapa 102 — U3, parte 2: a loja, o entregador e o cliente leem só o que precisam
 

@@ -10,6 +10,10 @@
 //   bun build supabase/functions/pedido/index.ts --target=browser --format=esm \
 //     --outfile <pasta>/index.ts
 // When a rule of the price changes in src/lib, the function is built and sent again.
+//
+// Etapa 101 do plano final (U3, parte 1): it reads only the store of the order, its charge and
+// its items (in parts, src/lib/db-pages.ts), never the items of all the stores. A bag has one
+// store (Cart.storeSlug), so the check sees the same store and items as before.
 import "./hora-de-brasilia.ts";
 import { createClient } from "@supabase/supabase-js";
 import { setCurrentGeneral, defaultGeneral, type GeneralBilling } from "@/lib/billing";
@@ -22,6 +26,7 @@ import {
   type StoreRow,
 } from "@/lib/catalog-db";
 import type { Cart, Payment, Split } from "@/lib/cart";
+import { readAllPages } from "@/lib/db-pages";
 import { placeCheck } from "@/lib/order-check";
 import { orderToPlace } from "@/lib/orders-db";
 import { confirmedOf, isConfirmed } from "@/lib/phone-code";
@@ -83,10 +88,18 @@ Deno.serve(async (request) => {
     return answer({ problem: "pedido-errado" }, 400);
   }
 
+  const slug = sent.cart.storeSlug ?? "";
   const [stores, items, billing, settings, address, profile] = await Promise.all([
-    server.from("stores").select(STORE_COLUMNS),
-    server.from("menu_items").select(ITEM_COLUMNS),
-    server.from("store_billing").select("store_slug, billing"),
+    server.from("stores").select(STORE_COLUMNS).eq("slug", slug),
+    readAllPages((from, to) =>
+      server
+        .from("menu_items")
+        .select(ITEM_COLUMNS)
+        .eq("store_slug", slug)
+        .order("id")
+        .range(from, to),
+    ),
+    server.from("store_billing").select("store_slug, billing").eq("store_slug", slug),
     server.from("owner_settings").select("billing").maybeSingle(),
     pickup
       ? Promise.resolve({ data: null, error: null })
