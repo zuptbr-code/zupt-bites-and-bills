@@ -10,15 +10,19 @@ const banco = vi.hoisted(() => {
   function query(table: string) {
     const orders: string[] = [];
     const filters: [string, unknown][] = [];
+    const within: [string, unknown[]][] = [];
     const builder = {
       select: () => builder,
       eq: (column: string, value: unknown) => (filters.push([column, value]), builder),
       is: (column: string, value: unknown) => (filters.push([column, value]), builder),
+      // Etapa 106: só as linhas destes números.
+      in: (column: string, values: unknown[]) => (within.push([column, values]), builder),
       order: (column: string) => (orders.push(column), builder),
       range: async (from: number, to: number) => {
         readings.push({ table, from, to });
         const rows = (tables[table] ?? [])
           .filter((row) => filters.every(([column, value]) => (row[column] ?? null) === value))
+          .filter((row) => within.every(([column, values]) => values.includes(row[column])))
           .sort((a, b) => {
             for (const column of orders) {
               const x = String(a[column]).padStart(12, "0");
@@ -42,10 +46,13 @@ vi.mock("@/lib/supabase", async (original) => ({
   supabaseFor: () => banco.client,
 }));
 
+import { forgetChanged } from "@/lib/db-changed";
 import { readAllPages, readEvery } from "@/lib/db-pages";
 import { loadLiveDb } from "@/lib/orders-db";
 
 function fill(total: number) {
+  // Etapa 106: o aparelho guarda o que já leu; cada teste começa do zero.
+  forgetChanged();
   for (const key of Object.keys(banco.tables)) delete banco.tables[key];
   banco.readings.length = 0;
   const numbers = Array.from({ length: total }, (_, i) => 1001 + i);
@@ -131,11 +138,20 @@ describe("Etapa 102: a loja com mais de 1.000 pedidos", () => {
   it("cada lista é lida em 3 partes de até 1.000", async () => {
     await loadLiveDb(["loja"]);
     const orders = banco.readings.filter((one) => one.table === "orders");
-    expect(orders.map((one) => [one.from, one.to])).toEqual([
+    // Etapa 106: na primeira vez, a lista pequena (número e hora da mudança) e depois os pedidos
+    // inteiros, cada uma em 3 partes.
+    const parts = [
       [0, 999],
       [1000, 1999],
       [2000, 2999],
-    ]);
+    ];
+    expect(orders.map((one) => [one.from, one.to])).toEqual([...parts, ...parts]);
+    // Na segunda, nada mudou: só a lista pequena.
+    banco.readings.length = 0;
+    const again = await loadLiveDb(["loja"]);
+    expect(again!.orders).toHaveLength(2500);
+    const second = banco.readings.filter((one) => one.table === "orders");
+    expect(second.map((one) => [one.from, one.to])).toEqual(parts);
   });
 });
 

@@ -7,6 +7,7 @@
 // order was still in the step this device saw.
 import type { ChatMessage, ChatSeen, ChatSide, Chats } from "./chat";
 import { placeProblems, type PlaceProblem, type PlaceSent } from "./order-check";
+import { readChanged } from "./db-changed";
 import { readEvery } from "./db-pages";
 import { calledOf, type Order, type OrderStatus } from "./orders";
 import { ownPhoto } from "./photos";
@@ -120,6 +121,9 @@ async function userOf(area: SupabaseArea) {
  * customer's, the store's, the Zupt's and the courier's), and the customer's notices. Null
  * when the banco does not answer.
  */
+const ORDER_COLUMNS = "number, customer_id, status, data, updated_at";
+const CONTACT_COLUMNS = "number, customer, address, place, updated_at";
+
 export async function loadLiveDb(areas: SupabaseArea[]): Promise<LiveData | null> {
   const me = areas.includes("cliente") ? await userOf("cliente") : null;
   const rows = new Map<number, OrderRow>();
@@ -133,9 +137,16 @@ export async function loadLiveDb(areas: SupabaseArea[]): Promise<LiveData | null
     // Etapa 102 (plano final, U3): each list in parts of 1.000, in the order of its key, so
     // nothing is lost past 1.000 rows.
     const [orders, orderCodes, chat, reads, ratings, contactRows] = await Promise.all([
-      readEvery(() =>
-        db.from("orders").select("number, customer_id, status, data").order("number"),
-      ),
+      // Etapa 106, parte 2: the orders and the contacts are read again only when they changed.
+      readChanged<OrderRow>(`${area}:orders`, {
+        index: () =>
+          readEvery(() => db.from("orders").select("number, updated_at").order("number")),
+        rows: (numbers) =>
+          readEvery(() =>
+            db.from("orders").select(ORDER_COLUMNS).in("number", numbers).order("number"),
+          ),
+        all: () => readEvery(() => db.from("orders").select(ORDER_COLUMNS).order("number")),
+      }),
       readEvery(() => db.from("order_codes").select("number, code").order("number")),
       readEvery(() =>
         db
@@ -157,9 +168,16 @@ export async function loadLiveDb(areas: SupabaseArea[]): Promise<LiveData | null
               .order("kind"),
           )
         : null,
-      readEvery(() =>
-        db.from("order_contacts").select("number, customer, address, place").order("number"),
-      ),
+      readChanged<ContactRow>(`${area}:order_contacts`, {
+        index: () =>
+          readEvery(() => db.from("order_contacts").select("number, updated_at").order("number")),
+        rows: (numbers) =>
+          readEvery(() =>
+            db.from("order_contacts").select(CONTACT_COLUMNS).in("number", numbers).order("number"),
+          ),
+        all: () =>
+          readEvery(() => db.from("order_contacts").select(CONTACT_COLUMNS).order("number")),
+      }),
     ]);
     if (
       orders.error ||
