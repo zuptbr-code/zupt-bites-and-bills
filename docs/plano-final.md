@@ -389,6 +389,8 @@ Pedido do dono em 30/12/2026: "Teria como montar um plano para fazer as etapas n
 
    Cada etapa se compara com ela.
 
+**Feito em 30/12/2026**, com a ordem do dono ("Então vamos fazer as etapas"): o acesso ao Supabase do Zupz (uma chave guardada pelo dono no ambiente do Claude, que só abre a organização "zupt"), o roteiro em [`conferencia/`](../conferencia/LEIAME.md) e a [linha de base](../conferencia/linha-de-base.md), toda certa.
+
 ### 7.2 O ciclo de cada etapa
 
 1. **Começar da `main` mais nova.** O Lovable também mexe nela. Se ela mudou desde a última etapa, ler o que mudou antes de seguir.
