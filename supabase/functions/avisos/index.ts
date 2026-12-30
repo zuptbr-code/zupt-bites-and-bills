@@ -6,7 +6,7 @@
 // Etapa 96 (plano do aviso do entregador): o app também chama, com a entrada da pessoa: o aviso
 // de teste, só para o celular do entregador que pediu, e o Chamar de novo da loja, que manda o
 // chamado de novo para os mesmos entregadores (`entregador.ts`). O que o banco pede continua
-// igual, sem entrada.
+// igual, sem entrada. Etapa 99 (plano final): o que o banco pede vem com o segredo (`segredo.ts`).
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -20,6 +20,7 @@ import {
   TEST_DELAY_MS,
   type CourierOrder,
 } from "./entregador.ts";
+import { SECRET_HEADER, sameSecret } from "./segredo.ts";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 webpush.setVapidDetails(
@@ -185,6 +186,10 @@ Deno.serve(async (req) => {
     if (kind === "teste") return testAviso(who, endpoint);
     if (!Number.isInteger(number)) return json({ error: "pedido" }, 400);
     return callAgain(who, number!);
+  }
+  // Etapa 99: everything else only the banco asks, with the secret.
+  if (!sameSecret(req.headers.get(SECRET_HEADER), Deno.env.get("AVISOS_SEGREDO"))) {
+    return json({ error: "segredo" }, 401);
   }
   if (!Number.isInteger(number)) return json({ error: "pedido" }, 400);
   if (kind === "cliente") {
