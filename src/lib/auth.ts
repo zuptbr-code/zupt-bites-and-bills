@@ -79,6 +79,37 @@ export function isGoogleReturn(hash: string) {
 
 export const GOOGLE_FAILED = "Não deu para entrar com o Google. Tente de novo.";
 
+// --- Etapa 107 do plano final: confirmar o e-mail no cadastro ------------------------------
+
+/** Not shown: what a sign-up gives when the account was made and waits for the e-mail link. */
+export const CHECK_EMAIL = "confira-o-email";
+/** Entering an account whose e-mail was not confirmed yet (the link goes again). */
+export const EMAIL_NOT_CONFIRMED =
+  "Falta confirmar o seu e-mail. Mandamos o link de novo: abra o seu e-mail e toque nele.";
+/** Back from an e-mail link that no longer works. */
+export const LINK_EXPIRED =
+  "Esse link não vale mais. Entre com o seu e-mail e a senha para receber outro.";
+
+/** Where the e-mail link brings each area back: its Entrar, which finishes the entrada. */
+export const CONFIRM_RETURN: Record<"cliente" | "loja" | "entregador", string> = {
+  cliente: "/entrar",
+  loja: "/painel/entrar",
+  entregador: "/entregador/entrar",
+};
+
+function backTo(area: "cliente" | "loja" | "entregador"): { emailRedirectTo?: string } {
+  return typeof window === "undefined"
+    ? {}
+    : { emailRedirectTo: window.location.origin + CONFIRM_RETURN[area] };
+}
+
+/** The message for a way back that failed: an e-mail link, or the Google screen. */
+export function returnFailed(hash: string) {
+  const values = new URLSearchParams(hash.replace(/^#/, ""));
+  const code = values.get("error_code") ?? "";
+  return code === "otp_expired" || values.get("type") === "signup" ? LINK_EXPIRED : GOOGLE_FAILED;
+}
+
 /**
  * Back from Google: keeps the entrada of the cliente, gives the account the cliente area,
  * records the acceptance of the terms (the phrase under the button) and loads the account.
@@ -92,11 +123,11 @@ export async function finishGoogle(
   const values = new URLSearchParams(hash.replace(/^#/, ""));
   const access_token = values.get("access_token");
   const refresh_token = values.get("refresh_token");
-  if (!access_token || !refresh_token) return { error: GOOGLE_FAILED };
+  if (!access_token || !refresh_token) return { error: returnFailed(hash) };
   const db = client(area);
   const session = await db.auth.setSession({ access_token, refresh_token }).catch(() => null);
   const user = session?.data.user;
-  if (!session || session.error || !user) return { error: GOOGLE_FAILED };
+  if (!session || session.error || !user) return { error: returnFailed(hash) };
   // The owner's e-mail belongs only to the Painel da Zupt (Etapa 16).
   if ((user.email ?? "").toLowerCase() === ownerEmail.toLowerCase()) {
     await signOutArea(area);
@@ -126,11 +157,11 @@ export async function finishCourierGoogle(
   const values = new URLSearchParams(hash.replace(/^#/, ""));
   const access_token = values.get("access_token");
   const refresh_token = values.get("refresh_token");
-  if (!access_token || !refresh_token) return { error: GOOGLE_FAILED };
+  if (!access_token || !refresh_token) return { error: returnFailed(hash) };
   const db = client("entregador");
   const session = await db.auth.setSession({ access_token, refresh_token }).catch(() => null);
   const user = session?.data.user;
-  if (!session || session.error || !user) return { error: GOOGLE_FAILED };
+  if (!session || session.error || !user) return { error: returnFailed(hash) };
   // The owner's e-mail belongs only to the Painel da Zupt (Etapa 16).
   if ((user.email ?? "").toLowerCase() === ownerEmail.toLowerCase()) {
     await signOutArea("entregador");
@@ -250,6 +281,9 @@ export function authMessage(
   const text = (error.message ?? "").toLowerCase();
   if (code === "invalid_credentials" || text.includes("invalid login")) return WRONG_LOGIN;
   if (code === "user_already_exists" || text.includes("already registered")) return ACCOUNT_EXISTS;
+  if (code === "email_not_confirmed" || text.includes("email not confirmed")) {
+    return EMAIL_NOT_CONFIRMED;
+  }
   // Etapa 57: only when the owner turned on the protection against robots.
   if (isRobotError(error)) return ROBOT_FAILED;
   // The banco also asks for a razoável password (8 or more, letters and numbers).
@@ -338,7 +372,11 @@ export async function loadAccount(area: SupabaseArea): Promise<AccountData | nul
   };
 }
 
-export type AuthResult = { error: string } | { account: AccountData };
+export type AuthResult =
+  | { error: string }
+  | { account: AccountData }
+  // Etapa 107: the account was made; it enters by the link sent to this e-mail.
+  | { confirm: string };
 
 async function enter(area: SupabaseArea, email: string, password: string, robot?: RobotToken) {
   const options = await robotOptions(robot);
@@ -347,7 +385,15 @@ async function enter(area: SupabaseArea, email: string, password: string, robot?
     password,
     ...(options ? { options } : {}),
   });
-  return authMessage(error);
+  const message = authMessage(error);
+  // Etapa 107: the right password and the e-mail not confirmed yet: the link goes again (the
+  // banco says it only after the password is right, and sends at most one a minute).
+  if (message === EMAIL_NOT_CONFIRMED && area !== "dono") {
+    await client(area)
+      .auth.resend({ type: "signup", email: email.trim().toLowerCase(), options: backTo(area) })
+      .catch(() => null);
+  }
+  return message;
 }
 
 async function load(area: SupabaseArea): Promise<AuthResult> {
@@ -432,10 +478,20 @@ export async function signUpArea(
   const { data, error } = await db.auth.signUp({
     email,
     password,
-    options: { data: { area, name: profile.name, phone: profile.phone }, ...robotSent },
+    options: {
+      data: { area, name: profile.name, phone: profile.phone },
+      ...backTo(area),
+      ...robotSent,
+    },
   });
   const message = authMessage(error);
   if (message && message !== ACCOUNT_EXISTS) return { error: message };
+  // Etapa 107: a new account with the e-mail to confirm comes with no entrada; the link sent
+  // brings it back to the Entrar of this area, which finishes it (the role, the terms). An e-mail
+  // that already had an account comes with no identity, and goes on as before.
+  if (!message && !data.session && (data.user?.identities?.length ?? 0) > 0) {
+    return { confirm: email };
+  }
   if (message === ACCOUNT_EXISTS || !data.session) {
     // The e-mail already has an account: it enters with its own password (with the box on, a
     // new token: each one is good for one try only).

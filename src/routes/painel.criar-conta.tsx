@@ -3,13 +3,20 @@ import { Mail, Phone, User } from "lucide-react";
 import { useState } from "react";
 
 import { useApp } from "@/components/AppProvider";
-import { AuthScreen, FormError, authLink, authMainButton } from "@/components/AuthScreen";
+import {
+  AuthScreen,
+  CheckEmail,
+  FormError,
+  authLink,
+  authMainButton,
+} from "@/components/AuthScreen";
 import { TextField } from "@/components/Field";
 import { NewPasswordFields } from "@/components/NewPasswordFields";
 import { useRobotCheck } from "@/components/RobotCheck";
 import { LegalLinks } from "@/components/LegalPage";
 import { ACCEPT_ERROR, storeAccountErrors } from "@/lib/account";
 import { newPasswordProblem } from "@/lib/password";
+import { CHECK_EMAIL } from "@/lib/auth";
 import { pageHead } from "@/lib/head";
 import { ROBOT_NOT_CHECKED } from "@/lib/robots";
 import { type Profile } from "@/lib/validation";
@@ -43,6 +50,7 @@ function StoreSignUpPage() {
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
+  const [sent, setSent] = useState<string | null>(null);
   const robot = useRobotCheck();
   const errors = tried ? storeAccountErrors(form, catalog) : {};
   const acceptError = tried && !accepted ? ACCEPT_ERROR : undefined;
@@ -58,6 +66,19 @@ function StoreSignUpPage() {
   };
   const change = (field: keyof Profile) => (event: { target: { value: string } }) =>
     setForm((current) => ({ ...current, [field]: event.target.value }));
+
+  if (sent) {
+    return (
+      <CheckEmail
+        email={sent}
+        signIn={
+          <Link to="/painel/entrar" className={`toque-maior ${authLink}`}>
+            Entrar
+          </Link>
+        }
+      />
+    );
+  }
 
   return (
     <AuthScreen
@@ -94,6 +115,12 @@ function StoreSignUpPage() {
           setBusy(true);
           void storeSignUp(form, password, robot.token).then((error) => {
             setBusy(false);
+            // Etapa 107: the account waits for the link sent to the e-mail.
+            if (error === CHECK_EMAIL) {
+              draft = { form: { name: "", phone: "", email: "" }, accepted: false };
+              setSent(form.email.trim().toLowerCase());
+              return;
+            }
             if (error) {
               setFailed(error);
               robot.done();

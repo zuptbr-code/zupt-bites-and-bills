@@ -118,7 +118,11 @@ describe("Etapa 57: caixinha Não sou um robô", () => {
       {
         email: "ana@exemplo.com",
         password: "123456",
-        options: { data: { area: "cliente", name: "Ana", phone: "(11) 91234-5678" } },
+        // Etapa 107 do plano final: o link do e-mail de confirmação volta para o Entrar.
+        options: {
+          data: { area: "cliente", name: "Ana", phone: "(11) 91234-5678" },
+          emailRedirectTo: `${window.location.origin}/entrar`,
+        },
       },
     ]);
     const enter = calls.find((call) => call.name === "signInWithPassword");

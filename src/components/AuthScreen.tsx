@@ -126,3 +126,21 @@ export function FormError({ message }: { message: string | null }) {
     </p>
   );
 }
+
+/**
+ * Etapa 107 do plano final: the account was made and enters by the link sent to the e-mail. The
+ * link brings it back to the Entrar of its area, already inside.
+ */
+export function CheckEmail({ email, signIn }: { email: string; signIn: ReactNode }) {
+  return (
+    <AuthScreen title="Confirme o seu e-mail" subtitle="Falta só um passo." footer={signIn}>
+      <p className="text-base leading-snug">
+        Mandamos um link para <span className="font-bold break-all">{email}</span>. Abra o seu
+        e-mail e toque no link para entrar.
+      </p>
+      <p className="mt-4 text-[15px] leading-snug text-muted-foreground">
+        Não chegou? Veja na caixa de spam. Ou entre com o seu e-mail e a senha, que mandamos outro.
+      </p>
+    </AuthScreen>
+  );
+}
