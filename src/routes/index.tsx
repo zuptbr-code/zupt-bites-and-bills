@@ -26,10 +26,12 @@ const description =
 
 // Nome no Google (fonte da verdade 7.250): what the Zupz is, at the end of the Início, with the
 // links of the Termos and the Política. Google asks for both on the home page to show the Zupz
-// name and logo on the "Entrar com Google" screen.
+// name and logo on the "Entrar com Google" screen. Rodapé discreto (7.254, pedido do dono): only
+// for whoever has not entered the account (that is how Google checks), smaller and gray; whoever
+// entered finds the Termos and the Política in Perfil, Ajuda.
 const about =
   "O Zupz é o app para pedir comida, mercado, farmácia e itens para pet perto de você, e rachar a conta com os amigos no Pix.";
-const legalLink = "toque-maior font-bold text-secondary-foreground";
+const legalLink = "toque-maior underline underline-offset-2";
 
 export const Route = createFileRoute("/")({
   validateSearch: z.object({
@@ -55,7 +57,7 @@ function Index() {
   const { q, categoria } = Route.useSearch();
   const navigate = Route.useNavigate();
   const goTo = useNavigate();
-  const { add, address, unread, orders, catalog } = useApp();
+  const { add, address, unread, orders, catalog, signedIn } = useApp();
   const lastOrder = lastDelivered(myOrders(orders));
   const lastPhoto = lastOrder
     ? (lastOrder.cardPhoto ?? getItem(lastOrder.lines[0]?.itemId ?? "")?.photo)
@@ -380,18 +382,21 @@ function Index() {
         )}
       </main>
 
-      {/* Nome no Google (fonte da verdade 7.250): always at the end, searching or not. */}
-      <footer className="mt-10 px-5 text-center text-sm leading-snug text-muted-foreground">
-        <p>{about}</p>
-        <p className="mt-3 flex flex-wrap justify-center gap-x-6 gap-y-4">
-          <Link to="/termos" className={legalLink}>
-            Termos de uso
-          </Link>
-          <Link to="/privacidade" className={legalLink}>
-            Política de privacidade
-          </Link>
-        </p>
-      </footer>
+      {/* Nome no Google (fonte da verdade 7.250): always at the end, searching or not; only out
+          of the account (7.254). */}
+      {!signedIn && (
+        <footer className="mt-10 px-5 text-center text-xs leading-snug text-muted-foreground">
+          <p>{about}</p>
+          <p className="mt-2 flex flex-wrap justify-center gap-x-5 gap-y-3">
+            <Link to="/termos" className={legalLink}>
+              Termos de uso
+            </Link>
+            <Link to="/privacidade" className={legalLink}>
+              Política de privacidade
+            </Link>
+          </p>
+        </footer>
+      )}
 
       <BottomNav active="inicio" onHome={() => setText("")} />
     </div>

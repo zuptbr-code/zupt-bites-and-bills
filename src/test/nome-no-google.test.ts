@@ -1,6 +1,7 @@
 // Nome no Google (fonte da verdade 7.250, pedido do dono em 31/12/2026): para o Google mostrar o
 // nome e o logo do Zupz na tela do "Entrar com Google", a página inicial diz o que é o Zupz e leva
-// aos Termos e à Política, e a Política diz o que vem do Google.
+// aos Termos e à Política, e a Política diz o que vem do Google. Rodapé discreto (7.254, pedido do
+// dono em 31/12/2026): o fim do Início só aparece para quem não entrou na conta, menor e cinza.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
@@ -10,6 +11,8 @@ import { TERMS_VERSION } from "@/lib/account";
 const read = (path: string) => readFileSync(path, "utf8");
 const inicio = read("src/routes/index.tsx");
 const politica = read("src/routes/privacidade.tsx");
+const perfil = read("src/routes/perfil.tsx");
+const ajuda = read("src/routes/ajuda.tsx");
 
 describe("Nome no Google: o fim do Início", () => {
   it("diz o que é o Zupz, com o nome do app", () => {
@@ -25,9 +28,7 @@ describe("Nome no Google: o fim do Início", () => {
     expect(footer).toContain('<Link to="/privacidade" className={legalLink}>');
     expect(footer).toContain("Termos de uso");
     expect(footer).toContain("Política de privacidade");
-    expect(inicio).toContain(
-      'const legalLink = "toque-maior font-bold text-secondary-foreground";',
-    );
+    expect(inicio).toContain('const legalLink = "toque-maior underline underline-offset-2";');
   });
 
   it("fica sempre no fim, buscando ou não: depois da lista e antes da barra de baixo", () => {
@@ -45,6 +46,33 @@ describe("Nome no Google: o fim do Início", () => {
         /className="toque-maior text-\[15px\] font-semibold text-secondary-foreground"/g,
       ),
     ).toHaveLength(2);
+  });
+});
+
+describe("Rodapé discreto (fonte da verdade 7.254, pedido do dono)", () => {
+  it("só aparece para quem não entrou na conta: é assim que o Google confere", () => {
+    expect(inicio).toContain(
+      "const { add, address, unread, orders, catalog, signedIn } = useApp();",
+    );
+    expect(inicio).toMatch(/\{!signedIn && \(\s*<footer /);
+    expect(inicio.match(/<footer/g)).toHaveLength(1);
+  });
+
+  it("fica menor e cinza: letra pequena, links cinza e sublinhados, sem o rosa", () => {
+    expect(inicio).toContain(
+      '<footer className="mt-10 px-5 text-center text-xs leading-snug text-muted-foreground">',
+    );
+    const footer = inicio.slice(inicio.indexOf("<footer"), inicio.indexOf("</footer>"));
+    expect(footer).not.toContain("text-secondary-foreground");
+    expect(footer).not.toContain("font-bold");
+    expect(inicio).not.toMatch(/legalLink = "[^"]*(font-bold|text-secondary-foreground)/);
+  });
+
+  it("quem entrou na conta acha os Termos e a Política em Perfil, Ajuda", () => {
+    expect(perfil).toContain('<Link to="/ajuda"');
+    expect(ajuda).toContain('to="/termos"');
+    expect(ajuda).toContain('to="/privacidade"');
+    expect(ajuda).toContain("Política de privacidade");
   });
 });
 
