@@ -251,6 +251,7 @@ Este plano é as Partes 3 a 7 da auditoria completa, pedida pelo dono em 29/12/2
 3. Cobrar as lojas por boleto ou cartão, com uma empresa de cobrança, além do Pix.
 4. Pagamento pelo app, com o dinheiro indo direto para a loja, sem passar pela Zupz.
 5. Deixar o repositório do GitHub privado (decisão sua; o Lovable e a Vercel continuam funcionando).
+6. Cidades liberadas: cada cliente vê só as lojas da cidade dele, e você libera as cidades no Painel da Zupt. O plano está em [`plano-cidades.md`](plano-cidades.md) (Etapas 111 a 113) e espera a sua aprovação.
 
 ## Parte 4 — O que só você pode fazer
 

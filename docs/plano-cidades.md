@@ -1,0 +1,184 @@
+# Zupt — Plano das cidades liberadas
+
+> **Criado em 31/12/2026, a pedido do dono:** "se tiver mais de uma cidade todas as cidades vê as outras cidades digo vê as lojas das outras cidades, tipo fica tudo misturado né (…) oque daria para fazer análise aí e me diga oque daria para fazer". Depois da análise, à pergunta "Quer que eu monte o plano das cidades liberadas, com as etapas, para você aprovar antes de começar?", o dono respondeu: "Pode fazer". No caminho, perguntou: "Como o sistema vai saber qual é a cidade que está liberada quando eu liberar no painel" (a resposta está na seção 3) e "vai ter no painel ADM todas as cidades brasileiras né" (sim, seção 4).
+>
+> **Quando começa:** só quando o dono aprovar este plano, por exemplo: "pode começar o plano das cidades". O Claude não começa sozinho. É a ideia 83 da seção 12 da [`fonte-da-verdade.md`](fonte-da-verdade.md) ("Cidades liberadas", ideia do dono em 27/12/2026).
+>
+> **Regra deste arquivo:** como os outros planos, ele só ganha marcações `[x]` e anotações com data. Nunca é apagado nem reescrito do zero. A fonte da verdade continua sendo o manual de como o app funciona.
+
+## 1. O que este plano cobre
+
+- **O app do cliente:** o Início, a Buscar, as categorias, os Favoritos, o "Repetir", o endereço de entrega e a sacola.
+- **O Painel da loja:** a cidade no cadastro e no endereço da loja, e um aviso quando a cidade da loja ainda não foi liberada.
+- **O app do entregador:** a cidade no cadastro e na conta, e o "Procurar loja".
+- **O Painel da Zupt:** a tela nova "Cidades" e a escolha da cidade em Lojas, Pedidos e Financeiro.
+- **O banco:** só acréscimos (tabelas e colunas novas), nada apagado. Primeiro no banco de teste. No banco de verdade, só com a permissão do dono, pedida no chat na hora.
+- **Fora deste plano:** a distância em quilômetros (mapa e GPS), o CEP que preenche o endereço sozinho, o "entregador livre da cidade" (ideia antiga da seção 12), cores, fonte e logo, os preços e a cobrança das lojas.
+
+## 2. A análise (31/12/2026)
+
+| O que foi conferido                    | Onde                                                                                              | Resultado                                                                                                                                                                             |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Início, Buscar, categorias e Favoritos | `visibleStores` (`src/lib/catalog.ts`) e `searchCatalog` (`src/lib/search.ts`)                    | mostram todas as lojas aprovadas e com item, de qualquer cidade                                                                                                                       |
+| A sacola                               | `src/routes/sacola.tsx`                                                                           | não confere a cidade: dá para pedir entrega de uma loja de outra cidade                                                                                                               |
+| A taxa por bairro (Etapa 41)           | `districtFeeFor` e `sameDistrict` (`src/lib/catalog.ts`)                                          | compara só o nome do bairro: o "Centro" de outra cidade pagaria a taxa do "Centro" da loja                                                                                            |
+| A cidade nos endereços                 | o endereço da loja (`address`, no banco) e o endereço do cliente (`addresses.city`)               | a cidade é escrita à mão, de qualquer jeito (com ou sem o estado, com ou sem acento); não há o número da cidade nem o ponto no mapa                                                   |
+| O app do entregador                    | "Procurar loja" (`src/routes/entregador.lojas_.procurar.tsx`)                                     | mostra as lojas de todas as cidades; o cadastro do entregador não tem cidade                                                                                                          |
+| O Painel da Zupt                       | Lojas, Pedidos e Financeiro                                                                       | sem a cidade e sem filtro por cidade                                                                                                                                                  |
+| O Painel da loja                       | —                                                                                                 | uma loja não vê as outras (certo)                                                                                                                                                     |
+| A loja nova                            | o banco (a loja começa "aguardando")                                                              | só aparece para os clientes depois que o dono aprova: **hoje nada se mistura sozinho**                                                                                                |
+| A lista oficial das cidades            | a lista do IBGE, numa cópia pública com licença MIT (`kelvins/municipios-brasileiros`, no GitHub) | 5.571 cidades, cada uma com o seu número; há nomes repetidos em estados diferentes (5 cidades "Bom Jesus"), por isso sempre "Nome - UF"; a lista enxuta tem 157 KB (53 KB comprimida) |
+
+**Enquanto este plano não for feito:** basta não aprovar, no Painel da Zupt, uma loja de outra cidade.
+
+## 3. Como o app sabe a cidade (a pergunta do dono)
+
+- Uma **lista fixa com todas as cidades do Brasil**, a oficial do IBGE, guardada dentro do app. Cada cidade tem um número que nunca muda (por exemplo, Londrina - PR é a 4113700).
+- No Painel da Zupt, em "Liberar cidade", o dono escolhe a cidade nessa lista. O banco guarda o número da cidade com "liberada". "Pausar" guarda "pausada".
+- A loja (no cadastro e no endereço da loja), o cliente (no endereço de entrega) e o entregador (no cadastro) escolhem a cidade **na mesma lista**, sem digitar o nome. Cada um guarda o número da cidade.
+- O app do cliente compara o número da cidade do endereço com as cidades liberadas e com o número da cidade de cada loja.
+- Como ninguém digita o nome da cidade, não tem erro de escrita: "Londrina" é sempre a mesma Londrina.
+
+## 4. Como fica para cada um
+
+**O cliente**
+
+- Com endereço: vê só as lojas da cidade do endereço escolhido, no Início, na Buscar, nas categorias, nos Favoritos e no "Repetir". Trocar o endereço no alto da tela troca a cidade.
+- Sem endereço (visitante): com uma cidade liberada só, o app usa essa cidade sem perguntar nada. Com duas ou mais, pergunta uma vez "Em qual cidade você está?" e mostra a cidade no alto da tela, no lugar do endereço, para trocar.
+- Cidade não liberada: "O Zupz ainda não chegou na sua cidade", com o botão **"Me avise quando chegar"**. Cidade pausada: "O Zupz está pausado na sua cidade por enquanto."
+- O link de uma loja (WhatsApp, cartaz e QR code) continua abrindo para qualquer pessoa. Na sacola, se o endereço for de outra cidade: "Esta loja não entrega em (cidade)." e o "Fazer pedido" da entrega fica apagado. "Retirar na loja" continua valendo, se a loja tiver retirada.
+- A taxa por bairro só vale dentro da cidade da loja.
+- O banco também confere: a função que grava o pedido recusa a entrega para outra cidade.
+- Os endereços que já existem (escritos à mão): no banco de verdade, eles ganham o número da cidade quando o nome bater com a lista (por exemplo, "Londrina PR" vira Londrina - PR). Os que não baterem: o app pede para a pessoa escolher a cidade, uma vez, antes do próximo pedido.
+
+**A loja**
+
+- No cadastro e no endereço da loja, a cidade vem da lista.
+- A loja de uma cidade não liberada cria a conta e monta o cardápio. O Painel da loja avisa: "A sua cidade ainda não foi liberada no Zupz. Os clientes vão ver a loja quando a cidade for liberada." Na cidade pausada: "O Zupz está pausado na sua cidade. Os clientes não veem a loja por enquanto."
+
+**O entregador**
+
+- A cidade no cadastro e na conta, escolhida na lista. "Procurar loja" mostra só as lojas da cidade dele.
+- Quem já tem conta sem cidade escolhe a cidade ao abrir "Procurar loja". As lojas em que ele já entrega continuam iguais.
+
+**O dono (Painel da Zupt)**
+
+- Uma tela nova no menu, **"Cidades"**:
+  - as cidades liberadas e as pausadas; em cada uma, quantas lojas (aprovadas e esperando), quantos clientes com endereço lá e quantos pediram o aviso;
+  - **"Liberar cidade"**: qualquer cidade do Brasil, escolhida digitando as primeiras letras ("Lond" → "Londrina - PR");
+  - "Pausar" (com a confirmação) e "Liberar de novo";
+  - as cidades ainda não liberadas que já têm loja cadastrada ou pedidos de aviso, com "Liberar".
+- Em Lojas, Pedidos e Financeiro: a escolha da cidade no alto, começando em "Todas as cidades".
+- Na loja esperando a aprovação: a cidade dela e, quando for o caso, "Cidade não liberada".
+
+## 5. A virada sem susto
+
+- **Enquanto nenhuma cidade estiver liberada, o app funciona como hoje**: todas as lojas para todos. Por isso o app novo pode ser publicado antes, e nada muda até o dono liberar a primeira cidade.
+- Se o banco ainda não tiver as cidades (o banco de verdade antes da permissão do dono), o app também funciona como hoje.
+- **A virada:** o dono libera a cidade do piloto no Painel da Zupt. A partir daí vale a regra das cidades.
+
+## 6. Decisões do dono
+
+| Nº  | Decisão                                                                                                                                                      | Recomendado                                                                                                                |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| D1  | A lista de cidades: a oficial do IBGE, guardada no app, escolhida digitando as primeiras letras                                                              | Sim                                                                                                                        |
+| D2  | O visitante sem endereço: com uma cidade liberada, o app usa essa cidade sem perguntar; com duas ou mais, pergunta uma vez                                   | Sim                                                                                                                        |
+| D3  | "Me avise quando chegar": conta um pedido por celular, sem pedir dado pessoal; quem estiver na conta recebe um aviso no sininho quando a cidade for liberada | Sim                                                                                                                        |
+| D4  | A cidade pausada: os pedidos que já estão em andamento vão até o fim; pedido novo, não                                                                       | Sim                                                                                                                        |
+| D5  | O link de uma loja de outra cidade abre normal; só a sacola avisa e barra a entrega (a retirada continua)                                                    | Sim                                                                                                                        |
+| D6  | O endereço antigo sem a cidade da lista: o app pede para escolher a cidade uma vez, antes do próximo pedido                                                  | Sim                                                                                                                        |
+| D7  | A Política de privacidade: se o pedido de aviso precisar de uma linha nova                                                                                   | Conferir na Etapa 112. Se o texto precisar mudar, mostrar ao dono antes (a versão dos Termos sobe e todos aceitam de novo) |
+
+## 7. Como trabalhar
+
+- **Uma etapa por vez.** No fim de cada uma, o Claude explica o que mudou, em português simples, e espera o "pode seguir" do dono, a não ser que o dono peça o modo automático.
+- **Cada etapa:**
+  1. puxar a `main` e ler este arquivo;
+  2. criar a branch `cidades-N`;
+  3. fazer a mudança, com as regras em `src/lib` e testes para cada regra nova;
+  4. testar:
+     - `bun run test` e `bun run build` passando;
+     - o app aberto no navegador, no banco de teste, no celular de 390 px e no pequeno, de 320 px; os painéis também no computador;
+     - as conferências da seção 9, para nada quebrar em outro lugar;
+  5. marcar aqui, no checklist e na fonte da verdade (seções 12 e 13), com a data;
+  6. juntar na `main` e conferir que o Vanzeiro não mudou.
+- **Se algo não der certo:** corrigir. Se não der para corrigir sem risco, desfazer a etapa (sem reescrever o histórico) e avisar o dono.
+- Uma ideia que aparecer no caminho vai para a seção 12 da fonte da verdade e não é feita.
+
+## 8. Situação
+
+| Etapa | Nome                                                                | Situação |
+| ----- | ------------------------------------------------------------------- | -------- |
+| 111   | As cidades no banco de teste, no Painel da Zupt e no Painel da loja | a fazer  |
+| 112   | O app do cliente por cidade                                         | a fazer  |
+| 113   | O entregador, os filtros do Painel da Zupt e o banco de verdade     | a fazer  |
+
+## 9. As etapas
+
+### Etapa 111 — As cidades no banco de teste, no Painel da Zupt e no Painel da loja
+
+- [ ] A lista das cidades do IBGE no app (número, nome e estado), carregada só quando alguém vai escolher uma cidade. A licença (MIT) e a fonte anotadas.
+- [ ] Um lugar só para as regras das cidades (`src/lib/cidades.ts`): achar a cidade pelo nome escrito à mão (sem acento, com ou sem o estado), mostrar "Nome - UF", saber se a cidade está liberada, pausada ou não liberada, e as lojas de uma cidade. Testes para cada regra.
+- [ ] No banco de teste, numa migração nova, só acréscimos:
+  - as cidades liberadas e pausadas (todos leem; só o dono muda);
+  - o número da cidade na loja, no endereço do cliente e no entregador;
+  - os pedidos de aviso por cidade (quem pede só grava; só o dono lê);
+  - os testes do banco: quem pode ler e quem pode mudar.
+- [ ] O campo "Cidade" vira a escolha na lista no cadastro da loja e no endereço da loja.
+- [ ] Painel da Zupt: a tela "Cidades" (seção 4) e a cidade na lista de lojas e na loja.
+- [ ] Painel da loja: o aviso da cidade não liberada ou pausada.
+- [ ] O app do cliente ainda não muda: nenhuma cidade liberada no banco de teste até a Etapa 112.
+- **Não pode quebrar:** a seção 10; o cadastro da loja e o endereço da loja continuam salvando como antes.
+
+### Etapa 112 — O app do cliente por cidade
+
+- [ ] O endereço de entrega com a cidade da lista. O endereço antigo sem a cidade da lista: escolher a cidade uma vez, antes do próximo pedido (D6).
+- [ ] Início, Buscar, categorias, Favoritos e "Repetir" só com as lojas da cidade do endereço.
+- [ ] O visitante sem endereço (D2), com a cidade no alto da tela para trocar.
+- [ ] A cidade não liberada e a pausada, com os textos da seção 4 e o "Me avise quando chegar" (D3).
+- [ ] A sacola: "Esta loja não entrega em (cidade).", com a retirada liberada (D5); a taxa por bairro só dentro da cidade da loja; a função do pedido confere a cidade no banco de teste.
+- [ ] Nenhuma cidade liberada: tudo como hoje (um teste automático para isso).
+- [ ] A Política de privacidade conferida (D7).
+- [ ] Conferir no banco de teste, com uma loja de exemplo numa segunda cidade: pedidos do começo ao fim nas duas cidades, a retirada numa loja de outra cidade e o link de uma loja de outra cidade.
+- **Não pode quebrar:** a seção 10.
+
+### Etapa 113 — O entregador, os filtros do Painel da Zupt e o banco de verdade
+
+- [ ] App do entregador: a cidade no cadastro e na conta; "Procurar loja" só com as lojas da cidade dele.
+- [ ] Painel da Zupt: a escolha da cidade em Lojas, Pedidos e Financeiro, e na planilha baixada.
+- [ ] A conferência final no banco de teste, nas quatro áreas (cliente, loja, entregador e Painel da Zupt).
+- [ ] O banco de verdade, **só com a permissão do dono, pedida no chat na hora**, e depois da Etapa 98: as mesmas migrações. A loja do piloto e os endereços que batem com a lista ganham o número da cidade. Nenhuma cidade liberada ainda, então o app publicado continua igual.
+- [ ] O dono publica no Lovable; a Vercel só muda com a autorização dele.
+- [ ] A virada: o dono libera a cidade do piloto no Painel da Zupt. Depois, o teste no celular, com linhas novas em [`teste-no-celular.md`](teste-no-celular.md).
+- **Não pode quebrar:** a seção 10.
+
+## 10. O que não pode quebrar (conferido em toda etapa)
+
+- Pedir, pagar (Pix, cartão e dinheiro na entrega), acompanhar, cancelar e avaliar.
+- A retirada na loja, o "Como chegar" e o "Cheguei".
+- O Painel da loja: aceitar, preparar, chamar entregador, o código, a impressora, o "Aceitar pedidos automático" e o bloqueio de cliente.
+- O app do entregador e o Painel da Zupt.
+- O dinheiro: o financeiro da loja, a parte da Zupt e a cobrança das lojas.
+- O link da loja, o cartaz e o QR code (`zupz.com.br`).
+- O app instalado no celular e os avisos.
+- O nome no Google: a tela inicial, para quem não entrou na conta, continua com a frase do que é o Zupz e os links dos Termos e da Política.
+- Sem nenhuma cidade liberada: tudo igual a hoje.
+
+## 11. O que nunca muda
+
+- O Vanzeiro não é tocado.
+- O Claude não usa o Lovable e não publica: o app publicado só muda quando o dono publica, e a Vercel só com a autorização dele, cada vez.
+- O banco de verdade nunca perde dados e só muda com a permissão do dono, pedida no chat na hora. Tudo vai primeiro para o banco de teste e fica anotado em `supabase/migrations`.
+- Nenhum pedido de verdade no endereço publicado e nada pago sem a autorização do dono.
+- Nenhuma chave secreta no app, no GitHub ou no chat.
+- Cores, fonte e logo (`ZuptLogo`) iguais.
+- Sem força no GitHub e sem reescrever o histórico (o repositório sincroniza com o Lovable).
+
+## 12. Custo e tempo
+
+- **Sem custo por mês:** a lista das cidades é pública e gratuita, e o plano não usa serviço de mapas.
+- **Três etapas**, uma de cada vez, cada uma com testes, navegador, documentos e a junção na `main`.
+
+## 13. Registro
+
+- 31/12/2026 — Análise (seção 2) e plano criados a pedido do dono ("Pode fazer"). Nada mudou no app nem nos bancos. Começa quando o dono aprovar.
