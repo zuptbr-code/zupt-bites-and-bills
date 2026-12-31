@@ -127,7 +127,8 @@ describe("o servidor lê o dia e a hora de Brasília", () => {
   });
 
   it("o mesmo momento, com o dia e a hora de Brasília", async () => {
-    await import("../../supabase/functions/pedido/hora-de-brasilia");
+    const { applyBrasiliaTime } = await import("../../supabase/functions/pedido/hora-de-brasilia");
+    applyBrasiliaTime();
     const moment = new Date(RealDate.UTC(2026, 11, 22, 2, 30));
     expect(moment.getHours()).toBe(23);
     expect(moment.getDate()).toBe(21);

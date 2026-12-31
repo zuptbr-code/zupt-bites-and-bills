@@ -2,6 +2,12 @@
 // day and the hour as the phone does, in Brasília. This makes Date read and build the day and
 // the hour in Brasília (America/Sao_Paulo), keeping the same moment: the rules see the same
 // day and hour that a phone in Brasília sees.
+//
+// Erro do horário (fonte da verdade 7.237): the function only imported this file, and
+// `package.json` says `"sideEffects": false`, so `bun build` left it out of the file sent to the
+// Supabase: the store hours were checked on world time, 3 hours ahead (a store open from 18:00
+// to 23:30 refused orders from 20:30). Now the function calls `applyBrasiliaTime()`, which the
+// build keeps.
 const ZONE = "America/Sao_Paulo";
 const Real = Date;
 const parts = new Intl.DateTimeFormat("en-US", {
@@ -38,44 +44,50 @@ function fromLocal(fields: number[]) {
   return guess + offsetAt(first) * 60_000;
 }
 
-class BrasiliaDate extends Real {
-  constructor(...args: unknown[]) {
-    if (args.length >= 2) super(fromLocal(args.map(Number)));
-    else if (args.length === 1) super(args[0] as string | number | Date);
-    else super();
+let applied = false;
+
+/** Makes Date read and build the day and the hour in Brasília. Calling it again changes nothing. */
+export function applyBrasiliaTime(): void {
+  if (applied) return;
+  applied = true;
+
+  class BrasiliaDate extends Real {
+    constructor(...args: unknown[]) {
+      if (args.length >= 2) super(fromLocal(args.map(Number)));
+      else if (args.length === 1) super(args[0] as string | number | Date);
+      else super();
+    }
   }
-}
 
-const proto = Real.prototype as unknown as Record<string, unknown>;
-const shifted = (date: Date) => new Real(date.getTime() - offsetAt(date.getTime()) * 60_000);
-for (const name of ["FullYear", "Month", "Date", "Day", "Hours", "Minutes", "Seconds"]) {
-  const getUtc = proto[`getUTC${name}`] as (this: Date) => number;
-  proto[`get${name}`] = function (this: Date) {
-    return getUtc.call(shifted(this));
+  const proto = Real.prototype as unknown as Record<string, unknown>;
+  const shifted = (date: Date) => new Real(date.getTime() - offsetAt(date.getTime()) * 60_000);
+  for (const name of ["FullYear", "Month", "Date", "Day", "Hours", "Minutes", "Seconds"]) {
+    const getUtc = proto[`getUTC${name}`] as (this: Date) => number;
+    proto[`get${name}`] = function (this: Date) {
+      return getUtc.call(shifted(this));
+    };
+    if (name === "Day") continue;
+    const setUtc = proto[`setUTC${name}`] as (this: Date, ...v: number[]) => number;
+    proto[`set${name}`] = function (this: Date, ...values: number[]) {
+      const local = shifted(this);
+      setUtc.apply(local, values);
+      const l = local;
+      return this.setTime(
+        fromLocal([
+          l.getUTCFullYear(),
+          l.getUTCMonth(),
+          l.getUTCDate(),
+          l.getUTCHours(),
+          l.getUTCMinutes(),
+          l.getUTCSeconds(),
+          l.getUTCMilliseconds(),
+        ]),
+      );
+    };
+  }
+  proto["getTimezoneOffset"] = function (this: Date) {
+    return offsetAt(this.getTime());
   };
-  if (name === "Day") continue;
-  const setUtc = proto[`setUTC${name}`] as (this: Date, ...v: number[]) => number;
-  proto[`set${name}`] = function (this: Date, ...values: number[]) {
-    const local = shifted(this);
-    setUtc.apply(local, values);
-    const l = local;
-    return this.setTime(
-      fromLocal([
-        l.getUTCFullYear(),
-        l.getUTCMonth(),
-        l.getUTCDate(),
-        l.getUTCHours(),
-        l.getUTCMinutes(),
-        l.getUTCSeconds(),
-        l.getUTCMilliseconds(),
-      ]),
-    );
-  };
+
+  globalThis.Date = BrasiliaDate as unknown as DateConstructor;
 }
-proto["getTimezoneOffset"] = function (this: Date) {
-  return offsetAt(this.getTime());
-};
-
-globalThis.Date = BrasiliaDate as unknown as DateConstructor;
-
-export {};

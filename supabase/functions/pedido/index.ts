@@ -9,12 +9,14 @@
 // It is built with the rules of src/lib into one file before it goes to the Supabase:
 //   bun build supabase/functions/pedido/index.ts --target=browser --format=esm \
 //     --outfile <pasta>/index.ts
-// When a rule of the price changes in src/lib, the function is built and sent again.
+// When a rule of the price changes in src/lib, the function is built and sent again. The built
+// file must have the Brasília time ("America/Sao_Paulo"; src/test/horario-no-servidor.test.ts
+// builds it and checks).
 //
 // Etapa 101 do plano final (U3, parte 1): it reads only the store of the order, its charge and
 // its items (in parts, src/lib/db-pages.ts), never the items of all the stores. A bag has one
 // store (Cart.storeSlug), so the check sees the same store and items as before.
-import "./hora-de-brasilia.ts";
+import { applyBrasiliaTime } from "./hora-de-brasilia.ts";
 import { createClient } from "@supabase/supabase-js";
 import { setCurrentGeneral, defaultGeneral, type GeneralBilling } from "@/lib/billing";
 import { setCurrentCatalog, type Catalog } from "@/lib/catalog";
@@ -31,6 +33,10 @@ import { placeCheck } from "@/lib/order-check";
 import { orderToPlace } from "@/lib/orders-db";
 import { confirmedOf, isConfirmed } from "@/lib/phone-code";
 import type { Address } from "@/lib/sample-data";
+
+// Erro do horário (fonte da verdade 7.237): the rules read the day and the hour in Brasília.
+// Called, and not only imported, so the build never leaves it out.
+applyBrasiliaTime();
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
