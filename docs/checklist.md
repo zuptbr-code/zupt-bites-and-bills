@@ -115,7 +115,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 109   | Proteções do site no navegador      | feita e publicada em 30/12/2026                |
 | 110   | Acertar os documentos               | feita em 30/12/2026                            |
 | —     | Erro do horário da loja no servidor | corrigido nos dois bancos em 30/12/2026        |
-| —     | Aviso "Não deu para salvar", 2 abas | arrumado no app em 30/12/2026                  |
+| —     | Aviso "Não deu para salvar", 2 abas | arrumado e publicado em 30/12/2026             |
 | —     | Plano do WhatsApp (W0 a W7)         | espera o dono mandar começar                   |
 
 Depois do Fechamento, o trabalho seguiu nos Polimentos 1 a 84 e nos planos das telas do cliente e de polimento; não houve Etapas 60 a 72 com esse nome (o plano de polimento chama os Polimentos 64, 65 e 72 de "Etapas"), e a numeração das etapas voltou na 73. Em 30/12/2026, tudo o que estava feito no app até a Etapa 109 estava publicado (Lovable e Vercel). O detalhe de cada linha está nas Anotações, no fim deste arquivo (linhas acrescentadas na Etapa 110, fonte da verdade 7.236).
@@ -1943,3 +1943,4 @@ Toda a lista acima, desde o começo, foi conferida de novo na Etapa 44, em 21/12
 - 30/12/2026 — Etapa 106, parte 5, no app (fonte da verdade 7.239): a lista pequena dos pedidos e dos contatos traz só o que mudou e os pedidos abertos (3 minutos com o Painel da loja parado: de 72 mil para 17 mil bytes). Conferido: testes, medida no banco de teste, o app do entregador e a conferência no navegador. Falta publicar.
 - 30/12/2026 — Etapa 106, parte 5, publicada (fonte da verdade 7.240): Lovable e Vercel; os três endereços servem o app novo.
 - 30/12/2026 — Aviso "Não deu para salvar" com duas abas abertas, arrumado no app (fonte da verdade 7.241): a aba que copia o que a outra guardou não salva de novo as lojas, e a conta de loja vazia continua vazia. Conferido: testes, duas abas do entregador, do cliente sem conta e do Painel da loja no banco de teste, e a conferência no navegador. Falta publicar.
+- 30/12/2026 — Aviso "Não deu para salvar" com duas abas, publicado (fonte da verdade 7.242): Lovable e Vercel; os três endereços servem o app novo.
