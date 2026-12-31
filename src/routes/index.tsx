@@ -6,6 +6,8 @@ import { linkText } from "@/lib/link-texto";
 
 import { useApp } from "@/components/AppProvider";
 import { BottomNav } from "@/components/BottomNav";
+import { CityBlock, HeaderCity } from "@/components/ClientCity";
+import { useCityBlocks, useCityStores } from "@/components/useCityStores";
 import { categories } from "@/components/categories";
 import { NO_STORES_ALL, noticesLabel, searchHint, wordsOf } from "@/lib/palavras";
 import { StoreRow } from "@/components/StoreRow";
@@ -58,7 +60,16 @@ function Index() {
   const navigate = Route.useNavigate();
   const goTo = useNavigate();
   const { add, address, unread, orders, catalog, signedIn } = useApp();
-  const lastOrder = lastDelivered(myOrders(orders));
+  // Etapa 112 (docs/plano-cidades.md): only the stores of the customer's city, and "Repetir" only
+  // for them; with no city liberated, as before. Opening the Início reads the cities again when
+  // the last reading is more than 30 seconds old (a city liberated or paused shows soon).
+  const cityStores = useCityStores();
+  const cityBlocks = useCityBlocks();
+  const refreshCities = cityStores.refresh;
+  useEffect(() => refreshCities(), [refreshCities]);
+  const lastOrder = lastDelivered(
+    myOrders(orders).filter((order) => cityStores.repeats(order.storeSlug)),
+  );
   const lastPhoto = lastOrder
     ? (lastOrder.cardPhoto ?? getItem(lastOrder.lines[0]?.itemId ?? "")?.photo)
     : undefined;
@@ -95,7 +106,7 @@ function Index() {
   const searching = term.length > 0;
 
   const inCategory = visibleStores(catalog).filter(
-    (store) => !category || store.category === category.id,
+    (store) => cityStores.shows(store) && (!category || store.category === category.id),
   );
   const foundStores = inCategory.filter(
     (store) => !searching || plain(`${store.name} ${store.kind}`).includes(term),
@@ -150,17 +161,20 @@ function Index() {
             </Link>
           </div>
 
-          <Link
-            to="/enderecos"
-            aria-label={`Endereço de entrega: ${address ? addressLine(address) : "nenhum"}. Trocar`}
-            className="mt-3 flex h-11 w-fit max-w-full items-center gap-2 text-base font-medium"
-          >
-            <MapPin className="size-5 shrink-0 text-brand-pink" strokeWidth={2} />
-            <span className="min-w-0 truncate">
-              {address ? addressLine(address) : "Adicionar endereço"}
-            </span>
-            <ChevronDown className="ml-1 size-4 shrink-0" strokeWidth={2.25} />
-          </Link>
+          {/* Etapa 112: with no address and two or more cities liberated, the city to change. */}
+          <HeaderCity>
+            <Link
+              to="/enderecos"
+              aria-label={`Endereço de entrega: ${address ? addressLine(address) : "nenhum"}. Trocar`}
+              className="mt-3 flex h-11 w-fit max-w-full items-center gap-2 text-base font-medium"
+            >
+              <MapPin className="size-5 shrink-0 text-brand-pink" strokeWidth={2} />
+              <span className="min-w-0 truncate">
+                {address ? addressLine(address) : "Adicionar endereço"}
+              </span>
+              <ChevronDown className="ml-1 size-4 shrink-0" strokeWidth={2.25} />
+            </Link>
+          </HeaderCity>
 
           <h1 className="mt-2 text-[29px] leading-tight font-bold">O que vai ser hoje?</h1>
 
@@ -326,7 +340,10 @@ function Index() {
             )}
           </div>
 
-          {foundStores.length > 0 ? (
+          {/* Etapa 112: the city to pick, not liberated yet or paused, in place of the stores. */}
+          {cityBlocks ? (
+            <CityBlock />
+          ) : foundStores.length > 0 ? (
             <ul className="mt-2 divide-y divide-border">
               {foundStores.map((store) => (
                 <li key={store.slug}>
@@ -343,7 +360,7 @@ function Index() {
           )}
         </section>
 
-        {searching && (
+        {searching && !cityBlocks && (
           <section className="mt-8">
             <h2 className="text-[22px] font-bold">Itens</h2>
             {foundItems.length > 0 ? (

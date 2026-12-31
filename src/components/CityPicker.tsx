@@ -17,6 +17,7 @@ export function CityDialog({
   onOpenChange,
   title = "Escolha a cidade",
   current = null,
+  first = [],
   onPick,
 }: {
   open: boolean;
@@ -24,6 +25,8 @@ export function CityDialog({
   title?: string;
   /** The city chosen now, marked in the list. */
   current?: number | null;
+  /** Etapa 112: the cities shown before anything is typed (the cities liberated). */
+  first?: readonly City[];
   onPick: (city: City) => void;
 }) {
   const { list, retry } = useCityList(open);
@@ -107,42 +110,63 @@ export function CityDialog({
                 Carregando as cidades…
               </p>
             ) : typed < 2 ? (
-              <p className="pt-6 text-center text-base text-muted-foreground">
-                Digite as primeiras letras da cidade.
-              </p>
+              <>
+                <p className="pt-6 text-center text-base text-muted-foreground">
+                  Digite as primeiras letras da cidade.
+                </p>
+                {first.length > 0 && (
+                  <CityList cities={first} current={current} onPick={onPick} className="mt-3" />
+                )}
+              </>
             ) : found.length === 0 ? (
               <p role="status" className="pt-6 text-center text-base text-muted-foreground">
                 Nenhuma cidade com esse nome.
               </p>
             ) : (
-              <ul aria-label="Cidades" className="divide-y divide-border">
-                {found.map((city) => (
-                  <li key={city.code}>
-                    <button
-                      type="button"
-                      onClick={() => onPick(city)}
-                      className="flex min-h-14 w-full items-center gap-3 py-3 text-left text-[17px]"
-                    >
-                      <span className="min-w-0 flex-1">
-                        <span className="font-semibold">{city.name}</span>
-                        <span className="text-muted-foreground"> - {city.uf}</span>
-                      </span>
-                      {city.code === current && (
-                        <Check
-                          aria-label="Escolhida"
-                          className="size-5 shrink-0 text-brand"
-                          strokeWidth={2.5}
-                        />
-                      )}
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              <CityList cities={found} current={current} onPick={onPick} />
             )}
           </div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
+  );
+}
+
+function CityList({
+  cities,
+  current,
+  onPick,
+  className = "",
+}: {
+  cities: readonly City[];
+  current: number | null;
+  onPick: (city: City) => void;
+  className?: string;
+}) {
+  return (
+    <ul aria-label="Cidades" className={`divide-y divide-border ${className}`}>
+      {cities.map((city) => (
+        <li key={city.code}>
+          <button
+            type="button"
+            onClick={() => onPick(city)}
+            className="flex min-h-14 w-full items-center gap-3 py-3 text-left text-[17px]"
+          >
+            <span className="min-w-0 flex-1">
+              <span className="font-semibold">{city.name}</span>
+              <span className="text-muted-foreground"> - {city.uf}</span>
+            </span>
+            {city.code === current && (
+              <Check
+                aria-label="Escolhida"
+                className="size-5 shrink-0 text-brand"
+                strokeWidth={2.5}
+              />
+            )}
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }
 

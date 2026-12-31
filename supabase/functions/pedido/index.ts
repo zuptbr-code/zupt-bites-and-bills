@@ -16,10 +16,19 @@
 // Etapa 101 do plano final (U3, parte 1): it reads only the store of the order, its charge and
 // its items (in parts, src/lib/db-pages.ts), never the items of all the stores. A bag has one
 // store (Cart.storeSlug), so the check sees the same store and items as before.
+//
+// Etapa 112 (docs/plano-cidades.md): it reads the cities the dono liberated (public.cities) and has
+// the list of the cities of Brazil inside (src/data/cidades.txt, built in as text), so it knows the
+// city of the store and of the address the same way the app does: a store of a city not liberated
+// takes no new order, and delivery goes only to the store's city (picking up, from anywhere). A
+// banco without the cities, or with none, checks nothing, as before.
 import { applyBrasiliaTime } from "./hora-de-brasilia.ts";
 import { createClient } from "@supabase/supabase-js";
 import { setCurrentGeneral, defaultGeneral, type GeneralBilling } from "@/lib/billing";
 import { setCurrentCatalog, type Catalog } from "@/lib/catalog";
+import cityText from "@/data/cidades.txt";
+import { readCityList } from "@/lib/cidades";
+import { cityRowsOf, missingTable } from "@/lib/cidades-db";
 import {
   catalogOfRows,
   ITEM_COLUMNS,
@@ -69,6 +78,9 @@ type Sent = {
 
 const emptyCatalog: Catalog = { stores: [], items: [], couriers: {} };
 
+// Etapa 112: the list of the cities of Brazil, read once when the function starts.
+const cityList = readCityList(cityText);
+
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (request.method !== "POST") return answer({ problem: "metodo" }, 405);
@@ -95,7 +107,7 @@ Deno.serve(async (request) => {
   }
 
   const slug = sent.cart.storeSlug ?? "";
-  const [stores, items, billing, settings, address, profile] = await Promise.all([
+  const [stores, items, billing, settings, address, profile, cities] = await Promise.all([
     server.from("stores").select(STORE_COLUMNS).eq("slug", slug),
     readAllPages((from, to) =>
       server
@@ -116,10 +128,14 @@ Deno.serve(async (request) => {
           .eq("id", sent.addressId ?? "")
           .maybeSingle(),
     server.from("profiles").select("name, phone").eq("id", customerId).maybeSingle(),
+    server.from("cities").select("code, name, uf, status"),
   ]);
   if (stores.error || items.error || billing.error || settings.error || address.error) {
     return answer({ problem: "sem-conexao" }, 503);
   }
+  // Etapa 112: a banco without the cities yet checks no city, as before.
+  if (cities.error && !missingTable(cities.error)) return answer({ problem: "sem-conexao" }, 503);
+  const cityRows = cities.error ? [] : cityRowsOf(cities.data);
   if (!pickup && !address.data) return answer({ problem: "endereco" }, 400);
   // Etapa 57: the phone of the profile was confirmed by code in the account.
   if (!who.user || !isConfirmed(confirmedOf(who.user), profile.data?.phone ?? "")) {
@@ -160,6 +176,7 @@ Deno.serve(async (request) => {
     catalog,
     { name: profile.data?.name ?? "", phone: profile.data?.phone ?? "" },
     new Date(),
+    { rows: cityRows, list: cityList },
   );
   if ("problem" in result) return answer({ problem: result.problem }, 409);
 

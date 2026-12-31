@@ -191,6 +191,7 @@ import {
   setNewOrderSound as setNewOrderSoundRule,
   setStorePickup as setStorePickupRule,
   setStoreOpen as setStoreOpenRule,
+  visibleStores,
   withHours,
   type Catalog,
   type ItemForm,
@@ -199,6 +200,8 @@ import {
   type SectionEdit,
   type StoreForm,
 } from "@/lib/catalog";
+import { feeDistrict } from "@/lib/cidades";
+import { useClientCities, type ClientCities } from "@/components/useCities";
 import { readWeek, type WeekHours } from "@/lib/hours";
 import { NO_ROOM } from "@/lib/upload";
 import { cleanProfile, type Profile } from "@/lib/validation";
@@ -426,6 +429,8 @@ type AppValue = {
   notices: Notice[];
   unread: string[];
   markRead: (id: string) => void;
+  /** Etapa 112 (docs/plano-cidades.md): the customer's city and the cities of the banco. */
+  cities: ClientCities;
   recentSearches: string[];
   rememberSearch: (term: string) => void;
   /** The person's data; it stays while signed out so "Entrar" brings it back. */
@@ -1674,7 +1679,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const bagStore = cart.storeSlug ? getStore(cart.storeSlug, catalog) : undefined;
   const pickupOffered = bagStore?.pickup === true;
   const pickup = picksUp(bagStore, chosePickup);
-  const district = pickup ? PICKUP : address?.district;
+  // Etapa 112 (docs/plano-cidades.md): the customer's city; the fee of the bairro only counts in
+  // the store's city.
+  const cities = useClientCities({
+    address: address ?? null,
+    stores: visibleStores(catalog),
+    signedIn,
+  });
+  const district = pickup ? PICKUP : feeDistrict(bagStore, address, cities.rows, cities.list);
 
   const phoneJustConfirmed = useCallback(async (area: "cliente" | "entregador") => {
     const account = await loadAccount(area).catch(() => null);
@@ -1690,7 +1702,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const input = { cart, notes, address: address ?? null, payment, split, pickup };
     const customer = { name: profile.name, phone: profile.phone };
     // Etapa 56: the same rules the server runs again; the price that counts is the server's.
-    const checked = placeCheck(input, catalog, customer, clockNow());
+    const checked = placeCheck(input, catalog, customer, clockNow(), {
+      rows: cities.rows ?? [],
+      list: cities.list,
+    });
     if ("problem" in checked) return null;
     // Etapa 51: the banco gives the number, the time and the delivery code, all at once.
     liveSaving.current += 1;
@@ -1720,7 +1735,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       split: noSplit,
     }));
     return placed.number;
-  }, [signedIn, cart, notes, address, pickup, payment, split, catalog, profile, notify]);
+  }, [signedIn, cart, notes, address, pickup, payment, split, catalog, profile, notify, cities]);
 
   const updateOrder = useCallback(
     (
@@ -2100,6 +2115,24 @@ export function AppProvider({ children }: { children: ReactNode }) {
     },
     [signedIn, unread],
   );
+  // Etapa 112 (docs/plano-cidades.md, D3): "O Zupz chegou na sua cidade" lives on the device and
+  // joins the notices of the banco in the sininho.
+  const cityNoticesNow = cities.notices;
+  const readCityNotice = cities.readNotice;
+  const allNotices = useMemo(
+    () => (cityNoticesNow.length > 0 ? [...cityNoticesNow, ...notices] : notices),
+    [cityNoticesNow, notices],
+  );
+  const allUnread = useMemo(() => {
+    const fresh = cityNoticesNow.filter((one) => one.unread).map((one) => one.id);
+    return fresh.length > 0 ? [...fresh, ...unread] : unread;
+  }, [cityNoticesNow, unread]);
+  const markAnyRead = useCallback(
+    (id: string) => {
+      if (!readCityNotice(id)) markRead(id);
+    },
+    [readCityNotice, markRead],
+  );
   const rememberSearch = useCallback((term: string) => {
     const text = term.trim();
     if (!text) return;
@@ -2195,24 +2228,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
       split: setFriendUnitsRule(current.split, current.cart, itemId, friendId, qty),
     }));
   }, []);
-  const setFriendPaid = useCallback((friendId: string, paid: boolean) => {
-    setState((current) => ({
-      ...current,
-      split: setFriendPaidRule(
-        current.split,
-        current.cart,
-        friendId,
-        paid,
-        // Polimento 67: picking up at the store, no delivery to divide.
-        picksUp(
-          current.cart.storeSlug ? getStore(current.cart.storeSlug) : undefined,
-          current.pickup,
-        )
-          ? PICKUP
-          : current.addresses.find((one) => one.id === current.addressId)?.district,
-      ),
-    }));
-  }, []);
+  // Polimento 67: picking up at the store, no delivery to divide. Etapa 112: the same bairro as the
+  // bag (the fee of the bairro only counts in the store's city).
+  const setFriendPaid = useCallback(
+    (friendId: string, paid: boolean) => {
+      setState((current) => ({
+        ...current,
+        split: setFriendPaidRule(current.split, current.cart, friendId, paid, district),
+      }));
+    },
+    [district],
+  );
   const clearSplit = useCallback(() => {
     setState((current) => ({ ...current, split: noSplit }));
   }, []);
@@ -2819,9 +2845,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       pickup,
       pickupOffered,
       setPickup,
-      notices,
-      unread,
-      markRead,
+      notices: allNotices,
+      unread: allUnread,
+      markRead: markAnyRead,
+      cities,
       recentSearches,
       rememberSearch,
       profile,
@@ -2950,9 +2977,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       pickup,
       pickupOffered,
       setPickup,
-      notices,
-      unread,
-      markRead,
+      allNotices,
+      allUnread,
+      markAnyRead,
+      cities,
       recentSearches,
       rememberSearch,
       profile,

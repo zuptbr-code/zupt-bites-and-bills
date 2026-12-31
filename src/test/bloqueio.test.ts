@@ -30,7 +30,7 @@ describe("Bloquear cliente na loja (Polimento 64)", () => {
   it("na sacola, a loja que bloqueou trava o pedido, com o aviso", () => {
     const bag = read("src/routes/sacola.tsx");
     expect(bag).toContain("const storeRefuses = useStoreRefuses(cart.storeSlug, signedIn);");
-    expect(bag).toContain("placing || closed || refused ||");
+    expect(bag).toMatch(/placing \|\|\s*closed \|\|\s*refused \|\|/);
     expect(bag).toContain("STORE_REFUSES_TEXT}");
   });
 

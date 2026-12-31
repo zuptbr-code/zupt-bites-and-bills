@@ -45,6 +45,14 @@ function NoticeLink({
       </Link>
     );
   }
+  // Etapa 112 (docs/plano-cidades.md): "O Zupz chegou na sua cidade" opens the Início.
+  if (notice.opens === "inicio") {
+    return (
+      <Link to="/" onClick={onOpen} className={className}>
+        {children}
+      </Link>
+    );
+  }
   if (notice.opens === "resumo") {
     return (
       <Link to="/pedido/$numero/resumo" params={params} onClick={onOpen} className={className}>

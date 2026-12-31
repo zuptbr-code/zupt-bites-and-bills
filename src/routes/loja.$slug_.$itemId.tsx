@@ -8,6 +8,7 @@ import { ItemSkeleton } from "@/components/ItemSkeleton";
 import { ItemBadge } from "@/components/ItemBadge";
 import { ItemTop } from "@/components/ItemTop";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
+import { useStoreCityOpen } from "@/components/useCityStores";
 import { formatBRL, menuPrice, stepPrice } from "@/lib/cart";
 import { linkImage, pageHead } from "@/lib/head";
 import { canOrderItem, getItem, getStore, storeShows } from "@/lib/catalog";
@@ -74,15 +75,13 @@ function ItemPage() {
   const link = Route.useLoaderData();
   const store = getStore(slug, catalog);
   const item = getItem(itemId, catalog);
+  // Etapa 112 (D5): the store's city must be liberated; the drawing of the page while reading.
+  const cityOpen = useStoreCityOpen(store);
   // An item of a store the customers cannot see is not found either (seção 8).
-  if (
-    !store ||
-    !storeShows(store, catalog) ||
-    !item ||
-    item.removed ||
-    item.storeSlug !== store.slug
-  ) {
-    return ready ? (
+  const hidden =
+    !store || !storeShows(store, catalog) || !item || item.removed || item.storeSlug !== store.slug;
+  if (hidden || cityOpen !== true) {
+    return ready && (hidden || cityOpen === false) ? (
       // Etapa C2: the words of the store's category (comida when the store is not there).
       <ScreenNotFound title="Item não encontrado" text={wordsOf(store?.category).itemGone} />
     ) : (

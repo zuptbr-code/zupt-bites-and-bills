@@ -66,21 +66,31 @@ export function HomeSkeleton() {
             <div className={`${bar} h-6 w-40`} />
             <div className={`${bar} h-4 w-20`} />
           </div>
-          <ul className="mt-2 divide-y divide-border">
-            {[0, 1, 2].map((line) => (
-              <li key={line} className="flex gap-4 py-4">
-                <div className="brilho size-[90px] shrink-0 rounded-[20px]" />
-                <div className="min-w-0 flex-1 pt-1">
-                  <div className={`${bar} h-5 ${line === 1 ? "w-2/5" : "w-3/5"}`} />
-                  <div className={`${bar} mt-2.5 h-4 w-2/5`} />
-                  <div className={`${bar} mt-3 h-4 ${line === 2 ? "w-3/5" : "w-4/5"}`} />
-                </div>
-              </li>
-            ))}
-          </ul>
+          <StoreRowsSkeleton />
         </div>
       </div>
       <NavSkeleton active="inicio" />
     </div>
+  );
+}
+
+/**
+ * Etapa 112 (docs/plano-cidades.md): the place of the stores while the app reads the cities (the
+ * first time on the device), the same shapes as the Início while the banco answers.
+ */
+export function StoreRowsSkeleton() {
+  return (
+    <ul aria-hidden className="mt-2 divide-y divide-border">
+      {[0, 1, 2].map((line) => (
+        <li key={line} className="flex gap-4 py-4">
+          <div className="brilho size-[90px] shrink-0 rounded-[20px]" />
+          <div className="min-w-0 flex-1 pt-1">
+            <div className={`${bar} h-5 ${line === 1 ? "w-2/5" : "w-3/5"}`} />
+            <div className={`${bar} mt-2.5 h-4 w-2/5`} />
+            <div className={`${bar} mt-3 h-4 ${line === 2 ? "w-3/5" : "w-4/5"}`} />
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }

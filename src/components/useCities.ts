@@ -1,18 +1,42 @@
 // Etapa 111 (docs/plano-cidades.md): as cidades do banco (liberadas e pausadas), lidas uma vez e
 // divididas entre as telas da mesma área; lidas de novo quando a tela abre depois de 30 segundos.
-import { useEffect, useState, useSyncExternalStore } from "react";
+// Etapa 112: o app do cliente guarda no aparelho as cidades lidas por último, para o Início abrir
+// sem esperar, e lê de novo logo em seguida.
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 import {
   citiesRuleOn,
-  loadCityList,
+  clientCityOf,
+  clientNeedsList,
   needsCityList,
+  readChosenCity,
   storeCityNotice,
   storeCityTag,
   type City,
   type CityRow,
+  type ClientCity,
 } from "@/lib/cidades";
-import { loadCityRowsDb, type CityRowsAnswer } from "@/lib/cidades-db";
-import type { StoreAddress } from "@/lib/sample-data";
+import {
+  chosenCityKey,
+  cityAsksKey,
+  cityNotices,
+  cityRowsKey,
+  deviceCodeKey,
+  isCityNoticeId,
+  isDeviceCode,
+  newDeviceCode,
+  readCityAsks,
+  readSavedCityRows,
+  withArrivals,
+  withAsk,
+  withRead,
+  type CityAsk,
+} from "@/lib/cidade-aviso";
+import { askCityDb, loadCityRowsDb, type CityRowsAnswer } from "@/lib/cidades-db";
+import { loadCityList } from "@/lib/cidades-lista";
+import { clockNow } from "@/lib/clock";
+import { clockTime } from "@/lib/dates";
+import type { Notice, Store, StoreAddress } from "@/lib/sample-data";
 import type { SupabaseArea } from "@/lib/supabase";
 
 type Entry = { answer: CityRowsAnswer | null; at: number };
@@ -34,6 +58,29 @@ function subscribe(listener: () => void) {
   };
 }
 
+/** The device storage, or null (the server, or a browser that refuses it). */
+function deviceStorage(): Storage | null {
+  try {
+    return typeof localStorage === "undefined" ? null : localStorage;
+  } catch {
+    return null;
+  }
+}
+
+/** Etapa 112: the cities the customer's app read last, kept on the device. */
+const savedTried = new Set<SupabaseArea>();
+function entryOf(area: SupabaseArea): Entry {
+  const entry = entries.get(area);
+  if (entry || area !== "cliente" || savedTried.has(area)) return entry ?? EMPTY;
+  savedTried.add(area);
+  const saved = readSavedCityRows(deviceStorage()?.getItem(cityRowsKey()) ?? null);
+  if (saved === null) return EMPTY;
+  // At 0: read again at once.
+  const fromDevice = { answer: saved, at: 0 };
+  entries.set(area, fromDevice);
+  return fromDevice;
+}
+
 function load(area: SupabaseArea) {
   if (loading.has(area)) return;
   loading.add(area);
@@ -45,6 +92,13 @@ function load(area: SupabaseArea) {
       answer: answer === "erro" && Array.isArray(before) ? before : answer,
       at: Date.now(),
     });
+    if (area === "cliente" && answer !== "erro") {
+      try {
+        deviceStorage()?.setItem(cityRowsKey(), JSON.stringify(answer));
+      } catch {
+        // Without the storage the Início waits for the banco; nothing breaks.
+      }
+    }
     emit();
   });
 }
@@ -62,7 +116,7 @@ export function putCityRows(area: SupabaseArea, rows: CityRow[]) {
 export function useCityRows(area: SupabaseArea) {
   const entry = useSyncExternalStore(
     subscribe,
-    () => entries.get(area) ?? EMPTY,
+    () => entryOf(area),
     () => EMPTY,
   );
   useEffect(() => {
@@ -122,8 +176,161 @@ export function useStoreCityTag(addresses: readonly (StoreAddress | null)[]) {
  * the rule of the cities is off (a banco without cities, or no city liberated yet).
  */
 export function useStoreCityNotice(address: StoreAddress | null) {
+  return useStoreCityNoticeState(address).notice;
+}
+
+/**
+ * Etapa 112: the same notice, and `known`, false while the cities (or the list, for a city written
+ * by hand) are still read. The "Parabéns!" of the store waits for it, so its text is right.
+ */
+export function useStoreCityNoticeState(address: StoreAddress | null) {
   const { answer } = useCityRows("loja");
   const rows = Array.isArray(answer) ? answer : null;
-  const { list } = useCityList(citiesRuleOn(rows) && needsCityList(address));
-  return storeCityNotice(rows, address, Array.isArray(list) ? list : null);
+  const wantsList = citiesRuleOn(rows) && needsCityList(address);
+  const { list } = useCityList(wantsList);
+  return {
+    notice: storeCityNotice(rows, address, Array.isArray(list) ? list : null),
+    known: answer !== null && (!wantsList || list !== null),
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Etapa 112 (docs/plano-cidades.md, seção 4): o app do cliente por cidade.
+
+/** A value kept on the device and shared by every screen, read once. */
+function deviceValue<T>(key: () => string, read: (text: string | null) => T, none: T) {
+  let read_ = false;
+  let value = none;
+  const listeners_ = new Set<() => void>();
+  return {
+    get(): T {
+      if (!read_) {
+        read_ = true;
+        value = read(deviceStorage()?.getItem(key()) ?? null);
+      }
+      return value;
+    },
+    set(next: T) {
+      read_ = true;
+      value = next;
+      try {
+        deviceStorage()?.setItem(key(), JSON.stringify(next));
+      } catch {
+        // Without the storage it lasts until the app closes; nothing breaks.
+      }
+      for (const listener of listeners_) listener();
+    },
+    subscribe(listener: () => void) {
+      listeners_.add(listener);
+      return () => {
+        listeners_.delete(listener);
+      };
+    },
+    none,
+  };
+}
+
+const chosenCity = deviceValue<City | null>(chosenCityKey, readChosenCity, null);
+const cityAsks = deviceValue<CityAsk[]>(cityAsksKey, readCityAsks, []);
+
+function useDeviceValue<T>(store: ReturnType<typeof deviceValue<T>>) {
+  return useSyncExternalStore(store.subscribe, store.get, () => store.none);
+}
+
+/** The code this device sends with "Me avise quando chegar" (drawn once and kept). */
+function deviceCode(): string {
+  const storage = deviceStorage();
+  const kept = storage?.getItem(deviceCodeKey());
+  if (isDeviceCode(kept)) return kept;
+  const code = newDeviceCode();
+  try {
+    storage?.setItem(deviceCodeKey(), code);
+  } catch {
+    // Without the storage a new code goes each time; the banco still counts by city.
+  }
+  return code;
+}
+
+/** What the customer's app knows about the cities (AppProvider shares it with the screens). */
+export type ClientCities = {
+  /** The cities of the banco: null while the first reading is on its way; empty with the rule off. */
+  rows: CityRow[] | null;
+  /** The list of the cities, when it was read (only when needed). */
+  list: City[] | null;
+  /** The list was needed and could not be read (no internet). */
+  listFailed: boolean;
+  client: ClientCity;
+  /** "Em qual cidade você está?" (D2). */
+  choose: (city: City) => void;
+  /** "Me avise quando chegar" (D3): false when it was not saved (no internet). */
+  ask: (city: City) => Promise<boolean>;
+  asked: (code: number) => boolean;
+  /** "O Zupz chegou na sua cidade", in the sininho of whoever is in the account. */
+  notices: Notice[];
+  /** Marks a notice of the cities as read; false for the other notices. */
+  readNotice: (id: string) => boolean;
+  /** Reads the cities again when the last reading is more than 30 seconds old. */
+  refresh: () => void;
+};
+
+export function useClientCities(input: {
+  address: { city: string } | null;
+  stores: readonly Pick<Store, "address">[];
+  signedIn: boolean;
+}): ClientCities {
+  const { answer } = useCityRows("cliente");
+  const rows = useMemo(
+    () => (answer === null ? null : Array.isArray(answer) ? answer : []),
+    [answer],
+  );
+  const chosen = useDeviceValue(chosenCity);
+  const asks = useDeviceValue(cityAsks);
+  const wanted = clientNeedsList(rows, input.address, input.stores);
+  const { list } = useCityList(wanted);
+  const loaded = Array.isArray(list) ? list : null;
+  const listNow = wanted ? list : null;
+  const listFailed = listNow === "erro";
+  const client = useMemo(
+    () => clientCityOf({ rows, address: input.address, chosen, list: listNow }),
+    [rows, input.address, chosen, listNow],
+  );
+
+  // D3: the asked cities liberated now get the notice, for whoever is in the account.
+  useEffect(() => {
+    if (!input.signedIn || !citiesRuleOn(rows)) return;
+    const next = withArrivals(asks, rows, clockTime(clockNow()));
+    if (next.some((ask, index) => ask.noticed !== asks[index]?.noticed)) cityAsks.set(next);
+  }, [input.signedIn, rows, asks]);
+
+  const ask = useCallback(async (city: City) => {
+    const saved = await askCityDb(city.code, deviceCode());
+    if (saved) cityAsks.set(withAsk(cityAsks.get(), city));
+    return saved;
+  }, []);
+  const readNotice = useCallback((id: string) => {
+    if (!isCityNoticeId(id)) return false;
+    cityAsks.set(withRead(cityAsks.get(), id));
+    return true;
+  }, []);
+  const refresh = useCallback(() => {
+    const now = entries.get("cliente");
+    if (!now || Date.now() - now.at > FRESH_MS) load("cliente");
+  }, []);
+
+  const signedIn = input.signedIn;
+  return useMemo(
+    () => ({
+      rows,
+      list: loaded,
+      listFailed,
+      client,
+      choose: chosenCity.set,
+      ask,
+      asked: (code: number) => asks.some((one) => one.code === code),
+      notices: signedIn ? cityNotices(asks) : [],
+      readNotice,
+      refresh,
+    }),
+    [rows, loaded, listFailed, client, ask, asks, signedIn, readNotice, refresh],
+  );
 }

@@ -66,6 +66,11 @@ describe("a função do pedido sai montada com a hora de Brasília", () => {
         expect(built).toContain('"America/Sao_Paulo"');
         expect(built).toContain("globalThis.Date = BrasiliaDate");
         expect(built).toMatch(/^applyBrasiliaTime\(\);$/m);
+        // Etapa 112 (docs/plano-cidades.md): with the list of the cities inside, and the check of
+        // the cities of the banco.
+        expect(built).toContain("3152501;Pouso Alegre;MG");
+        expect(built).toContain('from("cities")');
+        expect(built).toContain('"outra-cidade"');
       } finally {
         rmSync(dir, { recursive: true, force: true });
       }

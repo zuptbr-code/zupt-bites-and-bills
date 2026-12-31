@@ -6,6 +6,7 @@ import { ZuptAnswer } from "@/components/ZuptAnswer";
 import { SplitSummary } from "@/components/SplitSummary";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
+import { useCityStores } from "@/components/useCityStores";
 import { useMyOrder } from "@/components/useOrder";
 import { formatBRL, formatFee } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
@@ -43,6 +44,8 @@ function OrderSummaryPage() {
   const { ready, add } = useApp();
   const navigate = useNavigate();
   const order = useMyOrder(numero);
+  // Etapa 112 (docs/plano-cidades.md): "Repetir pedido" only for a store of the customer's city.
+  const cityStores = useCityStores();
   if (!ready) return null;
   if (!order) {
     return (
@@ -156,13 +159,15 @@ function OrderSummaryPage() {
 
         <div className="mt-6 space-y-3">
           {!active ? (
-            <button
-              type="button"
-              onClick={() => add(repeatEntries(order), () => void navigate({ to: "/sacola" }))}
-              className="flex h-[58px] w-full items-center justify-center rounded-full bg-primary text-[17px] font-bold text-primary-foreground"
-            >
-              Repetir pedido
-            </button>
+            cityStores.repeats(order.storeSlug) && (
+              <button
+                type="button"
+                onClick={() => add(repeatEntries(order), () => void navigate({ to: "/sacola" }))}
+                className="flex h-[58px] w-full items-center justify-center rounded-full bg-primary text-[17px] font-bold text-primary-foreground"
+              >
+                Repetir pedido
+              </button>
+            )
           ) : (
             <Link
               to="/pedido/$numero"

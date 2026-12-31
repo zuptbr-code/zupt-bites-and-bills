@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useApp } from "@/components/AppProvider";
 import { BottomNav } from "@/components/BottomNav";
 import { SignInPrompt } from "@/components/SignInPrompt";
+import { useCityStores } from "@/components/useCityStores";
 import { useTitleGone } from "@/components/useTitleGone";
 import { ZMark } from "@/components/ZMark";
 import { formatBRL } from "@/lib/cart";
@@ -107,6 +108,9 @@ function ProgressTitle({
 function OrdersPage() {
   const { ready, orders, add, signedIn } = useApp();
   const navigate = useNavigate();
+  // Etapa 112 (docs/plano-cidades.md): "Repetir" only for the stores of the customer's city; the
+  // order stays in the list.
+  const cityStores = useCityStores();
   // Polimento 55: the thin bar at the top once the big title left the screen.
   const bigTitle = useRef<HTMLHeadingElement>(null);
   const titleGone = useTitleGone(bigTitle);
@@ -286,22 +290,24 @@ function OrdersPage() {
                     <p className="text-base font-bold">{formatBRL(order.totalCents)}</p>
                     {/* Polimento 54: the button sinks and says "Pondo na sacola…" until the
                         Sacola opens; meanwhile, another touch does nothing. */}
-                    <button
-                      type="button"
-                      aria-label={repeatLabel(order.date, repeating === order.number)}
-                      aria-disabled={repeating === order.number || undefined}
-                      data-repetindo={repeating === order.number ? "" : undefined}
-                      onClick={() => {
-                        if (repeating) return;
-                        add(repeatEntries(order), () => {
-                          setRepeating(order.number);
-                          void navigate({ to: "/sacola" });
-                        });
-                      }}
-                      className={`h-11 rounded-full bg-secondary px-[18px] text-[15px] font-bold text-secondary-foreground transition-transform duration-100 ease-out active:scale-95 motion-reduce:transition-none ${repeating === order.number ? "scale-95 motion-reduce:scale-100" : "motion-reduce:active:scale-100"}`}
-                    >
-                      {repeating === order.number ? REPEATING_TEXT : "Repetir"}
-                    </button>
+                    {cityStores.repeats(order.storeSlug) && (
+                      <button
+                        type="button"
+                        aria-label={repeatLabel(order.date, repeating === order.number)}
+                        aria-disabled={repeating === order.number || undefined}
+                        data-repetindo={repeating === order.number ? "" : undefined}
+                        onClick={() => {
+                          if (repeating) return;
+                          add(repeatEntries(order), () => {
+                            setRepeating(order.number);
+                            void navigate({ to: "/sacola" });
+                          });
+                        }}
+                        className={`h-11 rounded-full bg-secondary px-[18px] text-[15px] font-bold text-secondary-foreground transition-transform duration-100 ease-out active:scale-95 motion-reduce:transition-none ${repeating === order.number ? "scale-95 motion-reduce:scale-100" : "motion-reduce:active:scale-100"}`}
+                      >
+                        {repeating === order.number ? REPEATING_TEXT : "Repetir"}
+                      </button>
+                    )}
                   </div>
                 </li>
               );

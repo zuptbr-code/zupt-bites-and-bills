@@ -73,3 +73,19 @@ export async function loadCityRequestsDb(): Promise<Map<number, number> | null> 
     return null;
   }
 }
+
+/**
+ * Etapa 112, "Me avise quando chegar" (D3): one request per device, with the city and the code the
+ * device drew, without any account or contact. False when it was not saved.
+ */
+export async function askCityDb(code: number, device: string): Promise<boolean> {
+  try {
+    const { error } = await supabaseFor("cliente").rpc("ask_city", {
+      p_code: code,
+      p_device: device,
+    });
+    return !error;
+  } catch {
+    return false;
+  }
+}

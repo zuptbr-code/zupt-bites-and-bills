@@ -17,7 +17,10 @@ describe("Aviso claro de endereço na sacola (Polimento 57)", () => {
   });
 
   it("a página deixa espaço para o aviso, sem cobrir o fim da sacola", () => {
-    expect(screen).toContain('${needsAddress ? "pb-52" : "pb-32"}');
+    // Etapa 112: also for "Escolha a cidade do endereço", the same notice with a button.
+    expect(screen).toContain(
+      '${needsAddress || cityAddress?.kind === "sem-cidade" ? "pb-52" : "pb-32"}',
+    );
   });
 
   it("a frase fica mais forte, num fundo rosa, e continua sendo lida", () => {

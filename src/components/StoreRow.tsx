@@ -1,16 +1,15 @@
 import { Link } from "@tanstack/react-router";
 import { Bike, Clock, Star } from "lucide-react";
 
-import { useApp } from "@/components/AppProvider";
+import { useFeeDistrict } from "@/components/useCityStores";
 import { formatFee } from "@/lib/cart";
 import { deliveryFor } from "@/lib/catalog";
 import type { Store } from "@/lib/sample-data";
 import { Picture } from "@/components/Picture";
 
 export function StoreRow({ store, onOpen }: { store: Store; onOpen?: () => void }) {
-  // Etapa 41: the fee to the bairro of the chosen address.
-  const { address } = useApp();
-  const fee = deliveryFor(store, address?.district);
+  // Etapa 41: the fee to the bairro of the chosen address (Etapa 112: in the store's city).
+  const fee = deliveryFor(store, useFeeDistrict(store));
   return (
     <Link
       to="/loja/$slug"

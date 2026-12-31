@@ -15,10 +15,17 @@ export function storeToCelebrate(stores: Store[], seen: string[]): Store | undef
   return stores.find((store) => store.status === "aprovada" && !seen.includes(store.slug));
 }
 
-/** The text under "Parabéns!": what to do next, by what the store already has. */
-export function celebrationText(itemCount: number) {
-  return itemCount > 0
-    ? "Os clientes já podem ver a sua loja e fazer pedidos. Boas vendas!"
+/**
+ * The text under "Parabéns!": what to do next, by what the store already has. Etapa 112: with the
+ * store's city not liberated or paused, the notice of the city (the one of the Painel da loja) in
+ * place of "Os clientes já podem ver".
+ */
+export function celebrationText(itemCount: number, cityNotice: string | null = null) {
+  if (itemCount > 0) {
+    return cityNotice ?? "Os clientes já podem ver a sua loja e fazer pedidos. Boas vendas!";
+  }
+  return cityNotice
+    ? `Agora é só cadastrar os itens com foto e preço. ${cityNotice}`
     : "Agora é só cadastrar os itens com foto e preço. Com o primeiro item, a loja aparece para os clientes.";
 }
 

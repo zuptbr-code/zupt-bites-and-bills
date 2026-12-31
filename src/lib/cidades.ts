@@ -71,23 +71,6 @@ export function isCityCode(code: unknown): code is number {
   return typeof code === "number" && Number.isInteger(code) && code >= 1100000 && code <= 5399999;
 }
 
-let listLoad: Promise<City[]> | null = null;
-
-/**
- * The whole list (5.571 cities, about 50 KB): read only when someone is going to pick a city,
- * never on the customer's first screen. When it fails (no internet), the next call tries again.
- */
-export function loadCityList(): Promise<City[]> {
-  listLoad ??= import("@/data/cidades.txt?raw").then(
-    (file) => readCityList(file.default),
-    (error: unknown) => {
-      listLoad = null;
-      throw error;
-    },
-  );
-  return listLoad;
-}
-
 /** Lowercase, without accents and with only letters, numbers and single spaces. */
 export function cityKey(text: string) {
   return text
@@ -343,4 +326,217 @@ export function citySummaryLine(summary: CitySummary) {
       : []),
   ];
   return parts.join(" · ");
+}
+
+// ---------------------------------------------------------------------------------------------
+// Etapa 112 (docs/plano-cidades.md, seção 4): o app do cliente por cidade.
+//
+// The customer's address keeps the city in its "city" text, as the list writes it ("Londrina -
+// PR"): public.addresses gets no new column, so the app published before Etapa 113 keeps working
+// with the banco de verdade. The number comes from the name, the same way in the app and in the
+// função do pedido (supabase/functions/pedido), which has the list inside.
+
+/**
+ * The city of a name: the customer's delivery address, or a store address without the number. A
+ * city of the banco with the same name needs no list; otherwise the list says (a name written by
+ * hand before, like "Pouso Alegre", counts when only one city has it). `undefined`: only the list
+ * can tell, and it is not read yet.
+ */
+export function cityOfText(
+  text: string,
+  rows: readonly CityRow[],
+  list: readonly City[] | null,
+): City | null | undefined {
+  const key = cityKey(text);
+  if (!key) return null;
+  const row = rows.find((one) => cityKey(cityLabel(one)) === key);
+  if (row) return { code: row.code, name: row.name, uf: row.uf };
+  return list ? cityFromText(list, text) : undefined;
+}
+
+/** The number of a store's city: saved with its address (Etapa 111) or by its name. */
+export function storeCityCode(
+  address: Pick<StoreAddress, "city" | "cityCode"> | null,
+  rows: readonly CityRow[],
+  list: readonly City[] | null,
+): number | null | undefined {
+  if (!address) return null;
+  if (isCityCode(address.cityCode)) return address.cityCode;
+  const city = cityOfText(address.city, rows, list);
+  return city === undefined ? undefined : (city?.code ?? null);
+}
+
+/** True when a store address needs the list to know its city (written by hand, no number). */
+export function storeNeedsList(
+  address: Pick<StoreAddress, "city" | "cityCode"> | null,
+  rows: readonly CityRow[],
+) {
+  return address !== null && storeCityCode(address, rows, null) === undefined;
+}
+
+/** Which stores the customer sees (seção 4 do plano). */
+export type ClientCity =
+  /** The rule is off (no city liberated yet, or a banco without the cities): all, as before. */
+  | { kind: "todas" }
+  /** Reading the cities of the banco (or the list, to know a city written by hand). */
+  | { kind: "carregando" }
+  /** No address, two or more cities liberated and none chosen yet (D2). */
+  | { kind: "escolher" }
+  /** The city of the address is not in the list (written by hand before): pick it once (D6). */
+  | { kind: "sem-cidade" }
+  /**
+   * The city of the chosen address; with no address, the one the customer chose ("escolha") or
+   * the only city liberated, used without asking ("unica", D2).
+   */
+  | { kind: "cidade"; city: City; state: CityState; from: "endereco" | "escolha" | "unica" };
+
+const cityOf = (row: City): City => ({ code: row.code, name: row.name, uf: row.uf });
+
+export function clientCityOf(input: {
+  /** Null while the first reading is on its way; empty when the rule is off. */
+  rows: readonly CityRow[] | null;
+  /** The chosen delivery address, if any. */
+  address: { city: string } | null;
+  /** With no address: the city the customer chose ("Em qual cidade você está?"). */
+  chosen: City | null;
+  /** The list of the cities; "erro" when it could not be read (no internet). */
+  list: readonly City[] | null | "erro";
+}): ClientCity {
+  const { rows, address, chosen } = input;
+  if (rows === null) return { kind: "carregando" };
+  if (!citiesRuleOn(rows)) return { kind: "todas" };
+  if (address) {
+    const city = cityOfText(address.city, rows, input.list === "erro" ? null : input.list);
+    if (city === undefined) {
+      return input.list === "erro" ? { kind: "sem-cidade" } : { kind: "carregando" };
+    }
+    if (city === null) return { kind: "sem-cidade" };
+    return { kind: "cidade", city, state: cityStateOf(rows, city.code), from: "endereco" };
+  }
+  if (chosen) {
+    return { kind: "cidade", city: chosen, state: cityStateOf(rows, chosen.code), from: "escolha" };
+  }
+  const open = rows.filter((row) => row.status === "liberada");
+  if (open.length === 1) {
+    return { kind: "cidade", city: cityOf(open[0]!), state: "liberada", from: "unica" };
+  }
+  return { kind: "escolher" };
+}
+
+/** True when the list must be read to know the customer's city or the stores' cities. */
+export function clientNeedsList(
+  rows: readonly CityRow[] | null,
+  address: { city: string } | null,
+  stores: readonly Pick<Store, "address">[],
+) {
+  if (!citiesRuleOn(rows)) return false;
+  if (address && cityOfText(address.city, rows, null) === undefined) return true;
+  return stores.some((store) => storeNeedsList(store.address, rows));
+}
+
+/** True when the customer sees this store in Início, Buscar, Favoritos and Repetir. */
+export function storeInClientCity(
+  address: Pick<StoreAddress, "city" | "cityCode"> | null,
+  client: ClientCity,
+  rows: readonly CityRow[] | null,
+  list: readonly City[] | null,
+) {
+  if (client.kind === "todas") return true;
+  if (client.kind !== "cidade" || client.state !== "liberada" || !rows) return false;
+  return storeCityCode(address, rows, list) === client.city.code;
+}
+
+/**
+ * The page of a store (its link, WhatsApp, cartaz and QR code, D5) opens for anyone while the
+ * store's city is liberated, or while the rule is off. `undefined`: still reading.
+ */
+export function storeCityOpen(
+  address: Pick<StoreAddress, "city" | "cityCode"> | null,
+  rows: readonly CityRow[] | null,
+  list: readonly City[] | null | "erro",
+): boolean | undefined {
+  if (rows === null) return undefined;
+  if (!citiesRuleOn(rows)) return true;
+  const code = storeCityCode(address, rows, list === "erro" ? null : list);
+  if (code === undefined) return list === "erro" ? false : undefined;
+  return code !== null && cityStateOf(rows, code) === "liberada";
+}
+
+/** Why the bag cannot make the order, by the cities (D5). */
+export type BagCityProblem =
+  /** The store's city is not liberated (paused, not liberated yet, or outside the list). */
+  | { kind: "loja" }
+  /** Delivery to an address in another city: "Esta loja não entrega em (cidade)." */
+  | { kind: "outra-cidade"; city: City }
+  /** The address's city is not in the list (D6): the customer picks it first. */
+  | { kind: "sem-cidade" };
+
+/**
+ * Null when the cities allow the order (or while a city is still unknown: the server checks
+ * again). Picking up at the store, the customer's city does not matter (D5).
+ */
+export function bagCityProblem(input: {
+  store: Pick<Store, "address">;
+  address: { city: string } | null;
+  pickup: boolean;
+  rows: readonly CityRow[] | null;
+  list: readonly City[] | null;
+}): BagCityProblem | null {
+  const { rows, list } = input;
+  if (!citiesRuleOn(rows)) return null;
+  const storeCode = storeCityCode(input.store.address, rows, list);
+  if (storeCode === undefined) return null;
+  if (storeCode === null || cityStateOf(rows, storeCode) !== "liberada") return { kind: "loja" };
+  if (input.pickup || !input.address) return null;
+  const city = cityOfText(input.address.city, rows, list);
+  if (city === undefined) return null;
+  if (city === null) return { kind: "sem-cidade" };
+  return city.code === storeCode ? null : { kind: "outra-cidade", city };
+}
+
+/**
+ * "A taxa por bairro só vale dentro da cidade da loja": the bairro of the address counts for the
+ * fee only in the store's city (with the rule off, or a city still unknown, as before).
+ */
+export function feeDistrict(
+  store: Pick<Store, "address"> | undefined,
+  address: { city: string; district: string } | null | undefined,
+  rows: readonly CityRow[] | null,
+  list: readonly City[] | null,
+): string | undefined {
+  if (!address) return undefined;
+  if (!store || !citiesRuleOn(rows)) return address.district;
+  const storeCode = storeCityCode(store.address, rows, list);
+  const city = cityOfText(address.city, rows, list);
+  if (storeCode === undefined || city === undefined) return address.district;
+  return city !== null && city.code === storeCode ? address.district : undefined;
+}
+
+/**
+ * The field "Cidade" of the customer's address (Etapa 112): a city of the list, picked there (or
+ * an old name that only one city of the list has). Null when it is fine.
+ */
+export function addressCityError(city: string, code: number | undefined) {
+  return isCityCode(code) && city.trim() !== "" ? null : "Escolha a cidade.";
+}
+
+/** A city kept on the device; anything odd is null. */
+export function readCity(value: unknown): City | null {
+  if (typeof value !== "object" || value === null) return null;
+  const city = value as Partial<City>;
+  return isCityCode(city.code) &&
+    typeof city.name === "string" &&
+    typeof city.uf === "string" &&
+    city.uf in STATES
+    ? { code: city.code, name: city.name, uf: city.uf }
+    : null;
+}
+
+/** "Em qual cidade você está?": the city kept on the device (anything odd counts as none). */
+export function readChosenCity(text: string | null): City | null {
+  try {
+    return readCity(JSON.parse(text ?? "null"));
+  } catch {
+    return null;
+  }
 }

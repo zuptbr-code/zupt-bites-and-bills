@@ -23,6 +23,7 @@ import {
   type Catalog,
 } from "./catalog";
 import { newOrder, PICKUP_ADDRESS, type Order } from "./orders";
+import { bagCityProblem, cityLabel, type BagCityProblem, type City, type CityRow } from "./cidades";
 import type { Address } from "./sample-data";
 
 /** What the phone sends to make an order: the bag and the choices, never a price. */
@@ -52,6 +53,8 @@ export const placeProblems = [
   "entre-na-conta",
   "celular",
   "retirada",
+  // Etapa 112 (docs/plano-cidades.md): delivery to an address in another city.
+  "outra-cidade",
 ] as const;
 export type PlaceProblem = (typeof placeProblems)[number];
 
@@ -67,9 +70,30 @@ export const placeProblemText: Record<PlaceProblem, string> = {
   "entre-na-conta": "Entre na sua conta para fazer o pedido.",
   celular: "Confirme o seu celular por código para fazer o pedido.",
   retirada: "Esta loja não está aceitando retirada agora. Escolha a entrega.",
+  "outra-cidade": "Esta loja não entrega na cidade deste endereço.",
 };
 
 export type PlaceResult = { order: Order } | { problem: PlaceProblem };
+
+/**
+ * Etapa 112 (D5, D6): the notice of the bag when the cities stop the order. The store's city not
+ * liberated: the same words as the server's; delivery to another city: that city by name.
+ */
+export function bagCityText(problem: BagCityProblem) {
+  if (problem.kind === "loja") return placeProblemText["loja-nao-aprovada"];
+  if (problem.kind === "outra-cidade")
+    return `Esta loja não entrega em ${cityLabel(problem.city)}.`;
+  return "Escolha a cidade do endereço para fazer o pedido.";
+}
+
+/**
+ * Etapa 112 (docs/plano-cidades.md): the cities of the banco and the list of the cities of Brazil.
+ * The server has both; the app, the list only when it read it (a city it cannot know yet is left
+ * to the server). No city in the banco (or a banco without the cities): no check, as before.
+ */
+export type PlaceCities = { rows: readonly CityRow[]; list: readonly City[] | null };
+
+const noCities: PlaceCities = { rows: [], list: null };
 
 /**
  * The order the bag makes now, with the prices of the catalog, or why it cannot be made. The
@@ -82,6 +106,7 @@ export function placeCheck(
   catalog: Catalog,
   customer: { name: string; phone: string },
   now: Date,
+  cities: PlaceCities = noCities,
 ): PlaceResult {
   const shown = withHours(catalog, now);
   const { cart, address } = input;
@@ -93,6 +118,11 @@ export function placeCheck(
   const totals = cartTotals(cart, pickup ? PICKUP : address?.district);
   if (!cart.storeSlug || totals.count === 0) return { problem: "sacola-vazia" };
   if (store?.status !== "aprovada") return { problem: "loja-nao-aprovada" };
+  // Etapa 112: a store of a city not liberated (or paused) takes no new order (D4); delivery only
+  // in the store's city, picking up from anywhere (D5).
+  const city = bagCityProblem({ store, address, pickup, rows: cities.rows, list: cities.list });
+  if (city?.kind === "loja") return { problem: "loja-nao-aprovada" };
+  if (city) return { problem: "outra-cidade" };
   if (!store.open) return { problem: "loja-fechada" };
   if (totals.missingForMinimumCents > 0) return { problem: "pedido-minimo" };
   // Etapa 22: only a way the store accepts.

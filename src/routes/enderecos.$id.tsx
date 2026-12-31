@@ -1,6 +1,6 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 import { linkText } from "@/lib/link-texto";
 
@@ -10,6 +10,7 @@ import {
   appQuietButtonClass,
   useApp,
 } from "@/components/AppProvider";
+import { CityField } from "@/components/CityPicker";
 import { TextField } from "@/components/Field";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { ScreenNotFound } from "@/components/ScreenMessage";
@@ -25,6 +26,8 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { straightToBag } from "@/lib/addresses";
+import { addressCityError, cityFromText, cityLabel } from "@/lib/cidades";
+import { loadCityList } from "@/lib/cidades-lista";
 import { pageHead } from "@/lib/head";
 import type { Address } from "@/lib/sample-data";
 
@@ -83,8 +86,34 @@ function AddressFormPage() {
   const isNew = id === "novo";
   const existing = addresses.find((item) => item.id === id);
   const [form, setForm] = useState<Address>(existing ?? blank);
+  // Etapa 112 (docs/plano-cidades.md): the city comes from the list ("Londrina - PR"), saved as
+  // that name; its number stays only here, to know it was picked.
+  const [cityCode, setCityCode] = useState<number | undefined>(undefined);
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
   const from = de ? { de } : {};
+  // A city written by hand before ("Pouso Alegre") comes picked when only one city of the list
+  // has that name; otherwise the customer picks it.
+  const oldCity = existing?.city.trim() ?? "";
+  useEffect(() => {
+    if (!oldCity) return;
+    let alive = true;
+    loadCityList().then(
+      (list) => {
+        const city = cityFromText(list, oldCity);
+        if (!alive || !city) return;
+        setForm((current) =>
+          current.city === oldCity || current.city.trim() === oldCity
+            ? { ...current, city: cityLabel(city) }
+            : current,
+        );
+        setCityCode((current) => current ?? city.code);
+      },
+      () => {},
+    );
+    return () => {
+      alive = false;
+    };
+  }, [oldCity]);
 
   if (!isNew && !existing) {
     return (
@@ -102,6 +131,8 @@ function AddressFormPage() {
       if (field.required && !clean[field.name])
         found[field.name] = `Preencha ${field.label.toLowerCase()}.`;
     }
+    const cityError = addressCityError(clean.city, cityCode);
+    if (cityError) found.city = cityError;
     setErrors(found);
     if (Object.keys(found).length > 0) return;
     const saved = { ...clean, id: isNew ? `endereco-${Date.now()}` : id };
@@ -132,19 +163,33 @@ function AddressFormPage() {
         }}
         className="space-y-4 px-5 pt-2"
       >
-        {fields.map((field) => (
-          <TextField
-            key={field.name}
-            label={field.required ? field.label : `${field.label} (opcional)`}
-            placeholder={field.placeholder}
-            maxLength={field.max}
-            value={form[field.name]}
-            error={errors[field.name]}
-            onChange={(event) =>
-              setForm((current) => ({ ...current, [field.name]: event.target.value }))
-            }
-          />
-        ))}
+        {fields.map((field) =>
+          field.name === "city" ? (
+            <CityField
+              key={field.name}
+              label={field.label}
+              value={form.city}
+              code={cityCode}
+              error={errors.city}
+              onPick={(city) => {
+                setForm((current) => ({ ...current, city: cityLabel(city) }));
+                setCityCode(city.code);
+              }}
+            />
+          ) : (
+            <TextField
+              key={field.name}
+              label={field.required ? field.label : `${field.label} (opcional)`}
+              placeholder={field.placeholder}
+              maxLength={field.max}
+              value={form[field.name]}
+              error={errors[field.name]}
+              onChange={(event) =>
+                setForm((current) => ({ ...current, [field.name]: event.target.value }))
+              }
+            />
+          ),
+        )}
 
         {!isNew && (
           <AlertDialog>

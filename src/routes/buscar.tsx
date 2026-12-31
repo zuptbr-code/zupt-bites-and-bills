@@ -7,7 +7,9 @@ import { linkText } from "@/lib/link-texto";
 import { useApp } from "@/components/AppProvider";
 import { BagLink } from "@/components/BagLink";
 import { BottomNav } from "@/components/BottomNav";
+import { CityBlock } from "@/components/ClientCity";
 import { categories } from "@/components/categories";
+import { useCityBlocks, useCityStores } from "@/components/useCityStores";
 import { StoreRow } from "@/components/StoreRow";
 import { addButton, itemCount, menuPrice } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
@@ -43,11 +45,15 @@ function SearchPage() {
   const category = categories.find((item) => item.id === categoria);
   const typed = text.trim().length > 0;
   const browsing = typed || filters.length > 0 || category !== undefined || todas === "sim";
+  // Etapa 112 (docs/plano-cidades.md): only the stores of the customer's city.
+  const cityStores = useCityStores();
+  const cityBlocks = useCityBlocks();
   const found = searchCatalog({
     term: text,
     filters,
     ...(category ? { category: category.id } : {}),
     district: address?.district ?? null,
+    ...(cityStores.all ? {} : { shows: cityStores.shows }),
   });
   const nothing = found.stores.length === 0 && found.items.length === 0;
 
@@ -186,7 +192,9 @@ function SearchPage() {
           </>
         )}
 
-        {browsing && nothing && (
+        {browsing && cityBlocks && <CityBlock />}
+
+        {browsing && !cityBlocks && nothing && (
           <section className="mt-12 flex flex-col items-center text-center">
             <span className="flex size-20 items-center justify-center rounded-full bg-tint-mint text-brand">
               <Search size={34} strokeWidth={1.5} />
@@ -215,7 +223,7 @@ function SearchPage() {
           </section>
         )}
 
-        {browsing && found.stores.length > 0 && (
+        {browsing && !cityBlocks && found.stores.length > 0 && (
           <section className="mt-4">
             <div className="flex items-baseline justify-between">
               <h2 className="text-[22px] font-bold">{category ? category.name : "Lojas"}</h2>
@@ -239,7 +247,7 @@ function SearchPage() {
           </section>
         )}
 
-        {browsing && found.items.length > 0 && (
+        {browsing && !cityBlocks && found.items.length > 0 && (
           <section className="mt-3">
             <h2 className="text-[22px] font-bold">Itens</h2>
             <ul className="mt-1 divide-y divide-border">

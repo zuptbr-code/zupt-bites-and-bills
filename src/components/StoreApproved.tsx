@@ -12,9 +12,11 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { useStoreCityNoticeState } from "@/components/useCities";
 import { storesOfAccount } from "@/lib/account";
 import { itemsOfStore } from "@/lib/catalog";
 import { celebratedKey, celebrationText, readSeen, storeToCelebrate } from "@/lib/loja-aprovada";
+import type { Store } from "@/lib/sample-data";
 
 /**
  * "Parabéns, sua loja foi aprovada!" (pedido do dono, 22/12/2026): in the Painel da loja, once
@@ -22,7 +24,6 @@ import { celebratedKey, celebrationText, readSeen, storeToCelebrate } from "@/li
  */
 export function StoreApproved() {
   const { ready, storeSignedIn, storeProfile, catalog } = useApp();
-  const navigate = useNavigate();
   const inPanel = useRouterState({
     select: (state) => state.location.pathname.startsWith("/painel"),
   });
@@ -40,7 +41,6 @@ export function StoreApproved() {
       ? storeToCelebrate(storesOfAccount(catalog, storeProfile.email), seen)
       : undefined;
   if (!store || !seen) return null;
-  const itemCount = itemsOfStore(store.slug, catalog).length;
 
   const close = () => {
     const next = [...seen, store.slug];
@@ -51,6 +51,28 @@ export function StoreApproved() {
       // Without the storage the congratulations may show again; nothing breaks.
     }
   };
+
+  return (
+    <Celebration store={store} itemCount={itemsOfStore(store.slug, catalog).length} close={close} />
+  );
+}
+
+/**
+ * Etapa 112 (docs/plano-cidades.md): the text follows the notice of the store's city, so the
+ * window waits for the cities (read only here, when there is a store to congratulate).
+ */
+function Celebration({
+  store,
+  itemCount,
+  close,
+}: {
+  store: Store;
+  itemCount: number;
+  close: () => void;
+}) {
+  const navigate = useNavigate();
+  const city = useStoreCityNoticeState(store.address);
+  if (!city.known) return null;
 
   return (
     <AlertDialog open onOpenChange={(open) => !open && close()}>
@@ -65,7 +87,7 @@ export function StoreApproved() {
             Zupz.
           </AlertDialogDescription>
           <p className="text-base leading-snug text-muted-foreground">
-            {celebrationText(itemCount)}
+            {celebrationText(itemCount, city.notice)}
           </p>
         </AlertDialogHeader>
         <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">

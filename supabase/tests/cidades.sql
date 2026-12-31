@@ -1,12 +1,13 @@
 -- Etapa 111 (docs/plano-cidades.md): teste das cidades no banco de TESTE. Todos leem as cidades;
 -- só o dono libera e pausa; ninguém apaga; o "Me avise quando chegar" grava um pedido por aparelho
--- e cidade, e só o dono vê quantos pediram. Tudo roda dentro de uma transação desfeita no fim:
--- nada fica gravado. Rodar com a API de gestão do Supabase (consulta SQL); a resposta é a lista
--- dos testes.
+-- e cidade, e só o dono vê quantos pediram. Etapa 112: a função do pedido (a chave do servidor)
+-- lê as cidades e não muda nada nelas. Tudo roda dentro de uma transação desfeita no fim: nada
+-- fica gravado. Rodar com a API de gestão do Supabase (consulta SQL); a resposta é a lista dos
+-- testes.
 begin;
 create temp table r (n serial, teste text, ok boolean, detalhe text) on commit drop;
-grant all on r to anon, authenticated;
-grant usage, select on sequence r_n_seq to anon, authenticated;
+grant all on r to anon, authenticated, service_role;
+grant usage, select on sequence r_n_seq to anon, authenticated, service_role;
 
 create temp table quem on commit drop as
   select email, id from auth.users
@@ -167,6 +168,19 @@ select pg_temp.conta('dono: só as duas cidades pedidas',
   'select 1 from public.city_request_counts()', 2);
 select pg_temp.conta('dono: não lê a tabela dos pedidos direto (só a conta)',
   'select 1 from public.city_requests', 0);
+reset role;
+
+-- Etapa 112: a função do pedido lê as cidades para conferir a cidade, e só lê
+set local role service_role;
+select pg_temp.passa('servidor: lê as cidades (a função do pedido confere a cidade)',
+  'select 1 from public.cities');
+select pg_temp.bloqueado('servidor: não libera cidade',
+  $q$insert into public.cities (code, name, uf) values (4103701, 'Cambé', 'PR')$q$);
+select pg_temp.bloqueado('servidor: não pausa cidade',
+  $q$update public.cities set status = 'pausada' where code = 4113700$q$);
+select pg_temp.bloqueado('servidor: não apaga cidade',
+  $q$delete from public.cities where code = 4113700$q$);
+select pg_temp.conta('servidor: não lê os pedidos de aviso', 'select 1 from public.city_requests', 0);
 reset role;
 
 select json_agg(r order by n) as resultado from r;

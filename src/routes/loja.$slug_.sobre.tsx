@@ -17,6 +17,7 @@ import { StoreNow } from "@/components/StoreNow";
 import { StoreSummary } from "@/components/StoreSummary";
 import { NoReviews, ReviewCards, ReviewsSummary, ReviewsWaiting } from "@/components/StoreReviews";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
+import { useFeeDistrict, useStoreCityOpen } from "@/components/useCityStores";
 import { useShareStore } from "@/components/useShareStore";
 import {
   acceptedMethods,
@@ -73,9 +74,12 @@ function StoreAboutPage() {
   const { ready, catalog } = useApp();
   const { store: linkStore } = Route.useLoaderData();
   const store = getStore(slug, catalog);
+  // Etapa 112 (D5): the same rule as the store page, with the store's city liberated.
+  const cityOpen = useStoreCityOpen(store);
   // The same rule as the store page: customers only see a store with at least one item.
-  if (!store || (!preview && !storeShows(store, catalog))) {
-    return ready ? (
+  const hidden = !store || (!preview && !storeShows(store, catalog));
+  if (hidden || (!preview && cityOpen !== true)) {
+    return ready && (hidden || cityOpen === false) ? (
       <ScreenNotFound title="Loja não encontrada" text="Esta loja não está no Zupz." />
     ) : (
       <AboutSkeleton store={linkStore} preview={preview} />
@@ -118,16 +122,9 @@ function useStoreComments(slug: string) {
 }
 
 function StoreAbout({ store, from }: { store: Store; from: PreviewFrom | null }) {
-  const {
-    orders,
-    ready,
-    catalog,
-    favorites,
-    toggleFavorite,
-    cart,
-    totals,
-    address: customerAddress,
-  } = useApp();
+  const { orders, ready, catalog, favorites, toggleFavorite, cart, totals } = useApp();
+  // Etapa 112: the bairro counts for the fee only in the store's city.
+  const district = useFeeDistrict(store);
   const share = useShareStore();
   const [calling, setCalling] = useState(false);
   const address = storeAddressLine(store.address);
@@ -178,7 +175,7 @@ function StoreAbout({ store, from }: { store: Store; from: PreviewFrom | null })
           <StoreNow store={store} now={now} ready={ready} />
         </div>
 
-        <StoreSummary store={store} district={customerAddress?.district} />
+        <StoreSummary store={store} district={district} />
 
         {store.about && (
           <section aria-labelledby="sobre">

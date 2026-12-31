@@ -2,8 +2,10 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { Heart } from "lucide-react";
 
 import { useApp } from "@/components/AppProvider";
+import { CityBlock } from "@/components/ClientCity";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { StoreRow } from "@/components/StoreRow";
+import { useCityBlocks, useCityStores } from "@/components/useCityStores";
 import { pageHead } from "@/lib/head";
 import { type Store } from "@/lib/sample-data";
 import { getStore, storeShows } from "@/lib/catalog";
@@ -15,10 +17,17 @@ export const Route = createFileRoute("/favoritos")({
 
 function FavoritesPage() {
   const { ready, favorites, toggleFavorite, catalog } = useApp();
+  // Etapa 112 (docs/plano-cidades.md): only the stores of the customer's city; the others stay
+  // saved and come back with the city.
+  const cityStores = useCityStores();
+  const cityBlocks = useCityBlocks();
   const list = favorites
     .map((slug) => getStore(slug, catalog))
     // Only the stores the customer can see; the heart comes back with the store (seção 8).
-    .filter((store): store is Store => store !== undefined && storeShows(store, catalog));
+    .filter(
+      (store): store is Store =>
+        store !== undefined && storeShows(store, catalog) && cityStores.shows(store),
+    );
 
   return (
     <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-10">
@@ -28,7 +37,13 @@ function FavoritesPage() {
         </Link>
       </ScreenHeader>
 
-      {ready && list.length === 0 && (
+      {cityBlocks && (
+        <div className="px-5">
+          <CityBlock />
+        </div>
+      )}
+
+      {ready && !cityBlocks && list.length === 0 && (
         <div className="flex flex-col items-center px-8 pt-16 text-center">
           <span className="flex size-[72px] items-center justify-center rounded-full bg-tint-pink text-secondary-foreground">
             <Heart className="size-8" strokeWidth={1.75} />
@@ -46,7 +61,7 @@ function FavoritesPage() {
         </div>
       )}
 
-      {list.length > 0 && (
+      {!cityBlocks && list.length > 0 && (
         <ul className="divide-y divide-border px-5">
           {list.map((store) => (
             <li key={store.slug} className="relative">

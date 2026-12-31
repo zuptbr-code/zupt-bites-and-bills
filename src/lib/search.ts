@@ -36,11 +36,14 @@ export function searchCatalog(query: {
   filters: string[];
   category?: CategoryId;
   district?: string | null;
+  /** Etapa 112 (docs/plano-cidades.md): only the stores of the customer's city. */
+  shows?: (store: Store) => boolean;
 }) {
   const term = plain(query.term.trim());
   const tests = storeFilters.filter((filter) => query.filters.includes(filter.id));
   const allowed = visibleStores().filter(
     (store) =>
+      (query.shows?.(store) ?? true) &&
       (!query.category || store.category === query.category) &&
       tests.every((filter) => filter.test(store, query.district)),
   );

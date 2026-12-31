@@ -16,7 +16,10 @@ import {
 } from "lucide-react";
 
 import { useApp } from "@/components/AppProvider";
+import { AddressCityDialog } from "@/components/ClientCity";
 import { useStoreRefuses } from "@/components/useStoreRefuses";
+import { bagCityProblem, feeDistrict } from "@/lib/cidades";
+import { bagCityText } from "@/lib/order-check";
 import { STORE_REFUSES_TEXT, ZUPT_REFUSES_TEXT } from "@/lib/bloqueio";
 import { addressLine } from "@/lib/addresses";
 import {
@@ -167,9 +170,12 @@ function BagPage() {
     pickup,
     pickupOffered,
     setPickup,
+    cities,
   } = useApp();
   const navigate = useNavigate();
   const [placing, setPlacing] = useState(false);
+  // Etapa 112 (D6): "Escolha a cidade do endereço", for an address written by hand before.
+  const [pickingCity, setPickingCity] = useState(false);
   // Etapa 57: before the first order, the customer confirms the phone by code.
   const [confirming, setConfirming] = useState(false);
   const store = cart.storeSlug ? getStore(cart.storeSlug) : undefined;
@@ -303,9 +309,20 @@ function BagPage() {
   }
 
   const belowMinimum = totals.missingForMinimumCents > 0;
+  // Etapa 112 (docs/plano-cidades.md, D5 and D6): the store's city not liberated stops the order;
+  // delivery to another city stops the delivery (picking up at the store continues); an address
+  // written by hand before picks its city first. With no city liberated, nothing changes.
+  const cityProblem = bagCityProblem({
+    store,
+    address: address ?? null,
+    pickup,
+    rows: cities.rows,
+    list: cities.list,
+  });
+  const cityStop = cityProblem?.kind === "loja";
   // A closed store or a paused item stops the order, with the reason on screen (seção 8).
-  const closed = !store.open;
-  const refused = !closed && storeRefuses !== null;
+  const closed = !cityStop && !store.open;
+  const refused = !cityStop && !closed && storeRefuses !== null;
   const blocked = lines.filter((line) => !canOrderItem(line.item));
   const blockedNames = blocked.map((line) => line.item.name);
   // A way the store does not accept stops the order (Etapa 22, seção 14.8).
@@ -338,6 +355,7 @@ function BagPage() {
 
   // Polimento 57: with no address, the notice makes the bottom bar taller; the page leaves room.
   const needsAddress =
+    !cityStop &&
     !closed &&
     !refused &&
     blocked.length === 0 &&
@@ -345,10 +363,17 @@ function BagPage() {
     !belowMinimum &&
     !address &&
     !pickup;
+  // Etapa 112: the city of the delivery address, after the other reasons.
+  const cityAddress =
+    cityProblem && !cityStop && !closed && !refused && blocked.length === 0 && !notAccepted
+      ? cityProblem
+      : null;
+  // The bairro counts for the fee only in the store's city (the totals already use it).
+  const district = feeDistrict(store, address, cities.rows, cities.list);
 
   return (
     <div
-      className={`mx-auto min-h-screen w-full max-w-[480px] bg-card ${needsAddress ? "pb-52" : "pb-32"}`}
+      className={`mx-auto min-h-screen w-full max-w-[480px] bg-card ${needsAddress || cityAddress?.kind === "sem-cidade" ? "pb-52" : "pb-32"}`}
     >
       {/* Polimento 33: the top stays while the bag scrolls, on glass, with a line once it moved. */}
       <header
@@ -620,8 +645,8 @@ function BagPage() {
             <dt>
               {pickup ? "Retirada na loja" : "Entrega"}
               {/* Etapa 41: the bairro with its own fee. */}
-              {!pickup && store && districtFeeFor(store, address?.district) && (
-                <span> · {districtFeeFor(store, address?.district)?.district}</span>
+              {!pickup && store && districtFeeFor(store, district) && (
+                <span> · {districtFeeFor(store, district)?.district}</span>
               )}
             </dt>
             <dd>{formatFee(totals.deliveryCents)}</dd>
@@ -682,6 +707,15 @@ function BagPage() {
 
       <div className="fixed bottom-0 left-1/2 z-20 w-full max-w-[480px] -translate-x-1/2 border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         {undoBar && <div className="absolute inset-x-5 bottom-full mb-3">{undoBar}</div>}
+        {cityStop && (
+          <p
+            role="status"
+            data-cidade-da-loja=""
+            className="mb-2 text-center text-sm font-semibold text-secondary-foreground"
+          >
+            {bagCityText(cityProblem)}
+          </p>
+        )}
         {closed && (
           <p
             role="status"
@@ -699,7 +733,7 @@ function BagPage() {
             {storeRefuses === "zupt" ? ZUPT_REFUSES_TEXT : STORE_REFUSES_TEXT}
           </p>
         )}
-        {!closed && !refused && blocked.length > 0 && (
+        {!cityStop && !closed && !refused && blocked.length > 0 && (
           <p
             role="status"
             className="mb-2 text-center text-sm font-semibold text-secondary-foreground"
@@ -709,7 +743,7 @@ function BagPage() {
             para pedir.
           </p>
         )}
-        {!closed && !refused && blocked.length === 0 && notAccepted && (
+        {!cityStop && !closed && !refused && blocked.length === 0 && notAccepted && (
           <p
             role="status"
             className="mb-2 text-center text-sm font-semibold text-secondary-foreground"
@@ -717,14 +751,48 @@ function BagPage() {
             {notAccepted}
           </p>
         )}
-        {/* Polimento 31: the line of the store page, that fills up as the customer adds things. */}
-        {!closed && !refused && blocked.length === 0 && !notAccepted && belowMinimum && (
-          <MinimumLine
-            missingCents={totals.missingForMinimumCents}
-            fill={minimumFill(totals.itemsCents, totals.minOrderCents)}
-            minCents={totals.minOrderCents}
-          />
+        {cityAddress?.kind === "outra-cidade" && (
+          <p
+            role="status"
+            data-outra-cidade=""
+            className="mb-2 text-center text-sm font-semibold text-secondary-foreground"
+          >
+            {bagCityText(cityAddress)}
+          </p>
         )}
+        {cityAddress?.kind === "sem-cidade" && (
+          // D6: the same notice as the missing address, with the button to pick the city there.
+          <div
+            data-cidade-do-endereco=""
+            className="mb-3 flex items-center gap-3 rounded-[18px] bg-tint-pink py-2.5 pr-2.5 pl-4"
+          >
+            <p role="status" className="min-w-0 flex-1 text-sm leading-snug font-semibold">
+              {bagCityText(cityAddress)}
+            </p>
+            <button
+              type="button"
+              onClick={() => setPickingCity(true)}
+              className="flex h-11 shrink-0 items-center rounded-full bg-primary px-4 text-sm font-bold text-primary-foreground"
+            >
+              Escolher a cidade
+            </button>
+          </div>
+        )}
+        <AddressCityDialog open={pickingCity} onOpenChange={setPickingCity} />
+        {/* Polimento 31: the line of the store page, that fills up as the customer adds things. */}
+        {!cityAddress &&
+          !cityStop &&
+          !closed &&
+          !refused &&
+          blocked.length === 0 &&
+          !notAccepted &&
+          belowMinimum && (
+            <MinimumLine
+              missingCents={totals.missingForMinimumCents}
+              fill={minimumFill(totals.itemsCents, totals.minOrderCents)}
+              minCents={totals.minOrderCents}
+            />
+          )}
         {needsAddress && (
           // Polimento 57: a clear notice, with the button to choose the address right there.
           <div
@@ -746,7 +814,13 @@ function BagPage() {
         <button
           type="button"
           disabled={
-            placing || closed || refused || blocked.length > 0 || !!notAccepted || belowMinimum
+            placing ||
+            closed ||
+            refused ||
+            blocked.length > 0 ||
+            !!notAccepted ||
+            belowMinimum ||
+            cityProblem !== null
           }
           // Polimento 58: with no address, the button still looks off, but a tap says what is
           // missing and opens "Onde entregar?" (before, it did nothing).

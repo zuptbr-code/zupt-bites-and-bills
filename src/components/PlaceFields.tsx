@@ -4,7 +4,8 @@ import { useEffect } from "react";
 import { CityField } from "@/components/CityPicker";
 import { TextField } from "@/components/Field";
 import { placeFields, type PlaceForm, type PlaceTextField } from "@/lib/catalog";
-import { cityFromText, cityLabel, loadCityList, needsCityList } from "@/lib/cidades";
+import { cityFromText, cityLabel, needsCityList } from "@/lib/cidades";
+import { loadCityList } from "@/lib/cidades-lista";
 
 /** Endereço e contato: the store address and phone (tela 37 and Cadastrar loja, passo 2). */
 export function PlaceFields({

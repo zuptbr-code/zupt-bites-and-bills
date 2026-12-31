@@ -1,5 +1,6 @@
 // Etapa 111 (docs/plano-cidades.md): as cidades no banco de teste, a tela Cidades do Painel da
-// Zupt, a cidade nas lojas e o aviso do Painel da loja. O app do cliente ainda não muda.
+// Zupt, a cidade nas lojas e o aviso do Painel da loja. O app do cliente muda na Etapa 112
+// (src/test/cidades-cliente-telas.test.ts).
 import { describe, expect, it } from "vitest";
 
 import adminSource from "@/components/Admin.tsx?raw";
@@ -15,17 +16,9 @@ import storeScreen from "@/routes/admin.lojas_.$loja.tsx?raw";
 import migration from "../../supabase/migrations/20261231200000_cidades.sql?raw";
 import dbTest from "../../supabase/tests/cidades.sql?raw";
 
+// Etapa 112: as telas do cliente que não têm nada da cidade continuam sem ela.
 const clientScreens = import.meta.glob(
-  [
-    "../routes/index.tsx",
-    "../routes/buscar.tsx",
-    "../routes/loja.$slug.tsx",
-    "../routes/sacola.tsx",
-    "../routes/pedidos.tsx",
-    "../routes/pedido.$numero.tsx",
-    "../routes/perfil.tsx",
-    "../routes/enderecos.*.tsx",
-  ],
+  ["../routes/pedido.$numero.tsx", "../routes/perfil.tsx", "../routes/enderecos.index.tsx"],
   { query: "?raw", import: "default", eager: true },
 ) as Record<string, string>;
 
@@ -122,11 +115,11 @@ describe("Etapa 111: as telas", () => {
     expect(useCitiesSource).toContain('useCityRows("loja")');
   });
 
-  it("o app do cliente ainda não muda (a escolha da cidade é a Etapa 112)", () => {
+  it("acompanhar o pedido, o Perfil e a lista de endereços não mudam com as cidades", () => {
     const files = Object.entries(clientScreens);
-    expect(files.length).toBeGreaterThanOrEqual(4);
+    expect(files.length).toBe(3);
     for (const [file, source] of files) {
-      expect(source, file).not.toMatch(/cidades|useCity|CityPicker/);
+      expect(source, file).not.toMatch(/cidades|useCity|CityPicker|ClientCity/);
     }
   });
 });

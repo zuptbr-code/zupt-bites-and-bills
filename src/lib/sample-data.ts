@@ -1300,7 +1300,8 @@ export type Notice = {
   text: string;
   when: string;
   icon: "z" | "star";
-  opens: "pedido" | "avaliar" | "resumo" | "conversa";
+  /** Etapa 112: "inicio", the notice that the Zupz arrived in the city (on the device only). */
+  opens: "pedido" | "avaliar" | "resumo" | "conversa" | "inicio";
   orderNumber: string;
   unread: boolean;
 };

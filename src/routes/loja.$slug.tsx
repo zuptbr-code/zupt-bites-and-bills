@@ -18,6 +18,7 @@ import { z } from "zod";
 
 import { useApp } from "@/components/AppProvider";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
+import { useFeeDistrict, useStoreCityOpen } from "@/components/useCityStores";
 import { addButton, formatBRL, formatFee, itemCount, menuPrice } from "@/lib/cart";
 import { type MenuItem, type Store } from "@/lib/sample-data";
 import {
@@ -424,10 +425,13 @@ function StorePage() {
   const preview = from !== null;
   const { ready, catalog } = useApp();
   const store = getStore(slug, catalog);
+  // Etapa 112 (D5): the page opens while the store's city is liberated; blank while reading.
+  const cityOpen = useStoreCityOpen(store);
   // Customers only see an approved store with at least one item (seção 8); the preview
   // opens in any case.
-  if (!store || (!preview && !storeShows(store, catalog))) {
-    return ready ? (
+  const hidden = !store || (!preview && !storeShows(store, catalog));
+  if (hidden || (!preview && cityOpen !== true)) {
+    return ready && (hidden || cityOpen === false) ? (
       <ScreenNotFound title="Loja não encontrada" text="Esta loja não está no Zupz." />
     ) : (
       <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card" />
@@ -438,7 +442,9 @@ function StorePage() {
 
 function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }) {
   const preview = from !== null;
-  const { cart, totals, add, favorites, toggleFavorite, catalog, address } = useApp();
+  const { cart, totals, add, favorites, toggleFavorite, catalog } = useApp();
+  // Etapa 112: the bairro counts for the fee only in the store's city.
+  const district = useFeeDistrict(store);
   const navigate = useNavigate();
   const share = useShareStore();
   const now = clockNow();
@@ -809,7 +815,7 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
           <div>
             <dd className="flex items-center gap-1.5 text-[17px] font-bold">
               <Bike className="size-[18px] text-brand" strokeWidth={2} />
-              {formatFee(deliveryFor(store, address?.district))}
+              {formatFee(deliveryFor(store, district))}
             </dd>
             <dt className="text-sm text-muted-foreground">Taxa</dt>
           </div>

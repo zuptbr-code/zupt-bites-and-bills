@@ -14,7 +14,6 @@ import {
   citiesRuleOn,
   cityStateOf,
   isCityCode,
-  loadCityList,
   needsCityList,
   readCityList,
   searchCities,
@@ -22,6 +21,7 @@ import {
   storeCityTag,
   type CityRow,
 } from "@/lib/cidades";
+import { loadCityList } from "@/lib/cidades-lista";
 import { sampleCatalog } from "@/lib/catalog";
 import type { Store, StoreAddress } from "@/lib/sample-data";
 
