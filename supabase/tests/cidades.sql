@@ -1,7 +1,8 @@
 -- Etapa 111 (docs/plano-cidades.md): teste das cidades no banco de TESTE. Todos leem as cidades;
 -- só o dono libera e pausa; ninguém apaga; o "Me avise quando chegar" grava um pedido por aparelho
 -- e cidade, e só o dono vê quantos pediram. Etapa 112: a função do pedido (a chave do servidor)
--- lê as cidades e não muda nada nelas. Tudo roda dentro de uma transação desfeita no fim: nada
+-- lê as cidades e não muda nada nelas. Etapa 113: só o dono conta os clientes com endereço em cada
+-- cidade, sem ver endereço nenhum. Tudo roda dentro de uma transação desfeita no fim: nada
 -- fica gravado. Rodar com a API de gestão do Supabase (consulta SQL); a resposta é a lista dos
 -- testes.
 begin;
@@ -181,6 +182,54 @@ select pg_temp.bloqueado('servidor: não pausa cidade',
 select pg_temp.bloqueado('servidor: não apaga cidade',
   $q$delete from public.cities where code = 4113700$q$);
 select pg_temp.conta('servidor: não lê os pedidos de aviso', 'select 1 from public.city_requests', 0);
+reset role;
+
+-- Etapa 113: quantos clientes têm endereço em cada cidade, só para o dono, sem mostrar endereço
+select pg_temp.entra('marina@exemplo.com');
+select pg_temp.passa('cliente: guarda um endereço em Cambé - PR',
+  $q$insert into public.addresses (user_id, id, label, street, number, district, city)
+     values ((select id from quem where email = 'marina@exemplo.com'), 'teste-113-a', 'Teste A',
+       'Rua das Acácias', '1', 'Centro', 'Cambé - PR')$q$);
+select pg_temp.passa('cliente: guarda outro endereço em Cambé - PR',
+  $q$insert into public.addresses (user_id, id, label, street, number, district, city)
+     values ((select id from quem where email = 'marina@exemplo.com'), 'teste-113-b', 'Teste B',
+       'Rua das Acácias', '2', 'Centro', 'Cambé - PR')$q$);
+select pg_temp.responde('cliente: não vê as cidades dos endereços de todos',
+  $q$select count(*)::text from public.city_address_texts()$q$, 'erro');
+select pg_temp.responde('cliente: não conta os clientes por cidade',
+  $q$select count(*)::text from public.city_customer_counts(array['Cambé - PR'], array[4103701])$q$,
+  'erro');
+reset role;
+
+select pg_temp.entra('loja@exemplo.com');
+select pg_temp.responde('loja: não vê as cidades dos endereços',
+  $q$select count(*)::text from public.city_address_texts()$q$, 'erro');
+select pg_temp.responde('loja: não conta os clientes por cidade',
+  $q$select count(*)::text from public.city_customer_counts(array['Cambé - PR'], array[4103701])$q$,
+  'erro');
+reset role;
+
+set role anon;
+select set_config('request.jwt.claims', '{"role": "anon"}', true);
+select pg_temp.responde('sem conta: não vê as cidades dos endereços',
+  $q$select count(*)::text from public.city_address_texts()$q$, 'erro');
+select pg_temp.responde('sem conta: não conta os clientes por cidade',
+  $q$select count(*)::text from public.city_customer_counts(array['Cambé - PR'], array[4103701])$q$,
+  'erro');
+reset role;
+
+select pg_temp.entra('dono@exemplo.com');
+select pg_temp.responde('dono: Cambé - PR aparece uma vez nas cidades escritas',
+  $q$select count(*)::text from public.city_address_texts() where city = 'Cambé - PR'$q$, '1');
+select pg_temp.responde('dono: Cambé com 1 cliente (os dois endereços da Marina contam uma vez)',
+  $q$select customers::text from public.city_customer_counts(array['Cambé - PR'], array[4103701])
+     where city_code = 4103701$q$, '1');
+select pg_temp.responde('dono: a lista das cidades e a dos números têm o mesmo tamanho',
+  $q$select count(*)::text
+     from public.city_customer_counts(array['Cambé - PR', 'Londrina - PR'], array[4103701])$q$,
+  'erro');
+select pg_temp.conta('dono: não lê os endereços dos clientes direto',
+  'select 1 from public.addresses where user_id <> (select auth.uid())', 0);
 reset role;
 
 select json_agg(r order by n) as resultado from r;

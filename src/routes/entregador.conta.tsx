@@ -9,6 +9,7 @@ import {
   FileText,
   LogOut,
   Mail,
+  MapPin,
   Phone,
   Shield,
   Star,
@@ -26,6 +27,7 @@ import {
   courierMainButton,
 } from "@/components/Courier";
 import { CourierAvatar } from "@/components/CourierAvatar";
+import { CourierCityDialog } from "@/components/CourierCity";
 import { CourierPushRow } from "@/components/CourierPush";
 import { ChoiceChips, TextField } from "@/components/Field";
 import { OnOff } from "@/components/Panel";
@@ -40,10 +42,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { useCourierCity, useStoreCities } from "@/components/useCities";
 import { canKeepScreenOn } from "@/components/useCourierAlert";
 import { useMyCourierProfile } from "@/components/useMyCourierProfile";
 import { useInstallApp } from "@/hooks/use-install-app";
 import { formatBRL } from "@/lib/cart";
+import { cityLabel } from "@/lib/cidades";
 import { courierRating, courierTagCounts } from "@/lib/ratings";
 import {
   COURIER_PHONE_HINT,
@@ -112,6 +116,9 @@ function Row({ children }: { children: ReactNode }) {
   return <li>{children}</li>;
 }
 
+/** Conta needs only the cities of the banco (the list of stores is not read here). */
+const NO_STORES: never[] = [];
+
 function AccountForm({ start }: { start: CourierAccount }) {
   const {
     courierApp,
@@ -133,6 +140,10 @@ function AccountForm({ start }: { start: CourierAccount }) {
   // Etapa 80: only the buttons that were chosen, without the zeros.
   const tagCounts = courierTagCounts(orders, myPhone).filter((one) => one.count > 0);
   const done = deliveriesDone(orders, myPhone);
+  // Etapa 113: the city where he delivers (on his phone), only with the rule of the cities on.
+  const cities = useStoreCities("entregador", NO_STORES);
+  const { city } = useCourierCity();
+  const [pickingCity, setPickingCity] = useState(false);
   const perfil = useMyCourierProfile(start.email);
   const ready = perfil.state.status === "ready" ? perfil.state : null;
   const [details, setDetails] = useState<CourierDetails>(NO_DETAILS);
@@ -358,6 +369,17 @@ function AccountForm({ start }: { start: CourierAccount }) {
       </form>
 
       <ul className="mt-6 divide-y divide-border px-5">
+        {cities.on && (
+          <Row>
+            <button type="button" onClick={() => setPickingCity(true)} className={rowClass}>
+              <RowBody
+                icon={MapPin}
+                title="Onde você entrega"
+                text={city ? cityLabel(city) : "Escolha a cidade"}
+              />
+            </button>
+          </Row>
+        )}
         {/* Etapa 95 (plano do aviso do entregador): whether the call arrives with the app closed. */}
         <CourierPushRow />
         {screenOnWorks && (
@@ -505,6 +527,13 @@ function AccountForm({ start }: { start: CourierAccount }) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      {cities.on && (
+        <CourierCityDialog
+          open={pickingCity}
+          onOpenChange={setPickingCity}
+          rows={cities.rows ?? []}
+        />
+      )}
     </CourierFrame>
   );
 }

@@ -107,11 +107,11 @@
 
 ## 8. Situação
 
-| Etapa | Nome                                                                | Situação           |
-| ----- | ------------------------------------------------------------------- | ------------------ |
-| 111   | As cidades no banco de teste, no Painel da Zupt e no Painel da loja | feita (31/12/2026) |
-| 112   | O app do cliente por cidade                                         | feita (31/12/2026) |
-| 113   | O entregador, os filtros do Painel da Zupt e o banco de verdade     | a fazer            |
+| Etapa | Nome                                                                | Situação                                              |
+| ----- | ------------------------------------------------------------------- | ----------------------------------------------------- |
+| 111   | As cidades no banco de teste, no Painel da Zupt e no Painel da loja | feita (31/12/2026)                                    |
+| 112   | O app do cliente por cidade                                         | feita (31/12/2026)                                    |
+| 113   | O entregador, os filtros do Painel da Zupt e o banco de verdade     | feita em parte (31/12/2026); falta o banco de verdade |
 
 ## 9. As etapas
 
@@ -160,9 +160,9 @@
 
 ### Etapa 113 — O entregador, os filtros do Painel da Zupt e o banco de verdade
 
-- [ ] App do entregador: a cidade no cadastro e na conta; "Procurar loja" só com as lojas da cidade dele.
-- [ ] Painel da Zupt: a escolha da cidade em Lojas, Pedidos e Financeiro, e na planilha baixada.
-- [ ] A conferência final no banco de teste, nas quatro áreas (cliente, loja, entregador e Painel da Zupt).
+- [x] App do entregador: a cidade no cadastro e na conta; "Procurar loja" só com as lojas da cidade dele.
+- [x] Painel da Zupt: a escolha da cidade em Lojas, Pedidos e Financeiro, e na planilha baixada.
+- [x] A conferência final no banco de teste, nas quatro áreas (cliente, loja, entregador e Painel da Zupt).
 - [ ] O banco de verdade, **só com a permissão do dono, pedida no chat na hora**, e depois da Etapa 98: as mesmas migrações. A loja do piloto e os endereços que batem com a lista ganham o número da cidade. Nenhuma cidade liberada ainda, então o app publicado continua igual.
 - [ ] O dono publica no Lovable; a Vercel só muda com a autorização dele.
 - [ ] A virada: o dono libera a cidade do piloto no Painel da Zupt. Depois, o teste no celular, com linhas novas em [`teste-no-celular.md`](teste-no-celular.md).
@@ -172,6 +172,15 @@
   - A virada só alguns dias depois de o app com a Etapa 112 estar publicado (como na regra 7.5 do [`plano-final.md`](plano-final.md)): um celular com o app instalado antigo não conhece a resposta "outra-cidade" da função do pedido e mostraria "Não deu para fazer o pedido" com o aviso da internet.
   - Os endereços do banco de verdade não precisam mudar (Etapa 112): o app acha a cidade pelo nome escrito à mão e só pede a escolha quando o nome não bate com uma cidade só.
   - A contagem de clientes por cidade na tela "Cidades", com uma função nova no banco que conte sem mostrar endereço nenhum.
+- **31/12/2026 — Feita a parte do banco de teste, a pedido do dono ("Pode sim").** O que ficou diferente do texto acima, de propósito:
+  - A cidade do entregador fica guardada só no celular dele, não no banco, e não entra no cadastro. A Política de privacidade lista o que a Zupz guarda dos entregadores; guardar a cidade no banco mudaria a Política e a versão dos Termos, e todos teriam de aceitar de novo. Quem entra com o Google também não passa pelo cadastro. Por isso ele escolhe a cidade na primeira vez que abre "Procurar loja" ("Em qual cidade você entrega?") e troca no "Trocar" ou na Conta, na linha "Onde você entrega". Em outro celular, escolhe de novo.
+  - "Procurar loja" mostra as lojas aprovadas da cidade escolhida, liberada ou não. Numa cidade sem loja: "Ainda não há lojas em (cidade).".
+  - No Painel da Zupt, a escolha "Cidade" ("Todas as cidades" ou uma cidade que tem loja) fica no endereço da tela, como o período. Em Pedidos, a escolha "Loja" mostra só as lojas da cidade, e trocar a cidade volta para "Todas". A planilha leva o nome da cidade, por exemplo `zupz-pedidos-londrina-pr-2026-12-31.csv`.
+  - A tela "Cidades" mostra quantos clientes têm endereço em cada cidade ("2 clientes"), só nas cidades que já estão na tela. Duas funções novas no banco de teste, só para o dono, contam sem mostrar endereço nenhum (12 testes novos do banco; 55 no total).
+  - Achado e arrumado: na janela de escolher a cidade, uma pergunta longa ficava cortada no celular pequeno (320 px), como "Em qual cidade vo…" (desde a Etapa 112). Agora ela passa para a linha de baixo; o resto da janela não mudou.
+  - Sem nenhuma cidade liberada, ou num banco sem as cidades, o entregador e o Painel da Zupt ficam como antes.
+  - Conferido no navegador, no banco de teste, com a loja de exemplo Pet Amigo em Londrina - PR e as outras em Pouso Alegre - MG: o entregador escolhendo a cidade, trocando, buscando, numa cidade sem loja e na Conta (390 e 320); o Painel da Zupt em Lojas, Pedidos, Financeiro (com as planilhas) e Cidades (com os clientes), no computador (1366) e no celular (390); um banco sem as cidades e sem a contagem (tudo como hoje); o app do cliente e o Painel da loja sem erro; e sem nenhuma cidade liberada (tudo como hoje). Depois, o banco de teste voltou como estava (nenhuma cidade e nenhum endereço de teste).
+  - O banco de verdade não mudou. Falta: com a permissão do dono, pedida no chat na hora, e depois da Etapa 98, as migrações das Etapas 111 a 113 e a função do pedido nova no banco de verdade; a publicação pelo dono; e a virada, alguns dias depois da publicação.
 
 ## 10. O que não pode quebrar (conferido em toda etapa)
 
@@ -205,3 +214,4 @@
 - 31/12/2026 — Análise (seção 2) e plano criados a pedido do dono ("Pode fazer"). Nada mudou no app nem nos bancos. Começa quando o dono aprovar.
 - 31/12/2026 — Etapa 111 feita, aprovada pelo dono ("Pode sim"): as cidades no banco de teste (com 38 testes do banco), a tela "Cidades" no Painel da Zupt, a cidade nas lojas e o aviso da cidade no Painel da loja (fonte da verdade 7.258). O banco de verdade não mudou: as cidades chegam a ele na Etapa 113, com a permissão do dono. A Etapa 112 espera a aprovação do dono.
 - 31/12/2026 — Etapa 112 feita, aprovada pelo dono ("Pode sim"): o app do cliente por cidade, no banco de teste (com 43 testes do banco), e a função do pedido conferindo a cidade no banco de teste (fonte da verdade 7.259). O banco de verdade não mudou, e a função do pedido dele continua a de antes: chegam na Etapa 113, com a permissão do dono. A Etapa 113 espera a aprovação do dono.
+- 31/12/2026 — Etapa 113 feita em parte, aprovada pelo dono ("Pode sim"): o entregador e os filtros do Painel da Zupt por cidade e a contagem de clientes por cidade, no banco de teste (com 55 testes do banco) (fonte da verdade 7.260). O banco de verdade não mudou: as migrações das Etapas 111 a 113 e a função do pedido nova esperam a Etapa 98 e a permissão do dono, pedida no chat na hora.

@@ -23,6 +23,10 @@ export function cityAsksKey(banco = currentBanco()) {
 export function cityRowsKey(banco = currentBanco()) {
   return `${banco.devicePrefix}:cidades`;
 }
+/** Etapa 113: the city where the courier delivers, kept on his phone (not in the banco). */
+export function courierCityKey(banco = currentBanco()) {
+  return `${banco.devicePrefix}:cidade-entregador`;
+}
 
 /** The code the banco accepts (public.ask_city): letters, numbers and "-", 8 to 64. */
 export function isDeviceCode(text: unknown): text is string {

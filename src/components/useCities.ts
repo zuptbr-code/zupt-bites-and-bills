@@ -10,8 +10,11 @@ import {
   clientNeedsList,
   needsCityList,
   readChosenCity,
+  storeCities,
   storeCityNotice,
   storeCityTag,
+  storeNeedsList,
+  storesInCity,
   type City,
   type CityRow,
   type ClientCity,
@@ -21,6 +24,7 @@ import {
   cityAsksKey,
   cityNotices,
   cityRowsKey,
+  courierCityKey,
   deviceCodeKey,
   isCityNoticeId,
   isDeviceCode,
@@ -333,4 +337,58 @@ export function useClientCities(input: {
     }),
     [rows, loaded, listFailed, client, ask, asks, signedIn, readNotice, refresh],
   );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Etapa 113 (docs/plano-cidades.md, seção 4): o entregador e o Painel da Zupt por cidade.
+
+const courierCity = deviceValue<City | null>(courierCityKey, readChosenCity, null);
+
+/**
+ * The city where the courier delivers (Procurar loja and Conta). It stays on his phone, not in the
+ * banco: the list of what the Zupz keeps about the couriers, in the Política, stays the same.
+ */
+export function useCourierCity() {
+  const city = useDeviceValue(courierCity);
+  return { city, choose: (next: City) => courierCity.set(next) };
+}
+
+/**
+ * The cities of the banco for the area and, when a store was written by hand before Etapa 111,
+ * the list: `rows` null while the first reading is on its way (empty with the rule off, or in a
+ * banco without the cities); `list` null until read; `listFailed` when it could not be read;
+ * `waiting` while the cities, or the list the stores need, load.
+ */
+export function useStoreCities(area: SupabaseArea, stores: readonly Store[]) {
+  const { answer } = useCityRows(area);
+  const rows = Array.isArray(answer) ? answer : null;
+  const on = citiesRuleOn(rows);
+  const wanted = on && stores.some((store) => storeNeedsList(store.address, rows));
+  const { list } = useCityList(wanted);
+  return {
+    rows: answer === null ? null : (rows ?? []),
+    on,
+    list: Array.isArray(list) ? list : null,
+    listFailed: wanted && list === "erro",
+    waiting: answer === null || (wanted && list === null),
+  };
+}
+
+/**
+ * Etapa 113: "Cidade" in Lojas, Pedidos and Financeiro (Painel da Zupt), only with the rule of
+ * the cities on: the cities of the stores and the stores of the one chosen. A city in the address
+ * of the screen without stores counts as "Todas as cidades". `stores` is undefined while the
+ * cities (or the list, for a store written by hand) load.
+ */
+export function useAdminCity(stores: readonly Store[], code: number | undefined) {
+  const cities = useStoreCities("dono", stores);
+  const rows = cities.rows ?? [];
+  const choices = cities.on ? storeCities(stores, rows, cities.list) : [];
+  const city = choices.find((one) => one.code === code) ?? null;
+  const inCity = city
+    ? storesInCity(stores, city.code, rows, cities.list, cities.listFailed)
+    : code !== undefined && cities.waiting
+      ? undefined
+      : [...stores];
+  return { on: cities.on, choices, city, stores: inCity };
 }

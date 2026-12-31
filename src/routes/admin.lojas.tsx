@@ -7,6 +7,8 @@ import {
   AdminGate,
   AdminLayout,
   AdminTable,
+  CityLoading,
+  CitySelect,
   CityTagChip,
   EmptyList,
   FilterChips,
@@ -16,7 +18,7 @@ import {
 import { useApp } from "@/components/AppProvider";
 import { TextField } from "@/components/Field";
 import { Picture } from "@/components/Picture";
-import { useStoreCityTag } from "@/components/useCities";
+import { useAdminCity, useStoreCityTag } from "@/components/useCities";
 import { storeFilters, storesIn, type StoreFilter } from "@/lib/admin";
 import { formatBRL } from "@/lib/cart";
 import { salesTotals, searchStores } from "@/lib/finance";
@@ -28,6 +30,8 @@ export const Route = createFileRoute("/admin/lojas")({
   // Starts at "Todas"; Visão geral opens it at "Aguardando aprovação" (tela 40).
   validateSearch: z.object({
     filtro: z.enum(filterIds).optional().catch(undefined),
+    // Etapa 113: the city of the stores (its number in the list), with the rule of the cities on.
+    cidade: z.number().int().positive().optional().catch(undefined),
     busca: z.string().max(60).optional().catch(undefined),
   }),
   head: () => pageHead("Lojas | Painel da Zupz", "Aprove e acompanhe as lojas da Zupz.", true),
@@ -44,23 +48,27 @@ function AdminStoresPage() {
 }
 
 function AdminStores() {
-  const { filtro, busca } = Route.useSearch();
+  const { filtro, cidade, busca } = Route.useSearch();
   const filter = filtro ?? "todas";
   const { catalog, orders } = useApp();
   const navigate = useNavigate();
   // The field keeps what is typed; the address keeps it too, for coming back from a store.
   const [text, setText] = useState(busca ?? "");
-  const found = { ...catalog, stores: searchStores(catalog.stores, text) };
+  // Etapa 113: the stores of the city chosen (undefined while the cities load).
+  const city = useAdminCity(catalog.stores, cidade);
+  const chosenCity = city.city?.code ?? null;
+  const found = { ...catalog, stores: searchStores(city.stores ?? [], text) };
   const stores = storesIn(found, filter);
   const salesOf = (slug: string) => salesTotals(orders.filter((order) => order.storeSlug === slug));
   // Etapa 111: the city of each store, marked when it is not liberated, paused or not in the list.
   const cityTag = useStoreCityTag(catalog.stores.map((store) => store.address));
 
-  const go = (next: { filtro: StoreFilter; busca: string }) =>
+  const go = (next: { filtro: StoreFilter; cidade: number | null; busca: string }) =>
     void navigate({
       to: "/admin/lojas",
       search: {
         ...(next.filtro !== "todas" ? { filtro: next.filtro } : {}),
+        ...(next.cidade !== null ? { cidade: next.cidade } : {}),
         ...(next.busca.trim() ? { busca: next.busca } : {}),
       },
       replace: true,
@@ -70,7 +78,11 @@ function AdminStores() {
     <AdminLayout active="lojas" title="Lojas">
       <PanelCard>
         <div className="space-y-3 lg:space-y-4">
-          <div className="lg:max-w-md">
+          <div
+            className={
+              city.on ? "grid gap-3 lg:grid-cols-[minmax(0,28rem)_16rem] lg:gap-4" : "lg:max-w-md"
+            }
+          >
             <TextField
               label="Buscar"
               icon={Search}
@@ -80,9 +92,16 @@ function AdminStores() {
               value={text}
               onChange={(event) => {
                 setText(event.target.value);
-                go({ filtro: filter, busca: event.target.value });
+                go({ filtro: filter, cidade: chosenCity, busca: event.target.value });
               }}
             />
+            {city.on && (
+              <CitySelect
+                cities={city.choices}
+                value={chosenCity}
+                onPick={(next) => go({ filtro: filter, cidade: next, busca: text })}
+              />
+            )}
           </div>
           <div className="-mx-5 lg:mx-0">
             <FilterChips
@@ -92,12 +111,14 @@ function AdminStores() {
                 count: storesIn(found, one.id).length,
               }))}
               value={filter}
-              onPick={(id) => go({ filtro: id, busca: text })}
+              onPick={(id) => go({ filtro: id, cidade: chosenCity, busca: text })}
             />
           </div>
         </div>
 
-        {stores.length === 0 ? (
+        {city.stores === undefined ? (
+          <CityLoading />
+        ) : stores.length === 0 ? (
           <EmptyList
             icon={<StoreIcon className="size-8" strokeWidth={1.75} />}
             text="Nenhuma loja aqui."

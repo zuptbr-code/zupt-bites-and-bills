@@ -40,6 +40,7 @@ import { useCityRows } from "@/components/useCities";
 import { ZuptLogo } from "@/components/ZuptLogo";
 import { LIST_PAGE, orderWhen, statusNames, unansweredCount, type StoreStatus } from "@/lib/admin";
 import { getStore } from "@/lib/catalog";
+import { cityLabel, type City } from "@/lib/cidades";
 import { dayKey, statusName, type Order, type OrderStatus } from "@/lib/orders";
 
 const adminTabs = [
@@ -544,6 +545,51 @@ export function StoreSelect({
         ))}
       </select>
     </div>
+  );
+}
+
+/**
+ * Etapa 113: "Cidade" above the tables (Lojas, Pedidos and Financeiro), only with the rule of the
+ * cities on: "Todas as cidades" or one city that has stores.
+ */
+export function CitySelect({
+  cities,
+  value,
+  onPick,
+}: {
+  cities: readonly City[];
+  value: number | null;
+  onPick: (code: number | null) => void;
+}) {
+  const id = useId();
+  return (
+    <div>
+      <label htmlFor={id} className="block text-[15px] font-bold">
+        Cidade
+      </label>
+      <select
+        id={id}
+        value={value === null ? "" : String(value)}
+        onChange={(event) => onPick(event.target.value ? Number(event.target.value) : null)}
+        className={`mt-2 h-[58px] w-full px-5 ${boxClass}`}
+      >
+        <option value="">Todas as cidades</option>
+        {cities.map((city) => (
+          <option key={city.code} value={city.code}>
+            {cityLabel(city)}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+/** Etapa 113: Lojas, Pedidos and Financeiro while the cities load (a city in the address). */
+export function CityLoading() {
+  return (
+    <p role="status" className="pt-14 text-center text-base text-muted-foreground">
+      Carregando as cidades…
+    </p>
   );
 }
 

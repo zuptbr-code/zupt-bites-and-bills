@@ -8,6 +8,7 @@ import { chargeMonths, defaultGeneral, monthlyFor, orderCommission as zuptPart }
 import type { GeneralBilling } from "./billing";
 import { closingKey, type Store } from "./sample-data";
 import { checkPixKey, type PixKeyType } from "./pix";
+import { citySlug, type City } from "./cidades";
 
 /** The periods of Pedidos (tela 43). "Tudo" is only there; it starts there too. */
 export const periods = [
@@ -315,8 +316,15 @@ export function ordersCsv(orders: Order[], catalog: Catalog) {
 }
 
 /** "zupz-pedidos-2026-12-19.csv": the name of the file, with the day it was made (Etapa 93). */
-export function csvName(kind: "pedidos" | "comissoes", now: Date) {
-  return `zupz-${kind}-${dayKey(now)}.csv`;
+export function csvName(
+  kind: "pedidos" | "comissoes",
+  now: Date,
+  city: Pick<City, "name" | "uf"> | null = null,
+) {
+  // Etapa 113: with a city chosen, its name goes in the file ("zupz-pedidos-londrina-pr-…").
+  return city
+    ? `zupz-${kind}-${citySlug(city)}-${dayKey(now)}.csv`
+    : `zupz-${kind}-${dayKey(now)}.csv`;
 }
 
 // ---- Etapa 20: Comissões (tela 51) and Configurações do dono (tela 52), seção 14.8 ----

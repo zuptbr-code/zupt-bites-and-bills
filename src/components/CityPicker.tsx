@@ -56,7 +56,8 @@ export function CityDialog({
           className="fixed inset-0 z-50 flex flex-col bg-card pt-[env(safe-area-inset-top)] outline-hidden sm:inset-auto sm:top-1/2 sm:left-1/2 sm:h-[min(600px,calc(100vh-48px))] sm:w-[440px] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl sm:pt-0"
         >
           <div className="flex items-center gap-3 px-5 pt-[18px] pb-3">
-            <Dialog.Title className="min-w-0 flex-1 truncate text-2xl font-bold">
+            {/* Etapa 113: a long question wraps on a small phone (320) instead of being cut. */}
+            <Dialog.Title className="min-w-0 flex-1 text-2xl font-bold break-words">
               {title}
             </Dialog.Title>
             <Dialog.Close

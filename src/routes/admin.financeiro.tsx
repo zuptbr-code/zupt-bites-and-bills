@@ -8,6 +8,8 @@ import {
   AdminGate,
   AdminLayout,
   AdminTable,
+  CityLoading,
+  CitySelect,
   DownloadButton,
   FilterChips,
   PanelCard,
@@ -17,7 +19,9 @@ import {
 import { useApp } from "@/components/AppProvider";
 import { boxClass } from "@/components/Field";
 import { Picture } from "@/components/Picture";
+import { useAdminCity } from "@/components/useCities";
 import { formatBRL } from "@/lib/cart";
+import { ordersOfStores } from "@/lib/cidades";
 import { downloadCsv } from "@/lib/download";
 import { dayKey } from "@/lib/dates";
 import {
@@ -53,6 +57,8 @@ export const Route = createFileRoute("/admin/financeiro")({
     periodo: z.enum(periodIds).optional().catch(undefined),
     de: day,
     ate: day,
+    // Etapa 113: the city of the stores (its number in the list), with the rule of the cities on.
+    cidade: z.number().int().positive().optional().catch(undefined),
   }),
   head: () =>
     pageHead("Financeiro | Painel da Zupz", "Comissão, vendas e formas de pagamento.", true),
@@ -81,21 +87,34 @@ function AdminFinance() {
   const today = dayKey(now);
   const range = financeRange(period, now, dates);
   const problem = period === "datas" ? checkDates(dates.from, dates.to) : null;
-  const chosen = range ? ordersBetween(orders, range) : [];
+  // Etapa 113: the orders of the stores of the city chosen (none while the cities load).
+  const city = useAdminCity(catalog.stores, search.cidade);
+  const chosenCity = city.city?.code ?? null;
+  const cityOrders =
+    city.stores === undefined ? [] : city.city ? ordersOfStores(orders, city.stores) : orders;
+  const chosen = range ? ordersBetween(cityOrders, range) : [];
   const numbers = financeNumbers(chosen);
   const fromId = useId();
   const toId = useId();
 
-  const go = (next: { periodo: FinancePeriodId; de?: string; ate?: string }) =>
+  const go = (next: {
+    periodo: FinancePeriodId;
+    de?: string;
+    ate?: string;
+    cidade?: number | null;
+  }) => {
+    const cidade = next.cidade === undefined ? chosenCity : next.cidade;
     void navigate({
       to: "/admin/financeiro",
       search: {
         ...(next.periodo !== "este-mes" ? { periodo: next.periodo } : {}),
         ...(next.periodo === "datas" && next.de ? { de: next.de } : {}),
         ...(next.periodo === "datas" && next.ate ? { ate: next.ate } : {}),
+        ...(cidade !== null ? { cidade } : {}),
       },
       replace: true,
     });
+  };
 
   const delivered = byNewest(chosen.filter((order) => order.status === "entregue"));
 
@@ -103,6 +122,15 @@ function AdminFinance() {
     <AdminLayout active="financeiro" title="Financeiro">
       <main className="space-y-6">
         <PanelCard>
+          {city.on && (
+            <div className="mb-4 lg:w-64">
+              <CitySelect
+                cities={city.choices}
+                value={chosenCity}
+                onPick={(cidade) => go({ periodo: period, de: dates.from, ate: dates.to, cidade })}
+              />
+            </div>
+          )}
           <p className="mb-2 text-[15px] font-bold">Período</p>
           <div className="-mx-5 lg:mx-0">
             <FilterChips
@@ -158,13 +186,20 @@ function AdminFinance() {
           {range && delivered.length > 0 && (
             <div className="mt-4">
               <DownloadButton
-                onClick={() => downloadCsv(csvName("pedidos", now), ordersCsv(delivered, catalog))}
+                onClick={() =>
+                  downloadCsv(csvName("pedidos", now, city.city), ordersCsv(delivered, catalog))
+                }
               />
             </div>
           )}
         </PanelCard>
 
-        {range && (
+        {range && city.stores === undefined && (
+          <PanelCard>
+            <CityLoading />
+          </PanelCard>
+        )}
+        {range && city.stores !== undefined && (
           <>
             <PanelCard title="Números">
               <div className="grid gap-3 lg:grid-cols-3">
@@ -200,7 +235,7 @@ function AdminFinance() {
                     daysIn(range) > 62 ? "Vendido em itens por mês" : "Vendido em itens por dia"
                   }
                 >
-                  <SalesChart points={salesSeries(orders, range)} />
+                  <SalesChart points={salesSeries(cityOrders, range)} />
                 </PanelCard>
 
                 <StoresPart rows={salesByStore(chosen, catalog)} />

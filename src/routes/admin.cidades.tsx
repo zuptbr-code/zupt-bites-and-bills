@@ -36,7 +36,7 @@ import {
   type CityStatus,
   type CitySummary,
 } from "@/lib/cidades";
-import { loadCityRequestsDb, saveCityDb } from "@/lib/cidades-db";
+import { loadCityCustomersDb, loadCityRequestsDb, saveCityDb } from "@/lib/cidades-db";
 import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/admin/cidades")({
@@ -73,6 +73,7 @@ function AdminCities() {
   const { answer, reload } = useCityRows("dono");
   const { list, retry } = useCityList(true);
   const [requests, setRequests] = useState<Map<number, number>>(new Map());
+  const [customers, setCustomers] = useState<Map<number, number>>(new Map());
   const [picking, setPicking] = useState(false);
   const [ask, setAsk] = useState<Ask | null>(null);
   const [saving, setSaving] = useState(false);
@@ -86,6 +87,18 @@ function AdminCities() {
       alive = false;
     };
   }, []);
+
+  // Etapa 113: how many customers have an address in each city (counted in the banco).
+  useEffect(() => {
+    if (!Array.isArray(answer) || !Array.isArray(list)) return;
+    let alive = true;
+    void loadCityCustomersDb(answer, list).then((counts) => {
+      if (alive && counts) setCustomers(counts);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [answer, list]);
 
   if (answer === "sem-tabela") {
     return (
@@ -131,7 +144,13 @@ function AdminCities() {
 
   const rows = answer;
   const on = citiesRuleOn(rows);
-  const { cities, others, outside } = citySummaries(rows, catalog.stores, requests, list);
+  const { cities, others, outside } = citySummaries(
+    rows,
+    catalog.stores,
+    requests,
+    list,
+    customers,
+  );
 
   const askFor = (city: City) => {
     const row = rows.find((one) => one.code === city.code);

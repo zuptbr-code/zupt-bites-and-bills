@@ -2,7 +2,7 @@
 // quantos pediram o aviso de cada cidade (só o dono). O banco de verdade só ganha as cidades na
 // Etapa 113, com a permissão do dono: até lá, a leitura responde "sem cidades no banco" e o app
 // funciona como antes.
-import { isCityCode, type CityRow, type CityStatus } from "./cidades";
+import { addressTextCities, isCityCode, type City, type CityRow, type CityStatus } from "./cidades";
 import type { SupabaseArea } from "./supabase";
 import { supabaseFor } from "./supabase";
 
@@ -87,5 +87,41 @@ export async function askCityDb(code: number, device: string): Promise<boolean> 
     return !error;
   } catch {
     return false;
+  }
+}
+
+/**
+ * Etapa 113: how many customers have an address in each city (only the dono). The banco gives the
+ * cities written in the addresses, the app finds each one in the list, and the banco counts the
+ * customers by city, without any address leaving it. Null when it fails or the banco does not
+ * have it yet (the banco de verdade until Etapa 113).
+ */
+export async function loadCityCustomersDb(
+  rows: readonly CityRow[],
+  list: readonly City[],
+): Promise<Map<number, number> | null> {
+  try {
+    const db = supabaseFor("dono");
+    const written = await db.rpc("city_address_texts");
+    if (written.error || !Array.isArray(written.data)) return null;
+    const texts = (written.data as { city?: unknown }[])
+      .map((row) => row?.city)
+      .filter((city): city is string => typeof city === "string");
+    const found = addressTextCities(texts, rows, list);
+    const counts = new Map<number, number>();
+    if (found.texts.length === 0) return counts;
+    const { data, error } = await db.rpc("city_customer_counts", {
+      p_texts: found.texts,
+      p_codes: found.codes,
+    });
+    if (error || !Array.isArray(data)) return null;
+    for (const row of data as { city_code?: unknown; customers?: unknown }[]) {
+      if (isCityCode(row?.city_code) && typeof row.customers === "number") {
+        counts.set(row.city_code, row.customers);
+      }
+    }
+    return counts;
+  } catch {
+    return null;
   }
 }

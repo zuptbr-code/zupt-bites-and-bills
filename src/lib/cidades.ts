@@ -255,6 +255,8 @@ export type CitySummary = {
   waiting: number;
   /** "Me avise quando chegar" (Etapa 112). */
   requests: number;
+  /** Etapa 113: the customers with an address in the city (one with two addresses counts once). */
+  customers: number;
 };
 
 const counted: StoreStatus[] = ["aprovada", "aguardando"];
@@ -269,12 +271,13 @@ export function citySummaries(
   stores: readonly Store[],
   requests: ReadonlyMap<number, number>,
   list: readonly City[],
+  customers: ReadonlyMap<number, number> = new Map(),
 ): { cities: CitySummary[]; others: CitySummary[]; outside: Store[] } {
   const byCode = new Map<number, CitySummary>();
   const summaryOf = (city: City, status: CityStatus | null) => {
     let summary = byCode.get(city.code);
     if (!summary) {
-      summary = { city, status, approved: 0, waiting: 0, requests: 0 };
+      summary = { city, status, approved: 0, waiting: 0, requests: 0, customers: 0 };
       byCode.set(city.code, summary);
     }
     return summary;
@@ -297,6 +300,11 @@ export function citySummaries(
     const city = byCode.get(code)?.city ?? cityByCode(list, code);
     if (city && total > 0) summaryOf(city, null).requests += total;
   }
+  // Etapa 113: the customers count in the cities already on the screen (they add no city).
+  for (const [code, total] of customers) {
+    const summary = byCode.get(code);
+    if (summary) summary.customers = total;
+  }
   const all = [...byCode.values()];
   const cities = all
     .filter((one) => one.status !== null)
@@ -314,12 +322,15 @@ export function citySummaries(
   return { cities, others, outside };
 }
 
-/** "2 lojas · 1 esperando aprovação · 5 pediram aviso", only with what is there. */
+/** "2 lojas · 1 esperando aprovação · 3 clientes · 5 pediram aviso", only with what is there. */
 export function citySummaryLine(summary: CitySummary) {
   const parts = [
     summary.approved === 1 ? "1 loja" : `${summary.approved} lojas`,
     ...(summary.waiting > 0
       ? [summary.waiting === 1 ? "1 esperando aprovação" : `${summary.waiting} esperando aprovação`]
+      : []),
+    ...(summary.customers > 0
+      ? [summary.customers === 1 ? "1 cliente" : `${summary.customers} clientes`]
       : []),
     ...(summary.requests > 0
       ? [summary.requests === 1 ? "1 pediu aviso" : `${summary.requests} pediram aviso`]
@@ -539,4 +550,118 @@ export function readChosenCity(text: string | null): City | null {
   } catch {
     return null;
   }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Etapa 113 (docs/plano-cidades.md, seção 4): o entregador e o Painel da Zupt por cidade.
+
+/**
+ * The city of a store, with its name: the cities of the banco, the list or, for an address saved
+ * from the list (Etapa 111), the name written with the number. Undefined: only the list can tell.
+ */
+function storeCity(
+  address: Pick<StoreAddress, "city" | "cityCode"> | null,
+  rows: readonly CityRow[],
+  list: readonly City[] | null,
+): City | null | undefined {
+  const code = storeCityCode(address, rows, list);
+  if (code === undefined) return undefined;
+  if (code === null || !address) return null;
+  const row = rows.find((one) => one.code === code);
+  if (row) return { code, name: row.name, uf: row.uf };
+  const listed = list ? cityByCode(list, code) : null;
+  if (listed) return listed;
+  const written = /^(.+) - ([A-Z]{2})$/.exec(address.city.trim());
+  return written && written[2]! in STATES ? { code, name: written[1]!, uf: written[2]! } : null;
+}
+
+/**
+ * The stores of the city `code` (null: every store). Undefined while a store written by hand
+ * needs the list; with `listFailed` (no internet), such a store stays out.
+ */
+export function storesInCity<T extends Pick<Store, "address">>(
+  stores: readonly T[],
+  code: number | null,
+  rows: readonly CityRow[],
+  list: readonly City[] | null,
+  listFailed = false,
+): T[] | undefined {
+  if (code === null) return [...stores];
+  const found: T[] = [];
+  for (const store of stores) {
+    const city = storeCityCode(store.address, rows, list);
+    if (city === undefined && !listFailed) return undefined;
+    if (city === code) found.push(store);
+  }
+  return found;
+}
+
+/** The cities of the stores, by name: the choice "Cidade" of Lojas, Pedidos and Financeiro. */
+export function storeCities(
+  stores: readonly Pick<Store, "address">[],
+  rows: readonly CityRow[],
+  list: readonly City[] | null,
+): City[] {
+  const byCode = new Map<number, City>();
+  for (const store of stores) {
+    const city = storeCity(store.address, rows, list);
+    if (city && !byCode.has(city.code)) byCode.set(city.code, city);
+  }
+  return [...byCode.values()].sort(byName);
+}
+
+/** The orders of these stores (the city chosen in Pedidos and Financeiro). */
+export function ordersOfStores<T extends { storeSlug: string }>(
+  orders: readonly T[],
+  stores: readonly Pick<Store, "slug">[],
+): T[] {
+  const slugs = new Set(stores.map((store) => store.slug));
+  return orders.filter((order) => slugs.has(order.storeSlug));
+}
+
+/** The city in the name of a downloaded file: "londrina-pr". */
+export function citySlug(city: Pick<City, "name" | "uf">) {
+  return cityLabel(city)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/**
+ * Procurar loja (tela 63): the stores of the courier's city, chosen on his phone. With the rule
+ * off, every store, as before; with the rule on and no city yet, none (the screen asks first).
+ * Undefined while the list is needed.
+ */
+export function courierStores<T extends Pick<Store, "address">>(
+  stores: readonly T[],
+  city: City | null,
+  rows: readonly CityRow[],
+  list: readonly City[] | null,
+  listFailed = false,
+): T[] | undefined {
+  if (!citiesRuleOn(rows)) return [...stores];
+  if (!city) return [];
+  return storesInCity(stores, city.code, rows, list, listFailed);
+}
+
+/**
+ * The cities written in the customers' addresses (public.city_address_texts), each with the city
+ * of the list it is, for public.city_customer_counts. A name that matches no city, or more than
+ * one, stays out (the same rule as the customer's app).
+ */
+export function addressTextCities(
+  texts: readonly string[],
+  rows: readonly CityRow[],
+  list: readonly City[],
+): { texts: string[]; codes: number[] } {
+  const found = { texts: [] as string[], codes: [] as number[] };
+  for (const text of texts) {
+    const city = cityOfText(text, rows, list);
+    if (!city) continue;
+    found.texts.push(text);
+    found.codes.push(city.code);
+  }
+  return found;
 }
