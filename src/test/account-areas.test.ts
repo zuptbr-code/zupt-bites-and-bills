@@ -32,6 +32,8 @@ const place: PlaceForm = {
   complement: "",
   district: "Centro",
   city: "Pouso Alegre",
+  // Etapa 111: a cidade escolhida na lista, com o número do IBGE.
+  cityCode: 3152501,
   phone: "35999990000",
 };
 const novo = { name: "Ana", phone: "(35) 97777-0000", email: "ana@exemplo.com" };

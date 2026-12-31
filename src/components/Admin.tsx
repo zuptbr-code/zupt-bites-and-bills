@@ -8,6 +8,7 @@ import {
   Download,
   LayoutDashboard,
   LogOut,
+  MapPin,
   Menu,
   MessageCircleWarning,
   Settings,
@@ -35,6 +36,7 @@ import {
   type ClosingStatus,
   type LedgerPoint,
 } from "@/lib/finance";
+import { useCityRows } from "@/components/useCities";
 import { ZuptLogo } from "@/components/ZuptLogo";
 import { LIST_PAGE, orderWhen, statusNames, unansweredCount, type StoreStatus } from "@/lib/admin";
 import { getStore } from "@/lib/catalog";
@@ -43,6 +45,8 @@ import { dayKey, statusName, type Order, type OrderStatus } from "@/lib/orders";
 const adminTabs = [
   { id: "visao-geral", to: "/admin", name: "Visão geral", icon: LayoutDashboard },
   { id: "lojas", to: "/admin/lojas", name: "Lojas", icon: StoreIcon },
+  // Etapa 111: the cities where the Zupz works; only in a banco that has the cities.
+  { id: "cidades", to: "/admin/cidades", name: "Cidades", icon: MapPin },
   { id: "pedidos", to: "/admin/pedidos", name: "Pedidos", icon: ClipboardList },
   { id: "problemas", to: "/admin/problemas", name: "Problemas", icon: MessageCircleWarning },
   { id: "avaliacoes", to: "/admin/avaliacoes", name: "Avaliações", icon: Star },
@@ -81,6 +85,11 @@ function AdminMenu({ active, onPick }: { active: AdminTab; onPick?: () => void }
   const waiting = catalog.stores.filter((store) => store.status === "aguardando").length;
   const unanswered = unansweredCount(orders);
   const informed = informedClosings(closings).length;
+  // Cidades shows only when the banco has the cities (the banco de verdade gets them in Etapa 113).
+  const cities = useCityRows("dono").answer;
+  const tabs = adminTabs.filter(
+    (tab) => tab.id !== "cidades" || Array.isArray(cities) || active === "cidades",
+  );
   const badge: Partial<Record<AdminTab, { count: number; label: string }>> = {
     lojas: {
       count: waiting,
@@ -135,7 +144,7 @@ function AdminMenu({ active, onPick }: { active: AdminTab; onPick?: () => void }
         <span className="text-[15px] leading-tight font-semibold">Painel da Zupz</span>
       </div>
       <nav aria-label="Menu do Painel da Zupz" className="flex-1 space-y-1 overflow-y-auto px-3">
-        {adminTabs.map(({ icon: Icon, ...tab }) =>
+        {tabs.map(({ icon: Icon, ...tab }) =>
           option(tab, <Icon className="size-[22px] shrink-0" strokeWidth={2} />),
         )}
         {/* Financeiro: Resumo and Comissões inside (seção 14.7). */}
@@ -556,6 +565,17 @@ export function StatusChip({ status }: { status: StoreStatus }) {
       className={`inline-flex h-7 shrink-0 items-center rounded-full px-3 text-sm font-semibold ${status === "aprovada" ? "bg-tint-mint text-brand" : "bg-tint-pink text-secondary-foreground"}`}
     >
       {statusNames[status]}
+    </span>
+  );
+}
+
+/** Etapa 111: the mark of a store's city (not liberated, paused or not in the list). */
+export function CityTagChip({ tag }: { tag: string }) {
+  return (
+    <span
+      className={`inline-flex h-7 shrink-0 items-center rounded-full px-3 text-sm font-semibold whitespace-nowrap ${tag === "Cidade pausada" ? "bg-tint-cream text-foreground" : "bg-tint-pink text-secondary-foreground"}`}
+    >
+      {tag}
     </span>
   );
 }

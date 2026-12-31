@@ -25,7 +25,10 @@ export type StoreAddress = {
   number: string;
   complement: string;
   district: string;
+  /** "Londrina - PR" since Etapa 111; before it, written by hand ("Pouso Alegre"). */
   city: string;
+  /** Etapa 111: the IBGE number of the city picked in the list (`src/lib/cidades.ts`). */
+  cityCode?: number;
 };
 
 export type Store = {

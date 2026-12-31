@@ -7,6 +7,7 @@ import {
   AdminGate,
   AdminLayout,
   AdminTable,
+  CityTagChip,
   EmptyList,
   FilterChips,
   PanelCard,
@@ -15,6 +16,7 @@ import {
 import { useApp } from "@/components/AppProvider";
 import { TextField } from "@/components/Field";
 import { Picture } from "@/components/Picture";
+import { useStoreCityTag } from "@/components/useCities";
 import { storeFilters, storesIn, type StoreFilter } from "@/lib/admin";
 import { formatBRL } from "@/lib/cart";
 import { salesTotals, searchStores } from "@/lib/finance";
@@ -51,6 +53,8 @@ function AdminStores() {
   const found = { ...catalog, stores: searchStores(catalog.stores, text) };
   const stores = storesIn(found, filter);
   const salesOf = (slug: string) => salesTotals(orders.filter((order) => order.storeSlug === slug));
+  // Etapa 111: the city of each store, marked when it is not liberated, paused or not in the list.
+  const cityTag = useStoreCityTag(catalog.stores.map((store) => store.address));
 
   const go = (next: { filtro: StoreFilter; busca: string }) =>
     void navigate({
@@ -129,6 +133,18 @@ function AdminStores() {
                   ),
                 },
                 { name: "Tipo", cell: (store) => store.kind },
+                {
+                  name: "Cidade",
+                  cell: (store) => {
+                    const tag = cityTag(store.address);
+                    return (
+                      <span className="flex flex-col items-start gap-1">
+                        {store.address?.city.trim() || "—"}
+                        {tag && <CityTagChip tag={tag} />}
+                      </span>
+                    );
+                  },
+                },
                 { name: "Situação", cell: (store) => <StatusChip status={store.status} /> },
                 { name: "Aberta ou fechada", cell: (store) => (store.open ? "Aberta" : "Fechada") },
                 {
@@ -152,6 +168,8 @@ function AdminStores() {
             <ul className="divide-y divide-border lg:hidden">
               {stores.map((store) => {
                 const delivered = salesOf(store.slug).delivered;
+                const city = store.address?.city.trim();
+                const tag = cityTag(store.address);
                 return (
                   <li key={store.slug}>
                     <Link
@@ -170,10 +188,11 @@ function AdminStores() {
                       <span className="min-w-0 leading-snug">
                         <span className="block truncate text-lg font-bold">{store.name}</span>
                         <span className="block truncate text-[15px] text-muted-foreground">
-                          {store.kind}
+                          {city ? `${store.kind} · ${city}` : store.kind}
                         </span>
                         <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                           <StatusChip status={store.status} />
+                          {tag && <CityTagChip tag={tag} />}
                           <span className="text-sm text-muted-foreground">
                             {delivered === 1
                               ? "1 pedido entregue"

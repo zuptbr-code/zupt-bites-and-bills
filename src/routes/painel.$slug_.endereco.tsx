@@ -63,6 +63,7 @@ function PlaceFormScreen({ store }: { store: Store }) {
           form={form}
           errors={errors}
           onChange={(field, value) => setForm((current) => ({ ...current, [field]: value }))}
+          onCity={(city) => setForm((current) => ({ ...current, ...city }))}
         />
       </form>
 

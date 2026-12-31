@@ -57,6 +57,8 @@ const lugar: PlaceForm = {
   complement: "",
   district: "Centro",
   city: "Pouso Alegre",
+  // Etapa 111: a cidade escolhida na lista, com o número do IBGE.
+  cityCode: 3152501,
   phone: "35999990000",
 };
 const calabresa: ItemForm = {
@@ -284,9 +286,13 @@ describe("perfil, endereço e contato da loja (seção 8, Etapa 10)", () => {
     expect(store).toMatchObject({ photo: "", cover: "", hours: null, about: "" });
     expect(store.phone).toBe("(35) 99999-0000");
     expect(storeAddressLine(store.address)).toBe("Rua Nova, 12, Centro, Pouso Alegre");
+    expect(store.address?.cityCode).toBe(3152501);
     expect(
       createStore(sampleCatalog, pizzaria, { ...lugar, street: " " }, "loja@exemplo.com"),
     ).toBeNull();
+    // Etapa 111: sem a cidade da lista, a loja não é cadastrada.
+    const { cityCode: _code, ...byHand } = lugar;
+    expect(createStore(sampleCatalog, pizzaria, byHand, "loja@exemplo.com")).toBeNull();
   });
 
   it("perfil: guarda logo, capa, nome e sobre; o link não muda com o nome", () => {
@@ -325,8 +331,12 @@ describe("perfil, endereço e contato da loja (seção 8, Etapa 10)", () => {
       street: "Preencha rua.",
       number: "Preencha número.",
       district: "Preencha bairro.",
-      city: "Preencha cidade.",
+      city: "Escolha a cidade.",
     });
+    // Etapa 111: só vale a cidade da lista, com o número; escrita à mão, não.
+    const { cityCode: _code, ...byHand } = lugar;
+    expect(checkPlace(byHand)).toEqual({ city: "Escolha a cidade." });
+    expect(checkPlace({ ...lugar, cityCode: 12 })).toEqual({ city: "Escolha a cidade." });
     expect(checkPlace({ ...lugar, phone: "3599" })).toEqual({
       phone: "Digite o celular com DDD: 11 números.",
     });
@@ -339,6 +349,16 @@ describe("perfil, endereço e contato da loja (seção 8, Etapa 10)", () => {
       "Rua Nova, 12, Loja 2, Centro, Pouso Alegre",
     );
     expect(storePlaceOf(getStore("mercado-sol", next)!).phone).toBe("(35) 99999-0000");
+    // O número da cidade fica guardado no endereço da loja.
+    expect(getStore("mercado-sol", next)!.address).toEqual({
+      street: "Rua Nova",
+      number: "12",
+      complement: "Loja 2",
+      district: "Centro",
+      city: "Pouso Alegre",
+      cityCode: 3152501,
+    });
+    expect(saveStorePlace(sampleCatalog, "mercado-sol", byHand)).toBeNull();
   });
 
   it("horário: guarda a semana certa e recusa a errada", () => {

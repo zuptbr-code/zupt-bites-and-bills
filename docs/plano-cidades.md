@@ -107,28 +107,35 @@
 
 ## 8. Situação
 
-| Etapa | Nome                                                                | Situação |
-| ----- | ------------------------------------------------------------------- | -------- |
-| 111   | As cidades no banco de teste, no Painel da Zupt e no Painel da loja | a fazer  |
-| 112   | O app do cliente por cidade                                         | a fazer  |
-| 113   | O entregador, os filtros do Painel da Zupt e o banco de verdade     | a fazer  |
+| Etapa | Nome                                                                | Situação           |
+| ----- | ------------------------------------------------------------------- | ------------------ |
+| 111   | As cidades no banco de teste, no Painel da Zupt e no Painel da loja | feita (31/12/2026) |
+| 112   | O app do cliente por cidade                                         | a fazer            |
+| 113   | O entregador, os filtros do Painel da Zupt e o banco de verdade     | a fazer            |
 
 ## 9. As etapas
 
 ### Etapa 111 — As cidades no banco de teste, no Painel da Zupt e no Painel da loja
 
-- [ ] A lista das cidades do IBGE no app (número, nome e estado), carregada só quando alguém vai escolher uma cidade. A licença (MIT) e a fonte anotadas.
-- [ ] Um lugar só para as regras das cidades (`src/lib/cidades.ts`): achar a cidade pelo nome escrito à mão (sem acento, com ou sem o estado), mostrar "Nome - UF", saber se a cidade está liberada, pausada ou não liberada, e as lojas de uma cidade. Testes para cada regra.
-- [ ] No banco de teste, numa migração nova, só acréscimos:
+- [x] A lista das cidades do IBGE no app (número, nome e estado), carregada só quando alguém vai escolher uma cidade. A licença (MIT) e a fonte anotadas.
+- [x] Um lugar só para as regras das cidades (`src/lib/cidades.ts`): achar a cidade pelo nome escrito à mão (sem acento, com ou sem o estado), mostrar "Nome - UF", saber se a cidade está liberada, pausada ou não liberada, e as lojas de uma cidade. Testes para cada regra.
+- [x] No banco de teste, numa migração nova, só acréscimos:
   - as cidades liberadas e pausadas (todos leem; só o dono muda);
   - o número da cidade na loja, no endereço do cliente e no entregador;
   - os pedidos de aviso por cidade (quem pede só grava; só o dono lê);
   - os testes do banco: quem pode ler e quem pode mudar.
-- [ ] O campo "Cidade" vira a escolha na lista no cadastro da loja e no endereço da loja.
-- [ ] Painel da Zupt: a tela "Cidades" (seção 4) e a cidade na lista de lojas e na loja.
-- [ ] Painel da loja: o aviso da cidade não liberada ou pausada.
-- [ ] O app do cliente ainda não muda: nenhuma cidade liberada no banco de teste até a Etapa 112.
+- [x] O campo "Cidade" vira a escolha na lista no cadastro da loja e no endereço da loja.
+- [x] Painel da Zupt: a tela "Cidades" (seção 4) e a cidade na lista de lojas e na loja.
+- [x] Painel da loja: o aviso da cidade não liberada ou pausada.
+- [x] O app do cliente ainda não muda: nenhuma cidade liberada no banco de teste até a Etapa 112.
 - **Não pode quebrar:** a seção 10; o cadastro da loja e o endereço da loja continuam salvando como antes.
+- **31/12/2026 — Feita, a pedido do dono ("Pode sim").** O que ficou diferente do texto acima, de propósito:
+  - O número da cidade da loja fica dentro do endereço da loja (junto da rua e do bairro), sem coluna nova: a Etapa 98 lista coluna por coluna o que todos leem da loja, e uma coluna nova ficaria de fora. O número no endereço do cliente entra na Etapa 112, e o do entregador na 113, junto com o uso de cada um.
+  - O pedido de aviso guarda só a cidade e um código do aparelho, sem conta, nome, celular nem e-mail. Quem estiver na conta para receber o aviso no sininho (D3) entra na Etapa 112, com a Política de privacidade conferida (D7).
+  - A tela "Cidades" ainda não conta os clientes com endereço em cada cidade: os endereços só ganham o número da cidade na Etapa 112.
+  - A cidade escrita à mão antes da Etapa 111 continua valendo: o app acha a cidade pelo nome e, no endereço da loja, já mostra a cidade da lista quando só uma cidade tem aquele nome.
+  - O banco de teste ficou sem nenhuma cidade liberada, como antes. No navegador, foi liberada e pausada uma cidade, e o aviso da loja apareceu, sumiu e mudou certo; depois, tudo voltou como estava.
+- **31/12/2026 — Achado para a Etapa 112:** quando a Zupz aprova uma loja, o Painel da loja mostra "Parabéns!" com "Os clientes já podem ver a sua loja e fazer pedidos.". Na Etapa 112, se a cidade da loja não estiver liberada, esse texto precisa seguir o aviso da cidade. Na Etapa 111 ele ainda vale, porque o app do cliente não muda.
 
 ### Etapa 112 — O app do cliente por cidade
 
@@ -182,3 +189,4 @@
 ## 13. Registro
 
 - 31/12/2026 — Análise (seção 2) e plano criados a pedido do dono ("Pode fazer"). Nada mudou no app nem nos bancos. Começa quando o dono aprovar.
+- 31/12/2026 — Etapa 111 feita, aprovada pelo dono ("Pode sim"): as cidades no banco de teste (com 38 testes do banco), a tela "Cidades" no Painel da Zupt, a cidade nas lojas e o aviso da cidade no Painel da loja (fonte da verdade 7.258). O banco de verdade não mudou: as cidades chegam a ele na Etapa 113, com a permissão do dono. A Etapa 112 espera a aprovação do dono.

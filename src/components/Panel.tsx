@@ -16,6 +16,7 @@ import { CountBadge } from "@/components/CountBadge";
 import { Picture } from "@/components/Picture";
 import { ScreenNotFound } from "@/components/ScreenMessage";
 import { useAutoAccept } from "@/components/useAutoAccept";
+import { useStoreCityNotice } from "@/components/useCities";
 import { useNewOrderSound } from "@/components/useNewOrderSound";
 import { usePushAlerts } from "@/components/usePushAlerts";
 import { ZuptLogo } from "@/components/ZuptLogo";
@@ -332,7 +333,8 @@ export function OpenSwitch({ store }: { store: Store }) {
 
 /**
  * The banner on top of the 4 panel tabs while the store is not approved (seção 8). In
- * Dados da loja, a store that was not approved can ask for a new review.
+ * Dados da loja, a store that was not approved can ask for a new review. Etapa 111: below it,
+ * the notice of the city not liberated or paused (docs/plano-cidades.md).
  */
 export function StatusBanner({
   store,
@@ -342,7 +344,13 @@ export function StatusBanner({
   canAskReview?: boolean;
 }) {
   const { moveStoreStatus } = useApp();
-  if (store.status === "aprovada") return null;
+  const cityNotice = useStoreCityNotice(store.address);
+  const cityBanner = cityNotice && (
+    <div role="status" className="mb-3 rounded-3xl bg-background p-4 text-[15px]">
+      <p>{cityNotice}</p>
+    </div>
+  );
+  if (store.status === "aprovada") return cityBanner;
   const text =
     store.status === "aguardando"
       ? "Sua loja está esperando a aprovação da Zupz. Enquanto isso, monte os itens e o perfil."
@@ -350,18 +358,21 @@ export function StatusBanner({
         ? `A Zupz não aprovou a sua loja: ${store.statusReason}`
         : `A Zupz suspendeu a sua loja: ${store.statusReason}`;
   return (
-    <div role="status" className="mb-3 rounded-3xl bg-background p-4 text-[15px]">
-      <p>{text}</p>
-      {canAskReview && store.status === "nao-aprovada" && (
-        <button
-          type="button"
-          onClick={() => moveStoreStatus(store.slug, "aguardando", "loja")}
-          className="mt-3 flex h-12 w-full items-center justify-center rounded-full bg-secondary text-base font-bold text-secondary-foreground"
-        >
-          Pedir nova análise
-        </button>
-      )}
-    </div>
+    <>
+      <div role="status" className="mb-3 rounded-3xl bg-background p-4 text-[15px]">
+        <p>{text}</p>
+        {canAskReview && store.status === "nao-aprovada" && (
+          <button
+            type="button"
+            onClick={() => moveStoreStatus(store.slug, "aguardando", "loja")}
+            className="mt-3 flex h-12 w-full items-center justify-center rounded-full bg-secondary text-base font-bold text-secondary-foreground"
+          >
+            Pedir nova análise
+          </button>
+        )}
+      </div>
+      {cityBanner}
+    </>
   );
 }
 

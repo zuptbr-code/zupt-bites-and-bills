@@ -147,6 +147,7 @@ function NewStorePage() {
             form={place}
             errors={placeErrors}
             onChange={(field, value) => setPlace((current) => ({ ...current, [field]: value }))}
+            onCity={(city) => setPlace((current) => ({ ...current, ...city }))}
           />
         )}
 

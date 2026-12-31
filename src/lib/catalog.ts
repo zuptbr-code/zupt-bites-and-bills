@@ -7,6 +7,7 @@ import { linkOrigin } from "./bancos";
 import { GALLERY_MAX, readGallery } from "./gallery";
 import { clockNow } from "./clock";
 import { CARD_KINDS, centsFromDigits, type CardKind, type PaymentMethod } from "./cart";
+import { isCityCode } from "./cidades";
 import type { WeekHours } from "./hours";
 import type { OptionGroup } from "./options";
 import { closesText, nextHoursChange, openByHours, opensText, weekIsRight } from "./hours";
@@ -326,9 +327,15 @@ export function storeProfileOf(store: Store): ProfileForm {
 /** Endereço e contato: the store address and the store phone. */
 export type PlaceForm = StoreAddress & { phone: string };
 
-/** The same fields, sizes and messages as the customer address (tela 8). */
+/** The fields written in the form (the city's number comes with the city picked, Etapa 111). */
+export type PlaceTextField = Exclude<keyof StoreAddress, "cityCode">;
+
+/**
+ * The same fields, sizes and messages as the customer address (tela 8). Etapa 111: the city is
+ * picked in the list ("Londrina - PR"), not typed.
+ */
 export const placeFields: {
-  name: keyof StoreAddress;
+  name: PlaceTextField;
   label: string;
   placeholder: string;
   required: boolean;
@@ -362,6 +369,8 @@ export function checkPlace(form: PlaceForm) {
     const value = form[field.name].trim();
     if (field.required && !value) errors[field.name] = `Preencha ${field.label.toLowerCase()}.`;
   }
+  // Etapa 111: only a city of the list (with its number) is accepted.
+  if (!isCityCode(form.cityCode) || !form.city.trim()) errors.city = "Escolha a cidade.";
   const phone = checkPhone(form.phone);
   if (phone) errors.phone = phone;
   return errors;
@@ -378,7 +387,14 @@ function placeChanges(form: PlaceForm): Pick<Store, "address" | "phone"> {
     address[field.name] = form[field.name].trim().slice(0, field.max);
   const { street, number, complement, district, city } = address;
   return {
-    address: { street, number, complement, district, city },
+    address: {
+      street,
+      number,
+      complement,
+      district,
+      city,
+      ...(isCityCode(form.cityCode) ? { cityCode: form.cityCode } : {}),
+    },
     phone: formatPhone(form.phone),
   };
 }

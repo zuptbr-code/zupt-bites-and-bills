@@ -15,6 +15,7 @@ import {
   AdminGate,
   AdminLayout,
   AdminTable,
+  CityTagChip,
   ClosingChip,
   PanelCard,
   StatusChip,
@@ -34,6 +35,7 @@ import { CallDialog } from "@/components/Chat";
 import { boxClass } from "@/components/Field";
 import { Picture } from "@/components/Picture";
 import { BackIcon, backButtonClass } from "@/components/ScreenHeader";
+import { useStoreCityTag } from "@/components/useCities";
 import { REASON_LENGTH, checkReason, itemCount } from "@/lib/admin";
 import { currentRule, ruleText, trialText, usesGeneral } from "@/lib/billing";
 import { formatBRL, formatFee } from "@/lib/cart";
@@ -87,6 +89,8 @@ function AdminStore({ slug }: { slug: string }) {
   const store = getStore(slug, catalog);
   const [calling, setCalling] = useState(false);
   const [ask, setAsk] = useState<Ask | null>(null);
+  // Etapa 111: Cidade não liberada, Cidade pausada or Cidade fora da lista, beside the situação.
+  const cityTag = useStoreCityTag([store?.address ?? null])(store?.address ?? null);
 
   const back = (
     <Link to="/admin/lojas" aria-label="Voltar" className={backButtonClass}>
@@ -136,8 +140,9 @@ function AdminStore({ slug }: { slug: string }) {
             <div className="min-w-0 leading-snug">
               <p className="truncate text-xl font-bold">{store.name}</p>
               <p className="truncate text-[15px] text-muted-foreground">{store.kind || MISSING}</p>
-              <span className="mt-1 block">
+              <span className="mt-1 flex flex-wrap items-center gap-2">
                 <StatusChip status={store.status} />
+                {cityTag && <CityTagChip tag={cityTag} />}
               </span>
             </div>
           </div>

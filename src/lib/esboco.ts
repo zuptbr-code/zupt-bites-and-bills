@@ -81,6 +81,7 @@ const panelScreens: [RegExp, string | null][] = [
 const zuptScreens: [RegExp, string | null][] = [
   [/^\/admin$/, "Visão geral"],
   [/^\/admin\/lojas$/, "Lojas"],
+  [/^\/admin\/cidades$/, "Cidades"],
   [/^\/admin\/pedidos$/, "Pedidos"],
   [/^\/admin\/problemas$/, "Problemas"],
   [/^\/admin\/avaliacoes$/, "Avaliações"],
