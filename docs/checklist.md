@@ -109,7 +109,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 103   | Painel da Zupz e fechamento do mês  | feita e publicada em 30/12/2026                |
 | 104   | Código do celular por SMS           | espera o dono contratar o SMS                  |
 | 105   | Links e QR codes com zupz.com.br    | espera a ordem do dono (DZ4)                   |
-| 106   | Atualizar sem baixar tudo de novo   | partes 1 a 4 feitas em 30/12/2026; a 5 depois  |
+| 106   | Atualizar sem baixar tudo de novo   | partes 1 a 5 feitas em 30/12/2026              |
 | 107   | Confirmar o e-mail no cadastro      | feita e publicada em 30/12/2026                |
 | 108   | Pergunta do celular só com conta    | feita e publicada em 30/12/2026                |
 | 109   | Proteções do site no navegador      | feita e publicada em 30/12/2026                |
@@ -1926,6 +1926,7 @@ Toda a lista acima, desde o começo, foi conferida de novo na Etapa 44, em 21/12
 - 30/12/2026 — Etapa 106, parte 3, publicada (fonte da verdade 7.223): Lovable e Vercel; os três endereços servem o app novo; em zupz.com.br, o cardápio inteiro 1 vez em 70 segundos.
 - 30/12/2026 — Etapa 106, parte 4, no app (fonte da verdade 7.224): os pagamentos dos entregadores baixados de novo só quando há um novo (3 minutos com o Painel da loja parado: 0,1 MB). Período escolhido e pedidos antigos foram para a parte 5. Conferido: testes, medida e conferência. Falta publicar.
 - 30/12/2026 — Etapa 106, parte 4, publicada (fonte da verdade 7.225): Lovable e Vercel; os três endereços servem o app novo.
+- 30/12/2026 — Etapa 106, parte 5, no app (fonte da verdade 7.239): a lista pequena dos pedidos e dos contatos traz só o que mudou e os pedidos abertos (3 minutos com o Painel da loja parado: de 72 mil para 17 mil bytes). Conferido: testes, medida no banco de teste, o app do entregador e a conferência no navegador. Falta publicar.
 - 30/12/2026 — Etapa 107, no app e no banco de teste (fonte da verdade 7.226): a conta nova confirma o e-mail pelo link (cliente, loja e entregador), com a tela "Confirme o seu e-mail"; no banco de teste, cadastro de loja e de entregador pela tela, o link e o link vencido conferidos. Falta publicar e, depois, ligar no banco de verdade com permissão.
 - 30/12/2026 — Etapa 107 publicada (fonte da verdade 7.227): Lovable e Vercel; os três endereços servem o app novo; falta ligar no banco de verdade, com permissão.
 - 30/12/2026 — Ideia do dono (fonte da verdade 7.228): pedir pelo WhatsApp, com o cliente escolhendo entre o app e o WhatsApp; anotada na seção 12, depende do WhatsApp oficial da Meta.

@@ -173,8 +173,9 @@ describe("Etapa 106, parte 2: baixar de novo só o que mudou", () => {
 
   it("os pedidos e os contatos usam a regra; o resto continua como antes", () => {
     const db = readFileSync("src/lib/orders-db.ts", "utf8");
-    expect(db).toContain("readChanged<OrderRow>(`${area}:orders`");
-    expect(db).toContain("readChanged<ContactRow>(`${area}:order_contacts`");
+    // Etapa 106, parte 5: the call has more arguments now (one per line).
+    expect(db).toMatch(/readChanged<OrderRow>\(\s*`\$\{area\}:orders`/);
+    expect(db).toMatch(/readChanged<ContactRow>\(\s*`\$\{area\}:order_contacts`/);
     expect(db).toContain('db.from("orders").select("number, updated_at").order("number")');
     expect(db).toContain('db.from("order_contacts").select("number, updated_at").order("number")');
   });

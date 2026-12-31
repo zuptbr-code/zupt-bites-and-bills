@@ -39,7 +39,9 @@ const banco = vi.hoisted(() => {
     };
     return builder;
   }
-  return { tables, readings, client: { from: query } };
+  // Etapa 106, parte 5: the app asks whose rows they are (no one inside, in this test).
+  const auth = { getSession: async () => ({ data: { session: null } }) };
+  return { tables, readings, client: { from: query, auth } };
 });
 vi.mock("@/lib/supabase", async (original) => ({
   ...(await original<typeof import("@/lib/supabase")>()),

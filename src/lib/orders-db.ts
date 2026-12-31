@@ -9,7 +9,7 @@ import type { ChatMessage, ChatSeen, ChatSide, Chats } from "./chat";
 import { placeProblems, type PlaceProblem, type PlaceSent } from "./order-check";
 import { readChanged } from "./db-changed";
 import { readEvery } from "./db-pages";
-import { calledOf, type Order, type OrderStatus } from "./orders";
+import { calledOf, orderStatuses, type Order, type OrderStatus } from "./orders";
 import { ownPhoto } from "./photos";
 import type { Notice } from "./sample-data";
 import { supabaseFor, type SupabaseArea } from "./supabase";
@@ -124,6 +124,14 @@ async function userOf(area: SupabaseArea) {
 const ORDER_COLUMNS = "number, customer_id, status, data, updated_at";
 const CONTACT_COLUMNS = "number, customer, address, place, updated_at";
 
+/**
+ * Etapa 106, parte 5: an open order can leave an account's view without changing for it (a
+ * courier's, when another courier takes it), so the short list brings every open order back.
+ */
+export const OPEN_ORDER_STATUSES: readonly OrderStatus[] = orderStatuses.filter(
+  (status) => status !== "entregue" && status !== "recusado" && status !== "cancelado",
+);
+
 export async function loadLiveDb(areas: SupabaseArea[]): Promise<LiveData | null> {
   const me = areas.includes("cliente") ? await userOf("cliente") : null;
   const rows = new Map<number, OrderRow>();
@@ -134,26 +142,41 @@ export async function loadLiveDb(areas: SupabaseArea[]): Promise<LiveData | null
   const contacts = new Map<number, ContactRow>();
   for (const area of areas) {
     const db = supabaseFor(area);
+    // Etapa 106, parte 5: whose rows the device keeps (another account reads the whole lists).
+    const owner = (area === "cliente" ? me : await userOf(area)) ?? "";
     // Etapa 102 (plano final, U3): each list in parts of 1.000, in the order of its key, so
     // nothing is lost past 1.000 rows.
     const [orders, orderCodes, chat, reads, ratings, contactRows] = await Promise.all([
       // Etapa 106, parte 2: the orders and the contacts are read again only when they changed.
-      readChanged<OrderRow>(`${area}:orders`, {
-        index: () =>
-          readEvery(() => db.from("orders").select("number, updated_at").order("number")),
-        rows: (wanted) =>
-          readEvery(() =>
-            db
-              .from("orders")
-              .select(ORDER_COLUMNS)
-              .in(
-                "number",
-                wanted.map((one) => one.number),
-              )
-              .order("number"),
-          ),
-        all: () => readEvery(() => db.from("orders").select(ORDER_COLUMNS).order("number")),
-      }),
+      readChanged<OrderRow>(
+        `${area}:orders`,
+        {
+          index: () =>
+            readEvery(() => db.from("orders").select("number, updated_at").order("number")),
+          rows: (wanted) =>
+            readEvery(() =>
+              db
+                .from("orders")
+                .select(ORDER_COLUMNS)
+                .in(
+                  "number",
+                  wanted.map((one) => one.number),
+                )
+                .order("number"),
+            ),
+          all: () => readEvery(() => db.from("orders").select(ORDER_COLUMNS).order("number")),
+          // Etapa 106, parte 5: what changed since the last change seen, and the open orders.
+          since: (since) =>
+            readEvery(() =>
+              db
+                .from("orders")
+                .select("number, updated_at")
+                .or(`updated_at.gt.${since},status.in.(${OPEN_ORDER_STATUSES.join(",")})`)
+                .order("number"),
+            ),
+        },
+        { owner, volatile: (row) => OPEN_ORDER_STATUSES.includes(row.status as OrderStatus) },
+      ),
       readEvery(() => db.from("order_codes").select("number, code").order("number")),
       readEvery(() =>
         db
@@ -175,23 +198,41 @@ export async function loadLiveDb(areas: SupabaseArea[]): Promise<LiveData | null
               .order("kind"),
           )
         : null,
-      readChanged<ContactRow>(`${area}:order_contacts`, {
-        index: () =>
-          readEvery(() => db.from("order_contacts").select("number, updated_at").order("number")),
-        rows: (wanted) =>
-          readEvery(() =>
-            db
-              .from("order_contacts")
-              .select(CONTACT_COLUMNS)
-              .in(
-                "number",
-                wanted.map((one) => one.number),
-              )
-              .order("number"),
-          ),
-        all: () =>
-          readEvery(() => db.from("order_contacts").select(CONTACT_COLUMNS).order("number")),
-      }),
+      readChanged<ContactRow>(
+        `${area}:order_contacts`,
+        {
+          index: () =>
+            readEvery(() => db.from("order_contacts").select("number, updated_at").order("number")),
+          rows: (wanted) =>
+            readEvery(() =>
+              db
+                .from("order_contacts")
+                .select(CONTACT_COLUMNS)
+                .in(
+                  "number",
+                  wanted.map((one) => one.number),
+                )
+                .order("number"),
+            ),
+          all: () =>
+            readEvery(() => db.from("order_contacts").select(CONTACT_COLUMNS).order("number")),
+          // Etapa 106, parte 5: a courier sees the customer only while the order is with him, and
+          // the contact does not change when that starts or ends: his list (small) stays whole.
+          ...(area === "entregador"
+            ? {}
+            : {
+                since: (since: string) =>
+                  readEvery(() =>
+                    db
+                      .from("order_contacts")
+                      .select("number, updated_at")
+                      .gt("updated_at", since)
+                      .order("number"),
+                  ),
+              }),
+        },
+        { owner },
+      ),
     ]);
     if (
       orders.error ||
