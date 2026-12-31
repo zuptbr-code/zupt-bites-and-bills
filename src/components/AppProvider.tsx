@@ -89,7 +89,6 @@ import {
   type Problem,
 } from "@/lib/orders";
 import {
-  STORE_ACCOUNT_EMAIL,
   customer,
   sampleAddresses,
   sampleNoticesFor,
@@ -210,6 +209,7 @@ import {
   ordersAfterDelete,
   sameEmail,
   saveStoreAccount as saveStoreAccountRule,
+  savedOwnerEmail,
 } from "@/lib/account";
 import {
   isMessageNotice,
@@ -841,9 +841,9 @@ function readStoreProfile(saved: Store): Store {
       ? (raw.status as StoreStatus)
       : "aprovada",
     statusReason: typeof raw.statusReason === "string" ? raw.statusReason : "",
-    // Stores made before Etapa 16 go to the example conta de loja: nothing disappears.
-    ownerEmail:
-      typeof raw.ownerEmail === "string" && raw.ownerEmail ? raw.ownerEmail : STORE_ACCOUNT_EMAIL,
+    // Stores made before Etapa 16 go to the example conta de loja: nothing disappears. An empty
+    // one (a store whose conta this session cannot see) stays empty (fonte da verdade 7.241).
+    ownerEmail: savedOwnerEmail(raw.ownerEmail),
     // Stores made before Etapa 22 accept the three ways and ring for new orders.
     payments: {
       cartao: typeof raw.payments?.cartao === "boolean" ? raw.payments.cartao : true,
@@ -1314,7 +1314,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!ready) return;
     const follow = (event: StorageEvent) => {
       if (event.key !== stateKeyOf(currentBanco()) || event.newValue === null) return;
-      setState(readState(event.newValue));
+      const next = readState(event.newValue);
+      // Aviso das duas abas (fonte da verdade 7.241): the other tab saves its own changes of the
+      // catalog, so what comes from it is the catalog the banco has, never a change of this tab
+      // to save again (it gave "Não deu para salvar" where this tab may not save the stores).
+      if (synced.current) synced.current = next.catalog;
+      setState(next);
     };
     window.addEventListener("storage", follow);
     return () => window.removeEventListener("storage", follow);

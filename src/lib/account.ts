@@ -133,6 +133,17 @@ export function hasStoreAccount(catalog: Catalog, email: string) {
 }
 
 /**
+ * The conta de loja of a store kept on the device (seção 8). A store saved before Etapa 16 has
+ * none and goes to the example conta de loja, so nothing disappears. An empty one is a store
+ * whose conta this session cannot see (Etapa 98) and stays empty: before, it came back as the
+ * example conta, and a second open tab took every such store for a change to save ("Não deu
+ * para salvar", fonte da verdade 7.241).
+ */
+export function savedOwnerEmail(value: unknown): string {
+  return typeof value === "string" ? value : STORE_ACCOUNT_EMAIL;
+}
+
+/**
  * The fields of Criar conta de loja (start "") and Minha conta (start = the account's e-mail):
  * the customer's checks, then the owner's e-mail and an e-mail of another conta de loja.
  */
