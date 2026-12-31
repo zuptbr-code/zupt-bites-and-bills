@@ -221,3 +221,4 @@
 - 31/12/2026 — Etapas 111 a 113 publicadas pelo dono no Lovable e, com a autorização dele, na Vercel (fonte da verdade 7.261). O banco de verdade ainda não tem as cidades, então o app funciona como hoje até a parte do banco de verdade e a virada.
 - 31/12/2026 — Etapas 111 a 113 no banco de verdade, com a permissão do dono (fonte da verdade 7.265). Nenhuma cidade liberada ainda: falta só a virada.
 - 31/12/2026 — A virada: o dono liberou a cidade da loja do piloto (fonte da verdade 7.266). O plano das cidades está feito; falta o teste no celular (C50, C51, E22 e Z8).
+- 31/12/2026 — O teste das cidades no celular passou (C50, C51, E22 e Z8; fonte da verdade 7.267).
