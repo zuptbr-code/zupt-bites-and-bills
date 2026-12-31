@@ -27,12 +27,12 @@ const verdade: Banco = {
 const publicado = "zupt-bites-and-bills.lovable.app";
 
 describe("os dois bancos pelo endereço (Etapa F1)", () => {
-  it("o endereço publicado é o do app no Lovable (e também o da Vercel, desde a Etapa 87, e o domínio do dono, desde a Etapa 90)", () => {
+  it("o endereço publicado é o do app no Lovable (e também o da Vercel, desde a Etapa 87, e o domínio do dono, desde a Etapa 90, o primeiro desde a Etapa 105)", () => {
     expect(PUBLISHED_HOSTS).toEqual([
-      publicado,
-      "zupt-bites-and-bills.vercel.app",
       "zupz.com.br",
       "www.zupz.com.br",
+      publicado,
+      "zupt-bites-and-bills.vercel.app",
     ]);
   });
 

@@ -3,6 +3,7 @@
 // copy, which starts from the examples in sample-data.ts. The AppProvider keeps the current
 // catalog here, so every rule (bag, orders, search) reads the same stores and items the screens
 // show.
+import { linkOrigin } from "./bancos";
 import { GALLERY_MAX, readGallery } from "./gallery";
 import { clockNow } from "./clock";
 import { CARD_KINDS, centsFromDigits, type CardKind, type PaymentMethod } from "./cart";
@@ -392,10 +393,12 @@ export function storeAddressLine(address: StoreAddress | null) {
 
 /**
  * Link da loja: the app address + "/loja/" + the store's own name without accents. It is
- * made at the cadastro and never changes, even when the store changes its name.
+ * made at the cadastro and never changes, even when the store changes its name. Etapa 105: on a
+ * published address, the address is always the domain (`linkOrigin`), so the link, the QR code
+ * of the cartaz and Compartilhar are the same wherever the store opens the Painel.
  */
 export function storeLink(origin: string, slug: string) {
-  return `${origin.replace(/\/+$/, "")}/loja/${slug}`;
+  return `${linkOrigin(origin).replace(/\/+$/, "")}/loja/${slug}`;
 }
 
 export function storeFormOf(store: Store): StoreForm {

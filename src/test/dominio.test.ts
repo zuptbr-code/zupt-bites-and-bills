@@ -70,11 +70,10 @@ describe("Etapa 90: o domínio do dono", () => {
     }
   });
 
-  it("os endereços de antes continuam iguais, e o primeiro continua o do Lovable", () => {
-    expect(PUBLISHED_HOSTS.slice(0, 2)).toEqual([
-      "zupt-bites-and-bills.lovable.app",
-      "zupt-bites-and-bills.vercel.app",
-    ]);
-    expect(SITE).toBe("https://zupt-bites-and-bills.lovable.app");
+  it("os endereços de antes continuam na lista; desde a Etapa 105, o primeiro é o domínio", () => {
+    expect(PUBLISHED_HOSTS).toContain("zupt-bites-and-bills.lovable.app");
+    expect(PUBLISHED_HOSTS).toContain("zupt-bites-and-bills.vercel.app");
+    expect(PUBLISHED_HOSTS[0]).toBe(dominio);
+    expect(SITE).toBe("https://zupz.com.br");
   });
 });

@@ -45,7 +45,10 @@ describe("Etapa 87: o endereço da Vercel", () => {
     );
   });
 
-  it("a prévia do link (foto e título) continua com o endereço do Lovable (decisão D4)", () => {
-    expect(SITE).toBe(`https://${lovable}`);
+  // Etapa 105 do plano final: desde 31/12/2026, por ordem do dono, a prévia do link e os links
+  // e QR codes das lojas usam o domínio zupz.com.br, em qualquer endereço publicado.
+  it("a prévia do link (foto e título) usa o domínio desde a Etapa 105 (antes, o Lovable, decisão D4)", () => {
+    expect(SITE).toBe("https://zupz.com.br");
+    expect(SITE).not.toBe(`https://${lovable}`);
   });
 });

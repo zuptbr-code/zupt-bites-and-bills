@@ -1,7 +1,7 @@
 {
-  "_leia": "Etapa 87 do plano da Vercel e Etapa 91 do plano do domínio (29/12/2026): os endereços para onde o login (e-mail, Google e trocar a senha) pode voltar, em cada banco (Authentication -> URL Configuration). Só acrescentar; nada é tirado. O Claude aplica pela API de gestão (config/auth, campo uri_allow_list), primeiro no banco de teste e, com a permissão do dono na hora, no de verdade. O endereço principal (site_url) não muda até a Etapa 94 do plano do domínio, quando o dono mandar.",
+  "_leia": "Etapa 87 do plano da Vercel e Etapa 91 do plano do domínio (29/12/2026): os endereços para onde o login (e-mail, Google e trocar a senha) pode voltar, em cada banco (Authentication -> URL Configuration). Só acrescentar; nada é tirado. O Claude aplica pela API de gestão (config/auth, campo uri_allow_list), primeiro no banco de teste e, com a permissão do dono na hora, no de verdade. O endereço principal (site_url) passou a ser https://zupz.com.br na Etapa 107 do plano final (30/12/2026), nos dois bancos, e assim ficou na Etapa 105 (a Etapa 94 do plano do domínio). Conferido só lendo, nos dois bancos, em 31/12/2026.",
   "zupt-teste": {
-    "site_url": "https://zupt-bites-and-bills.lovable.app",
+    "site_url": "https://zupz.com.br",
     "uri_allow_list": [
       "https://zupt-bites-and-bills.lovable.app/**",
       "https://*.lovable.app/**",
@@ -9,15 +9,17 @@
       "http://127.0.0.1:8080/**",
       "https://zupt-bites-and-bills.vercel.app/**",
       "https://zupz.com.br/**",
-      "https://www.zupz.com.br/**"
+      "https://www.zupz.com.br/**",
+      "http://127.0.0.1:8091/**"
     ],
     "aplicado": [
       "29/12/2026: acrescentado https://zupt-bites-and-bills.vercel.app/**",
-      "29/12/2026 (Etapa 91 do plano do domínio): acrescentados https://zupz.com.br/** e https://www.zupz.com.br/**"
+      "29/12/2026 (Etapa 91 do plano do domínio): acrescentados https://zupz.com.br/** e https://www.zupz.com.br/**",
+      "30/12/2026 (Etapa 107 do plano final, fonte da verdade 7.226): o endereço principal passou a ser https://zupz.com.br, e foi acrescentado http://127.0.0.1:8091/** (o computador de testes)"
     ]
   },
   "zupt": {
-    "site_url": "https://zupt-bites-and-bills.lovable.app",
+    "site_url": "https://zupz.com.br",
     "uri_allow_list": [
       "https://zupt-bites-and-bills.lovable.app/**",
       "https://*.lovable.app/**",
@@ -29,7 +31,8 @@
     ],
     "aplicado": [
       "29/12/2026, com a permissão do dono na hora (\"Sim, pode colocar no banco de verdade\"): acrescentado https://zupt-bites-and-bills.vercel.app/**",
-      "29/12/2026 (Etapa 91 do plano do domínio), com a permissão do dono na hora (\"Sim, pode colocar no banco de verdade\"): acrescentados https://zupz.com.br/** e https://www.zupz.com.br/**"
+      "29/12/2026 (Etapa 91 do plano do domínio), com a permissão do dono na hora (\"Sim, pode colocar no banco de verdade\"): acrescentados https://zupz.com.br/** e https://www.zupz.com.br/**",
+      "30/12/2026 (Etapa 107 do plano final, fonte da verdade 7.229), com a permissão do dono na hora (\"Sim faz\"): o endereço principal passou de https://zupt-bites-and-bills.lovable.app para https://zupz.com.br"
     ]
   }
 }

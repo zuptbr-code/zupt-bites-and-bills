@@ -15,7 +15,7 @@ const metaOf = (meta: readonly Record<string, string>[], key: string) =>
 describe("Etapa 74: a foto do link", () => {
   it("sempre no endereço publicado, inteiro", () => {
     expect(SITE).toBe(`https://${PUBLISHED_HOSTS[0]}`);
-    expect(ZUPT_LINK_IMAGE.url).toBe("https://zupt-bites-and-bills.lovable.app/zupz-link.png");
+    expect(ZUPT_LINK_IMAGE.url).toBe("https://zupz.com.br/zupz-link.png");
     expect(wholeAddress("/__l5e/assets-v1/a/capa.jpg")).toBe(`${SITE}/__l5e/assets-v1/a/capa.jpg`);
     expect(wholeAddress("https://banco.supabase.co/x.jpg")).toBe("https://banco.supabase.co/x.jpg");
     expect(wholeAddress("")).toBeNull();

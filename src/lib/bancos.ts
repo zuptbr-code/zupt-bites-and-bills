@@ -62,12 +62,29 @@ export const BANCO_DE_VERDADE: Banco | null = {
 // Vercel (endereços compridos, com um código) e as do Lovable continuam no banco de teste.
 // Etapa 90 (plano do domínio, 29/12/2026): o domínio do dono, com e sem www, também usa o banco
 // de verdade. Ele só passa a ser o primeiro (links e QR codes) na Etapa 94, quando o dono mandar.
+// Etapa 105 do plano final (a Etapa 94 do plano do domínio; o dono, em 31/12/2026: "Sim faz"): o
+// domínio é o primeiro. Os endereços de antes continuam na lista, com o banco de verdade.
 export const PUBLISHED_HOSTS = [
-  "zupt-bites-and-bills.lovable.app",
-  "zupt-bites-and-bills.vercel.app",
   "zupz.com.br",
   "www.zupz.com.br",
+  "zupt-bites-and-bills.lovable.app",
+  "zupt-bites-and-bills.vercel.app",
 ];
+
+/**
+ * Etapa 105: o começo dos links e dos QR codes das lojas. Num endereço publicado, é sempre o
+ * primeiro da lista (o domínio), em qualquer endereço em que a loja abrir o Painel. No
+ * computador de testes e nas prévias, continua o próprio endereço, com o banco de teste.
+ */
+export function linkOrigin(origin: string): string {
+  try {
+    const host = new URL(origin).hostname.toLowerCase();
+    if (PUBLISHED_HOSTS.includes(host)) return `https://${PUBLISHED_HOSTS[0]}`;
+  } catch {
+    // Não é um endereço: fica como veio.
+  }
+  return origin;
+}
 
 /** O banco de um endereço: o de verdade só no endereço publicado, e só se ele já existir. */
 export function bancoFor(

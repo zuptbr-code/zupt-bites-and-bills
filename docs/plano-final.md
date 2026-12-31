@@ -167,6 +167,7 @@ Este plano é as Partes 3 a 7 da auditoria completa, pedida pelo dono em 29/12/2
 - **Testes:** os do plano do domínio e os de sempre.
 - **Banco:** o login do banco de teste primeiro; o do banco de verdade com a sua permissão no chat.
 - **Depende de você:** a ordem (DZ4) e a permissão para o banco de verdade.
+- **Situação (31/12/2026): feita no app; falta você publicar (fonte da verdade 7.247).** O endereço principal do login já era `zupz.com.br` nos dois bancos desde a Etapa 107, então nenhum banco mudou e não foi preciso pedir a permissão do banco de verdade. A mensagem para as lojas e os entregadores está pronta na seção 7 do [`plano-dominio.md`](plano-dominio.md), para mandar depois da decisão D1 (o plano pago da Vercel).
 
 **Depois de cada etapa:** você publica no Lovable. A Vercel só muda com a sua autorização no chat.
 
