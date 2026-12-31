@@ -156,6 +156,7 @@ Este plano é as Partes 3 a 7 da auditoria completa, pedida pelo dono em 29/12/2
   - salvar a chave direto no Supabase, nunca no chat;
   - a permissão para o banco de verdade;
   - a autorização do gasto: uns US$ 0,06 (R$ 0,33) por SMS.
+- **Situação (31/12/2026): feita no banco de teste; espera a sua conta na Twilio.** A empresa escolhida é a **Twilio** (fonte da verdade 7.243): aceita conta de pessoa física, cobra uns US$ 0,06 por SMS para o Brasil e tem um teste grátis, que só manda para o seu próprio celular. O banco continua guardando cada código (o "Mandar pelo WhatsApp" continua) e, quando o envio está ligado, pede à função nova `sms` que mande o código pela Twilio, só para celular do Brasil. O envio só fica ligado com o endereço da função gravado no banco: no banco de teste, fica desligado, menos no teste com você. Conferido no banco de teste: um pedido de código de verdade chegou à função, que respondeu "sem a conta da Twilio" (a conta ainda não está lá); os testes do banco e do app; a conferência no navegador. As telas do código dizem "por SMS ou WhatsApp", o Painel da Zupz diz para mandar pelo WhatsApp a quem não receber o SMS, e a Política de Privacidade conta que a Twilio manda o SMS. **Mudou do plano:** nas telas do código, só o "pelo WhatsApp" mudou, para "por SMS ou WhatsApp", para não dizer errado de onde vem o código; o texto do SMS é mais curto que o do WhatsApp, para caber num SMS só (com acentos, o SMS tem até 70 letras; mais que isso, vai em dois e custa o dobro); o limite de SMS por hora fica em 30 enquanto for só a loja do piloto (é a proteção contra quem tenta gastar o seu SMS) e sobe quando entrarem mais lojas. **Falta:** você criar a conta na Twilio e salvar a conta e a chave no Supabase (Parte 4, passo 8); o teste com o seu celular; com a sua permissão, o banco de verdade; e, para mandar a qualquer celular, pôr crédito na Twilio, sem recarga automática.
 
 #### Etapa 105 — Links e QR codes com `zupz.com.br` (a Etapa 94 do plano do domínio)
 
@@ -273,9 +274,9 @@ Um passo de cada vez, nesta ordem. Nunca cole chave, senha ou código no chat.
 7. **Passar a Vercel para o plano Pro:**
    - entre em https://vercel.com/zuptbr-code/~/settings/billing e, em "Plan", toque em **Upgrade**. É US$ 20 por mês (uns R$ 110). Se o botão não aparecer, me avise: a Vercel pode pedir para criar um time.
    - **Não toque** em "Delete Project", "Transfer", no "Production Branch" (tem que continuar `producao`), em "Remove" nos domínios, nem nos extras pagos (Speed Insights, Web Analytics, Observability).
-8. **Contratar o SMS** (só quando a Etapa 104 começar):
-   - eu digo qual empresa e os nomes exatos. O preço de referência é o da Twilio para o Brasil: https://www.twilio.com/pt-br/sms/pricing/br (uns US$ 0,06 por SMS);
-   - você cria a conta e salva a chave direto no Supabase, em https://supabase.com/dashboard/project/yihzxcrwzivmagmhvxpx/functions/secrets;
+8. **Contratar o SMS** (a Etapa 104 começou em 31/12/2026):
+   - **a empresa é a Twilio** (fonte da verdade 7.243). O preço para o Brasil: https://www.twilio.com/pt-br/sms/pricing/br (uns US$ 0,06 por SMS, mais uns US$ 1,15 por mês do número, depois do teste grátis);
+   - você cria a conta e salva a conta (`TWILIO_ACCOUNT_SID`) e a chave (`TWILIO_AUTH_TOKEN`) direto no Supabase: primeiro no banco de teste, em https://supabase.com/dashboard/project/ajgludnzgjplxvoaltom/functions/secrets, e depois, com a sua permissão, no de verdade, em https://supabase.com/dashboard/project/yihzxcrwzivmagmhvxpx/functions/secrets;
    - **não compre** número nem pacote antes de eu dizer qual, e deixe a recarga automática desligada no começo.
 9. **Falar com um contador** sobre:
    - o CNPJ da Zupz;

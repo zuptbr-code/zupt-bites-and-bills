@@ -37,7 +37,7 @@ export function OwnerCodes() {
   return (
     <PanelCard title="Códigos do celular">
       <p className="mb-3 text-base text-muted-foreground">
-        Mande cada código pelo WhatsApp. Ele vale 10 minutos.
+        Se a pessoa não receber o código por SMS, mande pelo WhatsApp. Ele vale 10 minutos.
       </p>
       <ul className="grid gap-3 lg:grid-cols-3">
         {codes.map((one) => (

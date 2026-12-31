@@ -38,10 +38,11 @@ describe("o código do celular pelo WhatsApp (Etapa F4)", () => {
     expect(codePhone("35977770001")).toBe("(35) 97777-0001");
   });
 
-  it("a tela do código fala em WhatsApp, não em SMS", () => {
+  it("a tela do código fala em SMS ou WhatsApp (o WhatsApp continua desde a Etapa 104)", () => {
     const screen = readFileSync(resolve(__dirname, "../components/PhoneCode.tsx"), "utf8");
-    expect(screen).toContain("pelo WhatsApp para");
-    expect(screen).not.toMatch(/por SMS/);
+    expect(screen).toContain("por SMS ou WhatsApp para");
+    expect(screen).toContain("chegou por SMS ou WhatsApp em");
+    expect(screen).not.toMatch(/pelo WhatsApp para/);
   });
 
   it("a mudança do banco só deixa o dono ver os códigos", () => {

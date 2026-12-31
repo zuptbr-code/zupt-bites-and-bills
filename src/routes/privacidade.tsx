@@ -44,7 +44,7 @@ const sections = [
       "A nota do entregador aparece sem dizer quem avaliou; a avaliação que o entregador dá à loja é vista só pela Zupz.",
       "A foto e o veículo do entregador (com a placa) são vistos pelas lojas onde ele trabalha pelo app e pelas lojas que receberam o pedido dele para entrar. O cliente vê só durante a entrega do seu pedido. A chave Pix, só as lojas onde ele trabalha pelo app.",
       "A avaliação que você dá à loja aparece para todos na página da loja, só com o seu primeiro nome, as estrelas, a data do pedido e o comentário.",
-      "O código que confirma o seu celular chega pelo WhatsApp (da Meta), mandado pela equipe da Zupz, que vê o código e o seu celular só para isso.",
+      "O código que confirma o seu celular chega por SMS, mandado pela Twilio (empresa dos Estados Unidos), ou pelo WhatsApp (da Meta), mandado pela equipe da Zupz quando o SMS não chega. A Twilio e a equipe da Zupz veem o código e o seu celular só para isso.",
       "Se você ligar Avisos pelo WhatsApp, o seu celular e a mensagem do pedido passam pelo WhatsApp (da Meta) para o aviso chegar. Desligando, os avisos param.",
     ],
   },

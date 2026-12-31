@@ -81,8 +81,9 @@ export function PhoneCode({
       {!sent ? (
         <div className="space-y-5">
           <p className="text-base">
-            {/* Etapa F4 (D2): the code goes by WhatsApp, sent by the Zupt team. */}
-            Vamos mandar um código de 6 números pelo WhatsApp para{" "}
+            {/* Etapa 104: the code goes by SMS; the WhatsApp of the Zupt team stays for when the
+                SMS does not arrive (and while the SMS is off). */}
+            Vamos mandar um código de 6 números por SMS ou WhatsApp para{" "}
             <span className="font-bold">{hiddenPhone(phone)}</span>.
           </p>
           <FormError message={error} />
@@ -104,7 +105,7 @@ export function PhoneCode({
           }}
         >
           <p className="text-base">
-            Digite o código que chegou pelo WhatsApp em{" "}
+            Digite o código que chegou por SMS ou WhatsApp em{" "}
             <span className="font-bold">{hiddenPhone(phone)}</span>. Pode levar alguns minutos.
           </p>
           {testCode && (
