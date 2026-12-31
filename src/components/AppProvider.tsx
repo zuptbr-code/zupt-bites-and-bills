@@ -204,7 +204,7 @@ import { feeDistrict } from "@/lib/cidades";
 import { useClientCities, type ClientCities } from "@/components/useCities";
 import { readWeek, type WeekHours } from "@/lib/hours";
 import { NO_ROOM } from "@/lib/upload";
-import { cleanProfile, type Profile } from "@/lib/validation";
+import { cleanProfile, phoneDigits, type Profile } from "@/lib/validation";
 import {
   accountsAfterAreas,
   canDeleteAccount,
@@ -243,6 +243,7 @@ import {
   startGoogle,
   finishGoogle,
   CHECK_EMAIL,
+  confirmedPhoneDb,
   finishCourierGoogle,
   completeCourierGoogle,
   signInCourier as signInCourierDb,
@@ -360,6 +361,12 @@ type AppValue = {
    * code in the account.
    */
   phoneConfirmed: (area: "cliente" | "entregador") => boolean;
+  /**
+   * Asks the banco again for the phone confirmed in the account (true: it is the area's phone).
+   * The account the app read on opening can be old: a code confirmed in the other area (the
+   * same account in the app do entregador) is not in it.
+   */
+  recheckPhone: (area: "cliente" | "entregador") => Promise<boolean>;
   /**
    * Etapa 59: the banco is the banco de teste. Only then the app shows "Para testar" and
    * "Recarregar dados de teste"; the banco de verdade starts without them.
@@ -2348,6 +2355,30 @@ export function AppProvider({ children }: { children: ReactNode }) {
       ),
     [confirmedPhones, profile.phone, courierAccount],
   );
+  const recheckPhone = useCallback(
+    async (area: "cliente" | "entregador") => {
+      const phone = area === "cliente" ? profile.phone : (courierAccount?.phone ?? "");
+      const confirmed = await confirmedPhoneDb(area).catch(() => undefined);
+      // Sem internet: what the app already knows stays.
+      if (confirmed === undefined) return false;
+      setConfirmedPhones((now) => ({ ...now, [area]: confirmed }));
+      return isConfirmed(confirmed, phone);
+    },
+    [profile.phone, courierAccount],
+  );
+  // When the phone does not look confirmed, the banco is asked once more for that phone, so the
+  // code is not asked again for a phone confirmed in the other area.
+  const rechecked = useRef(new Set<string>());
+  useEffect(() => {
+    for (const area of ["cliente", "entregador"] as const) {
+      if (phoneConfirmed(area)) continue;
+      const phone = area === "cliente" ? profile.phone : (courierAccount?.phone ?? "");
+      const key = `${area}:${phoneDigits(phone)}`;
+      if (!phoneDigits(phone) || rechecked.current.has(key)) continue;
+      rechecked.current.add(key);
+      void recheckPhone(area);
+    }
+  }, [phoneConfirmed, recheckPhone, profile.phone, courierAccount]);
   const setCourierApp = useCallback(
     (next: { couriers: Couriers; catalog?: Catalog } | null, area: SupabaseArea) => {
       if (!next) return false;
@@ -2818,6 +2849,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       orders,
       placeOrder,
       phoneConfirmed,
+      recheckPhone,
       phoneJustConfirmed,
       testBank,
       cancelOrder,
@@ -2950,6 +2982,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       orders,
       placeOrder,
       phoneConfirmed,
+      recheckPhone,
       phoneJustConfirmed,
       testBank,
       cancelOrder,

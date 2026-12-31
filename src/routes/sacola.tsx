@@ -167,6 +167,7 @@ function BagPage() {
     shares: bill,
     profile,
     phoneConfirmed,
+    recheckPhone,
     pickup,
     pickupOffered,
     setPickup,
@@ -850,9 +851,16 @@ function BagPage() {
               void navigate({ to: "/perfil/editar" });
               return;
             }
+            // The banco is asked again before the code: the phone may have been confirmed in the
+            // app do entregador, with the same account.
             if (!phoneConfirmed("cliente")) {
-              setConfirming(true);
-              return;
+              setPlacing(true);
+              const confirmed = await recheckPhone("cliente");
+              setPlacing(false);
+              if (!confirmed) {
+                setConfirming(true);
+                return;
+              }
             }
             setPlacing(true);
             // Etapa 51: the order goes to the banco, which gives it its number.
