@@ -110,7 +110,7 @@
 | Etapa | Nome                                                                | Situação           |
 | ----- | ------------------------------------------------------------------- | ------------------ |
 | 111   | As cidades no banco de teste, no Painel da Zupt e no Painel da loja | feita (31/12/2026) |
-| 112   | O app do cliente por cidade                                         | a fazer            |
+| 112   | O app do cliente por cidade                                         | feita (31/12/2026) |
 | 113   | O entregador, os filtros do Painel da Zupt e o banco de verdade     | a fazer            |
 
 ## 9. As etapas
@@ -139,15 +139,24 @@
 
 ### Etapa 112 — O app do cliente por cidade
 
-- [ ] O endereço de entrega com a cidade da lista. O endereço antigo sem a cidade da lista: escolher a cidade uma vez, antes do próximo pedido (D6).
-- [ ] Início, Buscar, categorias, Favoritos e "Repetir" só com as lojas da cidade do endereço.
-- [ ] O visitante sem endereço (D2), com a cidade no alto da tela para trocar.
-- [ ] A cidade não liberada e a pausada, com os textos da seção 4 e o "Me avise quando chegar" (D3).
-- [ ] A sacola: "Esta loja não entrega em (cidade).", com a retirada liberada (D5); a taxa por bairro só dentro da cidade da loja; a função do pedido confere a cidade no banco de teste.
-- [ ] Nenhuma cidade liberada: tudo como hoje (um teste automático para isso).
-- [ ] A Política de privacidade conferida (D7).
-- [ ] Conferir no banco de teste, com uma loja de exemplo numa segunda cidade: pedidos do começo ao fim nas duas cidades, a retirada numa loja de outra cidade e o link de uma loja de outra cidade.
+- [x] O endereço de entrega com a cidade da lista. O endereço antigo sem a cidade da lista: escolher a cidade uma vez, antes do próximo pedido (D6).
+- [x] Início, Buscar, categorias, Favoritos e "Repetir" só com as lojas da cidade do endereço.
+- [x] O visitante sem endereço (D2), com a cidade no alto da tela para trocar.
+- [x] A cidade não liberada e a pausada, com os textos da seção 4 e o "Me avise quando chegar" (D3).
+- [x] A sacola: "Esta loja não entrega em (cidade).", com a retirada liberada (D5); a taxa por bairro só dentro da cidade da loja; a função do pedido confere a cidade no banco de teste.
+- [x] Nenhuma cidade liberada: tudo como hoje (um teste automático para isso).
+- [x] A Política de privacidade conferida (D7).
+- [x] Conferir no banco de teste, com uma loja de exemplo numa segunda cidade: pedidos do começo ao fim nas duas cidades, a retirada numa loja de outra cidade e o link de uma loja de outra cidade.
 - **Não pode quebrar:** a seção 10.
+- **31/12/2026 — Feita, a pedido do dono ("Pode sim").** O que ficou diferente do texto acima, de propósito:
+  - A cidade do endereço do cliente fica escrita como na lista ("Londrina - PR"), no mesmo campo Cidade de hoje, sem número e sem coluna nova: o nome com o estado já aponta para uma cidade só da lista. O banco não muda para isso, e o app instalado antigo continua mostrando o endereço igual.
+  - O endereço antigo escrito à mão vale sozinho quando o nome bate com uma cidade só (por exemplo, "Pouso Alegre"). Por isso, na Etapa 113, os endereços do banco de verdade não precisam mudar: só um nome que bate com mais de uma cidade, ou com nenhuma, pede a escolha da cidade, uma vez (D6).
+  - O link de uma loja de outra cidade abre normal (D5). O link de uma loja cuja cidade está pausada ou ainda não foi liberada mostra "Loja não encontrada", como o de uma loja ainda não aprovada; na sacola com um item dela: "Esta loja não está recebendo pedidos.", com o "Fazer pedido" apagado.
+  - "Me avise quando chegar" (D3): o pedido guarda só a cidade e um código sorteado no aparelho, sem conta, nome, celular nem e-mail. O próprio aparelho lembra a cidade pedida e, quando ela é liberada, mostra no sininho "O Zupz chegou na sua cidade", com ou sem conta; tocar no aviso abre o Início.
+  - A Política de privacidade (D7) não precisa mudar: o pedido de aviso não guarda nada que identifique a pessoa, e o aviso no sininho é feito no próprio aparelho. A versão dos Termos continua a mesma.
+  - O "Parabéns!" da loja aprovada segue o aviso da cidade (o achado da Etapa 111): na cidade pausada ou não liberada, no lugar de "Os clientes já podem ver a sua loja e fazer pedidos.", vem o mesmo aviso do Painel da loja.
+  - A tela "Cidades" ainda não conta os clientes com endereço em cada cidade: só o próprio cliente lê os endereços dele, e contar precisa de uma função nova no banco, que conte sem mostrar endereço nenhum. Fica para a Etapa 113, junto com os filtros do Painel da Zupt.
+  - Conferido no navegador, no banco de teste, com a loja de exemplo Pet Amigo em Londrina - PR e as outras em Pouso Alegre - MG: um pedido do começo ao fim em cada cidade, a retirada na Pet Amigo com o endereço em Pouso Alegre, a sacola barrando a entrega para outra cidade, a função do pedido recusando a entrega para outra cidade, o visitante com uma cidade liberada (sem pergunta) e com duas (com a pergunta e a cidade no alto), a cidade pausada, a não liberada com o "Me avise quando chegar" e o aviso no sininho, o endereço antigo sem a cidade da lista e um banco sem as cidades (tudo como hoje), em 390 e 320 (e o Início em 1366). Depois, o banco de teste voltou como estava (nenhuma cidade); os três pedidos de teste (1043 a 1045) ficaram, como os das outras etapas.
 
 ### Etapa 113 — O entregador, os filtros do Painel da Zupt e o banco de verdade
 
@@ -158,6 +167,11 @@
 - [ ] O dono publica no Lovable; a Vercel só muda com a autorização dele.
 - [ ] A virada: o dono libera a cidade do piloto no Painel da Zupt. Depois, o teste no celular, com linhas novas em [`teste-no-celular.md`](teste-no-celular.md).
 - **Não pode quebrar:** a seção 10.
+- **31/12/2026 — Achados da Etapa 112 para a Etapa 113:**
+  - No banco de verdade, junto com as migrações, vai a função do pedido nova (a do banco de teste), que confere a cidade.
+  - A virada só alguns dias depois de o app com a Etapa 112 estar publicado (como na regra 7.5 do [`plano-final.md`](plano-final.md)): um celular com o app instalado antigo não conhece a resposta "outra-cidade" da função do pedido e mostraria "Não deu para fazer o pedido" com o aviso da internet.
+  - Os endereços do banco de verdade não precisam mudar (Etapa 112): o app acha a cidade pelo nome escrito à mão e só pede a escolha quando o nome não bate com uma cidade só.
+  - A contagem de clientes por cidade na tela "Cidades", com uma função nova no banco que conte sem mostrar endereço nenhum.
 
 ## 10. O que não pode quebrar (conferido em toda etapa)
 
@@ -190,3 +204,4 @@
 
 - 31/12/2026 — Análise (seção 2) e plano criados a pedido do dono ("Pode fazer"). Nada mudou no app nem nos bancos. Começa quando o dono aprovar.
 - 31/12/2026 — Etapa 111 feita, aprovada pelo dono ("Pode sim"): as cidades no banco de teste (com 38 testes do banco), a tela "Cidades" no Painel da Zupt, a cidade nas lojas e o aviso da cidade no Painel da loja (fonte da verdade 7.258). O banco de verdade não mudou: as cidades chegam a ele na Etapa 113, com a permissão do dono. A Etapa 112 espera a aprovação do dono.
+- 31/12/2026 — Etapa 112 feita, aprovada pelo dono ("Pode sim"): o app do cliente por cidade, no banco de teste (com 43 testes do banco), e a função do pedido conferindo a cidade no banco de teste (fonte da verdade 7.259). O banco de verdade não mudou, e a função do pedido dele continua a de antes: chegam na Etapa 113, com a permissão do dono. A Etapa 113 espera a aprovação do dono.

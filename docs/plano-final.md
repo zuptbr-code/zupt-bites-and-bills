@@ -251,7 +251,7 @@ Este plano é as Partes 3 a 7 da auditoria completa, pedida pelo dono em 29/12/2
 3. Cobrar as lojas por boleto ou cartão, com uma empresa de cobrança, além do Pix.
 4. Pagamento pelo app, com o dinheiro indo direto para a loja, sem passar pela Zupz.
 5. Deixar o repositório do GitHub privado (decisão sua; o Lovable e a Vercel continuam funcionando).
-6. Cidades liberadas: cada cliente vê só as lojas da cidade dele, e você libera as cidades no Painel da Zupt. O plano está em [`plano-cidades.md`](plano-cidades.md) (Etapas 111 a 113) e espera a sua aprovação. **31/12/2026:** você aprovou a Etapa 111, que está feita (fonte da verdade 7.258): as cidades no banco de teste, a tela "Cidades" no Painel da Zupt e o aviso da cidade no Painel da loja. A Etapa 112 (o app do cliente por cidade) espera a sua aprovação.
+6. Cidades liberadas: cada cliente vê só as lojas da cidade dele, e você libera as cidades no Painel da Zupt. O plano está em [`plano-cidades.md`](plano-cidades.md) (Etapas 111 a 113) e espera a sua aprovação. **31/12/2026:** você aprovou a Etapa 111, que está feita (fonte da verdade 7.258): as cidades no banco de teste, a tela "Cidades" no Painel da Zupt e o aviso da cidade no Painel da loja. A Etapa 112 (o app do cliente por cidade) espera a sua aprovação. **31/12/2026:** você aprovou a Etapa 112, que está feita no banco de teste (fonte da verdade 7.259): cada cliente vê só as lojas da cidade dele, e a sacola não deixa pedir entrega para outra cidade. A Etapa 113 (o entregador, os filtros do Painel da Zupt e o banco de verdade) espera a sua aprovação.
 
 ## Parte 4 — O que só você pode fazer
 
