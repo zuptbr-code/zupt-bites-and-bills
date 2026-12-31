@@ -1,13 +1,30 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { Bell, Star } from "lucide-react";
-import type { ReactNode } from "react";
+import { Bell, Star, Trash2 } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { z } from "zod";
 import { linkText } from "@/lib/link-texto";
 
-import { useApp } from "@/components/AppProvider";
+import {
+  appDialogClass,
+  appMainButtonClass,
+  appQuietButtonClass,
+  useApp,
+} from "@/components/AppProvider";
 import { BackIcon, ScreenHeader, backButtonClass } from "@/components/ScreenHeader";
 import { ZMark } from "@/components/ZMark";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { returnPath } from "@/lib/addresses";
+import { SAVE_FAILED } from "@/lib/auth";
 import { pageHead } from "@/lib/head";
 import type { Notice } from "@/lib/sample-data";
 
@@ -69,7 +86,8 @@ function NoticeLink({
 
 function NoticesPage() {
   const { de } = Route.useSearch();
-  const { ready, notices, unread, markRead } = useApp();
+  const { ready, notices, unread, markRead, clearNotices, notify } = useApp();
+  const [clearing, setClearing] = useState(false);
   const groups = (["Hoje", "Antes"] as const)
     .map((name) => ({
       name,
@@ -79,11 +97,53 @@ function NoticesPage() {
 
   return (
     <div className="mx-auto min-h-screen w-full max-w-[480px] bg-card pb-10">
-      <ScreenHeader title="Avisos">
-        <Link to={returnPath(de)} aria-label="Voltar" className={backButtonClass}>
-          <BackIcon />
-        </Link>
-      </ScreenHeader>
+      <div className="flex items-center justify-between gap-2 pr-3">
+        <ScreenHeader title="Avisos">
+          <Link to={returnPath(de)} aria-label="Voltar" className={backButtonClass}>
+            <BackIcon />
+          </Link>
+        </ScreenHeader>
+        {/* Teste no celular de 31/12/2026 (pedido do dono): limpar os avisos, perguntando antes. */}
+        {ready && groups.length > 0 && (
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <button
+                type="button"
+                disabled={clearing}
+                className="flex h-12 shrink-0 items-center gap-1.5 px-2 text-base font-bold text-secondary-foreground"
+              >
+                <Trash2 className="size-5" strokeWidth={2} />
+                Limpar
+              </button>
+            </AlertDialogTrigger>
+            <AlertDialogContent className={appDialogClass}>
+              <AlertDialogHeader className="space-y-2 text-left">
+                <AlertDialogTitle className="text-[22px] font-bold">
+                  Limpar os avisos?
+                </AlertDialogTitle>
+                <AlertDialogDescription className="text-base text-muted-foreground">
+                  Todos os avisos saem desta lista. Os seus pedidos continuam como estão.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
+                <AlertDialogAction
+                  className={appMainButtonClass}
+                  onClick={() => {
+                    setClearing(true);
+                    void clearNotices().then((cleared) => {
+                      setClearing(false);
+                      if (!cleared) notify("Não deu para limpar", SAVE_FAILED);
+                    });
+                  }}
+                >
+                  Limpar
+                </AlertDialogAction>
+                <AlertDialogCancel className={appQuietButtonClass}>Manter</AlertDialogCancel>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        )}
+      </div>
 
       <main>
         {/* Etapa F2 (texto aprovado pelo dono em 22/12/2026): Avisos sem nenhum aviso. */}

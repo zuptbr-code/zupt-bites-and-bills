@@ -264,6 +264,7 @@ import {
   callsTheSameAgain,
   loadLiveDb,
   markNoticesReadDb,
+  clearNoticesDb,
   placeOrderDb,
   saveChatSeenDb,
   saveOrderDb,
@@ -436,6 +437,8 @@ type AppValue = {
   notices: Notice[];
   unread: string[];
   markRead: (id: string) => void;
+  /** "Limpar avisos": all the customer's notices leave the sininho; false when not saved. */
+  clearNotices: () => Promise<boolean>;
   /** Etapa 112 (docs/plano-cidades.md): the customer's city and the cities of the banco. */
   cities: ClientCities;
   recentSearches: string[];
@@ -2140,6 +2143,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
     },
     [readCityNotice, markRead],
   );
+  const clearCityNotices = cities.clearNotices;
+  const clearNotices = useCallback(async () => {
+    if (signedIn && !(await clearNoticesDb().catch(() => false))) return false;
+    setState((current) => {
+      const gone = new Set(current.notices.map((notice) => notice.id));
+      return {
+        ...current,
+        notices: [],
+        unread: current.unread.filter((id) => !gone.has(id)),
+      };
+    });
+    clearCityNotices();
+    return true;
+  }, [signedIn, clearCityNotices]);
   const rememberSearch = useCallback((term: string) => {
     const text = term.trim();
     if (!text) return;
@@ -2880,6 +2897,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       notices: allNotices,
       unread: allUnread,
       markRead: markAnyRead,
+      clearNotices,
       cities,
       recentSearches,
       rememberSearch,
@@ -3013,6 +3031,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       allNotices,
       allUnread,
       markAnyRead,
+      clearNotices,
       cities,
       recentSearches,
       rememberSearch,

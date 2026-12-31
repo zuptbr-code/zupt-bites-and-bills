@@ -33,6 +33,7 @@ import {
   readSavedCityRows,
   withArrivals,
   withAsk,
+  withCleared,
   withRead,
   type CityAsk,
 } from "@/lib/cidade-aviso";
@@ -273,6 +274,8 @@ export type ClientCities = {
   notices: Notice[];
   /** Marks a notice of the cities as read; false for the other notices. */
   readNotice: (id: string) => boolean;
+  /** "Limpar avisos": the notices of the cities leave the sininho. */
+  clearNotices: () => void;
   /** Reads the cities again when the last reading is more than 30 seconds old. */
   refresh: () => void;
 };
@@ -316,6 +319,7 @@ export function useClientCities(input: {
     cityAsks.set(withRead(cityAsks.get(), id));
     return true;
   }, []);
+  const clearNotices = useCallback(() => cityAsks.set(withCleared(cityAsks.get())), []);
   const refresh = useCallback(() => {
     const now = entries.get("cliente");
     if (!now || Date.now() - now.at > FRESH_MS) load("cliente");
@@ -333,9 +337,10 @@ export function useClientCities(input: {
       asked: (code: number) => asks.some((one) => one.code === code),
       notices: signedIn ? cityNotices(asks) : [],
       readNotice,
+      clearNotices,
       refresh,
     }),
-    [rows, loaded, listFailed, client, ask, asks, signedIn, readNotice, refresh],
+    [rows, loaded, listFailed, client, ask, asks, signedIn, readNotice, clearNotices, refresh],
   );
 }
 

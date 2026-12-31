@@ -43,7 +43,7 @@ export function newDeviceCode(): string {
 }
 
 /** A city this device asked for; `noticed`: when the notice went to the sininho ("10:42"). */
-export type CityAsk = City & { noticed: string | null; read: boolean };
+export type CityAsk = City & { noticed: string | null; read: boolean; cleared?: boolean };
 
 /** The asked cities kept on the device (anything odd is left out). */
 export function readCityAsks(text: string | null): CityAsk[] {
@@ -58,6 +58,7 @@ export function readCityAsks(text: string | null): CityAsk[] {
         ...city,
         noticed: typeof one?.noticed === "string" ? one.noticed : null,
         read: one?.read === true,
+        ...(one?.cleared === true ? { cleared: true } : {}),
       });
     }
     return asks;
@@ -94,7 +95,7 @@ export function isCityNoticeId(id: string) {
 /** The notices of the sininho: "O Zupz chegou na sua cidade", the newest first. */
 export function cityNotices(asks: readonly CityAsk[]): Notice[] {
   return asks
-    .filter((ask) => ask.noticed !== null)
+    .filter((ask) => ask.noticed !== null && ask.cleared !== true)
     .reverse()
     .map((ask) => ({
       id: `${PREFIX}${ask.code}`,
@@ -107,6 +108,11 @@ export function cityNotices(asks: readonly CityAsk[]): Notice[] {
       orderNumber: "",
       unread: !ask.read,
     }));
+}
+
+/** "Limpar avisos": the notices of the cities that arrived leave the sininho. */
+export function withCleared(asks: readonly CityAsk[]): CityAsk[] {
+  return asks.map((ask) => (ask.noticed !== null ? { ...ask, read: true, cleared: true } : ask));
 }
 
 /** Opening the notice marks it as read. */

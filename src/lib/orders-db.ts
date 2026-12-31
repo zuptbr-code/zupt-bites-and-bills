@@ -6,6 +6,8 @@
 // change sends only the parts that changed (save_order), and a new step only counts when the
 // order was still in the step this device saw.
 import type { ChatMessage, ChatSeen, ChatSide, Chats } from "./chat";
+import { clockNow } from "./clock";
+import { dayKey, shortDate } from "./dates";
 import { placeProblems, type PlaceProblem, type PlaceSent } from "./order-check";
 import { readChanged } from "./db-changed";
 import { readEvery } from "./db-pages";
@@ -95,11 +97,20 @@ export function chatsOfRows(rows: MessageRow[]): Chats {
   return chats;
 }
 
-/** The notices, newest first, with "unread" from the banco. */
-export function noticesOfRows(rows: NoticeRow[]): Notice[] {
+/**
+ * The notices, newest first, with "unread" from the banco. A notice saved as "Hoje" on an
+ * earlier day goes to "Antes", with its day in place of the time (teste no celular, 31/12/2026).
+ */
+export function noticesOfRows(rows: NoticeRow[], now: Date = clockNow()): Notice[] {
   return [...rows]
     .sort((a, b) => b.created_at.localeCompare(a.created_at))
-    .map((row) => ({ ...row.data, id: row.id, unread: !row.read }));
+    .map((row) => {
+      const notice: Notice = { ...row.data, id: row.id, unread: !row.read };
+      const saved = new Date(row.created_at);
+      if (notice.group !== "Hoje" || Number.isNaN(saved.getTime())) return notice;
+      if (dayKey(saved) === dayKey(now)) return notice;
+      return { ...notice, group: "Antes", when: shortDate(saved) };
+    });
 }
 
 export type LiveData = {
@@ -466,6 +477,14 @@ export async function markNoticesReadDb(ids: string[]): Promise<boolean> {
     .update({ read: true })
     .eq("user_id", me)
     .in("id", ids);
+  return !error;
+}
+
+/** "Limpar avisos": deletes all the customer's notices in the banco. */
+export async function clearNoticesDb(): Promise<boolean> {
+  const me = await userOf("cliente");
+  if (!me) return false;
+  const { error } = await supabaseFor("cliente").from("notices").delete().eq("user_id", me);
   return !error;
 }
 
