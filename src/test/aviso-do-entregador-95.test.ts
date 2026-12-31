@@ -272,7 +272,7 @@ describe("Etapa 95: a Conta, a Política e a versão dos textos", () => {
     expect(read("src/routes/privacidade.tsx")).toContain(
       "Se você ligar o aviso no celular, guardamos o endereço de aviso deste celular só para mandar os avisos do Zupz: as mudanças do seu pedido, o chamado para o entregador e o pedido novo para a loja. Desligando, ele é apagado; no app do entregador, também ao tocar em Sair.",
     );
-    expect(TERMS_VERSION).toBe("2026-12-29");
+    expect(TERMS_VERSION >= "2026-12-29").toBe(true);
   });
 
   it("o cliente continua com a sua linha, como na Etapa 73", () => {

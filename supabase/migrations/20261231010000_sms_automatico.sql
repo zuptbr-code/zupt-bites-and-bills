@@ -3,7 +3,7 @@
 --
 -- O gancho de SMS continua guardando o código, como desde a Etapa 57: o "Mandar pelo WhatsApp" do
 -- Painel da Zupz continua, para quando o SMS não chegar. Agora, depois de guardar, ele também pede à
--- função "sms" que mande o código pela empresa de SMS (a Twilio), só quando:
+-- função "sms" que mande o código pela empresa de SMS (a Comtele), só quando:
 --   - o envio está ligado neste banco: o endereço da função em app_settings ("sms_url"). Sem ele,
 --     nada sai, como hoje. No banco de teste fica desligado, menos no teste combinado com o dono;
 --   - o segredo que o banco e a função combinam está no cofre do banco ("sms_segredo"; na função,

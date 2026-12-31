@@ -23,7 +23,8 @@ export const ACCEPT_ERROR = "Marque que você aceita os termos para criar a cont
 // Polimento 60: the Termos say who answers for the couriers, so the version went up. Etapa 82
 // (plano do perfil do entregador): the photo, the vehicle and the chave Pix, up again. Etapa 95
 // (plano do aviso do entregador): the aviso with the app closed of everyone, in the Política.
-export const TERMS_VERSION = "2026-12-29";
+// Etapa 104 (plano final): the code of the celular by SMS, sent by the Comtele, in the Política.
+export const TERMS_VERSION = "2026-12-31";
 
 /**
  * Etapa 58 (LGPD): the contact of who answers for the data in the Zupt (the "encarregado"), in

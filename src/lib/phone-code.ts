@@ -44,7 +44,7 @@ export function hiddenPhone(phone: string) {
 // Etapa F4 da finalização (decisão D2): sem SMS pago, o código chega pelo WhatsApp. O dono da
 // Zupt vê no Painel da Zupt os códigos pedidos nos últimos 10 minutos e manda cada um com um
 // toque (o WhatsApp abre com a mensagem pronta para o celular da pessoa).
-// Etapa 104 (plano final): com o SMS ligado no banco, o código também vai por SMS, pela Twilio
+// Etapa 104 (plano final): com o SMS ligado no banco, o código também vai por SMS, pela Comtele
 // (`supabase/functions/sms`); isto continua para quando o SMS não chegar.
 
 /** A code asked in the last 10 minutes, as the banco gives it to the dono only. */

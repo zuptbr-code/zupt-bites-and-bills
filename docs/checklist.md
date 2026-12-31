@@ -107,7 +107,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 101   | A função do pedido lê só a loja     | feita em 30/12/2026, nos dois bancos           |
 | 102   | Cada um lê só o que precisa         | feita e publicada em 30/12/2026                |
 | 103   | Painel da Zupz e fechamento do mês  | feita e publicada em 30/12/2026                |
-| 104   | Código do celular por SMS           | feita no banco de teste; espera a Twilio       |
+| 104   | Código do celular por SMS           | testada no banco de teste, pela Comtele        |
 | 105   | Links e QR codes com zupz.com.br    | espera a ordem do dono (DZ4)                   |
 | 106   | Atualizar sem baixar tudo de novo   | partes 1 a 5 feitas em 30/12/2026              |
 | 107   | Confirmar o e-mail no cadastro      | feita e publicada em 30/12/2026                |
@@ -1945,3 +1945,4 @@ Toda a lista acima, desde o começo, foi conferida de novo na Etapa 44, em 21/12
 - 30/12/2026 — Aviso "Não deu para salvar" com duas abas abertas, arrumado no app (fonte da verdade 7.241): a aba que copia o que a outra guardou não salva de novo as lojas, e a conta de loja vazia continua vazia. Conferido: testes, duas abas do entregador, do cliente sem conta e do Painel da loja no banco de teste, e a conferência no navegador. Falta publicar.
 - 30/12/2026 — Aviso "Não deu para salvar" com duas abas, publicado (fonte da verdade 7.242): Lovable e Vercel; os três endereços servem o app novo.
 - 31/12/2026 — Etapa 104, no banco de teste (fonte da verdade 7.243): o código do celular por SMS, pela Twilio, e o "Mandar pelo WhatsApp" continua para quando o SMS não chegar; o envio fica desligado até a conta da Twilio do dono e o teste com o celular dele. Conferido: testes, os testes do banco, um pedido de código de verdade até a função e a conferência no navegador.
+- 31/12/2026 — Etapa 104, a empresa de SMS passa a ser a Comtele (fonte da verdade 7.244): do Brasil, R$ 0,12 por SMS, no lugar da Twilio. Conferido: testes e, no banco de teste, um código de verdade que chegou ao celular do dono; depois, o envio desligado de novo. A versão dos textos sobe para 2026-12-31 (a Política mudou). Falta publicar, o banco de verdade com a permissão do dono e o crédito na Comtele.
