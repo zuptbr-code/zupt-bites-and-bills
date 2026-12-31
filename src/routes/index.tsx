@@ -24,6 +24,13 @@ import { imageMeta } from "@/lib/head";
 const description =
   "Peça comida, mercado, farmácia e itens para pet perto de você, e rache a conta com os amigos no Pix.";
 
+// Nome no Google (fonte da verdade 7.250): what the Zupz is, at the end of the Início, with the
+// links of the Termos and the Política. Google asks for both on the home page to show the Zupz
+// name and logo on the "Entrar com Google" screen.
+const about =
+  "O Zupz é o app para pedir comida, mercado, farmácia e itens para pet perto de você, e rachar a conta com os amigos no Pix.";
+const legalLink = "toque-maior font-bold text-secondary-foreground";
+
 export const Route = createFileRoute("/")({
   validateSearch: z.object({
     q: linkText,
@@ -372,6 +379,19 @@ function Index() {
           </section>
         )}
       </main>
+
+      {/* Nome no Google (fonte da verdade 7.250): always at the end, searching or not. */}
+      <footer className="mt-10 px-5 text-center text-sm leading-snug text-muted-foreground">
+        <p>{about}</p>
+        <p className="mt-3 flex flex-wrap justify-center gap-x-6 gap-y-4">
+          <Link to="/termos" className={legalLink}>
+            Termos de uso
+          </Link>
+          <Link to="/privacidade" className={legalLink}>
+            Política de privacidade
+          </Link>
+        </p>
+      </footer>
 
       <BottomNav active="inicio" onHome={() => setText("")} />
     </div>

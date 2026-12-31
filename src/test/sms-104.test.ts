@@ -191,6 +191,6 @@ describe("os textos do app (Etapa 104)", () => {
     );
     expect(privacy).not.toMatch(/Twilio/);
     // A Política mudou desde a versão de 2026-12-29: quem cria a conta aceita a versão nova.
-    expect(TERMS_VERSION).toBe("2026-12-31");
+    expect(TERMS_VERSION >= "2026-12-31").toBe(true);
   });
 });

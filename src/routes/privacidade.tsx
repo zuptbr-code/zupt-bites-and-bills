@@ -20,6 +20,8 @@ const sections = [
     title: "Dados que guardamos",
     text: [
       "Seu nome, celular, e-mail, endereços de entrega, pedidos, mensagens com a loja, avaliações e relatos (com a foto, se você mandar).",
+      // Nome no Google (fonte da verdade 7.250): what comes from Google when you enter with it.
+      "Se você entrar com o Google, o Google manda ao Zupz o seu nome, o seu e-mail e a foto do seu perfil. O nome e o e-mail viram os da sua conta (a foto não é usada), e a sua senha do Google nunca chega ao Zupz.",
       "Das lojas: nome, endereço, celular, horário, fotos e o nome e o celular dos entregadores.",
       "Das contas de loja: nome, celular e e-mail do lojista.",
       // Etapa 82 (plano do perfil do entregador): a foto, o veículo, a placa e a chave Pix.

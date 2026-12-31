@@ -290,13 +290,13 @@ Um passo de cada vez, nesta ordem. Nunca cole chave, senha ou código no chat.
     - as 16 perguntas de [`revisao-do-advogado.md`](revisao-do-advogado.md);
     - os Termos (https://zupz.com.br/termos) e a Política (https://zupz.com.br/privacidade);
     - a dúvida do contrato com as lojas (pergunta 3).
-11. **O nome do app na tela do Google** (corrigido em 31/12/2026, fonte da verdade 7.249): para a tela do Google mostrar "Zupz" e o logo, no lugar do endereço do Supabase, o Google precisa verificar a marca (de graça; de alguns minutos a 2 ou 3 dias úteis). Um passo de cada vez, com o link na hora: (1) a etapa pequena no app, com a sua permissão (no Início, o que é o Zupz e os links dos Termos e da Política; na Política, a frase do "Entrar com Google"), e você publica; (2) você liga a verificação em duas etapas na conta do Google do projeto "zupt"; (3) confirma no Google que o domínio é seu (uma entrada no registro.br); (4) preenche a marca em https://console.cloud.google.com/auth/branding (nome Zupz, logo, página inicial, Política, Termos e o domínio `zupz.com.br`); (5) pede a verificação. **Não toque** em "Comece gratuitamente": é um teste que pede cartão.
+11. **O nome do app na tela do Google** (corrigido em 31/12/2026, fonte da verdade 7.249): para a tela do Google mostrar "Zupz" e o logo, no lugar do endereço do Supabase, o Google precisa verificar a marca (de graça; de alguns minutos a 2 ou 3 dias úteis). Um passo de cada vez, com o link na hora: (1) a etapa pequena no app, com a sua permissão (no Início, o que é o Zupz e os links dos Termos e da Política; na Política, a frase do "Entrar com Google"), e você publica; (2) você liga a verificação em duas etapas na conta do Google do projeto "zupt"; (3) confirma no Google que o domínio é seu (uma entrada no registro.br); (4) preenche a marca em https://console.cloud.google.com/auth/branding (nome Zupz, logo, página inicial, Política, Termos e o domínio `zupz.com.br`); (5) pede a verificação. **Não toque** em "Comece gratuitamente": é um teste que pede cartão. **Situação (31/12/2026): o passo (1) está feito no app; falta você publicar (fonte da verdade 7.250).**
 12. **Combinar o atendimento:** o seu WhatsApp e o horário, num cartão para as lojas e os entregadores (o app ainda não tem botão de ajuda).
 13. **Decidir D3, D4 e D5** do [`plano-cliente.md`](plano-cliente.md), só quando quiser aceitar mercados e farmácias.
 
 ## Parte 5 — O teste final no celular
 
-Faça no fim, depois das etapas do mínimo e da publicação. É a lista do [`teste-no-celular.md`](teste-no-celular.md) inteira, mais as linhas novas S1 a S10.
+Faça no fim, depois das etapas do mínimo e da publicação. É a lista do [`teste-no-celular.md`](teste-no-celular.md) inteira, mais as linhas novas S1 a S11.
 
 1. **A lista de sempre**, do jeito que está no [`teste-no-celular.md`](teste-no-celular.md):
    - C1 a C49 (app do cliente);
@@ -318,6 +318,7 @@ Faça no fim, depois das etapas do mínimo e da publicação. É a lista do [`te
 | S8    | Faça C1 a C20 num Android simples (Chrome) e num iPhone (Safari)                                                             | Igual nos dois                                                                                        |
 | S9    | Abra o Painel da loja num tablet em pé e no computador (L21)                                                                 | Nada cortado nem fora do lugar                                                                        |
 | S10   | Longe do Wi-Fi, com o 4G fraco, abra uma loja e faça um pedido combinado com ela (C47)                                       | Abre e pede; se demorar, anote quanto                                                                 |
+| S11   | Depois do nome no Google (Parte 4, passo 11): no fim do Início, toque em Termos de uso e em Política de privacidade          | Os dois abrem; na Política, a frase do Entrar com Google; o Voltar volta ao Início                    |
 
 Quando terminar, me mande os prints com o número da linha (por exemplo, "S5").
 
@@ -327,7 +328,7 @@ Quando terminar, me mande os prints com o número da linha (por exemplo, "S5").
 
 1. As Etapas 98 a 105 feitas, publicadas no Lovable e, com a sua autorização, na Vercel.
 2. O Supabase e a Vercel no plano Pro, ou a sua decisão escrita de ficar no grátis (com a cópia baixada todo dia). O Supabase grátis só dá depois da Etapa 106, porque já passou do tráfego do mês em 12/2026.
-3. O teste no celular inteiro, com as linhas S1 a S10.
+3. O teste no celular inteiro, com as linhas S1 a S11.
 4. O contador (CNPJ e nota fiscal) e o advogado (Termos e Política) resolvidos.
 5. A cópia do dia baixada em https://zupz.com.br/admin/configuracoes.
 
