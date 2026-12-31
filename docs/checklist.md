@@ -108,7 +108,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 102   | Cada um lê só o que precisa         | feita e publicada em 30/12/2026                |
 | 103   | Painel da Zupz e fechamento do mês  | feita e publicada em 30/12/2026                |
 | 104   | Código do celular por SMS           | feita e publicada; SMS ligado no de verdade    |
-| 105   | Links e QR codes com zupz.com.br    | feita no app em 31/12/2026; falta publicar     |
+| 105   | Links e QR codes com zupz.com.br    | feita e publicada em 31/12/2026                |
 | 106   | Atualizar sem baixar tudo de novo   | partes 1 a 5 feitas em 30/12/2026              |
 | 107   | Confirmar o e-mail no cadastro      | feita e publicada em 30/12/2026                |
 | 108   | Pergunta do celular só com conta    | feita e publicada em 30/12/2026                |
@@ -1949,3 +1949,5 @@ Toda a lista acima, desde o começo, foi conferida de novo na Etapa 44, em 21/12
 - 31/12/2026 — Etapa 104 com a Comtele, publicada (fonte da verdade 7.245): Lovable e Vercel; os três endereços mostram a Política nova. O banco de verdade não mudou: o SMS lá espera a permissão do dono.
 - 31/12/2026 — Etapa 104 no banco de verdade (fonte da verdade 7.246), com a permissão do dono: a mudança do gancho, o segredo, a função `sms`, o canal da Comtele e a chave salva pelo dono; o envio de SMS ligado. Conferido sem mandar SMS. Falta o teste do dono no app publicado (S5) e o crédito na Comtele.
 - 31/12/2026 — Etapa 105 no app (fonte da verdade 7.247): o link da loja, o QR code dos cartazes e a prévia do link saem com `zupz.com.br` em qualquer endereço publicado; os endereços de antes continuam abrindo, com o banco de verdade. O endereço principal do login já era o domínio nos dois bancos desde a Etapa 107: nenhum banco mudou. Conferido: testes, as duas montagens e, no computador com o banco de teste, Compartilhar, Dados da loja e os QR codes dos dois cartazes. A mensagem para as lojas e os entregadores ficou pronta no plano do domínio. Falta o dono publicar.
+- 31/12/2026 — Etapa 105 publicada (fonte da verdade 7.248): Lovable e Vercel. Nos quatro endereços publicados, "Compartilhar a loja" dá o link com `zupz.com.br`, e a foto da prévia abre. Falta a mensagem para as lojas e os entregadores, depois da decisão D1, e o teste S6 do dono.
+- 31/12/2026 — O passo do dono "O nome do app na tela do Google" foi corrigido (fonte da verdade 7.249): trocar só o nome não basta, porque o Google precisa verificar a marca (o nome e o logo juntos). Antes, o Início precisa do link da Política, e a Política, de uma frase sobre o "Entrar com Google". Nada mudou no app; a etapa pequena espera a permissão do dono.

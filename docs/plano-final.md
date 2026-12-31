@@ -167,7 +167,7 @@ Este plano é as Partes 3 a 7 da auditoria completa, pedida pelo dono em 29/12/2
 - **Testes:** os do plano do domínio e os de sempre.
 - **Banco:** o login do banco de teste primeiro; o do banco de verdade com a sua permissão no chat.
 - **Depende de você:** a ordem (DZ4) e a permissão para o banco de verdade.
-- **Situação (31/12/2026): feita no app; falta você publicar (fonte da verdade 7.247).** O endereço principal do login já era `zupz.com.br` nos dois bancos desde a Etapa 107, então nenhum banco mudou e não foi preciso pedir a permissão do banco de verdade. A mensagem para as lojas e os entregadores está pronta na seção 7 do [`plano-dominio.md`](plano-dominio.md), para mandar depois da decisão D1 (o plano pago da Vercel).
+- **Situação (31/12/2026): feita e publicada (fonte da verdade 7.247 e 7.248).** O endereço principal do login já era `zupz.com.br` nos dois bancos desde a Etapa 107, então nenhum banco mudou e não foi preciso pedir a permissão do banco de verdade. A mensagem para as lojas e os entregadores está pronta na seção 7 do [`plano-dominio.md`](plano-dominio.md), para mandar depois da decisão D1 (o plano pago da Vercel).
 
 **Depois de cada etapa:** você publica no Lovable. A Vercel só muda com a sua autorização no chat.
 
@@ -290,7 +290,7 @@ Um passo de cada vez, nesta ordem. Nunca cole chave, senha ou código no chat.
     - as 16 perguntas de [`revisao-do-advogado.md`](revisao-do-advogado.md);
     - os Termos (https://zupz.com.br/termos) e a Política (https://zupz.com.br/privacidade);
     - a dúvida do contrato com as lojas (pergunta 3).
-11. **O nome do app na tela do Google** (só depois de ligar a verificação em duas etapas na conta do Google): entre em https://console.cloud.google.com/auth/branding. **Não toque** em "Comece gratuitamente" e **não ponha logo**, porque o logo faz o Google pedir uma verificação demorada.
+11. **O nome do app na tela do Google** (corrigido em 31/12/2026, fonte da verdade 7.249): para a tela do Google mostrar "Zupz" e o logo, no lugar do endereço do Supabase, o Google precisa verificar a marca (de graça; de alguns minutos a 2 ou 3 dias úteis). Um passo de cada vez, com o link na hora: (1) a etapa pequena no app, com a sua permissão (no Início, o que é o Zupz e os links dos Termos e da Política; na Política, a frase do "Entrar com Google"), e você publica; (2) você liga a verificação em duas etapas na conta do Google do projeto "zupt"; (3) confirma no Google que o domínio é seu (uma entrada no registro.br); (4) preenche a marca em https://console.cloud.google.com/auth/branding (nome Zupz, logo, página inicial, Política, Termos e o domínio `zupz.com.br`); (5) pede a verificação. **Não toque** em "Comece gratuitamente": é um teste que pede cartão.
 12. **Combinar o atendimento:** o seu WhatsApp e o horário, num cartão para as lojas e os entregadores (o app ainda não tem botão de ajuda).
 13. **Decidir D3, D4 e D5** do [`plano-cliente.md`](plano-cliente.md), só quando quiser aceitar mercados e farmácias.
 
