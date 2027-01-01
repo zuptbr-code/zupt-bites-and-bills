@@ -1972,3 +1972,4 @@ Toda a lista acima, desde o começo, foi conferida de novo na Etapa 44, em 21/12
 - 31/12/2026 — O app pergunta de novo ao banco antes de pedir o código do celular (confirmado no app do entregador com a mesma conta) (fonte da verdade 7.268). Falta publicar e repetir o C10 no celular.
 - 31/12/2026 — Avisos: "Hoje" pela data do aviso e o botão Limpar (fonte da verdade 7.269). No banco de teste; falta o banco de verdade e publicar.
 - 31/12/2026 — Limpar avisos também no banco de verdade (fonte da verdade 7.270). Falta publicar e testar no celular.
+- 31/12/2026 — Publicado e testado no celular: C41, C10, C12, C13, C14, C42, C34, C15 e o Limpar avisos passaram (fonte da verdade 7.271). Faltam C44, C25 e a ordem 2.
