@@ -25,6 +25,7 @@ import {
   useApp,
 } from "@/components/AppProvider";
 import { BottomNav } from "@/components/BottomNav";
+import { useStoreMode } from "@/components/StoreMode";
 import { useCustomerPush } from "@/components/useCustomerPush";
 import { OnOff } from "@/components/Panel";
 import { useInstallApp } from "@/hooks/use-install-app";
@@ -89,6 +90,9 @@ function ProfilePage() {
   } = useApp();
   const { installed, install } = useInstallApp();
   const navigate = useNavigate();
+  // Etapa 115 (docs/plano-so-pelo-link.md, D6): in the store mode, no "Quero vender no Zupz" and
+  // no "Quero fazer entregas".
+  const storeMode = useStoreMode() !== null;
   // Only the favorites the customer can see now (seção 8, Etapa 12).
   const shown = favorites.filter((slug) => {
     const store = getStore(slug, catalog);
@@ -224,37 +228,41 @@ function ProfilePage() {
           )}
         </ul>
 
-        <Link
-          to="/painel"
-          className="mt-4 grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3.5 rounded-3xl bg-tint-pink p-[18px] text-left"
-        >
-          <span className="flex size-12 items-center justify-center rounded-full bg-card text-secondary-foreground">
-            <Store className="size-[22px]" strokeWidth={1.75} />
-          </span>
-          <span className="min-w-0 leading-snug">
-            <span className="block truncate text-[17px] font-bold">Quero vender no Zupz</span>
-            <span className="block truncate text-[15px] text-secondary-foreground">
-              Cadastre uma loja ou várias
-            </span>
-          </span>
-          <ChevronRight className="size-5 text-secondary-foreground" strokeWidth={2.25} />
-        </Link>
+        {!storeMode && (
+          <>
+            <Link
+              to="/painel"
+              className="mt-4 grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3.5 rounded-3xl bg-tint-pink p-[18px] text-left"
+            >
+              <span className="flex size-12 items-center justify-center rounded-full bg-card text-secondary-foreground">
+                <Store className="size-[22px]" strokeWidth={1.75} />
+              </span>
+              <span className="min-w-0 leading-snug">
+                <span className="block truncate text-[17px] font-bold">Quero vender no Zupz</span>
+                <span className="block truncate text-[15px] text-secondary-foreground">
+                  Cadastre uma loja ou várias
+                </span>
+              </span>
+              <ChevronRight className="size-5 text-secondary-foreground" strokeWidth={2.25} />
+            </Link>
 
-        <Link
-          to="/entregador"
-          className="mt-3 grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3.5 rounded-3xl bg-tint-pink p-[18px] text-left"
-        >
-          <span className="flex size-12 items-center justify-center rounded-full bg-card text-secondary-foreground">
-            <Bike className="size-[22px]" strokeWidth={1.75} />
-          </span>
-          <span className="min-w-0 leading-snug">
-            <span className="block truncate text-[17px] font-bold">Quero fazer entregas</span>
-            <span className="block truncate text-[15px] text-secondary-foreground">
-              Entregue para as lojas pelo app
-            </span>
-          </span>
-          <ChevronRight className="size-5 text-secondary-foreground" strokeWidth={2.25} />
-        </Link>
+            <Link
+              to="/entregador"
+              className="mt-3 grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3.5 rounded-3xl bg-tint-pink p-[18px] text-left"
+            >
+              <span className="flex size-12 items-center justify-center rounded-full bg-card text-secondary-foreground">
+                <Bike className="size-[22px]" strokeWidth={1.75} />
+              </span>
+              <span className="min-w-0 leading-snug">
+                <span className="block truncate text-[17px] font-bold">Quero fazer entregas</span>
+                <span className="block truncate text-[15px] text-secondary-foreground">
+                  Entregue para as lojas pelo app
+                </span>
+              </span>
+              <ChevronRight className="size-5 text-secondary-foreground" strokeWidth={2.25} />
+            </Link>
+          </>
+        )}
 
         <button
           type="button"

@@ -34,6 +34,9 @@ import { searchStore } from "@/lib/search";
 import { wordsOf } from "@/lib/palavras";
 import { MIN_RATINGS, newStoreText, reviewsText } from "@/lib/sales";
 import { MinimumLine } from "@/components/MinimumLine";
+import { BottomNav } from "@/components/BottomNav";
+import { useStoreMode, useStoreOpened } from "@/components/StoreMode";
+import { storePageBack } from "@/lib/modo-da-loja";
 import { ItemBadge } from "@/components/ItemBadge";
 import { Picture } from "@/components/Picture";
 import { useShareStore } from "@/components/useShareStore";
@@ -442,6 +445,12 @@ function StorePage() {
 
 function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }) {
   const preview = from !== null;
+  // Etapa 115 (docs/plano-so-pelo-link.md): the link of a "Loja só pelo link" starts the store
+  // mode; another store ends it (D7). In the store mode this page is the Início: no arrow to the
+  // Início, and the bottom bar (Início, Pedidos and Perfil) under the bag.
+  useStoreOpened(store, preview);
+  const mode = useStoreMode();
+  const home = !storePageBack(mode, store.slug, preview);
   const { cart, totals, add, favorites, toggleFavorite, catalog } = useApp();
   // Etapa 112: the bairro counts for the fee only in the store's city.
   const district = useFeeDistrict(store);
@@ -653,10 +662,34 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
     );
   };
 
+  const bagBar = (
+    <>
+      {minimumShows && (
+        <MinimumLine
+          missingCents={totals.missingForMinimumCents}
+          fill={minimumFill(totals.itemsCents, totals.minOrderCents)}
+        />
+      )}
+      <Link
+        to="/sacola"
+        className="flex h-[58px] items-center gap-3 rounded-full bg-primary pr-6 pl-2.5 text-[17px] font-bold text-primary-foreground"
+      >
+        <span
+          data-sacola-contador=""
+          className="flex size-10 items-center justify-center rounded-full bg-secondary-foreground"
+        >
+          {totals.count}
+        </span>
+        <span className="flex-1">Ver sacola</span>
+        <span>{formatBRL(totals.itemsCents)}</span>
+      </Link>
+    </>
+  );
+
   // Polimento 5: more room at the end of the page while the bag bar also shows the minimum order.
   return (
     <div
-      className={`mx-auto min-h-screen w-full max-w-[480px] bg-card ${minimumShows ? "pb-40" : "pb-28"}`}
+      className={`mx-auto min-h-screen w-full max-w-[480px] bg-card ${home && totals.count > 0 ? (minimumShows ? "pb-56" : "pb-44") : minimumShows ? "pb-40" : "pb-28"}`}
     >
       <div ref={cover} className="relative overflow-hidden">
         <div ref={coverPhoto} className="will-change-transform">
@@ -674,7 +707,7 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
           inert={barShown}
           className="absolute inset-x-5 top-5 flex justify-between"
         >
-          <BackLink store={store} from={from} className={roundButton} />
+          {home ? <span /> : <BackLink store={store} from={from} className={roundButton} />}
           <div className="flex gap-3">
             <button
               type="button"
@@ -718,8 +751,12 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
         className={`fixed top-0 left-1/2 z-30 w-full max-w-[480px] -translate-x-1/2 border-b border-border bg-card/90 pt-[env(safe-area-inset-top)] backdrop-blur-md transition-[translate,opacity] duration-200 ease-out motion-reduce:transition-none ${barShown ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-full opacity-0"}`}
       >
         <div className="flex h-14 items-center gap-1 px-2.5">
-          <BackLink store={store} from={from} className={topBarButton} />
-          <p className="min-w-0 flex-1 truncate px-1 text-[17px] font-bold">{store.name}</p>
+          {!home && <BackLink store={store} from={from} className={topBarButton} />}
+          <p
+            className={`min-w-0 flex-1 truncate text-[17px] font-bold ${home ? "pr-1 pl-2.5" : "px-1"}`}
+          >
+            {store.name}
+          </p>
           <button
             type="button"
             aria-label="Buscar na loja"
@@ -896,32 +933,26 @@ function StoreScreen({ store, from }: { store: Store; from: PreviewFrom | null }
         )}
       </main>
 
-      {totals.count > 0 && !preview && (
-        // Polimento 5: slides up when the first item goes in; shows what is missing for the minimum.
-        <div
-          data-barra-sacola=""
-          className={`fixed bottom-0 left-1/2 z-20 w-full max-w-[480px] -translate-x-1/2 border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] ${barRises ? "sobe" : ""}`}
-        >
-          {minimumShows && (
-            <MinimumLine
-              missingCents={totals.missingForMinimumCents}
-              fill={minimumFill(totals.itemsCents, totals.minOrderCents)}
-            />
+      {home ? (
+        // Etapa 115: in the store mode this page is the Início: the bottom bar, the bag above it.
+        <BottomNav active="inicio">
+          {totals.count > 0 && (
+            <div data-barra-sacola="" className="border-t border-border bg-card px-5 pt-3 pb-3">
+              {bagBar}
+            </div>
           )}
-          <Link
-            to="/sacola"
-            className="flex h-[58px] items-center gap-3 rounded-full bg-primary pr-6 pl-2.5 text-[17px] font-bold text-primary-foreground"
+        </BottomNav>
+      ) : (
+        totals.count > 0 &&
+        !preview && (
+          // Polimento 5: slides up when the first item goes in; shows what is missing for the minimum.
+          <div
+            data-barra-sacola=""
+            className={`fixed bottom-0 left-1/2 z-20 w-full max-w-[480px] -translate-x-1/2 border-t border-border bg-card px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] ${barRises ? "sobe" : ""}`}
           >
-            <span
-              data-sacola-contador=""
-              className="flex size-10 items-center justify-center rounded-full bg-secondary-foreground"
-            >
-              {totals.count}
-            </span>
-            <span className="flex-1">Ver sacola</span>
-            <span>{formatBRL(totals.itemsCents)}</span>
-          </Link>
-        </div>
+            {bagBar}
+          </div>
+        )
       )}
     </div>
   );

@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { AppProvider } from "../components/AppProvider";
 import { InstallProvider } from "../components/InstallApp";
 import { StoreApproved } from "../components/StoreApproved";
+import { StoreModeKeeper } from "../components/StoreMode";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { areaHome } from "../lib/areas";
 import { ScreenNotFound } from "../components/ScreenMessage";
@@ -170,6 +171,8 @@ function RootComponent() {
         <AppProvider>
           <Outlet />
           <StoreApproved />
+          {/* Etapa 115: o modo da loja (docs/plano-so-pelo-link.md). */}
+          <StoreModeKeeper />
         </AppProvider>
       </InstallProvider>
     </QueryClientProvider>

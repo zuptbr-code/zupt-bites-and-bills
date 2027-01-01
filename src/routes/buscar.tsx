@@ -11,6 +11,7 @@ import { CityBlock } from "@/components/ClientCity";
 import { categories } from "@/components/categories";
 import { useCityBlocks, useCityStores } from "@/components/useCityStores";
 import { StoreRow } from "@/components/StoreRow";
+import { ToStoreModeStore, useStoreMode } from "@/components/StoreMode";
 import { addButton, itemCount, menuPrice } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
 import { NO_STORES_ALL, searchHint, wordsOf } from "@/lib/palavras";
@@ -33,7 +34,16 @@ export const Route = createFileRoute("/buscar")({
   component: SearchPage,
 });
 
+/**
+ * Etapa 115 (docs/plano-so-pelo-link.md): the store mode has no "Buscar"; the ways to it (the
+ * "Ver lojas" of the Favoritos, the "Escolher uma loja" of the Rache a conta) open the store page.
+ */
 function SearchPage() {
+  const mode = useStoreMode();
+  return mode === null ? <ZupzSearch /> : <ToStoreModeStore slug={mode} />;
+}
+
+function ZupzSearch() {
   const { q, filtros, categoria, todas } = Route.useSearch();
   const navigate = Route.useNavigate();
   const { cart, totals, add, recentSearches, rememberSearch, address } = useApp();

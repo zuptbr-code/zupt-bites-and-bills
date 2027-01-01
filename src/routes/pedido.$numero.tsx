@@ -29,6 +29,7 @@ import { OrderSkeleton } from "@/components/OrderSkeleton";
 import { OrderTopBar } from "@/components/OrderTopBar";
 import { OrderTrack, type OrderStep } from "@/components/OrderTrack";
 import { ScreenError, ScreenNotFound } from "@/components/ScreenMessage";
+import { useStoreMode } from "@/components/StoreMode";
 import { useNow } from "@/components/useNow";
 import { useMyOrder } from "@/components/useOrder";
 import { useOrderCourier } from "@/components/useOrderCourier";
@@ -136,6 +137,9 @@ function OrderPage() {
   const [askCancel, setAskCancel] = useState(false);
   const [askCall, setAskCall] = useState(false);
   const [askCallStore, setAskCallStore] = useState(false);
+  // Etapa 115 (docs/plano-so-pelo-link.md): in the store mode the refused or cancelled order goes
+  // back to the store, with no "Escolher outra loja".
+  const mode = useStoreMode();
   // Etapa 82 (plano do perfil do entregador): during the delivery, the photo and the vehicle.
   const delivering =
     (order?.status === "saiu" || order?.status === "chegou") && !!order.courier && !order.pickup;
@@ -296,19 +300,31 @@ function OrderPage() {
           <p className="mt-4 text-[15px] text-muted-foreground">
             Nada foi cobrado: no Zupz você só paga na entrega.
           </p>
-          <Link
-            to="/buscar"
-            search={{ todas: "sim" }}
-            className="mt-5 flex h-[58px] w-full items-center justify-center rounded-full bg-primary text-[17px] font-bold text-primary-foreground"
-          >
-            Escolher outra loja
-          </Link>
-          <Link
-            to="/"
-            className="mt-3 flex h-[52px] w-full items-center justify-center rounded-full border-2 border-border bg-card text-[17px] font-semibold"
-          >
-            Voltar ao início
-          </Link>
+          {mode ? (
+            <Link
+              to="/loja/$slug"
+              params={{ slug: mode }}
+              className="mt-5 flex h-[52px] w-full items-center justify-center rounded-full border-2 border-border bg-card text-[17px] font-semibold"
+            >
+              Voltar para a loja
+            </Link>
+          ) : (
+            <>
+              <Link
+                to="/buscar"
+                search={{ todas: "sim" }}
+                className="mt-5 flex h-[58px] w-full items-center justify-center rounded-full bg-primary text-[17px] font-bold text-primary-foreground"
+              >
+                Escolher outra loja
+              </Link>
+              <Link
+                to="/"
+                className="mt-3 flex h-[52px] w-full items-center justify-center rounded-full border-2 border-border bg-card text-[17px] font-semibold"
+              >
+                Voltar ao início
+              </Link>
+            </>
+          )}
         </main>
       </div>
     );

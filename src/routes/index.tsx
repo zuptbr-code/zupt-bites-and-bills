@@ -11,6 +11,7 @@ import { useCityBlocks, useCityStores } from "@/components/useCityStores";
 import { categories } from "@/components/categories";
 import { NO_STORES_ALL, noticesLabel, searchHint, wordsOf } from "@/lib/palavras";
 import { StoreRow } from "@/components/StoreRow";
+import { ToStoreModeStore, useStoreMode } from "@/components/StoreMode";
 import { ZuptLogo } from "@/components/ZuptLogo";
 import { addressLine } from "@/lib/addresses";
 import { formatBRL, menuPrice } from "@/lib/cart";
@@ -55,7 +56,16 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+/**
+ * Etapa 115 (docs/plano-so-pelo-link.md): in the store mode the Início (zupz.com.br, and the app
+ * installed on the phone) opens the store page.
+ */
 function Index() {
+  const mode = useStoreMode();
+  return mode === null ? <ZupzHome /> : <ToStoreModeStore slug={mode} />;
+}
+
+function ZupzHome() {
   const { q, categoria } = Route.useSearch();
   const navigate = Route.useNavigate();
   const goTo = useNavigate();

@@ -18,6 +18,7 @@ import {
 import { useApp } from "@/components/AppProvider";
 import { AddressCityDialog } from "@/components/ClientCity";
 import { useStoreRefuses } from "@/components/useStoreRefuses";
+import { useStoreMode } from "@/components/StoreMode";
 import { bagCityProblem, feeDistrict } from "@/lib/cidades";
 import { bagCityText } from "@/lib/order-check";
 import { STORE_REFUSES_TEXT, ZUPT_REFUSES_TEXT } from "@/lib/bloqueio";
@@ -217,6 +218,8 @@ function BagPage() {
   useEffect(() => {
     if (cart.storeSlug) setLeftStore(cart.storeSlug);
   }, [cart.storeSlug]);
+  // Etapa 115 (docs/plano-so-pelo-link.md): in the store mode the empty bag goes back to the store.
+  const mode = useStoreMode();
   // Polimento 64: the store blocked this account: a neutral notice, and no order there.
   const storeRefuses = useStoreRefuses(cart.storeSlug, signedIn);
   const moneyBox = useRef<HTMLElement>(null);
@@ -256,9 +259,20 @@ function BagPage() {
     return (
       <div className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col bg-card px-5 pt-5">
         <header className="flex items-center gap-3">
-          <Link to="/" aria-label="Voltar" className={backButton}>
-            <ArrowLeft className="size-5" strokeWidth={2.25} />
-          </Link>
+          {mode ? (
+            <Link
+              to="/loja/$slug"
+              params={{ slug: mode }}
+              aria-label="Voltar"
+              className={backButton}
+            >
+              <ArrowLeft className="size-5" strokeWidth={2.25} />
+            </Link>
+          ) : (
+            <Link to="/" aria-label="Voltar" className={backButton}>
+              <ArrowLeft className="size-5" strokeWidth={2.25} />
+            </Link>
+          )}
           <h1 className="text-2xl font-bold">Sua sacola</h1>
         </header>
         {undoBar && (
@@ -279,7 +293,16 @@ function BagPage() {
             Escolha uma loja e monte o seu pedido.
           </p>
           {/* Polimento 36: just took everything out: back to the same store, or to the Início. */}
-          {emptiedStore ? (
+          {mode ? (
+            <Link
+              to="/loja/$slug"
+              params={{ slug: mode }}
+              data-voltar-para-a-loja=""
+              className="mt-6 flex h-12 items-center rounded-full bg-primary px-6 text-base font-bold text-primary-foreground"
+            >
+              Voltar para a loja
+            </Link>
+          ) : emptiedStore ? (
             <>
               <Link
                 to="/loja/$slug"
