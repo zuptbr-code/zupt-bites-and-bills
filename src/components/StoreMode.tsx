@@ -1,7 +1,7 @@
 // Etapa 115 (docs/plano-so-pelo-link.md): o modo da loja on this device. The rules are in
 // `src/lib/modo-da-loja.ts`; the screens only ask `useStoreMode()` for the store of the mode.
 import { Navigate, useRouterState } from "@tanstack/react-router";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 
 import { useApp } from "@/components/AppProvider";
 import { useStoreCityOpen } from "@/components/useCityStores";
@@ -98,11 +98,18 @@ export function useStoreOpened(store: Store, preview: boolean) {
   const { catalog } = useApp();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const makesMode = storeModeStore(store, catalog);
+  // Read when the page opens (or its address changes), not when the list of stores changes later:
+  // the mode begins only by opening the page of a store that already has the button on (plan,
+  // section 4). A store turning it on while its page is open does not begin it (phone test, Q3).
+  const makesModeNow = useRef(makesMode);
+  useEffect(() => {
+    makesModeNow.current = makesMode;
+  });
   useEffect(() => {
     if (preview) return;
     const byLink = onFirstPage(firstPage, pathname, leftFirstPage);
-    keep(modeAfterOpening(current(), store.slug, byLink && makesMode));
-  }, [store.slug, preview, pathname, makesMode]);
+    keep(modeAfterOpening(current(), store.slug, byLink && makesModeNow.current));
+  }, [store.slug, preview, pathname]);
 }
 
 /** The Início and the Buscar in the store mode: straight to the store page, blank meanwhile. */

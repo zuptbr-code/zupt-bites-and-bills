@@ -252,6 +252,18 @@ describe("Etapa 115: o modo da loja no celular", () => {
     expect(saved()).toBeNull();
   });
 
+  it("a loja liga o botão com a página já aberta: não começa (só ao abrir com o botão ligado)", async () => {
+    await openApp(`/loja/${BRASA}`, sampleCatalog);
+    show(`/loja/${BRASA}`, storeOf(sampleCatalog, BRASA));
+    expect(saved()).toBeNull();
+    // A loja liga o botão, e o app lê a lista de novo com a página ainda aberta.
+    const on = withLinkOnly(BRASA);
+    fake.catalog = on;
+    show(`/loja/${BRASA}`, storeOf(on, BRASA));
+    expect(saved()).toBeNull();
+    expect(shown()).toBe("zupz");
+  });
+
   it("abrir outra loja (pelos Favoritos) termina o modo (D7)", async () => {
     const on = withLinkOnly(BRASA);
     await openApp(`/loja/${BRASA}`, on);
