@@ -18,7 +18,7 @@ import { photos } from "@/lib/photos";
 import { myOrders } from "@/lib/account";
 import { lastDelivered, orderTitle, repeatEntries } from "@/lib/orders";
 import type { CategoryId } from "@/lib/sample-data";
-import { getItem, getStore, itemsOfStore, visibleStores } from "@/lib/catalog";
+import { getItem, getStore, itemsOfStore, listedStores } from "@/lib/catalog";
 import { plain } from "@/lib/search";
 import { Picture } from "@/components/Picture";
 import { imageMeta } from "@/lib/head";
@@ -105,7 +105,8 @@ function Index() {
   const term = plain(text.trim());
   const searching = term.length > 0;
 
-  const inCategory = visibleStores(catalog).filter(
+  // Etapa 114 (docs/plano-so-pelo-link.md): the "Loja só pelo link" stays out of the lists.
+  const inCategory = listedStores(catalog).filter(
     (store) => cityStores.shows(store) && (!category || store.category === category.id),
   );
   const foundStores = inCategory.filter(

@@ -12,6 +12,7 @@ import {
   CityTagChip,
   EmptyList,
   FilterChips,
+  LinkOnlyChip,
   PanelCard,
   StatusChip,
 } from "@/components/Admin";
@@ -21,6 +22,7 @@ import { Picture } from "@/components/Picture";
 import { useAdminCity, useStoreCityTag } from "@/components/useCities";
 import { storeFilters, storesIn, type StoreFilter } from "@/lib/admin";
 import { formatBRL } from "@/lib/cart";
+import { isLinkOnly } from "@/lib/catalog";
 import { salesTotals, searchStores } from "@/lib/finance";
 import { pageHead } from "@/lib/head";
 
@@ -166,7 +168,19 @@ function AdminStores() {
                     );
                   },
                 },
-                { name: "Situação", cell: (store) => <StatusChip status={store.status} /> },
+                {
+                  name: "Situação",
+                  // Etapa 114: the mark "Só pelo link" below, when the store turned it on.
+                  cell: (store) =>
+                    isLinkOnly(store) ? (
+                      <span className="flex flex-col items-start gap-1">
+                        <StatusChip status={store.status} />
+                        <LinkOnlyChip />
+                      </span>
+                    ) : (
+                      <StatusChip status={store.status} />
+                    ),
+                },
                 { name: "Aberta ou fechada", cell: (store) => (store.open ? "Aberta" : "Fechada") },
                 {
                   name: "Pedidos entregues",
@@ -214,6 +228,7 @@ function AdminStores() {
                         <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                           <StatusChip status={store.status} />
                           {tag && <CityTagChip tag={tag} />}
+                          {isLinkOnly(store) && <LinkOnlyChip />}
                           <span className="text-sm text-muted-foreground">
                             {delivered === 1
                               ? "1 pedido entregue"

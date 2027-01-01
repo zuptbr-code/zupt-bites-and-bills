@@ -164,7 +164,9 @@ values ('catalogo', '{
       "billing": null,
       "whatsapp": null,
       "gallery": [],
-      "pickup": false
+      "pickup": false,
+      "link_only_allowed": false,
+      "link_only": false
     },
     {
       "slug": "cantina-da-nona",
@@ -245,7 +247,9 @@ values ('catalogo', '{
       "billing": null,
       "whatsapp": null,
       "gallery": [],
-      "pickup": false
+      "pickup": false,
+      "link_only_allowed": false,
+      "link_only": false
     },
     {
       "slug": "mercado-sol",
@@ -327,7 +331,9 @@ values ('catalogo', '{
       "billing": null,
       "whatsapp": null,
       "gallery": [],
-      "pickup": false
+      "pickup": false,
+      "link_only_allowed": false,
+      "link_only": false
     },
     {
       "slug": "farmacia-saude",
@@ -409,7 +415,9 @@ values ('catalogo', '{
       "billing": null,
       "whatsapp": null,
       "gallery": [],
-      "pickup": false
+      "pickup": false,
+      "link_only_allowed": false,
+      "link_only": false
     },
     {
       "slug": "pet-amigo",
@@ -491,7 +499,9 @@ values ('catalogo', '{
       "billing": null,
       "whatsapp": null,
       "gallery": [],
-      "pickup": false
+      "pickup": false,
+      "link_only_allowed": false,
+      "link_only": false
     }
   ],
   "items": [

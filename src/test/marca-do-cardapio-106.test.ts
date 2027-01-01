@@ -1,6 +1,6 @@
 // Etapa 106 do plano final, parte 3: o aparelho pergunta a marca do cardápio e baixa o cardápio
 // inteiro só quando ela muda (ou depois de 5 minutos). Num banco sem a função, lê como antes.
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 
 const fake = vi.hoisted(() => {
@@ -27,6 +27,7 @@ vi.mock("@/lib/supabase", async (original) => ({
 import {
   CATALOG_FULL_EVERY_MS,
   ITEM_COLUMNS,
+  STORE_LINK_COLUMNS,
   STORE_PUBLIC_COLUMNS,
   catalogUnchanged,
   loadCatalogVersion,
@@ -64,16 +65,32 @@ describe("Etapa 106, parte 3: a marca do cardápio", () => {
   });
 
   it("a função do banco cobre as mesmas colunas que o app lê", () => {
-    const sql = readFileSync("supabase/migrations/20261230060000_marca_do_cardapio.sql", "utf8");
+    // A última mudança que escreve a função vale (a Etapa 114 pôs uma parte com as colunas da
+    // "Loja só pelo link"). Só o texto da função conta: a mesma mudança pode ter outras coisas.
+    const create = "create or replace function public.catalog_version()";
+    const name = readdirSync("supabase/migrations")
+      .filter((file) => file.endsWith(".sql"))
+      .sort()
+      .filter((file) => readFileSync(`supabase/migrations/${file}`, "utf8").includes(create))
+      .at(-1)!;
+    const text = readFileSync(`supabase/migrations/${name}`, "utf8");
+    const start = text.indexOf(create);
+    const sql = text.slice(start, text.indexOf("$$;", text.indexOf("as $$", start) + 5) + 3);
     const cols = (prefix: string) =>
       new RegExp(`row\\((${prefix}\\.[a-z_]+(?:, ${prefix}\\.[a-z_]+)*)\\)`).exec(sql)![1]!;
     const plain = (list: string, prefix: string) => list.replaceAll(`${prefix}.`, "");
+    expect(name >= "20270101120000_loja_so_pelo_link.sql").toBe(true);
     expect(plain(cols("s"), "s")).toBe(STORE_PUBLIC_COLUMNS);
     expect(plain(cols("m"), "m")).toBe(ITEM_COLUMNS);
+    expect(sql).toContain(
+      `row(s.slug, ${STORE_LINK_COLUMNS.split(", ")
+        .map((column) => `s.${column}`)
+        .join(", ")})`,
+    );
     expect(sql).toContain("security invoker");
     expect(sql).toContain("set search_path = ''");
     expect(sql).not.toMatch(/owner_email|status_reason/);
-    expect(sql).toContain(
+    expect(text).toContain(
       "grant execute on function public.catalog_version() to anon, authenticated;",
     );
   });

@@ -75,6 +75,31 @@ export function visibleStores(catalog: Catalog = current) {
   return catalog.stores.filter((store) => storeShows(store, catalog));
 }
 
+/**
+ * Etapa 114 (docs/plano-so-pelo-link.md): "Loja só pelo link", turned on by the store with the
+ * dono's permission. Such a store leaves the lists; its link still opens (`storeShows`).
+ */
+export function isLinkOnly(store: Pick<Store, "linkOnlyAllowed" | "linkOnly">) {
+  return store.linkOnlyAllowed === true && store.linkOnly === true;
+}
+
+/**
+ * Etapa 114: the stores of the customer's lists (Início, categorias and Buscar): the ones the
+ * customer sees, less the "Loja só pelo link". Favoritos, "Repetir", Pedidos and the courier's
+ * "Procurar loja" keep `visibleStores`.
+ */
+export function listedStores(catalog: Catalog = current) {
+  return visibleStores(catalog).filter((store) => !isLinkOnly(store));
+}
+
+/** Etapa 114: how "Loja só pelo link" is, on the store's screen in the Painel da Zupt. */
+export function linkOnlyText(store: Pick<Store, "linkOnlyAllowed" | "linkOnly">) {
+  if (store.linkOnlyAllowed !== true) return "Não liberada";
+  return store.linkOnly === true
+    ? "Liberada · ligada (fora do Início e da Buscar)"
+    : "Liberada · desligada";
+}
+
 export function couriersOf(slug: string, catalog: Catalog = current) {
   return catalog.couriers[slug] ?? [];
 }
@@ -865,6 +890,29 @@ export function setNewOrderSound(catalog: Catalog, slug: string, on: boolean) {
 /** Polimento 67: Aceito retirada, in Dados da loja (the customer picks up at the store). */
 export function setStorePickup(catalog: Catalog, slug: string, on: boolean) {
   return changeStore(catalog, slug, (store) => ({ ...store, pickup: on }));
+}
+
+/**
+ * Etapa 114: "Loja só pelo link", in the Configurações da loja. Only a store the dono let can
+ * turn it on (the banco keeps the same rule).
+ */
+export function setStoreLinkOnly(catalog: Catalog, slug: string, on: boolean) {
+  return changeStore(catalog, slug, (store) => ({
+    ...store,
+    linkOnly: on && store.linkOnlyAllowed === true,
+  }));
+}
+
+/**
+ * Etapa 114: the dono lets the store be "Loja só pelo link" (Liberar) or takes it back (Tirar),
+ * in the Painel da Zupt. Taking it back turns the store's switch off too.
+ */
+export function setStoreLinkAllowed(catalog: Catalog, slug: string, allowed: boolean) {
+  return changeStore(catalog, slug, (store) => ({
+    ...store,
+    linkOnlyAllowed: allowed,
+    linkOnly: allowed && store.linkOnly === true,
+  }));
 }
 
 // --- Seções do cardápio (Etapa 76 do plano do fechamento final, 28/12/2026) ---------------

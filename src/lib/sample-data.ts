@@ -99,6 +99,16 @@ export type Store = {
    * retirada, in Dados da loja). Off unless the store turns it on.
    */
   pickup?: boolean;
+  /**
+   * Etapa 114 (docs/plano-so-pelo-link.md): the dono let the store be "Loja só pelo link"
+   * (Painel da Zupt). Off unless the dono turns it on.
+   */
+  linkOnlyAllowed?: boolean;
+  /**
+   * Etapa 114: the store turned "Loja só pelo link" on (Configurações da loja). With the dono's
+   * permission too, it leaves the Início, the categories and the Buscar; its link still opens.
+   */
+  linkOnly?: boolean;
 };
 
 export type DistrictFee = { district: string; cents: number };

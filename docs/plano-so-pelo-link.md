@@ -138,30 +138,30 @@
 
 ## 10. Situação
 
-| Etapa | Nome                                                  | Situação |
-| ----- | ----------------------------------------------------- | -------- |
-| 114   | O botão "Loja só pelo link" e a loja fora das listas  | a fazer  |
-| 115   | O modo da loja para quem entrou pelo link             | a fazer  |
-| 116   | O banco de verdade, a publicação e o teste no celular | a fazer  |
+| Etapa | Nome                                                  | Situação            |
+| ----- | ----------------------------------------------------- | ------------------- |
+| 114   | O botão "Loja só pelo link" e a loja fora das listas  | feita em 01/01/2027 |
+| 115   | O modo da loja para quem entrou pelo link             | a fazer             |
+| 116   | O banco de verdade, a publicação e o teste no celular | a fazer             |
 
 ## 11. As etapas
 
 ### Etapa 114 — O botão "Loja só pelo link" e a loja fora das listas (banco de teste)
 
-- [ ] **Banco de teste** (migração nova em `supabase/migrations`):
+- [x] **Banco de teste** (migração nova em `supabase/migrations`):
   - duas colunas novas na loja, começando desligadas: `link_only_allowed` (o dono liberou) e `link_only` (a loja ligou);
   - todos leem as duas, como as outras colunas públicas da loja; a conta da loja muda só `link_only`; o dono muda as duas;
   - a regra `guard_store` ganha: a loja não muda `link_only_allowed` e não liga `link_only` sem estar liberada; quando o dono tira a liberação, `link_only` desliga junto;
   - teste do banco que desfaz tudo no fim (`supabase/tests/loja-so-pelo-link.sql`): a loja liberada liga e desliga; a não liberada não liga; outra loja não mexe; o visitante não muda nada; o dono libera e tira;
   - os avisos de segurança do banco de teste continuam os 2 de sempre.
-- [ ] **Regras** (`src/lib/catalog.ts` e `src/lib/catalog-db.ts`), com testes:
+- [x] **Regras** (`src/lib/catalog.ts` e `src/lib/catalog-db.ts`), com testes:
   - a loja "só pelo link" é a liberada e ligada;
   - a lista do Início, das categorias e da Buscar deixa de fora a loja só pelo link; a página da loja pelo link (`storeShows`), os Favoritos, o "Repetir", os Pedidos e o "Procurar loja" do entregador continuam iguais;
   - ler e gravar as duas colunas; com o banco sem as colunas, ler do jeito de hoje, com tudo desligado (seção 6).
-- [ ] **Painel da loja** (`src/routes/painel.$slug_.dados.tsx`): a linha "Loja só pelo link", embaixo de "Aceito retirada", só para a loja liberada.
-- [ ] **Painel da Zupt** (`src/routes/admin.lojas_.$loja.tsx` e `src/routes/admin.lojas.tsx`): Liberar e Tirar, e a marca "Só pelo link".
-- [ ] **O cliente** (`src/routes/index.tsx` e `src/lib/search.ts`): a loja ligada fora do Início, das categorias e da Buscar.
-- [ ] **Conferência no navegador, no banco de teste:** liberar no Painel da Zupt → ligar no Painel da loja → a loja some do Início e da Buscar do cliente → o link abre a loja e o pedido vai até o fim → desligar → a loja volta. Também: tirar a liberação desliga o botão; a loja sem liberação não vê a linha.
+- [x] **Painel da loja** (`src/routes/painel.$slug_.dados.tsx`): a linha "Loja só pelo link", embaixo de "Aceito retirada", só para a loja liberada.
+- [x] **Painel da Zupt** (`src/routes/admin.lojas_.$loja.tsx` e `src/routes/admin.lojas.tsx`): Liberar e Tirar, e a marca "Só pelo link".
+- [x] **O cliente** (`src/routes/index.tsx` e `src/lib/search.ts`): a loja ligada fora do Início, das categorias e da Buscar.
+- [x] **Conferência no navegador, no banco de teste:** liberar no Painel da Zupt → ligar no Painel da loja → a loja some do Início e da Buscar do cliente → o link abre a loja e o pedido vai até o fim → desligar → a loja volta. Também: tirar a liberação desliga o botão; a loja sem liberação não vê a linha.
 - O banco de verdade não muda nesta etapa.
 
 ### Etapa 115 — O modo da loja para quem entrou pelo link (só no app)
@@ -208,3 +208,4 @@
 ## 15. Registro
 
 - 01/01/2027 — Análise (seção 3) e plano criados a pedido do dono ("Pode escrever o plano sim"). Nada mudou no app nem nos bancos. Começa quando o dono aprovar.
+- 01/01/2027 — **Etapa 114 feita** (branch `so-pelo-link-114`), com a aprovação do dono ("Pode começar a etapa 114 sim"). No banco de teste: as duas colunas, a leitura para todos e a regra `guard_store` (migração `20270101120000_loja_so_pelo_link.sql`); o teste do banco passou inteiro (31 conferências, nada fica gravado, também do jeito que o app salva) e os avisos de segurança continuam os 2 de sempre; o arquivo de exemplos (`supabase/dados-de-teste.sql`) ganhou as duas chaves, desligadas. No app: as regras com testes (21 testes novos), a leitura do jeito de hoje quando o banco não tem as colunas (o banco de verdade responde que a coluna não existe, conferido só lendo), a linha no Painel da loja, Liberar e Tirar no Painel da Zupt, a marca "Só pelo link" na lista e o Início, as categorias e a Buscar sem a loja ligada. Conferido no navegador, no banco de teste (390 px, 320 px e computador): a loja sem liberação não vê a linha → o dono libera → a loja liga → a loja some do Início e da Buscar (também pelo nome) → o link abre a página da loja → o pedido pelo link vai até o fim (pela Cantina da Nona, loja de exemplo aberta na hora: aceito, preparado, levado pelo entregador e entregue com o código) → Favoritos continua mostrando a loja → a loja desliga e volta para as listas → o dono tira a liberação, o botão da loja desliga junto e a linha some. Fingindo o banco sem as colunas (como o de verdade hoje), tudo fica como antes, sem aviso de erro. No fim, as lojas do banco de teste voltaram a ficar desligadas. O banco de verdade não mudou: é a Etapa 116, com a permissão do dono.

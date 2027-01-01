@@ -626,6 +626,15 @@ export function CityTagChip({ tag }: { tag: string }) {
   );
 }
 
+/** Etapa 114 (docs/plano-so-pelo-link.md): the mark of a store with "Loja só pelo link" on. */
+export function LinkOnlyChip() {
+  return (
+    <span className="inline-flex h-7 shrink-0 items-center rounded-full bg-muted px-3 text-sm font-semibold whitespace-nowrap text-foreground">
+      Só pelo link
+    </span>
+  );
+}
+
 const closingChipClass: Record<ClosingStatus, string> = {
   "em-aberto": "bg-muted text-foreground",
   "a-pagar": "bg-tint-cream text-foreground",

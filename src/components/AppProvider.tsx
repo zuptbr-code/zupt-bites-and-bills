@@ -190,6 +190,8 @@ import {
   setItemAvailable as setItemAvailableRule,
   setNewOrderSound as setNewOrderSoundRule,
   setStorePickup as setStorePickupRule,
+  setStoreLinkAllowed as setStoreLinkAllowedRule,
+  setStoreLinkOnly as setStoreLinkOnlyRule,
   setStoreOpen as setStoreOpenRule,
   visibleStores,
   withHours,
@@ -553,6 +555,10 @@ type AppValue = {
   setNewOrderSound: (slug: string, on: boolean) => void;
   /** Polimento 67: Aceito retirada, in Dados da loja. */
   setStorePickup: (slug: string, on: boolean) => void;
+  /** Etapa 114: "Loja só pelo link", in the Configurações da loja (only when the dono let it). */
+  setStoreLinkOnly: (slug: string, on: boolean) => void;
+  /** Etapa 114: Liberar or Tirar "Loja só pelo link", on the store in the Painel da Zupt. */
+  setStoreLinkAllowed: (slug: string, allowed: boolean) => void;
   /** Saves "Horário"; false when a day is wrong. */
   saveStoreHours: (slug: string, week: WeekHours) => boolean;
   /** Creates a store (closed, no items) and returns its address, or null. */
@@ -2717,6 +2723,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
       changeCatalog((current) => setStorePickupRule(current, slug, on)),
     [changeCatalog],
   );
+  // Etapa 114: saved like the other choices of the store; Liberar and Tirar go as the dono.
+  const setStoreLinkOnly = useCallback(
+    (slug: string, on: boolean) =>
+      changeCatalog((current) => setStoreLinkOnlyRule(current, slug, on)),
+    [changeCatalog],
+  );
+  const setStoreLinkAllowed = useCallback(
+    (slug: string, allowed: boolean) =>
+      changeCatalog((current) => setStoreLinkAllowedRule(current, slug, allowed)),
+    [changeCatalog],
+  );
   const removeItem = useCallback(
     (itemId: string) => changeCatalog((current) => removeItemRule(current, itemId)),
     [changeCatalog],
@@ -2964,6 +2981,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       saveStorePrinter,
       setNewOrderSound,
       setStorePickup,
+      setStoreLinkOnly,
+      setStoreLinkAllowed,
       split,
       shares: splitShares(cart, split, district),
       addFriend,
@@ -3098,6 +3117,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       saveStorePrinter,
       setNewOrderSound,
       setStorePickup,
+      setStoreLinkOnly,
+      setStoreLinkAllowed,
       split,
       addFriend,
       removeFriend,

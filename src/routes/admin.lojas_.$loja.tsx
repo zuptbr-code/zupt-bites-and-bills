@@ -4,12 +4,13 @@ import {
   ChevronRight,
   ClipboardList,
   Eye,
+  Link2,
   Phone,
   QrCode,
   Store as StoreIcon,
   Wallet,
 } from "lucide-react";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 import {
   AdminGate,
@@ -39,7 +40,8 @@ import { useStoreCityTag } from "@/components/useCities";
 import { REASON_LENGTH, checkReason, itemCount } from "@/lib/admin";
 import { currentRule, ruleText, trialText, usesGeneral } from "@/lib/billing";
 import { formatBRL, formatFee } from "@/lib/cart";
-import { couriersOf, getStore, storeAddressLine } from "@/lib/catalog";
+import { couriersOf, getStore, linkOnlyText, storeAddressLine } from "@/lib/catalog";
+import { onStoreLinks, storeLinksReady } from "@/lib/catalog-db";
 import { closingMonth, fullDate, ordersInPeriod, salesTotals } from "@/lib/finance";
 import { pageHead } from "@/lib/head";
 import { dayNames, dayText } from "@/lib/hours";
@@ -84,7 +86,10 @@ const asks: Record<Ask, { title: string; text: string }> = {
 };
 
 function AdminStore({ slug }: { slug: string }) {
-  const { catalog, orders, closings, moveStoreStatus, billing } = useApp();
+  const { catalog, orders, closings, moveStoreStatus, billing, setStoreLinkAllowed } = useApp();
+  // Etapa 114: only once the banco has "Loja só pelo link" (the banco de verdade gets it in the
+  // Etapa 116).
+  const linksReady = useSyncExternalStore(onStoreLinks, storeLinksReady, () => false);
   const navigate = useNavigate();
   const store = getStore(slug, catalog);
   const [calling, setCalling] = useState(false);
@@ -231,6 +236,33 @@ function AdminStore({ slug }: { slug: string }) {
               Mudar a cobrança
             </Link>
           </section>
+
+          {/* Etapa 114 (docs/plano-so-pelo-link.md): the dono lets the store be "só pelo link";
+              the store turns it on and off in its Configurações. Tirar turns it off too. */}
+          {linksReady && (
+            <section
+              aria-labelledby="so-pelo-link"
+              data-so-pelo-link
+              className="mt-4 rounded-3xl bg-background p-[18px]"
+            >
+              <h2 id="so-pelo-link" className="text-[17px] font-bold">
+                Loja só pelo link
+              </h2>
+              <p className="mt-1.5 text-base font-semibold">{linkOnlyText(store)}</p>
+              <p className="text-[15px] text-muted-foreground">
+                Só entra quem tem o link ou o QR code da loja. A loja liga e desliga nas
+                Configurações dela.
+              </p>
+              <button
+                type="button"
+                onClick={() => setStoreLinkAllowed(slug, store.linkOnlyAllowed !== true)}
+                className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full border-2 border-border bg-card text-base font-bold"
+              >
+                <Link2 className="size-5" strokeWidth={2.25} />
+                {store.linkOnlyAllowed === true ? "Tirar" : "Liberar"}
+              </button>
+            </section>
+          )}
 
           <div className="mt-4 space-y-3">
             <Link

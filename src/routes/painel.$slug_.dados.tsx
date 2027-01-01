@@ -8,6 +8,7 @@ import {
   Clock,
   CreditCard,
   Eye,
+  Link2,
   MapPin,
   MessageCircle,
   Printer,
@@ -88,7 +89,15 @@ function MenuRow({
 
 function StoreDataPage() {
   const { slug } = Route.useParams();
-  const { ready, storeSignedIn, catalog, panelStore, setNewOrderSound, setStorePickup } = useApp();
+  const {
+    ready,
+    storeSignedIn,
+    catalog,
+    panelStore,
+    setNewOrderSound,
+    setStorePickup,
+    setStoreLinkOnly,
+  } = useApp();
   const share = useShareStore();
   const store = panelStore(slug);
   const autoAccept = useAutoAcceptOn(slug);
@@ -239,6 +248,25 @@ function StoreDataPage() {
               onChange={(on) => setStorePickup(slug, on)}
             />
           </li>
+          {/* Etapa 114 (docs/plano-so-pelo-link.md): only for a store the dono let. */}
+          {store.linkOnlyAllowed === true && (
+            <li className={rowClass} data-so-pelo-link>
+              <span className="flex size-11 items-center justify-center rounded-[14px] bg-tint-mint text-brand">
+                <Link2 className="size-[22px]" strokeWidth={1.75} />
+              </span>
+              <span className="min-w-0 leading-snug">
+                <span className="block truncate text-[17px] font-semibold">Loja só pelo link</span>
+                <span className="block text-[15px] text-muted-foreground">
+                  Só entra quem tem o link ou o QR code da loja
+                </span>
+              </span>
+              <OnOff
+                on={store.linkOnly === true}
+                label="Loja só pelo link"
+                onChange={(on) => setStoreLinkOnly(slug, on)}
+              />
+            </li>
+          )}
           {/* Etapa 24: the thermal printer (tela 55). */}
           <MenuRow
             to="/painel/$slug/impressora"

@@ -59,6 +59,10 @@ export type StoreRow = {
   gallery: string[];
   /** Polimento 67: Aceito retirada (false when the store did not turn it on). */
   pickup: boolean;
+  /** Etapa 114: the dono let the store be "Loja só pelo link" (only the dono changes it). */
+  link_only_allowed: boolean;
+  /** Etapa 114: the store turned "Loja só pelo link" on. */
+  link_only: boolean;
 };
 
 export type ItemRow = {
@@ -89,6 +93,12 @@ export const STORE_COLUMNS =
 export const STORE_PUBLIC_COLUMNS = STORE_COLUMNS.split(", ")
   .filter((column) => column !== "owner_email" && column !== "status_reason")
   .join(", ");
+/**
+ * Etapa 114 (docs/plano-so-pelo-link.md): "Loja só pelo link", read by everyone with the public
+ * columns. Kept apart so that a banco without them yet (the banco de verdade before the Etapa
+ * 116) still gives the stores as before, with the switch off.
+ */
+export const STORE_LINK_COLUMNS = "link_only_allowed, link_only";
 export const ITEM_COLUMNS =
   "id, store_slug, position, section, name, description, price_cents, photo, alt, available, removed, options, weight_step, badge";
 
@@ -125,6 +135,8 @@ export function storeRow(store: Store, position: number): StoreRow {
     whatsapp: store.whatsapp ?? null,
     gallery: store.gallery ?? [],
     pickup: store.pickup === true,
+    link_only_allowed: store.linkOnlyAllowed === true,
+    link_only: store.linkOnly === true,
   };
 }
 
@@ -168,6 +180,8 @@ export function storeOfRow(row: StoreRow, printer: PrinterSettings | null = null
     ...(row.whatsapp ? { whatsapp: row.whatsapp } : {}),
     ...(gallery.length > 0 ? { gallery } : {}),
     ...(row.pickup === true ? { pickup: true } : {}),
+    ...(row.link_only_allowed === true ? { linkOnlyAllowed: true } : {}),
+    ...(row.link_only === true ? { linkOnly: true } : {}),
   };
 }
 
@@ -280,7 +294,9 @@ export function storeSaveArea(
   ownsIt: boolean,
   ownerIn: boolean,
 ): "loja" | "dono" {
-  const ownerPart = (row: StoreRow) => JSON.stringify([row.status, row.status_reason, row.billing]);
+  // Etapa 114: Liberar and Tirar "Loja só pelo link" are the dono's too.
+  const ownerPart = (row: StoreRow) =>
+    JSON.stringify([row.status, row.status_reason, row.billing, row.link_only_allowed]);
   if (ownerIn && before && ownerPart(before) !== ownerPart(after)) return "dono";
   if (ownsIt) return "loja";
   return ownerIn ? "dono" : "loja";
@@ -312,6 +328,77 @@ export function noChanges(rows: CatalogRows) {
 type BillingRow = { store_slug: string; billing: StoreBilling };
 type PrivateRow = Pick<StoreRow, "slug" | "owner_email" | "status_reason">;
 type Banco = ReturnType<typeof supabaseFor>;
+
+/**
+ * Etapa 114 (docs/plano-so-pelo-link.md): whether the banco has the columns of "Loja só pelo
+ * link". Null until a reading says; false when the banco answered that they do not exist yet (the
+ * banco de verdade before the Etapa 116): then the stores are read and saved as before, with the
+ * switch off.
+ */
+let storeLinks: boolean | null = null;
+const storeLinksListeners = new Set<() => void>();
+
+function setStoreLinks(found: boolean) {
+  if (storeLinks === found) return;
+  storeLinks = found;
+  for (const listener of storeLinksListeners) listener();
+}
+
+/** Etapa 114: true once a reading found "Loja só pelo link" in the banco. */
+export function storeLinksReady() {
+  return storeLinks === true;
+}
+
+/** Etapa 114: calls `listener` when the app finds out whether the banco has the columns. */
+export function onStoreLinks(listener: () => void) {
+  storeLinksListeners.add(listener);
+  return () => {
+    storeLinksListeners.delete(listener);
+  };
+}
+
+/** The answer of the banco for a column it does not have. */
+function missingColumn(error: unknown) {
+  return (error as { code?: unknown } | null)?.code === "42703";
+}
+
+/**
+ * Etapa 114: the stores with the public columns and "Loja só pelo link"; from a banco without the
+ * two columns yet, the public columns alone, as before.
+ */
+async function readStoreRows(db: Banco) {
+  const withLinks = await readEvery(() =>
+    db.from("stores").select(`${STORE_PUBLIC_COLUMNS}, ${STORE_LINK_COLUMNS}`).order("slug"),
+  );
+  if (!withLinks.error) {
+    setStoreLinks(true);
+    return withLinks;
+  }
+  if (!missingColumn(withLinks.error)) return withLinks;
+  setStoreLinks(false);
+  return readEvery(() => db.from("stores").select(STORE_PUBLIC_COLUMNS).order("slug"));
+}
+
+/**
+ * Etapa 114: "Loja só pelo link" of each store, for the cópia de segurança. Empty from a banco
+ * without the two columns yet; null when the banco does not answer.
+ */
+export async function readStoreLinks(
+  db: Banco,
+): Promise<Pick<StoreRow, "slug" | "link_only_allowed" | "link_only">[] | null> {
+  const read = await readEvery(() =>
+    db.from("stores").select(`slug, ${STORE_LINK_COLUMNS}`).order("slug"),
+  );
+  if (!read.error) return read.data as Pick<StoreRow, "slug" | "link_only_allowed" | "link_only">[];
+  return missingColumn(read.error) ? [] : null;
+}
+
+/** Etapa 114: a store as it goes to the banco; without the two columns where it has none yet. */
+function storeToSend<T extends Partial<Pick<StoreRow, "link_only_allowed" | "link_only">>>(row: T) {
+  if (storeLinks !== false) return row;
+  const { link_only_allowed: _allowed, link_only: _on, ...rest } = row;
+  return rest;
+}
 
 /**
  * Etapa 98: the conta and the reason of the stores this session may read (its own stores, or all
@@ -397,7 +484,7 @@ export async function loadCatalogDb(areas: SupabaseArea[] = []): Promise<Catalog
       // Etapa 103 (plano final, U3): each list in parts of 1.000, in the order of its key, so
       // no store or item is lost past 1.000 rows.
       return Promise.all([
-        readEvery(() => db.from("stores").select(STORE_PUBLIC_COLUMNS).order("slug")),
+        readStoreRows(db),
         readEvery(() => db.from("menu_items").select(ITEM_COLUMNS).order("id")),
         area === "cliente"
           ? null
@@ -425,7 +512,15 @@ export async function loadCatalogDb(areas: SupabaseArea[] = []): Promise<Catalog
     }
     type PublicRow = Omit<StoreRow, "billing" | "owner_email" | "status_reason">;
     for (const row of storeRows.data as unknown as PublicRow[]) {
-      stores.set(row.slug, { ...row, owner_email: "", status_reason: "", billing: null });
+      stores.set(row.slug, {
+        ...row,
+        // Etapa 114: off when the banco has no "Loja só pelo link" yet.
+        link_only_allowed: row.link_only_allowed === true,
+        link_only: row.link_only === true,
+        owner_email: "",
+        status_reason: "",
+        billing: null,
+      });
     }
     for (const row of itemRows.data as ItemRow[]) items.set(row.id, row);
     for (const row of (billingRows?.data ?? []) as BillingRow[]) {
@@ -463,15 +558,16 @@ export async function saveCatalogDb(
     const fresh = known ? stores.filter((row) => !known.has(row.slug)) : [];
     const kept = stores.filter((row) => !fresh.includes(row));
     for (const row of fresh) {
-      const { error } = await db.from("stores").insert(row);
+      const { error } = await db.from("stores").insert(storeToSend(row));
       // Already in the banco (made on another device): it goes as a store that exists.
       if (error?.code === "23505") kept.push(row);
       else if (error) return false;
     }
     if (kept.length > 0) {
-      const { error } = await db
-        .from("stores")
-        .upsert(kept.map(storePublicPart), { onConflict: "slug" });
+      const { error } = await db.from("stores").upsert(
+        kept.map((row) => storeToSend(storePublicPart(row))),
+        { onConflict: "slug" },
+      );
       if (error) return false;
     }
     if (area === "dono") {

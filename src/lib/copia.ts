@@ -5,7 +5,7 @@
 // o e-mail e o endereço dos clientes (pela lei de dados) e as fotos (continuam no Supabase; o
 // arquivo guarda só o endereço de cada uma). Nada muda no banco.
 
-import { readStorePrivate, STORE_PUBLIC_COLUMNS } from "./catalog-db";
+import { readStoreLinks, readStorePrivate, STORE_PUBLIC_COLUMNS } from "./catalog-db";
 import { supabaseFor } from "./supabase";
 
 /** One list of the cópia: its name in the file and how it is read from the banco. */
@@ -175,12 +175,19 @@ export async function readBackupLists(): Promise<Record<string, Row[]> | null> {
   const privateRows = await readStorePrivate(db);
   if (!privateRows) return null;
   const privateOf = new Map(privateRows.map((row) => [row.slug, row]));
+  // Etapa 114: "Loja só pelo link" of each store (off from a banco without it yet).
+  const linkRows = await readStoreLinks(db);
+  if (!linkRows) return null;
+  const linksOf = new Map(linkRows.map((row) => [row.slug, row]));
   lists["lojas"] = (lists["lojas"] ?? []).map((row) => {
     const found = privateOf.get(String(row["slug"]));
+    const links = linksOf.get(String(row["slug"]));
     return {
       ...row,
       owner_email: found?.owner_email ?? "",
       status_reason: found?.status_reason ?? "",
+      link_only_allowed: links?.link_only_allowed === true,
+      link_only: links?.link_only === true,
     };
   });
   return lists;

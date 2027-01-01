@@ -1,5 +1,5 @@
 // Search rules shared by the start and search screens.
-import { deliveryFor, itemsOfStore, visibleStores } from "./catalog";
+import { deliveryFor, itemsOfStore, listedStores } from "./catalog";
 import type { CategoryId, Store } from "./sample-data";
 
 /** Compares text without caring about accents or capital letters. */
@@ -41,7 +41,8 @@ export function searchCatalog(query: {
 }) {
   const term = plain(query.term.trim());
   const tests = storeFilters.filter((filter) => query.filters.includes(filter.id));
-  const allowed = visibleStores().filter(
+  // Etapa 114: the "Loja só pelo link" stays out (its link still opens).
+  const allowed = listedStores().filter(
     (store) =>
       (query.shows?.(store) ?? true) &&
       (!query.category || store.category === query.category) &&
