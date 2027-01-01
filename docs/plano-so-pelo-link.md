@@ -1,0 +1,210 @@
+# Zupt — Plano da loja só pelo link
+
+> **Criado em 01/01/2027, a pedido do dono.** Vendo a página de uma loja no celular, o dono perguntou: "Uma dúvida a minha irmã ela tem amburgueria ela disse se tem como usar esta página só que está aí no plint, quero somente saber se tem uma opção onde só aparece essa tela para fazer pedido". Depois: "Ela disse que queria uma opção no sistema que ela coloca para não aparecer está tela pública aí ao ativar fica como se fosse um sistema próprio da hamburgueria, tem como fazer está função? Sem risco?". À pergunta "Posso escrever o plano da função "Loja só pelo link" para você aprovar?", o dono respondeu: "Pode escrever o plano sim".
+>
+> **Quando começa:** só quando o dono aprovar este plano, por exemplo: "pode começar o plano da loja só pelo link". O Claude não começa sozinho.
+>
+> **Regra deste arquivo:** como os outros planos, ele só ganha marcações `[x]` e anotações com data. Nunca é apagado nem reescrito do zero. A fonte da verdade continua sendo o manual de como o app funciona.
+
+## 1. A função em poucas palavras
+
+- No Painel da loja, um botão novo: **"Loja só pelo link"**. Ligado, a loja sai do Início e da busca do Zupz: só entra quem tem o link ou o QR code da loja.
+- Quem entra pelo link fica "dentro da loja" (o **modo da loja**, Etapa 115): o app não mostra as outras lojas do Zupz para essa pessoa.
+- Começa desligado em todas as lojas. Nada muda para ninguém até o dono liberar uma loja e ela ligar o botão.
+
+## 2. O que este plano cobre
+
+- **O Painel da loja:** a linha "Loja só pelo link" em Configurações.
+- **O app do cliente:** o Início, as categorias e a Buscar (a loja ligada some); a página da loja, a sacola, o acompanhamento do pedido, a barra de baixo e o Perfil (o modo da loja).
+- **O Painel da Zupt:** liberar e tirar a função na tela da loja, e a marca "Só pelo link" na lista de lojas.
+- **O banco:** duas colunas novas na loja, começando desligadas, e uma regra a mais na conferência da loja (`guard_store`). Nada é apagado. Primeiro no banco de teste. No banco de verdade, só com a permissão do dono, pedida no chat na hora.
+- **Fora deste plano:** o nome e o logo da loja no lugar do Zupz (no login, no "Entrar com Google", no código por SMS, nos avisos e no app instalado), o endereço próprio da loja (domínio, ideia antiga da seção 12 da fonte da verdade), o preço e a cobrança das lojas, cores, fonte e logo.
+
+## 3. A análise (01/01/2027)
+
+| O que foi conferido                   | Onde                                                                                                   | Resultado                                                                                                                                                                                                                  |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A página da loja                      | `src/routes/loja.$slug.tsx`                                                                            | abre para qualquer pessoa pelo link (`zupz.com.br/loja/<nome da loja>`), com a loja aprovada e com item (`storeShows`, `src/lib/catalog.ts`); não mostra outras lojas                                                      |
+| A setinha de voltar da página da loja | `BackLink`, no mesmo arquivo                                                                           | fora da prévia, leva ao Início (`/`), que mostra as lojas da cidade                                                                                                                                                        |
+| O Início, as categorias e a Buscar    | `visibleStores` (`src/lib/catalog.ts`), `src/routes/index.tsx` e `searchCatalog` (`src/lib/search.ts`) | mostram todas as lojas aprovadas e com item da cidade do cliente                                                                                                                                                           |
+| Favoritos e "Repetir"                 | `src/routes/favoritos.tsx` e o Início                                                                  | só lojas que o cliente já favoritou ou de onde já pediu                                                                                                                                                                    |
+| A sacola                              | `src/routes/sacola.tsx`                                                                                | com itens, a setinha volta para a loja; vazia, vai para o Início                                                                                                                                                           |
+| O acompanhamento do pedido            | `src/routes/pedido.$numero.tsx`                                                                        | a setinha vai para Pedidos; no pedido recusado ou cancelado pela loja, aparecem "Escolher outra loja" e "Voltar ao início"                                                                                                 |
+| A barra de baixo e o Perfil           | `src/components/BottomNav.tsx` e `src/routes/perfil.tsx`                                               | Início, Buscar, Pedidos e Perfil; o Perfil tem "Quero vender no Zupz" e "Quero fazer entregas"                                                                                                                             |
+| O entregador                          | "Procurar loja" (`src/routes/entregador.lojas_.procurar.tsx`) e `requestStore` (`src/lib/courier.ts`)  | usa a mesma lista de lojas; é o único jeito de o entregador pedir para entrar numa loja                                                                                                                                    |
+| A cidade                              | `bagCityProblem` (`src/lib/cidades.ts`)                                                                | a loja só recebe pedido (entrega ou retirada) com a cidade dela liberada no Painel da Zupt                                                                                                                                 |
+| O banco                               | a tabela `stores` e a regra `guard_store`, no banco de teste (só leitura)                              | todos leem as lojas aprovadas (precisa, para o link abrir); quem muda é a conta da loja e o dono; a regra não deixa a loja mudar a situação, a nota nem a conta; cada coluna é liberada uma por uma, para ler e para mudar |
+| O banco escolhido pelo endereço       | `src/lib/bancos.ts`                                                                                    | o app publicado (zupz.com.br e o endereço publicado do Lovable) usa o banco de verdade: **se o app novo ler uma coluna que o banco de verdade ainda não tem, a lista de lojas quebra** (por isso a regra da seção 6)       |
+| A cópia de segurança                  | `BACKUP_LISTS` (`src/lib/copia.ts`)                                                                    | leva as colunas públicas da loja (`STORE_PUBLIC_COLUMNS`): as colunas novas entram sozinhas                                                                                                                                |
+| O app instalado                       | `public/manifest.webmanifest`                                                                          | abre no Início (`start_url: "/"`)                                                                                                                                                                                          |
+| O Google                              | `public/robots.txt`                                                                                    | o Google pode ler o site; não há uma lista de lojas para o Google (sitemap)                                                                                                                                                |
+| O nome Zupz                           | login, "Entrar com Google", código por SMS, avisos, Termos e Política, endereço do link                | aparece em todas as lojas, do mesmo jeito                                                                                                                                                                                  |
+
+## 4. Como fica para cada um
+
+**O dono (Painel da Zupt)**
+
+- Na tela da loja (`/admin/lojas/<loja>`), uma linha nova, "Loja só pelo link", com **Liberar** e **Tirar**. Tirar também desliga o botão da loja.
+- Na lista de lojas, a marca "Só pelo link" nas lojas com o botão ligado.
+
+**A loja (Painel da loja → Configurações)**
+
+- Só para a loja liberada pelo dono: a linha "Loja só pelo link", com o texto "Só entra quem tem o link ou o QR code da loja" e o mesmo botão de ligar e desligar do "Aceito retirada". Vale na hora, e a loja desliga quando quiser.
+- O link, o "Compartilhar", o cartaz com QR code e a prévia continuam iguais: é por eles que os clientes chegam.
+
+**O cliente (Etapa 114)**
+
+- A loja ligada some do Início, das categorias e da Buscar do Zupz, também procurando pelo nome.
+- O link e o QR code continuam abrindo a página da loja, e o pedido é igual ao de hoje: sacola, Entrar, endereço, pagamento, acompanhamento e avaliação.
+- Favoritos e "Repetir" continuam mostrando a loja para quem já favoritou ou já pediu (decisão D3).
+- Se a loja for a única de uma cidade liberada, quem abrir o Zupz nessa cidade vê "Ainda não há lojas perto de você.", como numa cidade sem lojas.
+
+**O cliente que entrou pelo link (Etapa 115, o modo da loja)**
+
+- **Começa** quando a pessoa abre a página de uma loja com o botão ligado.
+- **Enquanto durar:**
+  - o "Início" (na barra de baixo e no endereço zupz.com.br) abre a página da loja; o app instalado no celular também abre na loja;
+  - a barra de baixo fica sem "Buscar";
+  - a página da loja fica sem a setinha para o Início;
+  - a sacola vazia volta para a loja;
+  - no pedido recusado ou cancelado, "Voltar ao início" vira "Voltar para a loja", e "Escolher outra loja" some;
+  - no Perfil, "Quero vender no Zupz" e "Quero fazer entregas" somem (decisão D6).
+- **Termina** quando a pessoa abre a página de outra loja do Zupz (por um link ou pelos Favoritos), ou quando a loja desliga o botão.
+- Fica guardado só no celular, sem mudança no banco.
+
+**O entregador**
+
+- Nada muda: a loja continua em "Procurar loja", porque é por ali que os entregadores dela pedem para entrar (decisão D4).
+
+## 5. O que a função não faz (para não ter surpresa)
+
+- **Não deixa a loja secreta:** quem tem o link abre. Ela só sai das listas do Zupz.
+- **O nome Zupz continua** no login, no "Entrar com Google", no código por SMS, nos avisos, nos Termos e na Política e no endereço do link (zupz.com.br/loja/…). O app instalado continua com o nome e o ícone do Zupz (no modo da loja, ele abre na loja).
+- **A conta do cliente é do Zupz:** com a mesma conta, o cliente pode pedir em outras lojas do Zupz.
+- **Não muda preço nem cobrança:** o dono usa a "Regra própria" da loja (Painel da Zupt → a loja → Cobrança), que já existe.
+- **Não dá endereço próprio para a loja** (como `nomedaloja.com.br`): é a ideia antiga da seção 12 da fonte da verdade.
+
+## 6. A virada sem susto
+
+- **Tudo começa desligado.** O app novo pode ser publicado antes, e nada muda até o dono liberar uma loja e a loja ligar o botão.
+- **O app novo funciona também com o banco sem as colunas novas:** se o banco responder que a coluna não existe, o app lê as lojas do jeito de hoje, com tudo desligado. Assim, publicar antes ou depois da mudança no banco de verdade não quebra nada. Isso é testado no banco de teste antes da migração.
+- **A ordem:**
+  1. Etapas 114 e 115 no banco de teste e no app;
+  2. com a permissão do dono, a migração no banco de verdade (o app publicado hoje não lê as colunas novas, então nada muda para ninguém);
+  3. o dono publica no Lovable e autoriza a Vercel;
+  4. o dono libera a loja, e ela liga o botão.
+
+## 7. Decisões do dono
+
+| Nº  | Decisão                                                                                                                      | Recomendado                                                                                                                                |
+| --- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| D1  | Quem liga: o dono libera a loja no Painel da Zupt; depois, a própria loja liga e desliga no Painel da loja                   | Sim. Assim o dono escolhe quais lojas podem sair das listas do Zupz (e pode cobrar diferente por isso), e a loja decide quando ligar       |
+| D2  | O nome do botão: "Loja só pelo link", com o texto "Só entra quem tem o link ou o QR code da loja"                            | Sim                                                                                                                                        |
+| D3  | Favoritos e "Repetir" continuam mostrando a loja para quem já favoritou ou já pediu                                          | Sim                                                                                                                                        |
+| D4  | O entregador continua achando a loja em "Procurar loja"                                                                      | Sim (é o único jeito de o entregador pedir para entrar)                                                                                    |
+| D5  | Fazer a Etapa 115 (o modo da loja)                                                                                           | Sim, depois da Etapa 114 aprovada. Sem ela, quem entra pelo link ainda vê as outras lojas depois do pedido (pelo "Início" e pela "Buscar") |
+| D6  | No modo da loja, "Quero vender no Zupz" e "Quero fazer entregas" somem do Perfil                                             | Sim. Continuam para quem usa o Zupz normal                                                                                                 |
+| D7  | Como sair do modo da loja: abrir a página de outra loja do Zupz (por um link ou pelos Favoritos), ou a loja desligar o botão | Sim                                                                                                                                        |
+| D8  | O preço da loja só pelo link                                                                                                 | O dono decide antes de liberar, na "Regra própria" da loja, que já existe. O plano não muda a cobrança                                     |
+
+## 8. O que pode dar errado, e como o plano evita
+
+| O risco                                                        | Como o plano evita                                                                                                                                              |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Uma loja sumir das listas por engano                           | Começa desligado; só muda quando o dono libera e a loja liga. Testes conferem que as outras lojas continuam aparecendo                                          |
+| Uma loja ligar sem o dono liberar                              | O banco não deixa (a regra `guard_store`), com teste no banco                                                                                                   |
+| O link parar de abrir ou o pedido não ir                       | Testes automáticos e no navegador: a loja ligada abre pelo link e o pedido vai até o fim                                                                        |
+| A lista de lojas quebrar se o app for publicado antes do banco | O app funciona com o banco sem as colunas novas (seção 6)                                                                                                       |
+| Um cliente que também usa o Zupz normal ficar no modo da loja  | Abrir a página de outra loja (por um link ou pelos Favoritos) tira do modo; a loja desligando o botão, o modo acaba. O modo só começa pelo link da própria loja |
+| O entregador não achar a loja                                  | A loja continua em "Procurar loja"                                                                                                                              |
+| O Zupz perder clientes para as lojas                           | O dono escolhe quem libera e o preço (D1 e D8)                                                                                                                  |
+| Mexer em pedidos, dinheiro, avisos ou impressora               | Nada disso muda; é conferido em toda etapa (seção 12)                                                                                                           |
+
+## 9. Como trabalhar
+
+- **Uma etapa por vez.** No fim de cada uma, o Claude explica o que mudou, em português simples, e espera o "pode seguir" do dono.
+- **Cada etapa:**
+  1. puxar a `main` e ler este arquivo;
+  2. criar a branch `so-pelo-link-N`;
+  3. fazer a mudança, com as regras em `src/lib` e testes para cada regra nova;
+  4. testar:
+     - `bun run test` e `bun run build` passando;
+     - o app aberto no navegador, no banco de teste, no celular de 390 px e no pequeno, de 320 px; os painéis também no computador;
+     - as conferências da seção 12, para nada quebrar em outro lugar;
+  5. marcar aqui, no checklist e na fonte da verdade (seções 12 e 13), com a data;
+  6. juntar na `main`.
+- **Se algo não der certo:** corrigir. Se não der para corrigir sem risco, desfazer a etapa (sem reescrever o histórico) e avisar o dono.
+- Uma ideia que aparecer no caminho vai para a seção 12 da fonte da verdade e não é feita.
+
+## 10. Situação
+
+| Etapa | Nome                                                  | Situação |
+| ----- | ----------------------------------------------------- | -------- |
+| 114   | O botão "Loja só pelo link" e a loja fora das listas  | a fazer  |
+| 115   | O modo da loja para quem entrou pelo link             | a fazer  |
+| 116   | O banco de verdade, a publicação e o teste no celular | a fazer  |
+
+## 11. As etapas
+
+### Etapa 114 — O botão "Loja só pelo link" e a loja fora das listas (banco de teste)
+
+- [ ] **Banco de teste** (migração nova em `supabase/migrations`):
+  - duas colunas novas na loja, começando desligadas: `link_only_allowed` (o dono liberou) e `link_only` (a loja ligou);
+  - todos leem as duas, como as outras colunas públicas da loja; a conta da loja muda só `link_only`; o dono muda as duas;
+  - a regra `guard_store` ganha: a loja não muda `link_only_allowed` e não liga `link_only` sem estar liberada; quando o dono tira a liberação, `link_only` desliga junto;
+  - teste do banco que desfaz tudo no fim (`supabase/tests/loja-so-pelo-link.sql`): a loja liberada liga e desliga; a não liberada não liga; outra loja não mexe; o visitante não muda nada; o dono libera e tira;
+  - os avisos de segurança do banco de teste continuam os 2 de sempre.
+- [ ] **Regras** (`src/lib/catalog.ts` e `src/lib/catalog-db.ts`), com testes:
+  - a loja "só pelo link" é a liberada e ligada;
+  - a lista do Início, das categorias e da Buscar deixa de fora a loja só pelo link; a página da loja pelo link (`storeShows`), os Favoritos, o "Repetir", os Pedidos e o "Procurar loja" do entregador continuam iguais;
+  - ler e gravar as duas colunas; com o banco sem as colunas, ler do jeito de hoje, com tudo desligado (seção 6).
+- [ ] **Painel da loja** (`src/routes/painel.$slug_.dados.tsx`): a linha "Loja só pelo link", embaixo de "Aceito retirada", só para a loja liberada.
+- [ ] **Painel da Zupt** (`src/routes/admin.lojas_.$loja.tsx` e `src/routes/admin.lojas.tsx`): Liberar e Tirar, e a marca "Só pelo link".
+- [ ] **O cliente** (`src/routes/index.tsx` e `src/lib/search.ts`): a loja ligada fora do Início, das categorias e da Buscar.
+- [ ] **Conferência no navegador, no banco de teste:** liberar no Painel da Zupt → ligar no Painel da loja → a loja some do Início e da Buscar do cliente → o link abre a loja e o pedido vai até o fim → desligar → a loja volta. Também: tirar a liberação desliga o botão; a loja sem liberação não vê a linha.
+- O banco de verdade não muda nesta etapa.
+
+### Etapa 115 — O modo da loja para quem entrou pelo link (só no app)
+
+- [ ] **Regras** (um arquivo novo em `src/lib`), com testes: quando o modo começa, quando termina (outra loja, ou a loja desligou o botão) e para onde vai cada "Início" e cada "Voltar". Guardado só no celular.
+- [ ] **Telas:** a página da loja (sem a setinha para o Início), a sacola vazia, o pedido recusado ou cancelado, a barra de baixo (sem "Buscar", e o "Início" abrindo a loja), o Início (`/`) abrindo a loja e o Perfil (D6).
+- [ ] **Conferência no navegador, no banco de teste:** abrir o link da loja ligada → pedir → ir a Pedidos e tocar em "Início" → volta para a loja; abrir o link de outra loja → o Zupz normal volta; a loja desliga o botão → o Zupz normal volta; o app instalado abre na loja.
+- Sem mudança no banco.
+
+### Etapa 116 — O banco de verdade, a publicação e o teste no celular
+
+- [ ] Com a permissão do dono, pedida no chat na hora: a migração da Etapa 114 no banco de verdade (nada é apagado). Conferir as colunas e as permissões, que o visitante não muda nada e que os avisos de segurança continuam os 2 de sempre.
+- [ ] O dono publica no Lovable e, com a autorização dele, a Vercel.
+- [ ] Linhas novas no teste no celular (`docs/teste-no-celular.md`), uma de cada vez com o dono: liberar a loja no Painel da Zupt, ligar no Painel da loja, a loja fora do Início, o pedido pelo link e o modo da loja.
+- Depois, com a hamburgueria do pedido cadastrada e aprovada: o dono libera, e ela liga o botão.
+
+## 12. O que não pode quebrar (conferido em toda etapa)
+
+- Pedir, pagar (Pix, cartão e dinheiro na entrega), acompanhar, cancelar e avaliar.
+- A retirada na loja, o "Como chegar" e o "Cheguei".
+- O link da loja, o "Compartilhar", o cartaz e o QR code (`zupz.com.br`), em todas as lojas.
+- As lojas com o botão desligado: tudo igual a hoje, no Início, nas categorias, na Buscar e nos Favoritos.
+- A regra das cidades (Etapas 111 a 113).
+- O Painel da loja: aceitar, preparar, chamar entregador, o código, a impressora, o "Aceitar pedidos automático" e o bloqueio de cliente.
+- O app do entregador e o Painel da Zupt.
+- O dinheiro: o financeiro da loja, a parte da Zupt e a cobrança das lojas.
+- O app instalado no celular e os avisos.
+- A cópia de segurança do Painel da Zupt.
+
+## 13. O que nunca muda
+
+- O Claude não usa o Lovable e não publica: o app publicado só muda quando o dono publica, e a Vercel só com a autorização dele, cada vez.
+- O banco de verdade nunca perde dados e só muda com a permissão do dono, pedida no chat na hora. Tudo vai primeiro para o banco de teste e fica anotado em `supabase/migrations`.
+- Nenhum pedido de verdade no endereço publicado e nada pago sem a autorização do dono.
+- Nenhuma chave secreta no app, no GitHub ou no chat.
+- Cores, fonte e logo (`ZuptLogo`) iguais.
+- Sem força no GitHub e sem reescrever o histórico (o repositório sincroniza com o Lovable).
+
+## 14. Custo e tempo
+
+- **Sem custo por mês:** não usa nenhum serviço novo.
+- **Três etapas**, uma de cada vez, cada uma com testes, navegador, documentos e a junção na `main`. As Etapas 114 e 115 não mexem no banco de verdade.
+
+## 15. Registro
+
+- 01/01/2027 — Análise (seção 3) e plano criados a pedido do dono ("Pode escrever o plano sim"). Nada mudou no app nem nos bancos. Começa quando o dono aprovar.
