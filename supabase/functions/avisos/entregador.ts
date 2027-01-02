@@ -86,3 +86,74 @@ export function calledCouriers(
     })
     .map((one) => one.user_id);
 }
+
+// --- Etapa 117 (plano do "Aceitar" e "Recusar" no aviso do entregador) ---------------------
+
+/** How long the Recusar of a chamado works: the chamado is for now. */
+export const DECLINE_MINUTES = 60;
+
+/** What the Recusar of one courier's aviso sends back: the order, the account and the senha. */
+export type DeclineTicket = { number: number; user: string; exp: number; token: string };
+
+const encoder = new TextEncoder();
+
+function base64url(bytes: ArrayBuffer) {
+  let text = "";
+  for (const byte of new Uint8Array(bytes)) text += String.fromCharCode(byte);
+  return btoa(text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+/** The senha of one Recusar: only for this order, this account and until `exp`. */
+export async function declineToken(secret: string, number: number, user: string, exp: number) {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const signed = await crypto.subtle.sign(
+    "HMAC",
+    key,
+    encoder.encode(`recusar:${number}:${user}:${exp}`),
+  );
+  return base64url(signed);
+}
+
+/** The Recusar that goes inside the aviso of this courier. */
+export async function declineTicket(
+  secret: string,
+  number: number,
+  user: string,
+  now: number = Date.now(),
+): Promise<DeclineTicket> {
+  const exp = now + DECLINE_MINUTES * 60_000;
+  return { number, user, exp, token: await declineToken(secret, number, user, exp) };
+}
+
+/** The order and the account of a Recusar that came back, or null when it does not count. */
+export async function validTicket(
+  secret: string | null | undefined,
+  body: unknown,
+  now: number = Date.now(),
+): Promise<{ number: number; user: string } | null> {
+  if (!secret || typeof body !== "object" || body === null) return null;
+  const { number, user, exp, token } = body as Record<string, unknown>;
+  if (!Number.isInteger(number) || typeof user !== "string" || !/^[0-9a-f-]{36}$/.test(user)) {
+    return null;
+  }
+  if (typeof exp !== "number" || !Number.isInteger(exp) || typeof token !== "string") return null;
+  if (exp < now || exp > now + DECLINE_MINUTES * 60_000) return null;
+  const right = await declineToken(secret, number as number, user, exp);
+  let diff = right.length === token.length ? 0 : 1;
+  for (let i = 0; i < right.length; i++) diff |= right.charCodeAt(i) ^ token.charCodeAt(i);
+  return diff === 0 ? { number: number as number, user } : null;
+}
+
+/**
+ * The chamado of one courier, with his Recusar (the aviso shows "Aceitar" and "Recusar" where
+ * the phone allows it; Recusar goes back to `url` without opening the app).
+ */
+export function courierCallAviso(aviso: CourierAviso, url: string, ticket: DeclineTicket) {
+  return { ...aviso, recusar: { url, ...ticket } };
+}

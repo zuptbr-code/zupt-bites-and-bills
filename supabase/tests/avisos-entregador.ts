@@ -150,15 +150,53 @@ try {
   r = await chamar({ kind: "chamar-de-novo" }, loja.token);
   confere("chamar de novo sem o número do pedido: nada", r.status === 400, r);
 
-  // O que o banco pede continua igual, sem entrada.
+  // O que o banco pede continua sem a entrada da pessoa; desde a Etapa 99 ele manda o segredo,
+  // que só o banco e a função sabem: quem chama sem o segredo não consegue nada.
   r = await chamar({ number: naoPronto });
   confere(
-    "o banco ainda chama sem entrada (pedido que não está pronto: nada)",
-    r.status === 200 && (r.body as { why?: string })?.why === "etapa",
+    "o banco ainda chama sem entrada da pessoa, mas sem o segredo nada passa (Etapa 99)",
+    r.status === 401 && (r.body as { error?: string })?.error === "segredo",
     r,
   );
   r = await chamar({ number: naoPronto, kind: "cliente" });
-  confere("o aviso do cliente sem a etapa: nada", r.status === 400, r);
+  confere(
+    "o aviso do cliente sem o segredo: nada (Etapa 99)",
+    r.status === 401 && (r.body as { error?: string })?.error === "segredo",
+    r,
+  );
+
+  // Etapa 117: o "Recusar" do aviso só vale com a senha daquele aviso.
+  const contaDoEntregador = "7f9c2b1e-3d4a-4b5c-8d6e-0f1a2b3c4d5e";
+  r = await chamar({ kind: "recusar", number: naoPronto });
+  confere(
+    "recusar sem a senha do aviso: nada (Etapa 117)",
+    r.status === 401 && (r.body as { error?: string })?.error === "senha",
+    r,
+  );
+  r = await chamar({
+    kind: "recusar",
+    number: naoPronto,
+    user: contaDoEntregador,
+    exp: Date.now() + 30 * 60_000,
+    token: "senha-inventada",
+  });
+  confere(
+    "recusar com uma senha inventada: nada (Etapa 117)",
+    r.status === 401 && (r.body as { error?: string })?.error === "senha",
+    r,
+  );
+  r = await chamar({
+    kind: "recusar",
+    number: naoPronto,
+    user: contaDoEntregador,
+    exp: Date.now() - 60_000,
+    token: "senha-inventada",
+  });
+  confere(
+    "recusar com a hora vencida: nada (Etapa 117)",
+    r.status === 401 && (r.body as { error?: string })?.error === "senha",
+    r,
+  );
 
   // Uns 10 segundos depois, o aviso de teste vai; o endereço que não existe sai da lista.
   let saiu = false;

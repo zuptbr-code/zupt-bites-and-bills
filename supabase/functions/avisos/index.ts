@@ -7,6 +7,9 @@
 // de teste, só para o celular do entregador que pediu, e o Chamar de novo da loja, que manda o
 // chamado de novo para os mesmos entregadores (`entregador.ts`). O que o banco pede continua
 // igual, sem entrada. Etapa 99 (plano final): o que o banco pede vem com o segredo (`segredo.ts`).
+// Etapa 117 (plano do "Aceitar" e "Recusar"): o chamado de cada entregador leva o "Recusar" dele,
+// com uma senha que só vale para aquele pedido e aquele entregador, por uma hora; o aviso manda
+// de volta, sem abrir o app, e a função grava o "Não posso agora" (decline_by_push).
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -15,14 +18,19 @@ import {
   calledCouriers,
   callAgainRefusal,
   courierAviso,
+  courierCallAviso,
   courierCallOf,
+  declineTicket,
   TEST_AVISO,
   TEST_DELAY_MS,
+  validTicket,
   type CourierOrder,
 } from "./entregador.ts";
 import { SECRET_HEADER, sameSecret } from "./segredo.ts";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+// Etapa 117: where the Recusar of the aviso comes back (this same function).
+const AVISOS_URL = `${Deno.env.get("SUPABASE_URL")}/functions/v1/avisos`;
 webpush.setVapidDetails(
   Deno.env.get("VAPID_SUBJECT")!,
   Deno.env.get("VAPID_PUBLIC_KEY")!,
@@ -112,10 +120,25 @@ async function toCouriers(order: CourierOrder, storeName: string) {
   if (users.length === 0) return { sent: 0, why: "ninguem" };
   const { data: subscriptions } = await db
     .from("push_subscriptions")
-    .select("endpoint, keys")
+    .select("endpoint, keys, user_id")
     .eq("area", "entregador")
     .in("user_id", users);
-  return sendTo(subscriptions ?? [], JSON.stringify(courierAviso(order, storeName)));
+  // Etapa 117: each courier gets his own Recusar; without the secret, the chamado as before.
+  const secret = Deno.env.get("AVISOS_SEGREDO");
+  const aviso = courierAviso(order, storeName);
+  const total = { sent: 0, found: 0, failed: [] as number[] };
+  for (const user of users) {
+    const phones = (subscriptions ?? []).filter((one) => one.user_id === user);
+    if (phones.length === 0) continue;
+    const payload = secret
+      ? courierCallAviso(aviso, AVISOS_URL, await declineTicket(secret, order.number, user))
+      : aviso;
+    const one = await sendTo(phones, JSON.stringify(payload));
+    total.sent += one.sent;
+    total.found += one.found;
+    total.failed.push(...one.failed);
+  }
+  return total;
 }
 
 /** Etapa 96: who is calling, from the entry of the phone (null without one). */
@@ -173,12 +196,23 @@ async function callAgain(who: string, number: number) {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  const { number, kind, status, endpoint } = (await req.json().catch(() => ({}))) as {
+  const body = (await req.json().catch(() => ({}))) as {
     number?: number;
     kind?: string;
     status?: string;
     endpoint?: unknown;
   };
+  const { number, kind, status, endpoint } = body;
+  // Etapa 117: "Recusar" no aviso, sem abrir o app: vale a senha daquele aviso.
+  if (kind === "recusar") {
+    const ticket = await validTicket(Deno.env.get("AVISOS_SEGREDO"), body);
+    if (!ticket) return json({ error: "senha" }, 401);
+    const { data, error } = await db.rpc("decline_by_push", {
+      p_number: ticket.number,
+      p_user: ticket.user,
+    });
+    return error ? json({ error: "banco" }, 500) : json({ result: data });
+  }
   // Etapa 96: what the app asks needs the entry of the person.
   if (kind === "teste" || kind === "chamar-de-novo") {
     const who = await whoCalls(req);

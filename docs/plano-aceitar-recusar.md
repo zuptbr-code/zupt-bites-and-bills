@@ -73,5 +73,16 @@ O **caminho B**. É o que a ideia pede: aceitar a corrida e a loja saber quem ve
 
 ## 5. Situação
 
-- [ ] O dono escolhe o caminho A ou o B.
+- [x] O dono escolhe o caminho A ou o B. **Escolheu o B em 02/01/2027:** "Pode fazer o caminho B, aceitar a corrida" (fonte da verdade 7.293).
 - [ ] Etapas feitas, cada uma com os testes, o build e o merge na main.
+- [x] **Etapa 117 feita em 02/01/2027, no banco de teste** (branch `aceitar-corrida-117`, fonte da verdade 7.293):
+  - a mudança do banco (`supabase/migrations/20270102150000_aceitar_a_corrida.sql`): o pedido guarda quem aceitou ("accepted") e quem não pode ("declined"), dentro dos dados que ele já tem; nenhuma tabela e nenhum dado mudaram;
+  - quem aceita primeiro fica com a corrida, e ela some para os outros entregadores; "Peguei o pedido" continua igual, e a corrida que outro aceitou não pode ser pega;
+  - o nome e o celular vêm da conta do entregador, e a hora vem do servidor;
+  - quando a loja chama de novo (os mesmos ou outros), quem aceitou e quem não pode começam vazios; a loja só limpa, não escreve;
+  - sem ninguém aceitar, "Peguei o pedido" continua valendo (o app de antes continua funcionando até a publicação);
+  - a função de avisos: o chamado de cada entregador leva o "Recusar" dele, e o "Recusar" volta para a função sem abrir o app;
+  - **acerto do texto da seção 3:** a senha do "Recusar" não é "de uso único". Ela só vale para aquele pedido e aquele entregador, por uma hora. Usar de novo não muda nada, porque o entregador aparece uma vez só na lista de quem não pode;
+  - o teste do banco (`supabase/tests/aceitar-corrida.sql`): 38 testes passaram, e os 12 testes antigos do banco que mexem em pedido e entregador continuaram passando;
+  - o teste da função no banco de teste (`supabase/tests/avisos-entregador.ts`): 23 passaram. Dois casos ainda esperavam o jeito de antes da Etapa 99 (sem o segredo) e foram acertados;
+  - a conferência de segurança do banco de teste continua com os mesmos 2 avisos de antes.
