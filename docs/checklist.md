@@ -2005,3 +2005,4 @@ Toda a lista acima, desde o começo, foi conferida de novo na Etapa 44, em 21/12
 - 02/01/2027 — O Z no grupo de avisos publicado (fonte da verdade 7.301): producao `33d7bd0`, nos dois endereços. Falta o dono conferir no celular.
 - 02/01/2027 — Dois ajustes pequenos (fonte da verdade 7.302), aprovados pelo dono: "Entregador a caminho" na lista de pedidos do Painel da loja quando o entregador já aceitou, e a hora prevista some embaixo de "Retirado" quando o pedido de retirada já está pronto. Testes (1609), build, lint e navegador certos. Falta publicar.
 - 02/01/2027 — Os dois ajustes publicados (fonte da verdade 7.303): producao `7d9e892`, nos dois endereços.
+- 02/01/2027 — "Entregador a caminho" conferido no celular do dono (fonte da verdade 7.304). A hora do "Retirado" fica para o próximo pedido de retirada.
