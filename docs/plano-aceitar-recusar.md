@@ -74,7 +74,7 @@ O **caminho B**. É o que a ideia pede: aceitar a corrida e a loja saber quem ve
 ## 5. Situação
 
 - [x] O dono escolhe o caminho A ou o B. **Escolheu o B em 02/01/2027:** "Pode fazer o caminho B, aceitar a corrida" (fonte da verdade 7.293).
-- [ ] Etapas feitas, cada uma com os testes, o build e o merge na main.
+- [x] Etapas feitas, cada uma com os testes, o build e o merge na main (117, 118 e 119, em 02/01/2027).
 - [x] **Etapa 117 feita em 02/01/2027, no banco de teste** (branch `aceitar-corrida-117`, fonte da verdade 7.293):
   - a mudança do banco (`supabase/migrations/20270102150000_aceitar_a_corrida.sql`): o pedido guarda quem aceitou ("accepted") e quem não pode ("declined"), dentro dos dados que ele já tem; nenhuma tabela e nenhum dado mudaram;
   - quem aceita primeiro fica com a corrida, e ela some para os outros entregadores; "Peguei o pedido" continua igual, e a corrida que outro aceitou não pode ser pega;
@@ -100,3 +100,14 @@ O **caminho B**. É o que a ideia pede: aceitar a corrida e a loja saber quem ve
   - a conferência de segurança continua com os mesmos 2 avisos de antes;
   - a função de avisos nova foi publicada (versão 8) e recusa quem chama sem a senha;
   - falta: o dono publicar no Lovable, a Vercel e o teste no celular.
+- [x] **Etapa 119, parte 2, feita em 02/01/2027: a publicação e o teste no celular** (fonte da verdade 7.296):
+  - o dono publicou no Lovable ("Publiquei no Lovable, pode atualizar a Vercel"); a `producao` foi para `4b32b49`, a Vercel ficou pronta, e o zupz.com.br e o endereço do Lovable mostram a versão nova (conferido só lendo);
+  - o dono testou no próprio celular, com dois pedidos de teste na loja dele, e os 7 testes passaram:
+    - A1: o aviso do Android mostrou "Aceitar" (o dono não tirou o print do aviso);
+    - A2: o Painel da loja mostrou "(nome) aceitou às 12:35 e está a caminho";
+    - A3: "Peguei o pedido" depois de aceitar: "Saiu para entrega", o endereço e "Cheguei" para o entregador; o cliente recebeu "saiu da loja" só nessa hora;
+    - A4: "Recusar" no aviso, sem abrir o app: o Painel mostrou "(nome) não pode agora (12:44)";
+    - A5: chamar de novo apagou o "não pode agora"; o entregador tocou em "Aceitar" no aviso, e o app abriu no pedido já aceito (12:46);
+    - A6: o "Chamar quem?" avisou "(nome) já aceitou. Chamar de novo tira a corrida de (nome)."; o dono confirmou, e o "aceito" foi apagado;
+    - A7: o cartão do entregador voltou para "Aceitar" e "Não posso agora"; depois, "Aceitar" (12:50), "Peguei o pedido", "Cheguei" e "Confirmar entrega", como antes;
+  - cada resultado foi conferido também no banco de verdade, só lendo.
