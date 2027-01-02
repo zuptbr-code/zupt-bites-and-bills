@@ -268,9 +268,10 @@ describe("Etapa 95: a Conta, a Política e a versão dos textos", () => {
     expect(row).toBeLessThan(conta.indexOf(">Manter a tela ligada<"));
   });
 
-  it("a frase do aviso na Política vale para todos, com o Sair do entregador", () => {
+  it("a frase do aviso na Política vale para todos, com o Sair", () => {
+    // Ajuste dos avisos (fonte da verdade 7.283): o Sair das três áreas tira o aviso.
     expect(read("src/routes/privacidade.tsx")).toContain(
-      "Se você ligar o aviso no celular, guardamos o endereço de aviso deste celular só para mandar os avisos do Zupz: as mudanças do seu pedido, o chamado para o entregador e o pedido novo para a loja. Desligando, ele é apagado; no app do entregador, também ao tocar em Sair.",
+      "Se você ligar o aviso no celular, guardamos o endereço de aviso deste celular só para mandar os avisos do Zupz: as mudanças do seu pedido, o chamado para o entregador e o pedido novo para a loja. Desligando ou tocando em Sair, ele é apagado.",
     );
     expect(TERMS_VERSION >= "2026-12-29").toBe(true);
   });

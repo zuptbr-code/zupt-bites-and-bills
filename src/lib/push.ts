@@ -158,3 +158,20 @@ export async function turnOffPush(area: PushArea): Promise<boolean> {
     .eq("area", area);
   return !error;
 }
+
+/** The most the Sair waits for the banco (without internet, the person still leaves). */
+export const LEAVE_PUSH_WAIT_MS = 4000;
+
+/**
+ * Ajuste dos avisos (o dono aprovou em 02/01/2027, fonte da verdade 7.283): Sair, in the Painel da
+ * loja and in the customer's app. This phone stops getting the avisos of the account that left:
+ * only this area's line goes, as in Desligar. The banco only lets each one take out his own line,
+ * so it goes before leaving. Like the courier's Sair (Etapa 95 of the plano do aviso do
+ * entregador), it waits at most 4 seconds.
+ */
+export async function leavePush(area: PushArea): Promise<void> {
+  await Promise.race([
+    turnOffPush(area).catch(() => false),
+    new Promise((done) => setTimeout(done, LEAVE_PUSH_WAIT_MS)),
+  ]);
+}

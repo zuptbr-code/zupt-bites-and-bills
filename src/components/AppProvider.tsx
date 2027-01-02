@@ -258,6 +258,7 @@ import {
 } from "@/lib/auth";
 import { removeAllMyCourierPhotos } from "@/lib/courier-profile-db";
 import { forgetCourierPush, leaveCourierPush } from "@/lib/aviso-do-entregador";
+import { leavePush } from "@/lib/push";
 import type { RobotToken } from "@/lib/robots";
 import { supabaseFor, type SupabaseArea } from "@/lib/supabase";
 import {
@@ -2197,7 +2198,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
   const signOut = useCallback(() => {
     setState((current) => ({ ...current, signedIn: false }));
-    void signOutArea("cliente");
+    // Ajuste dos avisos (fonte da verdade 7.283): this phone stops getting the avisos of the
+    // account it left. Its line goes first, while the account is still inside (the banco asks).
+    void leavePush("cliente").then(() => signOutArea("cliente"));
   }, []);
   const deleteAccount = useCallback(async () => {
     if (!canDeleteAccount(orders)) return false;
@@ -2323,7 +2326,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
   const storeSignOut = useCallback(() => {
     setState((current) => ({ ...current, storeSignedIn: false }));
-    void signOutArea("loja");
+    // Ajuste dos avisos (fonte da verdade 7.283): this phone stops getting the pedidos novos of
+    // the store it left. Its line goes first, while the store is still inside (the banco asks).
+    void leavePush("loja").then(() => signOutArea("loja"));
   }, []);
   const saveStoreAccount = useCallback(
     (next: Profile) => {

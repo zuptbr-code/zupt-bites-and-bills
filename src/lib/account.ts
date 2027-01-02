@@ -24,8 +24,9 @@ export const ACCEPT_ERROR = "Marque que você aceita os termos para criar a cont
 // (plano do perfil do entregador): the photo, the vehicle and the chave Pix, up again. Etapa 95
 // (plano do aviso do entregador): the aviso with the app closed of everyone, in the Política.
 // Etapa 104 (plano final): the code of the celular by SMS, sent by the Comtele, in the Política.
-// Nome no Google (fonte da verdade 7.250): what comes from Google, in the Política.
-export const TERMS_VERSION = "2026-12-31.2";
+// Nome no Google (fonte da verdade 7.250): what comes from Google, in the Política. Ajuste dos
+// avisos (fonte da verdade 7.283): the Sair of every area takes out the aviso, in the Política.
+export const TERMS_VERSION = "2027-01-02.1";
 
 /**
  * Etapa 58 (LGPD): the contact of who answers for the data in the Zupt (the "encarregado"), in
