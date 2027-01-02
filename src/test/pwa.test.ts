@@ -60,3 +60,22 @@ describe("app do entregador instalável (Etapa 26, seção 15.8)", () => {
     expect(courier.icons).toEqual(manifest.icons);
   });
 });
+
+describe("o Z no cantinho dos avisos (7.289)", () => {
+  const sw = readFileSync(resolve(publicDir, "sw.js"), "utf8");
+
+  it("the notification keeps the colored logo and uses the Z alone in the corner", () => {
+    expect(sw).toContain('icon: "/icon-192.png"');
+    expect(sw).toContain('badge: "/badge-96.png"');
+    expect(sw).not.toContain('badge: "/icon-192.png"');
+  });
+
+  it("the Z is a 96x96 picture with a transparent background", () => {
+    const png = readFileSync(resolve(publicDir, "badge-96.png"));
+    expect(png.subarray(1, 4).toString("ascii")).toBe("PNG");
+    expect(png.readUInt32BE(16)).toBe(96);
+    expect(png.readUInt32BE(20)).toBe(96);
+    // Color type 6: colors with transparency, so Android draws only the shape of the Z.
+    expect(png[25]).toBe(6);
+  });
+});

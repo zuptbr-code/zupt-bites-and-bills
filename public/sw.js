@@ -24,7 +24,8 @@ self.addEventListener("push", (event) => {
     body: aviso.body || "",
     tag: aviso.tag,
     icon: "/icon-192.png",
-    badge: "/icon-192.png",
+    // 7.289: o cantinho do aviso usa só o formato da imagem; o Z branco, sem o quadrado verde.
+    badge: "/badge-96.png",
     data: { url: aviso.url || "/" },
   };
   if (typeof aviso.tag === "string" && aviso.tag.startsWith("zupt-entregador-")) {
