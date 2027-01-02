@@ -55,7 +55,7 @@ function SectionsScreen({ store }: { store: Store }) {
   const back = () => void navigate({ to: "/painel/$slug/itens", params: { slug: store.slug } });
 
   return (
-    <StoreFrame store={store} active="itens" className="pb-32">
+    <StoreFrame store={store} className="pb-32">
       <ScreenHeader title="Seções do cardápio" subtitle={store.name}>
         <Link
           to="/painel/$slug/itens"

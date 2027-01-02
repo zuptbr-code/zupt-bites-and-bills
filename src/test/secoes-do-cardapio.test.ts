@@ -118,3 +118,12 @@ describe("Etapa 76: as seções do cardápio", () => {
     expect(read("src/routes/painel.$slug_.itens.tsx")).toContain('to="/painel/$slug/secoes"');
   });
 });
+
+describe("o Salvar das seções aparece no celular (7.306)", () => {
+  it("the screen has no bottom bar, which covered the Salvar bar, like the other edit screens", () => {
+    const screen = read("src/routes/painel.$slug_.secoes.tsx");
+    expect(screen).toContain('<StoreFrame store={store} className="pb-32">');
+    expect(screen).not.toContain('active="itens"');
+    expect(screen).toContain("panelBarClass");
+  });
+});

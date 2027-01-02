@@ -2007,3 +2007,4 @@ Toda a lista acima, desde o começo, foi conferida de novo na Etapa 44, em 21/12
 - 02/01/2027 — Os dois ajustes publicados (fonte da verdade 7.303): producao `7d9e892`, nos dois endereços.
 - 02/01/2027 — "Entregador a caminho" conferido no celular do dono (fonte da verdade 7.304). A hora do "Retirado" fica para o próximo pedido de retirada.
 - 02/01/2027 — O aviso de carência do Supabase anotado (fonte da verdade 7.305): funciona até 27/01/2027; depois, com uso acima do limite, o banco pode recusar pedidos (erro 402). Os registros do sistema ainda não são cobrados. Só documentos.
+- 02/01/2027 — Erro do teste L31 arrumado (fonte da verdade 7.306): na tela Seções do cardápio, no celular, o "Salvar" ficava escondido atrás da barra de baixo; a tela ficou sem a barra, como as outras de editar. Falta publicar.
