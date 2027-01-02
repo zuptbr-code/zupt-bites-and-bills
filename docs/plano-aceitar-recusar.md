@@ -94,3 +94,9 @@ O **caminho B**. É o que a ideia pede: aceitar a corrida e a loja saber quem ve
   - **os textos de quando o pedido some:** "Outro entregador já pegou este pedido." continua para quem levou o pedido. Quando outro entregador aceitou primeiro, a frase é "Outro entregador já aceitou este pedido.". Se ele tinha aceitado e a loja chamou de novo outro entregador: "A loja chamou de novo e este pedido não está mais com você.". Se ele tocou em "Não posso agora": "Você avisou a loja que não pode agora.";
   - 18 testes novos, e todos os 1601 testes passaram;
   - conferido no navegador com o banco de teste, com um pedido de teste que saiu do banco no fim: aceitar, a loja ver e chamar de novo (o cartão volta para "Aceitar"), "Não posso agora", e o "Aceitar" do aviso até o "Peguei o pedido".
+- [x] **Etapa 119, parte 1, feita em 02/01/2027: o banco de verdade**, com a permissão do dono pedida no chat na hora ("Pode aplicar no banco de verdade sim"; fonte da verdade 7.295):
+  - antes: as funções do pedido no banco de verdade estavam iguais às do banco de teste antes da Etapa 117;
+  - a mudança entrou de uma vez só (tudo ou nada); depois, as seis funções ficaram iguais às do banco de teste, os 42 pedidos continuaram lá, e o "Recusar" pelo aviso só pode ser usado pela função de avisos;
+  - a conferência de segurança continua com os mesmos 2 avisos de antes;
+  - a função de avisos nova foi publicada (versão 8) e recusa quem chama sem a senha;
+  - falta: o dono publicar no Lovable, a Vercel e o teste no celular.
