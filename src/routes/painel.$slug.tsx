@@ -26,8 +26,10 @@ import { formatBRL, paymentText } from "@/lib/cart";
 import { pageHead } from "@/lib/head";
 import { getItem, getStore } from "@/lib/catalog";
 import {
+  acceptedOf,
   arrivedNow,
   ordersInTab,
+  readyChipText,
   panelTabs,
   statusName,
   statusNameOf,
@@ -148,8 +150,10 @@ function OrderCard({
             </span>
           ) : (
             order.status === "pronto" && (
-              <span className="inline-flex h-7 items-center rounded-full bg-tint-cream px-3 text-sm font-semibold text-brand">
-                {order.pickup ? "Esperando o cliente" : "Esperando o entregador"}
+              <span
+                className={`inline-flex h-7 items-center rounded-full px-3 text-sm font-semibold text-brand ${!order.pickup && acceptedOf(order) ? "bg-tint-mint" : "bg-tint-cream"}`}
+              >
+                {readyChipText(order)}
               </span>
             )
           )}

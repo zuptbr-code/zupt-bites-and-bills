@@ -54,6 +54,7 @@ import {
   canSayArrived,
   cancelledByStore,
   isStalled,
+  lastStepTime,
   type OrderStatus,
 } from "@/lib/orders";
 import { getStore, storeAddressLine } from "@/lib/catalog";
@@ -248,7 +249,7 @@ function OrderPage() {
     order.times.aceito ?? "",
     order.times.preparando ?? "",
     (pickup ? order.times.pronto : order.times.saiu) ?? "",
-    order.times.entregue ?? arrival,
+    lastStepTime(order),
   ];
 
   if (situation === "recusado" || situation === "cancelado") {

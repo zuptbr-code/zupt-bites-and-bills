@@ -73,7 +73,8 @@ describe("Polimento 72: as telas", () => {
     expect(store).toContain("onClick={() => seeArrival(numero)}");
     expect(store).toContain("Vi, já vou entregar");
     expect(list).toContain('{order.arrivalSeenAt ? "Cliente na loja" : "O cliente chegou"}');
-    expect(list).toContain('{order.pickup ? "Esperando o cliente" : "Esperando o entregador"}');
+    // 7.302: the text comes from readyChipText ("Esperando o cliente" when picking up).
+    expect(list).toContain("{readyChipText(order)}");
   });
 
   it("cada lado usa a sua função do banco, e o save_order não muda", () => {

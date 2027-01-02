@@ -494,6 +494,26 @@ export function acceptedLabel(order: Pick<Order, "accepted">) {
   return accepted ? `${accepted.name} aceitou às ${accepted.at} e está a caminho` : null;
 }
 
+/**
+ * 7.302 (Painel da loja, lista de pedidos): the chip of an order waiting at the store. With a
+ * courier who already accepted, it says he is on the way.
+ */
+export function readyChipText(order: Pick<Order, "pickup" | "accepted">) {
+  if (order.pickup) return "Esperando o cliente";
+  return acceptedOf(order) ? "Entregador a caminho" : "Esperando o entregador";
+}
+
+/**
+ * 7.302 (pedido do cliente): the hour under the last dot. Delivered: when it happened. Before
+ * that, the expected hour ("Chega às"), except picking up once the order is ready: the expected
+ * ready hour no longer means anything, and the customer could think he can only come then.
+ */
+export function lastStepTime(order: Pick<Order, "pickup" | "arrival" | "times">) {
+  if (order.times.entregue) return order.times.entregue;
+  if (order.pickup && order.times.pronto) return "";
+  return order.arrival ?? "";
+}
+
 /** Etapa 117 (Painel da loja): "Bruno não pode agora (19:41)", one for each. */
 export function declinedLabels(order: Pick<Order, "declined">) {
   return declinedOf(order).map((one) => `${one.name} não pode agora (${one.at})`);
