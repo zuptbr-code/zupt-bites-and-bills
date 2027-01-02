@@ -269,6 +269,14 @@ Um passo de cada vez, nesta ordem. Nunca cole chave, senha ou código no chat.
    - **Urgente: antes de 27/01/2027.** Em 30/12/2026, o Supabase avisou que a organização zupt passou do tráfego grátis do mês (7,26 de 5 GB) e que trava os dois bancos a partir de 27/01/2027 se continuar acima. Com o Pro, o limite passa para 250 GB por mês. O botão "Upgrade to Pro", na tela dos projetos, leva ao mesmo lugar.
    - entre em https://supabase.com/dashboard/org/_/billing e escolha a organização **zupt**;
    - em "Subscription Plan", toque em "Change subscription plan" e escolha **Pro**. São US$ 25 por mês, mais uns US$ 10 pelo banco de teste (uns R$ 190 no total).
+   - **Pagar só o banco de verdade** (combinado com o dono em 02/01/2027, fonte da verdade 7.299; "Mais eu acho que não precisa pagar 2 banco de dados não"; "Pode anotar sim"). Antes de escolher o Pro, um passo de cada vez, com o link na hora:
+     1. criar uma segunda organização grátis no Supabase, só para o banco de teste;
+     2. mudar o banco de teste (zupt-teste) para ela, pelo "Transfer project" (os dados vão junto);
+     3. conferir que o banco de teste continua funcionando e que eu continuo conseguindo usá-lo;
+     4. só então passar a organização zupt, agora só com o banco de verdade, para o Pro: US$ 25 por mês (uns R$ 140).
+
+     O banco de teste continua grátis, e os testes deixam de gastar o limite do banco de verdade. O banco de teste nunca é apagado: toda mudança passa por ele antes do banco de verdade. Os preços e o "Transfer project" foram escritos de memória em 02/01/2027, porque o site do Supabase estava bloqueado para o Claude; conferir na tela na hora.
+
    - **Não toque:**
      - em "Spend cap": deixe ligado, para não vir conta surpresa;
      - em "Compute" (computador maior), "Point in Time Recovery", "IPv4" ou "Custom domain";
