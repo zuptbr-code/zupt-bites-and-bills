@@ -28,6 +28,7 @@ describe("app instalável (Etapa 8)", () => {
       "192x192 any",
       "512x512 any",
       "512x512 maskable",
+      "512x512 monochrome",
     ]);
     for (const file of [
       ...manifest.icons.map((icon) => icon.src),
@@ -76,6 +77,34 @@ describe("o Z no cantinho dos avisos (7.289)", () => {
     expect(png.readUInt32BE(16)).toBe(96);
     expect(png.readUInt32BE(20)).toBe(96);
     // Color type 6: colors with transparency, so Android draws only the shape of the Z.
+    expect(png[25]).toBe(6);
+  });
+});
+
+describe("o Z no grupo de avisos (7.300)", () => {
+  const manifest = JSON.parse(readFileSync(resolve(publicDir, "manifest.webmanifest"), "utf8"));
+  const courier = JSON.parse(readFileSync(resolve(publicDir, "entregador.webmanifest"), "utf8"));
+
+  it("both installed apps offer the white Z for places that draw one color", () => {
+    for (const one of [manifest, courier]) {
+      expect(one.icons).toContainEqual({
+        src: "/icon-monochrome-512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "monochrome",
+      });
+      // The colored logo stays the home screen icon.
+      expect(one.icons.filter((icon: { purpose: string }) => icon.purpose === "any")).toHaveLength(
+        2,
+      );
+    }
+  });
+
+  it("the Z is a 512x512 picture with a transparent background", () => {
+    const png = readFileSync(resolve(publicDir, "icon-monochrome-512.png"));
+    expect(png.subarray(1, 4).toString("ascii")).toBe("PNG");
+    expect(png.readUInt32BE(16)).toBe(512);
+    expect(png.readUInt32BE(20)).toBe(512);
     expect(png[25]).toBe(6);
   });
 });
