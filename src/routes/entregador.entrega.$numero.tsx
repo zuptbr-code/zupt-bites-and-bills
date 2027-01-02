@@ -1,7 +1,8 @@
 import { clockNow } from "@/lib/clock";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { MapPin, MessageCircle, Package, Phone, PackageCheck } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { z } from "zod";
 
 import { appDialogClass, appQuietButtonClass, useApp } from "@/components/AppProvider";
 import { CallDialog } from "@/components/Chat";
@@ -31,6 +32,9 @@ import { getStore, storeAddressLine } from "@/lib/catalog";
 import {
   CARRY_SHOWN,
   WRONG_CODE,
+  DECLINED_BY_HIM,
+  acceptedByHim,
+  canAccept,
   canPickUp,
   carryLines,
   customerView,
@@ -44,9 +48,19 @@ import { dayKey } from "@/lib/dates";
 import { pageHead } from "@/lib/head";
 import { buttonsFor, canRate, ratingOf } from "@/lib/ratings";
 import { courierHello, orderMapAddress, storeMapAddress, whatsappLink } from "@/lib/maps";
-import { chargeAtDelivery, districtOf, placeLines, statusName, type Order } from "@/lib/orders";
+import { linkText } from "@/lib/link-texto";
+import {
+  acceptedOf,
+  chargeAtDelivery,
+  districtOf,
+  placeLines,
+  statusName,
+  type Order,
+} from "@/lib/orders";
 
 export const Route = createFileRoute("/entregador/entrega/$numero")({
+  // Etapa 117: "?aceitar=1" comes from "Aceitar" in the aviso: the corrida is accepted on opening.
+  validateSearch: z.object({ aceitar: linkText }),
   loader: ({ params }) => ({ numero: params.numero }),
   head: ({ loaderData }) =>
     pageHead(
@@ -71,8 +85,20 @@ const tileButton = `flex h-[72px] min-w-0 flex-1 flex-col items-center justify-c
  */
 function DeliveryPage() {
   const { numero } = Route.useLoaderData();
-  const { ready, orders, courierApp, courierAccount, catalog, pickUpOrder, courierArrive, rate } =
-    useApp();
+  const { aceitar } = Route.useSearch();
+  const navigate = useNavigate();
+  const {
+    ready,
+    orders,
+    courierApp,
+    courierAccount,
+    catalog,
+    pickUpOrder,
+    acceptOrder,
+    declineOrder,
+    courierArrive,
+    rate,
+  } = useApp();
   const [taken, setTaken] = useState<string | null>(null);
   const [rateStore, setRateStore] = useState(false);
   const [allItems, setAllItems] = useState(false);
@@ -95,6 +121,35 @@ function DeliveryPage() {
   ) {
     setOffered(numero);
   }
+  // Etapa 117: the number of the order he accepted on this screen. When the store calls again
+  // someone else, the screen says so (not "Outro entregador já aceitou").
+  const [hadAccepted, setHadAccepted] = useState<string | null>(null);
+  if (
+    courierAccount &&
+    shown &&
+    hadAccepted !== numero &&
+    shown.status === "pronto" &&
+    acceptedByHim(shown, courierAccount)
+  ) {
+    setHadAccepted(numero);
+  }
+  // Etapa 117: "Aceitar" in the aviso opens here with "?aceitar=1": once, when it can be accepted.
+  const autoAccepted = useRef<string | null>(null);
+  useEffect(() => {
+    if (aceitar !== "1" || !ready || !courierAccount || autoAccepted.current === numero) return;
+    autoAccepted.current = numero;
+    const order = orders.find((one) => one.number === numero);
+    if (order && canAccept(courierApp, catalog, order, courierAccount)) {
+      const result = acceptOrder(numero);
+      setTaken(typeof result === "string" ? result : null);
+    }
+    void navigate({
+      to: "/entregador/entrega/$numero",
+      params: { numero },
+      search: {},
+      replace: true,
+    });
+  }, [aceitar, ready, courierAccount, numero, orders, courierApp, catalog, acceptOrder, navigate]);
   if (!ready) return <CourierLoading />;
   if (!courierAccount) return <CourierSignIn back={`/entregador/entrega/${numero}`} />;
   const order = orders.find((one) => one.number === numero);
@@ -113,7 +168,15 @@ function DeliveryPage() {
     return (
       <CourierFrame active="entregas">
         {top()}
-        <CourierEmpty icon={Package} text={goneText(order, courierAccount, offered === numero)}>
+        <CourierEmpty
+          icon={Package}
+          text={goneText(
+            order,
+            courierAccount,
+            offered === numero || aceitar === "1" || autoAccepted.current === numero,
+            hadAccepted === numero,
+          )}
+        >
           <Link to="/entregador" className={`mt-7 ${courierMainButton}`}>
             Voltar para Entregas
           </Link>
@@ -201,7 +264,11 @@ function DeliveryPage() {
     );
   }
 
-  const canPick = canPickUp(courierApp, catalog, order, courierAccount);
+  // Etapa 117: first Aceitar (or Não posso agora); Peguei o pedido only after he accepted.
+  const canPick =
+    canPickUp(courierApp, catalog, order, courierAccount) && acceptedByHim(order, courierAccount);
+  const canTake = canAccept(courierApp, catalog, order, courierAccount);
+  const accepted = order.status === "pronto" ? acceptedOf(order) : null;
   const storeMap = storeMapAddress(store?.address ?? null);
   const customer = order.customer;
   const lines = placeLines(order);
@@ -375,6 +442,11 @@ function DeliveryPage() {
             {taken}
           </p>
         )}
+        {canPick && accepted && (
+          <p className="mt-3 flex h-9 w-fit items-center rounded-full bg-tint-mint px-3.5 text-sm font-semibold text-brand">
+            Você aceitou às {accepted.at}
+          </p>
+        )}
         {canPick && (
           <button
             type="button"
@@ -386,6 +458,29 @@ function DeliveryPage() {
           >
             Peguei o pedido
           </button>
+        )}
+        {canTake && (
+          <>
+            <button
+              type="button"
+              onClick={() => {
+                const result = acceptOrder(order.number);
+                setTaken(typeof result === "string" ? result : null);
+              }}
+              className={`mt-4 ${courierMainButton}`}
+            >
+              Aceitar
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (declineOrder(order.number)) setTaken(DECLINED_BY_HIM);
+              }}
+              className="mt-2 flex h-12 w-full items-center justify-center rounded-full border border-border bg-card text-base font-bold"
+            >
+              Não posso agora
+            </button>
+          </>
         )}
         {view === "durante" && order.status === "saiu" && (
           <button

@@ -8,7 +8,7 @@ import {
   useTitleCount,
   useUnlockOnTouch,
 } from "@/components/useNewOrderSound";
-import { calledOrder, toPickUp } from "@/lib/courier";
+import { calledOrder, stillCalling, toPickUp } from "@/lib/courier";
 import { shouldRing, showSoundBanner } from "@/lib/new-order-sound";
 
 // O aviso de entrega (Etapa 27, seção 15.8): with the courier app open, Disponível and an
@@ -54,7 +54,11 @@ export function useCourierAlertState() {
     () => silenced,
     () => noneSilenced,
   );
-  const list = ready && courierAccount ? toPickUp(courierApp, catalog, orders, courierAccount) : [];
+  // Etapa 117: what he accepted does not ring any more (it is still in Para pegar).
+  const list =
+    ready && courierAccount
+      ? stillCalling(toPickUp(courierApp, catalog, orders, courierAccount), courierAccount)
+      : [];
   const waiting = list.map((order) => order.number);
   const available = Boolean(courierAccount?.available);
   return {

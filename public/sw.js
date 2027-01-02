@@ -32,13 +32,43 @@ self.addEventListener("push", (event) => {
     options.renotify = true;
     options.vibrate = [300, 150, 300, 150, 300];
   }
+  // Etapa 117: o chamado com "Aceitar" e "Recusar" (só o Android mostra os botões; no iPhone,
+  // tocar no aviso abre o pedido, como antes).
+  if (aviso.recusar && typeof aviso.recusar === "object" && typeof aviso.url === "string") {
+    options.actions = [
+      { action: "aceitar", title: "Aceitar" },
+      { action: "recusar", title: "Recusar" },
+    ];
+    options.data = { url: aviso.url, recusar: aviso.recusar };
+  }
   event.waitUntil(self.registration.showNotification(aviso.title || "Zupz", options));
 });
 
 // Tocar no aviso abre o pedido: numa janela do app já aberta, ou numa nova.
+// Etapa 117: "Aceitar" abre o pedido e aceita a corrida; "Recusar" avisa a loja sem abrir o app.
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const url = (event.notification.data && event.notification.data.url) || "/";
+  const data = event.notification.data || {};
+  // Só volta para a função de avisos do Zupz (o endereço veio no próprio aviso).
+  const back = data.recusar && data.recusar.url;
+  if (
+    event.action === "recusar" &&
+    typeof back === "string" &&
+    /^https:\/\/[a-z0-9]+\.supabase\.co\/functions\/v1\/avisos$/.test(back)
+  ) {
+    const { number, user, exp, token } = data.recusar;
+    event.waitUntil(
+      fetch(back, {
+        method: "POST",
+        mode: "no-cors",
+        body: JSON.stringify({ kind: "recusar", number, user, exp, token }),
+      }).catch(() => undefined),
+    );
+    return;
+  }
+  const opened = data.url || "/";
+  const url =
+    event.action === "aceitar" ? opened + (opened.includes("?") ? "&" : "?") + "aceitar=1" : opened;
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
       const open = windows.find((one) => "focus" in one);

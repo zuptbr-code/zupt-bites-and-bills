@@ -107,7 +107,7 @@ describe("Etapa 95 (D1): a frase de Entregas, Disponível e sem nada para pegar"
     const page = read("src/routes/entregador.index.tsx");
     expect(page).toContain("<CourierWaiting />");
     expect(page).toContain("Você está indisponível. Ligue o Disponível para receber chamados.");
-    expect(page).toContain("<PickUpCard key={order.number}");
+    expect(page).toMatch(/<PickUpCard\s+key=\{order\.number\}/);
     expect(page).not.toContain("Quando uma loja chamar, o celular toca.");
   });
 });

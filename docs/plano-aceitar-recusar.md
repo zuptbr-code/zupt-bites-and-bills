@@ -86,3 +86,11 @@ O **caminho B**. É o que a ideia pede: aceitar a corrida e a loja saber quem ve
   - o teste do banco (`supabase/tests/aceitar-corrida.sql`): 38 testes passaram, e os 12 testes antigos do banco que mexem em pedido e entregador continuaram passando;
   - o teste da função no banco de teste (`supabase/tests/avisos-entregador.ts`): 23 passaram. Dois casos ainda esperavam o jeito de antes da Etapa 99 (sem o segredo) e foram acertados;
   - a conferência de segurança do banco de teste continua com os mesmos 2 avisos de antes.
+- [x] **Etapa 118 feita em 02/01/2027, as telas** (branch `aceitar-corrida-118`, fonte da verdade 7.294):
+  - no cartão de Para pegar e na tela do pedido do entregador, **"Aceitar"** e **"Não posso agora"**; depois de aceitar, o selo "Você aceitou às 12:17" e **"Peguei o pedido"**;
+  - o celular para de tocar para o pedido que ele aceitou (ele continua em Para pegar) e para o que ele disse que não pode (o pedido sai da lista dele);
+  - no Painel da loja, no pedido pronto: "(nome) aceitou às 12:17 e está a caminho", ou "(nome) não pode agora (12:18)", um por linha; no "Chamar quem?", com alguém que já aceitou: "(nome) já aceitou. Chamar de novo tira a corrida de (nome).";
+  - no aviso do Android, os botões **"Aceitar"** (abre o pedido e já aceita) e **"Recusar"** (avisa a loja sem abrir o app); no iPhone, tocar no aviso abre o pedido, como antes;
+  - **os textos de quando o pedido some:** "Outro entregador já pegou este pedido." continua para quem levou o pedido. Quando outro entregador aceitou primeiro, a frase é "Outro entregador já aceitou este pedido.". Se ele tinha aceitado e a loja chamou de novo outro entregador: "A loja chamou de novo e este pedido não está mais com você.". Se ele tocou em "Não posso agora": "Você avisou a loja que não pode agora.";
+  - 18 testes novos, e todos os 1601 testes passaram;
+  - conferido no navegador com o banco de teste, com um pedido de teste que saiu do banco no fim: aceitar, a loja ver e chamar de novo (o cartão volta para "Aceitar"), "Não posso agora", e o "Aceitar" do aviso até o "Peguei o pedido".

@@ -23,6 +23,8 @@ import { useMyCourierProfile } from "@/components/useMyCourierProfile";
 import { formatBRL } from "@/lib/cart";
 import { getStore } from "@/lib/catalog";
 import {
+  DECLINED_BY_HIM,
+  acceptedByHim,
   chargeText,
   earnCents,
   linkedStoresOf,
@@ -33,7 +35,7 @@ import {
 } from "@/lib/courier";
 import { pageHead } from "@/lib/head";
 import { storeMapAddress } from "@/lib/maps";
-import { districtOf, statusName, type Order } from "@/lib/orders";
+import { acceptedOf, districtOf, statusName, type Order } from "@/lib/orders";
 
 export const Route = createFileRoute("/entregador/")({
   validateSearch: z.object({ aba: linkText }),
@@ -164,7 +166,13 @@ function DeliveriesPage() {
           ) : (
             <ul className="mt-4 space-y-3">
               {toPick.map((order) => (
-                <PickUpCard key={order.number} order={order} now={now} onTaken={setTaken} />
+                <PickUpCard
+                  key={order.number}
+                  order={order}
+                  now={now}
+                  mine={acceptedByHim(order, courierAccount)}
+                  onTaken={setTaken}
+                />
               ))}
             </ul>
           )
@@ -195,13 +203,16 @@ function useNow() {
 function PickUpCard({
   order,
   now,
+  mine,
   onTaken,
 }: {
   order: Order;
   now: Date;
+  /** Etapa 117: he accepted this corrida (then Peguei o pedido; before, Aceitar). */
+  mine: boolean;
   onTaken: (message: string | null) => void;
 }) {
-  const { pickUpOrder } = useApp();
+  const { pickUpOrder, acceptOrder, declineOrder } = useApp();
   const navigate = useNavigate();
   const [map, setMap] = useState(false);
   const store = getStore(order.storeSlug);
@@ -218,6 +229,16 @@ function PickUpCard({
       onTaken(result);
     }
   };
+  // Etapa 117 (plano do "Aceitar" e "Recusar", caminho B): first he accepts the corrida; the
+  // customer hears nothing until Peguei o pedido.
+  const acceptIt = () => {
+    const result = acceptOrder(order.number);
+    onTaken(typeof result === "string" ? result : null);
+  };
+  const declineIt = () => {
+    if (declineOrder(order.number)) onTaken(DECLINED_BY_HIM);
+  };
+  const accepted = mine ? acceptedOf(order) : null;
   return (
     <li className="rounded-3xl border border-border bg-card p-4">
       <Link
@@ -245,10 +266,30 @@ function PickUpCard({
         >
           Pronto há {minutes} min
         </span>
+        {accepted && (
+          <span className="mt-1.5 ml-1.5 inline-flex h-7 items-center rounded-full bg-tint-mint px-3 text-sm font-semibold text-brand">
+            Você aceitou às {accepted.at}
+          </span>
+        )}
       </Link>
-      <button type="button" onClick={pick} className={`mt-3 ${courierMainButton}`}>
-        Peguei o pedido
-      </button>
+      {mine ? (
+        <button type="button" onClick={pick} className={`mt-3 ${courierMainButton}`}>
+          Peguei o pedido
+        </button>
+      ) : (
+        <>
+          <button type="button" onClick={acceptIt} className={`mt-3 ${courierMainButton}`}>
+            Aceitar
+          </button>
+          <button
+            type="button"
+            onClick={declineIt}
+            className="mt-2 flex h-12 w-full items-center justify-center rounded-full border border-border bg-card text-base font-bold"
+          >
+            Não posso agora
+          </button>
+        </>
+      )}
       {/* Etapa 28: the store's address in Google Maps or Waze. */}
       {storeMap && (
         <>

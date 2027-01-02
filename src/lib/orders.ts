@@ -105,6 +105,11 @@ export type Place = {
  */
 export type Called = "todos" | "ninguem" | Courier;
 /**
+ * Etapa 117 (plano do "Aceitar" e "Recusar"): a courier who accepted the corrida or said "Não
+ * posso agora", with the time. The banco writes the name, the phone and the time.
+ */
+export type CourierMark = Courier & { at: string };
+/**
  * An avaliação (seção 8; Etapa 30, seção 15.8): the stars, the comment (only from the customer
  * to the store), the buttons chosen and the day it was sent. Ratings saved before Etapa 30 have
  * no buttons and no day. "removed" is the reason the Zupt gave for Tirar avaliação.
@@ -180,6 +185,10 @@ export type Order = {
   courier: Courier | null;
   /** Who the store called when the order was ready (Etapa 27). */
   called?: Called;
+  /** Etapa 117: the courier who accepted the corrida (null again when the store calls again). */
+  accepted?: CourierMark | null;
+  /** Etapa 117: who said "Não posso agora" (empty again when the store calls again). */
+  declined?: CourierMark[] | null;
   /** The courier took it himself with "Peguei o pedido" (Etapa 27). */
   picked?: true;
   /**
@@ -455,7 +464,39 @@ export function moveOrder(
 
 /** Chamar de novo (tela 27): only while the order is Pronto para retirar. */
 export function callAgain(order: Order, called: Called): Order | null {
-  return order.status === "pronto" ? { ...order, called } : null;
+  if (order.status !== "pronto") return null;
+  // Etapa 117: calling again starts again: nobody accepted and nobody said "Não posso agora".
+  const { accepted: _accepted, declined: _declined, ...rest } = order;
+  return { ...rest, called };
+}
+
+function isMark(value: unknown): value is CourierMark {
+  if (typeof value !== "object" || value === null) return false;
+  const mark = value as Partial<Record<keyof CourierMark, unknown>>;
+  return (
+    typeof mark.name === "string" && typeof mark.phone === "string" && typeof mark.at === "string"
+  );
+}
+
+/** Etapa 117: who accepted the corrida, also for an order saved with something damaged there. */
+export function acceptedOf(order: Pick<Order, "accepted">): CourierMark | null {
+  return isMark(order.accepted) ? order.accepted : null;
+}
+
+/** Etapa 117: who said "Não posso agora". */
+export function declinedOf(order: Pick<Order, "declined">): CourierMark[] {
+  return Array.isArray(order.declined) ? order.declined.filter(isMark) : [];
+}
+
+/** Etapa 117 (Painel da loja): "Rafael aceitou às 19:40 e está a caminho". */
+export function acceptedLabel(order: Pick<Order, "accepted">) {
+  const accepted = acceptedOf(order);
+  return accepted ? `${accepted.name} aceitou às ${accepted.at} e está a caminho` : null;
+}
+
+/** Etapa 117 (Painel da loja): "Bruno não pode agora (19:41)", one for each. */
+export function declinedLabels(order: Pick<Order, "declined">) {
+  return declinedOf(order).map((one) => `${one.name} não pode agora (${one.at})`);
 }
 
 /** Who was called, also for an order saved with something damaged there. */

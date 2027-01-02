@@ -41,8 +41,11 @@ import { newMessagesText } from "@/lib/chat";
 import { vehicleText } from "@/lib/courier-profile";
 import { pageHead } from "@/lib/head";
 import {
+  acceptedLabel,
+  acceptedOf,
   arrivedNow,
   calledLabel,
+  declinedLabels,
   cancelReasons,
   cancelledByStore,
   chargeAtDelivery,
@@ -484,6 +487,18 @@ function StoreOrderPage() {
                 <p role="status" className="text-base font-semibold">
                   {calledLabel(order)}
                 </p>
+                {/* Etapa 117: who accepted the corrida, and who said "Não posso agora". */}
+                {acceptedLabel(order) && (
+                  <p className="mt-2 rounded-2xl bg-tint-mint px-3.5 py-2.5 text-base font-semibold text-brand">
+                    {acceptedLabel(order)}
+                  </p>
+                )}
+                {!acceptedOf(order) &&
+                  declinedLabels(order).map((line) => (
+                    <p key={line} className="mt-2 text-base font-semibold text-muted-foreground">
+                      {line}
+                    </p>
+                  ))}
                 <button
                   type="button"
                   onClick={openCall}
@@ -711,6 +726,10 @@ function StoreOrderPage() {
               {available.length === 0
                 ? "Nenhum entregador disponível no app agora."
                 : "Quem você chamar recebe o aviso no app."}
+              {/* Etapa 117: calling again takes the corrida from who accepted it. */}
+              {order.status === "pronto" && acceptedOf(order) && available.length > 0
+                ? ` ${acceptedOf(order)?.name} já aceitou. Chamar de novo tira a corrida de ${acceptedOf(order)?.name}.`
+                : ""}
             </AlertDialogDescription>
           </AlertDialogHeader>
           {available.length > 0 && (

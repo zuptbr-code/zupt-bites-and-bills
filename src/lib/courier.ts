@@ -9,12 +9,15 @@ import { clockNow } from "./clock";
 import { addDays, dateLabel, dayKey } from "./dates";
 import { periodRange, periods } from "./finance";
 import {
+  acceptedOf,
   calledOf,
   cancelledByStore,
+  declinedOf,
   chargeAtDelivery,
   lineAmount,
   moveOrder,
   type Courier,
+  type CourierMark,
   type Order,
 } from "./orders";
 import type { Store } from "./sample-data";
@@ -404,6 +407,15 @@ export function linksAfterStoreSave(state: Couriers, slug: string, list: Courier
 
 export const TAKEN_BY_OTHER = "Outro entregador já pegou este pedido.";
 
+/** Etapa 117: the corrida is accepted first; another courier accepted it. */
+export const ACCEPTED_BY_OTHER = "Outro entregador já aceitou este pedido.";
+
+/** Etapa 117: he said "Não posso agora" for this order. */
+export const DECLINED_BY_HIM = "Você avisou a loja que não pode agora.";
+
+/** Etapa 117: he had accepted, and the store called again (someone else, or all again). */
+export const CALLED_OTHER = "A loja chamou de novo e este pedido não está mais com você.";
+
 /** Etapa 33: the store cancelled an order the courier took or was called for. */
 export const CANCELLED_BY_STORE = "A loja cancelou este pedido.";
 
@@ -463,7 +475,36 @@ function readyKey(order: Order, now: Date) {
   return readyAt(order, now)?.getTime() ?? 0;
 }
 
-/** Peguei o pedido only counts in Pronto, called, at a linked store and Disponível. */
+/** Etapa 117: he accepted this corrida. */
+export function acceptedByHim(order: Pick<Order, "accepted">, account: CourierAccount) {
+  const accepted = acceptedOf(order);
+  return accepted !== null && samePhone(accepted.phone, account.phone);
+}
+
+/** Etapa 117: another courier accepted this corrida first (it stays with him). */
+export function acceptedByOther(order: Pick<Order, "accepted">, account: CourierAccount) {
+  const accepted = acceptedOf(order);
+  return accepted !== null && !samePhone(accepted.phone, account.phone);
+}
+
+/**
+ * Etapa 117: he said "Não posso agora" for this order (and did not accept it afterwards: the
+ * banco takes him out of the list when he accepts).
+ */
+export function declinedByHim(
+  order: Pick<Order, "declined" | "accepted">,
+  account: CourierAccount,
+) {
+  return (
+    !acceptedByHim(order, account) &&
+    declinedOf(order).some((one) => samePhone(one.phone, account.phone))
+  );
+}
+
+/**
+ * Peguei o pedido only counts in Pronto, called, at a linked store and Disponível; since Etapa
+ * 117, not when another courier accepted the corrida.
+ */
 export function canPickUp(
   state: Couriers,
   catalog: Catalog,
@@ -474,11 +515,71 @@ export function canPickUp(
     order.status === "pronto" &&
     account.available &&
     isLinked(state, catalog, order.storeSlug, account.phone) &&
-    wasCalled(order, account)
+    wasCalled(order, account) &&
+    !acceptedByOther(order, account)
   );
 }
 
-/** Para pegar: what he was called for at his stores, the one ready longest first. */
+/** Etapa 117: Aceitar counts like Peguei o pedido, while nobody accepted the corrida. */
+export function canAccept(
+  state: Couriers,
+  catalog: Catalog,
+  order: Order,
+  account: CourierAccount,
+) {
+  return canPickUp(state, catalog, order, account) && !acceptedByHim(order, account);
+}
+
+function markOf(account: CourierAccount, now: Date): CourierMark {
+  const at = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  return { name: account.name, phone: account.phone, at };
+}
+
+/**
+ * Etapa 117: Aceitar. The corrida is his; whoever accepts first keeps it (the banco says who was
+ * first, writes the name and the time, and takes him out of the list of "Não posso agora": the
+ * banco takes only one of the two at a time from the courier). Returns the order, the message
+ * when another courier accepted it, or null.
+ */
+export function accept(
+  state: Couriers,
+  catalog: Catalog,
+  order: Order,
+  account: CourierAccount,
+  now: Date,
+): Order | typeof ACCEPTED_BY_OTHER | null {
+  if (order.status === "pronto" && acceptedByOther(order, account)) return ACCEPTED_BY_OTHER;
+  if (!canAccept(state, catalog, order, account)) return null;
+  return { ...order, accepted: markOf(account, now) };
+}
+
+/**
+ * Etapa 117: "Não posso agora". Only who was called, before anyone accepts; the store sees it
+ * at once. Returns the order, or null.
+ */
+export function decline(
+  state: Couriers,
+  catalog: Catalog,
+  order: Order,
+  account: CourierAccount,
+  now: Date,
+): Order | null {
+  if (
+    order.status !== "pronto" ||
+    !isLinked(state, catalog, order.storeSlug, account.phone) ||
+    !wasCalled(order, account) ||
+    acceptedOf(order) !== null
+  ) {
+    return null;
+  }
+  const others = declinedOf(order).filter((one) => !samePhone(one.phone, account.phone));
+  return { ...order, declined: [...others, markOf(account, now)] };
+}
+
+/**
+ * Para pegar: what he was called for at his stores, the one ready longest first. Etapa 117: also
+ * the corrida he accepted, and not what he said "Não posso agora" for.
+ */
 export function toPickUp(
   state: Couriers,
   catalog: Catalog,
@@ -487,8 +588,13 @@ export function toPickUp(
   now: Date = clockNow(),
 ) {
   return orders
-    .filter((order) => canPickUp(state, catalog, order, account))
+    .filter((order) => canPickUp(state, catalog, order, account) && !declinedByHim(order, account))
     .sort((a, b) => readyKey(a, now) - readyKey(b, now));
+}
+
+/** Etapa 117: what still calls him (the phone rings): the list without what he accepted. */
+export function stillCalling(list: Order[], account: CourierAccount) {
+  return list.filter((order) => !acceptedByHim(order, account));
 }
 
 /** Comigo: on the way or arrived, with his phone. Indisponível still sees them. */
@@ -514,7 +620,7 @@ export function pickUp(
   order: Order,
   account: CourierAccount,
   now: Date,
-): Order | typeof TAKEN_BY_OTHER | null {
+): Order | typeof TAKEN_BY_OTHER | typeof ACCEPTED_BY_OTHER | null {
   if (canPickUp(state, catalog, order, account)) {
     return moveOrder(order, "saiu", "entregador", now, {
       courier: { name: account.name, phone: account.phone },
@@ -528,6 +634,8 @@ export function pickUp(
   ) {
     return TAKEN_BY_OTHER;
   }
+  // Etapa 117: another courier accepted the corrida first.
+  if (order.status === "pronto" && acceptedByOther(order, account)) return ACCEPTED_BY_OTHER;
   return null;
 }
 
@@ -542,9 +650,18 @@ export function goneText(
   order: Order | undefined,
   account: CourierAccount,
   offered: boolean,
+  hadAccepted = false,
 ): string {
   if (order && cancelledForHim(order, account)) return CANCELLED_BY_STORE;
-  if (offered) return TAKEN_BY_OTHER;
+  // Etapa 117: he said "Não posso agora"; or he had accepted and the store called again.
+  if (order && order.status === "pronto" && declinedByHim(order, account)) return DECLINED_BY_HIM;
+  if (hadAccepted) return CALLED_OTHER;
+  // Etapa 117: it was on his screen to take and the banco hid it: since the corrida is accepted
+  // first, another courier accepted it.
+  if (offered) return ACCEPTED_BY_OTHER;
+  if (order && order.status === "pronto" && acceptedByOther(order, account)) {
+    return wasCalled(order, account) ? ACCEPTED_BY_OTHER : DELIVERY_NOT_FOUND;
+  }
   const takenByOther =
     order !== undefined &&
     order.courier !== null &&
@@ -569,7 +686,10 @@ export function seesDelivery(
   return (
     order.status === "pronto" &&
     isLinked(state, catalog, order.storeSlug, account.phone) &&
-    wasCalled(order, account)
+    wasCalled(order, account) &&
+    // Etapa 117: not the corrida another courier accepted, nor what he said he cannot take.
+    !acceptedByOther(order, account) &&
+    !declinedByHim(order, account)
   );
 }
 

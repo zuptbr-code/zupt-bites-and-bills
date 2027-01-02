@@ -126,6 +126,9 @@ import {
   arrive as arriveRule,
   deliver as deliverRule,
   pickUp as pickUpRule,
+  accept as acceptRule,
+  ACCEPTED_BY_OTHER,
+  decline as declineRule,
   readCouriers,
   refuseInvite as refuseInviteRule,
   refuseRequest as refuseRequestRule,
@@ -511,6 +514,13 @@ type AppValue = {
    * it first, false when it cannot be taken.
    */
   pickUpOrder: (orderNumber: string) => true | string | false;
+  /**
+   * Etapa 117: Aceitar a corrida. True when he accepted, the message when another courier
+   * accepted it first, false when it cannot be accepted.
+   */
+  acceptOrder: (orderNumber: string) => true | string | false;
+  /** Etapa 117: "Não posso agora"; false when it cannot be said. */
+  declineOrder: (orderNumber: string) => boolean;
   /** Cheguei and Confirmar entrega in the courier app (Etapa 28): false when not allowed. */
   courierArrive: (orderNumber: string) => boolean;
   courierDeliver: (orderNumber: string, code: string) => boolean;
@@ -2600,6 +2610,35 @@ export function AppProvider({ children }: { children: ReactNode }) {
     },
     [orders, courierAccount, courierApp, savedCatalog, addNotices, saveLive],
   );
+  const acceptOrder = useCallback(
+    (orderNumber: string) => {
+      const order = orders.find((item) => item.number === orderNumber);
+      if (!order || !courierAccount) return false;
+      const result = acceptRule(courierApp, savedCatalog, order, courierAccount, clockNow());
+      if (result === null) return false;
+      if (typeof result === "string") return result;
+      setState((current) => ({
+        ...current,
+        orders: current.orders.map((item) => (item.number === orderNumber ? result : item)),
+      }));
+      // Etapa 117: whoever accepts first keeps the corrida; the banco says who was first.
+      saveLive(() => saveOrderDb(order, result, "entregador"), ACCEPTED_BY_OTHER);
+      return true;
+    },
+    [orders, courierAccount, courierApp, savedCatalog, saveLive],
+  );
+  const declineOrder = useCallback(
+    (orderNumber: string) => {
+      if (!courierAccount) return false;
+      const changed = updateOrder(
+        orderNumber,
+        (order) => declineRule(courierApp, savedCatalog, order, courierAccount, clockNow()),
+        "entregador",
+      );
+      return changed !== null;
+    },
+    [courierAccount, courierApp, savedCatalog, updateOrder],
+  );
   const courierArrive = useCallback(
     (orderNumber: string) => {
       if (!courierAccount) return false;
@@ -2959,6 +2998,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setCourierAvailable,
       setCourierScreenOn,
       pickUpOrder,
+      acceptOrder,
+      declineOrder,
       courierArrive,
       courierDeliver,
       markCourierPaid,
@@ -3095,6 +3136,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setCourierAvailable,
       setCourierScreenOn,
       pickUpOrder,
+      acceptOrder,
+      declineOrder,
       courierArrive,
       courierDeliver,
       markCourierPaid,

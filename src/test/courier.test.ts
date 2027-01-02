@@ -449,7 +449,8 @@ describe("Entregas e Peguei o pedido (Etapa 27, seção 15.8)", () => {
   it("Acerto A2: o pedido que estava na tela para ele pegar e sumiu foi com outro entregador", () => {
     const me = rafael();
     // On his screen to take, then the banco hides it (another courier took it): no order at all.
-    expect(goneText(undefined, me, true)).toBe(TAKEN_BY_OTHER);
+    // Etapa 117: since the corrida is accepted first, it went to a courier who accepted it.
+    expect(goneText(undefined, me, true)).toBe("Outro entregador já aceitou este pedido.");
     expect(TAKEN_BY_OTHER).toBe("Outro entregador já pegou este pedido.");
     // A link of an order that was never on his screen stays "Entrega não encontrada".
     expect(goneText(undefined, me, false)).toBe(DELIVERY_NOT_FOUND);
