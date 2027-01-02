@@ -11,8 +11,13 @@ describe("Etapa T2: Início e Buscar abrem com o desenho", () => {
   it("o Início e a Buscar esperam com o desenho próprio", () => {
     expect(provider).toContain('useMatch({ from: "/", shouldThrow: false })');
     expect(provider).toContain('useMatch({ from: "/buscar", shouldThrow: false })');
-    expect(provider).toContain("if (homePage) return <HomeSkeleton />;");
-    expect(provider).toContain("if (searchPage) return <SearchSkeleton />;");
+    // Ajuste do teste no celular (a), 02/01/2027: no modo da loja, o desenho da página da loja.
+    expect(provider).toContain(
+      "if (homePage) return <StoreModeSketch normal={<HomeSkeleton />} />;",
+    );
+    expect(provider).toContain(
+      "if (searchPage) return <StoreModeSketch normal={<SearchSkeleton />} />;",
+    );
   });
 
   it("as telas que já tinham desenho continuam com o delas", () => {

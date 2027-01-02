@@ -22,6 +22,24 @@ export function readStoreMode(raw: string | null | undefined): string | null {
   return slug.length > 0 && slug.length <= 100 && SLUG.test(slug) ? slug : null;
 }
 
+/**
+ * Ajuste do teste no celular (a), pedido do dono em 02/01/2027: the mark on the page (`<html>`)
+ * that shows the drawing of the store page while the Início or the Buscar wait, in the store mode.
+ */
+export const STORE_MODE_SKETCH = "data-modo-da-loja";
+
+/**
+ * The server does not know the store mode (it is kept only on the phone), so its Início and its
+ * Buscar bring two drawings: this small script, run by the phone before the page shows, puts the
+ * mark when a store mode is saved, and only the drawing of the store page shows (styles.css). The
+ * same reading as `readStoreMode`; without the storage, nothing changes.
+ */
+export function storeModeSketchScript(): string {
+  const key = JSON.stringify(STORE_MODE_KEY);
+  const mark = JSON.stringify(STORE_MODE_SKETCH);
+  return `try{var s=(localStorage.getItem(${key})||"").trim();if(s.length<=100&&${SLUG}.test(s))document.documentElement.setAttribute(${mark},"")}catch(e){}`;
+}
+
 /** The address of a page written one way only (no "/" at the end, letters decoded). */
 export function pagePath(pathname: string): string {
   let path = pathname;

@@ -20,6 +20,7 @@ import { OrdersSkeleton } from "@/components/OrdersSkeleton";
 import { StoreSkeleton } from "@/components/StoreSkeleton";
 import { HomeSkeleton } from "@/components/HomeSkeleton";
 import { SearchSkeleton } from "@/components/SearchSkeleton";
+import { StoreModeSketch } from "@/components/StoreModeSketch";
 import { ScreenSkeleton } from "@/components/ScreenSkeleton";
 import { AreaSkeleton } from "@/components/AreaSkeleton";
 import { sketchOf } from "@/lib/esboco";
@@ -3253,8 +3254,9 @@ function Loading() {
   if (bagPage) return <BagSkeleton />;
   if (orderPage) return <OrderSkeleton numero={orderPage.params.numero} />;
   if (ordersPage) return <OrdersSkeleton />;
-  if (homePage) return <HomeSkeleton />;
-  if (searchPage) return <SearchSkeleton />;
+  // Ajuste do teste no celular (a): in the store mode, they wait with the drawing of the store page.
+  if (homePage) return <StoreModeSketch normal={<HomeSkeleton />} />;
+  if (searchPage) return <StoreModeSketch normal={<SearchSkeleton />} />;
   // Etapa T4: the Painel da loja, the Painel da Zupt and the courier app, with their drawing.
   if (sketch?.kind === "tela" || sketch?.kind === "entrar")
     return <ScreenSkeleton sketch={sketch} />;

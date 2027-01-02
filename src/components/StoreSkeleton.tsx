@@ -1,5 +1,6 @@
 import { ArrowLeft, Heart, Search, Share2 } from "lucide-react";
 
+import { NavSkeleton } from "@/components/NavSkeleton";
 import { Picture } from "@/components/Picture";
 
 /** What the drawing already knows of the store: from a link, the server read it in the banco. */
@@ -14,8 +15,17 @@ const roundButton =
  * Polimento 1 (pedido do dono, 23/12/2026): the store page while the banco answers the first
  * time, in place of "Carregando…". The same places as the page, in light shapes with a shine;
  * from a link, the cover, the logo and the name of the store are already there.
+ *
+ * Ajuste do teste no celular (a), 02/01/2027: `storeMode` draws the page as it is in the store mode
+ * (docs/plano-so-pelo-link.md), the Início of the store: no arrow, and the menu at the bottom.
  */
-export function StoreSkeleton({ store }: { store: SkeletonStore | undefined }) {
+export function StoreSkeleton({
+  store,
+  storeMode = false,
+}: {
+  store: SkeletonStore | undefined;
+  storeMode?: boolean;
+}) {
   return (
     <div
       role="status"
@@ -36,9 +46,13 @@ export function StoreSkeleton({ store }: { store: SkeletonStore | undefined }) {
           <div className="brilho aspect-video w-full" />
         )}
         <div aria-hidden className="absolute inset-x-5 top-5 flex justify-between">
-          <span className={roundButton}>
-            <ArrowLeft className="size-5" strokeWidth={2.25} />
-          </span>
+          {storeMode ? (
+            <span />
+          ) : (
+            <span className={roundButton}>
+              <ArrowLeft className="size-5" strokeWidth={2.25} />
+            </span>
+          )}
           <span className="flex gap-3">
             <span className={roundButton}>
               <Search className="size-5" strokeWidth={2.25} />
@@ -107,6 +121,7 @@ export function StoreSkeleton({ store }: { store: SkeletonStore | undefined }) {
           ))}
         </ul>
       </div>
+      {storeMode && <NavSkeleton active="inicio" storeMode />}
     </div>
   );
 }

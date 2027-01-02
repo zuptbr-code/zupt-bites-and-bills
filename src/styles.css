@@ -591,3 +591,18 @@
   user-select: text;
   -webkit-touch-callout: default;
 }
+
+/*
+ * Ajuste do teste no celular (a), pedido do dono em 02/01/2027 (docs/plano-so-pelo-link.md): in the
+ * store mode, the Início and the Buscar wait with the drawing of the store page, not with the
+ * drawing of the Zupz Início. The server does not know the mode (it is kept only on the phone): its
+ * page brings both drawings, and a small script marks <html data-modo-da-loja> before the page
+ * shows (src/components/StoreModeSketch.tsx).
+ */
+[data-esboco-modo-da-loja],
+[data-modo-da-loja] [data-esboco-zupz] {
+  display: none;
+}
+[data-modo-da-loja] [data-esboco-modo-da-loja] {
+  display: block;
+}

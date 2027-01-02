@@ -298,7 +298,10 @@ function OrderPage() {
             </section>
           )}
           <p className="mt-4 text-[15px] text-muted-foreground">
-            Nada foi cobrado: no Zupz você só paga na entrega.
+            {/* Ajuste do teste no celular (c): an order to pick up is paid at the store. */}
+            {pickup
+              ? "Nada foi cobrado: no Zupz você só paga na retirada."
+              : "Nada foi cobrado: no Zupz você só paga na entrega."}
           </p>
           {mode ? (
             <Link

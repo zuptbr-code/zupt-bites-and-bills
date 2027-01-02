@@ -290,7 +290,10 @@ function BagPage() {
           </span>
           <h2 className="mt-5 text-[22px] font-bold">Sua sacola está vazia</h2>
           <p className="mt-1.5 text-base text-muted-foreground">
-            Escolha uma loja e monte o seu pedido.
+            {/* Ajuste do teste no celular (b): in the store mode there is only its store. */}
+            {mode
+              ? "Escolha os itens da loja e monte o seu pedido."
+              : "Escolha uma loja e monte o seu pedido."}
           </p>
           {/* Polimento 36: just took everything out: back to the same store, or to the Início. */}
           {mode ? (
