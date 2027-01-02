@@ -101,7 +101,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 95    | Entregador: o aviso à vista         | feita em 29/12/2026 e publicada                |
 | 96    | Teste do aviso e Chamar de novo     | feita em 29/12/2026 e publicada                |
 | 97    | Conferência e banco de verdade      | feita em 29/12/2026                            |
-| 98    | Trancar os dados pessoais           | feita em parte; falta o banco de verdade       |
+| 98    | Trancar os dados pessoais           | feita em 31/12/2026, nos dois bancos           |
 | 99    | Trancar a função de avisos          | feita em 30/12/2026, nos dois bancos           |
 | 100   | Conferir o Supabase (só leitura)    | feita em 30/12/2026                            |
 | 101   | A função do pedido lê só a loja     | feita em 30/12/2026, nos dois bancos           |
@@ -116,7 +116,7 @@ Este arquivo nunca é apagado nem reescrito: só ganha marcas, datas e anotaçõ
 | 110   | Acertar os documentos               | feita em 30/12/2026                            |
 | —     | Erro do horário da loja no servidor | corrigido nos dois bancos em 30/12/2026        |
 | —     | Aviso "Não deu para salvar", 2 abas | arrumado e publicado em 30/12/2026             |
-| —     | Plano do WhatsApp (W0 a W7)         | espera o dono mandar começar                   |
+| —     | Plano do WhatsApp (W0 a W7)         | W0 começou em 28/12/2026; espera a Meta        |
 
 Depois do Fechamento, o trabalho seguiu nos Polimentos 1 a 84 e nos planos das telas do cliente e de polimento; não houve Etapas 60 a 72 com esse nome (o plano de polimento chama os Polimentos 64, 65 e 72 de "Etapas"), e a numeração das etapas voltou na 73. Em 30/12/2026, tudo o que estava feito no app até a Etapa 109 estava publicado (Lovable e Vercel). O detalhe de cada linha está nas Anotações, no fim deste arquivo (linhas acrescentadas na Etapa 110, fonte da verdade 7.236).
 
@@ -1988,3 +1988,4 @@ Toda a lista acima, desde o começo, foi conferida de novo na Etapa 44, em 21/12
 - 02/01/2027 — Ajuste dos avisos no banco de verdade, com a permissão do dono (fonte da verdade 7.284): igual ao banco de teste, nenhuma linha mudou, os avisos de segurança e as permissões continuam como antes. Falta a publicação do Sair e da frase da Política.
 - 02/01/2027 — Ajuste dos avisos confirmado no celular do dono (fonte da verdade 7.285): ao abrir o Painel da loja com a conta da loja do piloto, o celular passou para ela. Falta a publicação do Sair e da frase da Política.
 - 02/01/2027 — Ajuste dos avisos publicado (fonte da verdade 7.286): `producao` em `62e8a42`, Vercel com sucesso; a Política mostra a frase nova do Sair. O ajuste dos avisos está completo.
+- 02/01/2027 — Teste final do app do cliente no celular (fonte da verdade 7.287): passaram C50, C51 e C43 (os avisos "Pedido novo" e "Pedido aceito" na barra do celular, e o toque abre o pedido). O pedido de teste 1080 foi cancelado pela loja e o endereço de mentira, apagado. A lista C1 a C51 está completa.
