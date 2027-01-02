@@ -1,0 +1,77 @@
+# Zupt — Plano do "Aceitar" e "Recusar" no aviso do entregador
+
+> **Criado em 02/01/2027, a pedido do dono:** "Pode anotar sim, depois do teste faz o plano", sobre a ideia "eu achava melhor o app tocar igual uma chamada normal abrir um botão recusar e aceitar a corrida" (fonte da verdade 7.290, seção 12). O teste do app do entregador no celular terminou no mesmo dia (7.291).
+>
+> **Quando começa:** só quando o dono escolher o caminho (seção 3) e mandar começar. O Claude não começa sozinho.
+>
+> **Regra deste arquivo:** como os outros planos, ele só ganha marcações `[x]` e anotações com data. Nunca é apagado nem reescrito do zero. A [`fonte-da-verdade.md`](fonte-da-verdade.md) continua sendo o manual de como o app funciona.
+
+## 1. Como é hoje
+
+- A loja marca o pedido como pronto e chama um entregador (ou todos).
+- No celular do entregador chega o aviso "Pedido pronto — Pedido 1084 na Curto Burguer". Tocar no aviso abre o pedido. O aviso não tem botões.
+- Com o app aberto, o celular toca a cada 10 segundos, e a faixa do alto tem "Silenciar".
+- O único botão do entregador antes da entrega é **"Peguei o pedido"**. Ele faz duas coisas de uma vez:
+  - o pedido fica com esse entregador, porque quem toca primeiro fica com ele;
+  - o pedido vira "Saiu para entrega": o cliente recebe esse aviso, e o endereço aparece para o entregador.
+- Não existe "Não posso agora". Quando a loja chama só um entregador e ele não pode ir, a loja fica esperando sem saber.
+
+## 2. O que dá e o que não dá para fazer no site
+
+- **Tocar como uma ligação** (tela cheia, tocando até atender, com o celular bloqueado): **não dá no site.** Só um app da Play Store consegue. Já está nas ideias para depois do app nativo.
+- **Dois botões no próprio aviso:** dá, **só no Android**, no aviso que já chega hoje. No iPhone os botões não aparecem, e o aviso continua abrindo o pedido, como hoje.
+- Com o celular bloqueado, o Android pede para desbloquear antes de abrir o app. Em alguns celulares, os botões só aparecem quando o aviso é puxado para baixo.
+- **Cuidado com o "Aceitar":** na anotação de 7.290 ficou escrito que "Aceitar" faria o mesmo que "Peguei o pedido". Olhando o código, isso tem um problema: "Peguei o pedido" avisa o cliente que o pedido saiu para entrega. Se o entregador toca em "Aceitar" ainda em casa, o cliente recebe "Saiu para entrega" antes de o entregador chegar na loja. Por isso a seção 3 tem dois caminhos.
+
+## 3. Os dois caminhos (o dono escolhe um)
+
+### Caminho A — só os botões no aviso, sem mexer no banco (1 etapa)
+
+- **"Aceitar"** abre o pedido e já faz o "Peguei o pedido". Economiza um toque.
+  - O cliente recebe "Saiu para entrega" na hora do toque, mesmo que o entregador ainda esteja indo para a loja.
+- **"Recusar"** só fecha o aviso naquele celular. A loja **não fica sabendo**. É o mesmo que arrastar o aviso para o lado.
+- Nada muda no banco, no Painel da loja nem no app com a tela aberta.
+- **Etapa 117:** os botões no aviso (a função de avisos e o `sw.js`), o "Aceitar" abrindo o pedido e pegando, os testes e a lista do teste no celular.
+
+### Caminho B — "aceitar a corrida" de verdade (3 etapas, mexe no banco)
+
+É o jeito dos apps de entrega conhecidos: primeiro o entregador aceita a corrida, depois vai buscar.
+
+- **"Aceitar"**, no aviso ou no app:
+  - o pedido fica reservado para ele, e o celular dos outros entregadores para de tocar;
+  - a loja vê no Painel "(nome) aceitou às 11:20 e está a caminho";
+  - o cliente **não** recebe nada ainda.
+- **"Peguei o pedido"** continua igual, mas só aparece depois do "Aceitar", na hora em que ele pega o pedido no balcão. Aí o cliente recebe "Saiu para entrega" e o endereço aparece, como hoje.
+- **"Recusar"** (no app, "Não posso agora"):
+  - o celular dele para de tocar para esse pedido;
+  - a loja vê no Painel "(nome) não pode agora" e pode chamar outro entregador na hora;
+  - no aviso, "Recusar" funciona **sem abrir o app**.
+- No app aberto, o cartão de Para pegar troca "Peguei o pedido" por **"Aceitar"** e **"Não posso agora"**. Depois de aceitar, aparece "Peguei o pedido".
+- Quando a loja chama todos, quem tocar primeiro em "Aceitar" fica com o pedido, como hoje acontece com o "Peguei o pedido".
+- **Etapa 117, o banco de teste:**
+  - o pedido ganha o "aceito por" e a lista de quem não pode, dentro dos dados que ele já tem (nenhuma tabela nova);
+  - a regra do banco deixa o entregador gravar só isso;
+  - a função de avisos ganha o "Recusar" sem abrir o app, com uma senha de uso único, que só vale para aquele pedido e aquele entregador;
+  - os testes.
+- **Etapa 118, as telas:**
+  - os botões no aviso;
+  - o cartão e a tela do pedido do entregador;
+  - as frases novas no Painel da loja;
+  - os testes e a conferência no navegador com o banco de teste.
+- **Etapa 119, o banco de verdade:** as conferências de sempre, a mudança no banco de verdade (só com a permissão do dono, pedida no chat na hora), a publicação e a lista do teste no celular.
+
+### O que o Claude recomenda
+
+O **caminho B**. É o que a ideia pede: aceitar a corrida e a loja saber quem vem. Além disso, o cliente não recebe "Saiu para entrega" antes da hora. O caminho A é mais rápido, mas o "Recusar" dele não avisa ninguém, e o "Aceitar" avisa o cliente cedo demais.
+
+## 4. Fora deste plano (nos dois caminhos)
+
+- o toque de ligação com a tela cheia (só num app da Play Store);
+- o aviso da loja e o do cliente;
+- o toque a cada 10 segundos e o "Silenciar" com o app aberto;
+- o valor da entrega, quem é chamado, as cores, a fonte e o logo.
+
+## 5. Situação
+
+- [ ] O dono escolhe o caminho A ou o B.
+- [ ] Etapas feitas, cada uma com os testes, o build e o merge na main.

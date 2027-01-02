@@ -1993,3 +1993,4 @@ Toda a lista acima, desde o começo, foi conferida de novo na Etapa 44, em 21/12
 - 02/01/2027 — O Z do Zupz no cantinho dos avisos (fonte da verdade 7.289): no lugar do quadrado vazio, aparece o Z branco. A logo colorida do aviso não muda.
 - 02/01/2027 — Ideia anotada (fonte da verdade 7.290): botões "Aceitar" e "Recusar" no aviso do entregador. O plano vem depois do teste do app do entregador.
 - 02/01/2027 — Teste final do app do entregador no celular (fonte da verdade 7.291): 13 linhas passaram e 2 passaram em parte (E12 sem confirmar a entrega, E17 sem vibrar). O pedido de teste 1084 foi cancelado pela loja. Ficam para depois E3, E4, E5, E6, E7, E13 e E18.
+- 02/01/2027 — Plano do "Aceitar" e "Recusar" no aviso do entregador (fonte da verdade 7.292), em `plano-aceitar-recusar.md`: caminho A (sem banco, 1 etapa) ou B (aceitar a corrida, 3 etapas, mexe no banco). Espera o dono escolher.
